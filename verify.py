@@ -76,8 +76,11 @@ def check_camera(page):
         expect(page.locator(".swatch[aria-pressed=true]")).to_have_count(1)
     page.locator(".action").click()
     expect(page).to_have_url(re.compile("#lens$"))
+    controls = page.locator(".settings")
+    top = controls.evaluate("el => el.offsetTop")
     for stop in ["5.6", "11", "2.8"]:
         page.locator(f'[data-stop="{stop}"]').click()
+        assert controls.evaluate("el => el.offsetTop") == top
         radius = float(page.locator("#iris").get_attribute("r"))
         assert abs(radius - 63 * 2.8 / float(stop)) < 0.001
     page.locator('a[href="#top"]').click()
