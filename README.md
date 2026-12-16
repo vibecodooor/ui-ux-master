@@ -12,7 +12,21 @@
 
 **UI/UX Master** gives a coding agent eight working examples and a way to judge its own designs. It starts with the task, picks a visual direction, then checks the result at real sizes.
 
-For a hiking app, the shape of the climb matters more than a row of stats. For a field journal, the important detail might be the cursor staying put when the screen folds.
+## Pocket 35
+
+```text
+$ui-ux-master Design a landing page for a pocket film camera.
+Let me compare finishes and see how the aperture works on desktop and mobile.
+```
+
+<a href="https://github.com/vibecodooor/ui-ux-master/releases/download/v1.1.0/Pocket-35.html">
+  <picture>
+    <source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="media/pocket-35.webp">
+    <img src="media/pocket-35.png" width="100%" alt="Pocket 35 film camera with three finishes. The preview shows the lens opening and closing, then the mobile layout.">
+  </picture>
+</a>
+
+[Download the working page](https://github.com/vibecodooor/ui-ux-master/releases/download/v1.1.0/Pocket-35.html) and open it in a browser. Set the aperture to ƒ/11, then scroll back up. The camera and the close-up share [one SVG lens](ui-ux-master/assets/camera.html), so both show your setting.
 
 ## Try it
 
@@ -35,14 +49,6 @@ Fold the screen mid-sentence and check that I can keep typing.
   <source media="(prefers-reduced-motion: reduce)" srcset="media/still.jpg">
   <img src="media/studies.gif" width="100%" alt="A hiker saves a route, a field journal folds with its draft intact, a paper plane arrives, and a poster changes ink.">
 </picture>
-
-## Pocket 35
-
-[![Pocket 35 landing page featuring the Ember camera, a finish picker and a lens demonstration](media/pocket-35.png)](https://github.com/vibecodooor/ui-ux-master/releases/download/v1.1.0/Pocket-35.html)
-
-[Download the landing page](https://github.com/vibecodooor/ui-ux-master/releases/download/v1.1.0/Pocket-35.html) and open it in a browser. Switch from Ember to Moss. Scroll down and change the aperture from ƒ/2.8 to ƒ/11. Watch what happens to the opening in the lens.
-
-The [editable illustration](ui-ux-master/assets/camera.html) uses the same SVG lens in both views. Change the aperture, scroll back up, and the camera remembers your setting.
 
 ## Eight studies, eight decisions
 
