@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Still · Pocket 35</title>
+  <link rel="stylesheet" href="system.css" />
+  <style>
+    :root {
+      --paper: #f0eee8;
+      --ink: #1e1e1c;
+      --focus: #2476ea;
+      --paint: #f05323;
+      --type: #fff5da;
+      --accent: #ec5026;
+      scroll-behavior: smooth;
+    }
+    body[data-finish='Moss'] {
+      --paint: #69755b;
+    }
+    body[data-finish='Chalk'] {
+      --paint: #d7d4ca;
+      --type: #202120;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+      min-height: 44px;
+      min-width: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: clamp(16px, 3vw, 60px);
+      min-height: 92px;
+      border-bottom: 1px solid #2224;
+      font-size: 1rem;
+    }
+    .brand {
+      font-size: 2rem;
+      font-weight: 910;
+      letter-spacing: -0.07em;
+      margin-right: auto;
+      gap: 8px;
+    }
+    .brand i {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 7px solid var(--accent);
+    }
+    .wrap {
+      width: min(90%, 1500px);
+      margin: auto;
+    }
+    .hero {
+      min-height: calc(100svh - 92px);
+      display: grid;
+      grid-template-columns: 40% 60%;
+      align-items: center;
+      padding: clamp(40px, 4vw, 112px) 0;
+    }
+    h1,
+    h2 {
+      font-size: clamp(3.2rem, 7.4vw, 8rem);
+      line-height: 0.98;
+      font-weight: 760;
+      letter-spacing: -0.059em;
+      text-wrap: balance;
+    }
+    h1 span {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(3.2rem, 7.05vw, 7.35rem);
+    }
+    p {
+      font-size: clamp(1.05rem, 1.52vw, 1.65rem);
+      max-width: 29ch;
+      letter-spacing: -0.028em;
+      font-weight: 450;
+      line-height: 1.45;
+      margin: 24px 0;
+    }
+    #camera {
+      width: 100%;
+      display: block;
+      overflow: visible;
+    }
+    .finishes {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 32px 0;
+    }
+    .swatch {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+    }
+    .swatch::before {
+      content: '';
+      width: 32px;
+      height: 32px;
+      background: var(--color);
+      border-radius: 50%;
+      box-shadow:
+        inset 0 0 0 1px #0002,
+        inset 0 3px 4px #fff3;
+    }
+    .swatch[aria-pressed='true'] {
+      box-shadow: inset 0 0 0 2px var(--ink);
+    }
+    #finish {
+      margin-inline-start: 10px;
+      font-weight: 630;
+    }
+    .action {
+      gap: 20px;
+      letter-spacing: -0.02em;
+    }
+    #lens {
+      background: #121314;
+      color: #f8f6f1;
+      overflow: hidden;
+    }
+    .chapter {
+      min-height: 100svh;
+      display: grid;
+      grid-template-columns: 55% 40%;
+      gap: 5%;
+      align-items: center;
+      padding: 40px 0;
+    }
+    #optic {
+      width: 100%;
+      display: block;
+      overflow: visible;
+    }
+    #lens p {
+      color: #c3c4c6;
+    }
+    .settings {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 40px;
+    }
+    .settings button {
+      border: 1px solid #aaa;
+      border-radius: 100px;
+      padding: 8px 20px;
+      font-variant-numeric: tabular-nums;
+    }
+    .settings [aria-pressed='true'] {
+      color: #111;
+      background: #f8f6f1;
+      border-color: #f8f6f1;
+    }
+    #specs {
+      background: #f9b851;
+      color: #211c15;
+    }
+    #specs .chapter {
+      grid-template-columns: 41% 54%;
+      min-height: 80svh;
+    }
+    dl {
+      font-size: clamp(1.1rem, 1.8vw, 2rem);
+    }
+    dl div {
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+      justify-content: space-between;
+      padding: 18px 0;
+      border-top: 1px solid #211c1577;
+    }
+    dd {
+      text-align: right;
+      font-weight: 720;
+    }
+    footer {
+      padding: 18px 0;
+      border-top: 1px solid #211c1577;
+    }
+    footer a {
+      text-decoration: underline;
+      text-underline-offset: 5px;
+    }
+    @media (max-width: 800px) {
+      nav {
+        min-height: 72px;
+      }
+      .hero,
+      .chapter,
+      #specs .chapter {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: stretch;
+        gap: 34px;
+        padding: 42px 0 56px;
+      }
+      .hero {
+        min-height: calc(100svh - 72px);
+      }
+      #specs .chapter {
+        min-height: calc(100svh - 81px);
+      }
+      #camera {
+        order: -1;
+        max-width: 520px;
+        align-self: center;
+      }
+      #optic {
+        width: min(84%, 440px);
+        align-self: center;
+      }
+      h1,
+      h2 {
+        font-size: clamp(3rem, 12vw, 5rem);
+      }
+      p {
+        margin-block: 16px;
+        max-width: 36ch;
+      }
+      .finishes,
+      .settings {
+        margin: 22px 0;
+      }
+      .brand {
+        font-size: 1.65rem;
+      }
+      .brand i {
+        width: 20px;
+        height: 20px;
+        border-width: 6px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+  <body id="top" data-finish="Ember">
+    <header class="wrap">
+      <nav>
+        <div class="brand row"><i></i>still</div>
+        <a href="#lens">Lens</a><a href="#specs">Specs</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero wrap">
+        <div>
+          <h1>Pocket 35<span>.</span></h1>
+          <p>A pocket-sized film camera with a 35 mm lens and 36 chances to get it right.</p>
+          <div class="finishes" role="group" aria-label="Camera finish">
+            <button
+              id="ember"
+              class="swatch"
+              aria-label="Ember"
+              aria-pressed="true"
+              style="--color: #f05323"
+            ></button>
+            <button
+              id="moss"
+              class="swatch"
+              aria-label="Moss"
+              aria-pressed="false"
+              style="--color: #69755b"
+            ></button>
+            <button
+              id="chalk"
+              class="swatch"
+              aria-label="Chalk"
+              aria-pressed="false"
+              style="--color: #d7d4ca"
+            ></button>
+            <output id="finish">Ember</output>
+          </div>
+          <a href="#lens" class="action">Explore the lens <span aria-hidden="true">↓</span></a>
+        </div>
+        <svg id="camera" viewBox="0 0 920 680" role="img" aria-labelledby="cameraTitle">
+          <title id="cameraTitle">Pocket 35 film camera in Ember</title>
+          <defs>
+            <linearGradient id="alloy">
+              <stop stop-color="#878581" />
+              <stop offset=".026" stop-color="#eae8df" />
+              <stop offset=".07" stop-color="#f8f8f5" />
+              <stop offset=".18" stop-color="#dfddd6" />
+              <stop offset=".65" stop-color="#c5c6c2" />
+              <stop offset=".91" stop-color="#adafae" />
+              <stop offset=".965" stop-color="#e0dfd8" />
+              <stop offset="1" stop-color="#65655e" />
+            </linearGradient>
+            <linearGradient id="caseLight">
+              <stop stop-color="#000" stop-opacity=".4" />
+              <stop offset=".038" stop-color="#fff" stop-opacity=".13" />
+              <stop offset=".18" stop-color="#fff" stop-opacity=".055" />
+              <stop offset=".8" stop-opacity=".07" />
+              <stop offset=".965" stop-opacity=".18" />
+              <stop offset="1" stop-opacity=".48" />
+            </linearGradient>
+            <linearGradient id="rim" x2=".8" y2="1">
+              <stop stop-color="#ebebe7" />
+              <stop offset=".1" stop-color="#444" />
+              <stop offset=".32" stop-color="#fafafa" />
+              <stop offset=".55" stop-color="#17181a" />
+              <stop offset=".84" stop-color="#aaa" />
+              <stop offset="1" stop-color="#111" />
+            </linearGradient>
+            <linearGradient id="barrel" x2=".5" y2="1">
+              <stop stop-color="#535355" />
+              <stop offset=".23" stop-color="#343434" />
+              <stop offset=".6" stop-color="#191a1b" />
+              <stop offset="1" stop-color="#09090b" />
+            </linearGradient>
+            <radialGradient id="glass" cx=".35" cy=".29" r=".78">
+              <stop stop-color="#43717e" />
+              <stop offset=".22" stop-color="#203949" />
+              <stop offset=".55" stop-color="#080c17" />
+              <stop offset=".82" stop-color="#18292c" />
+              <stop offset=".97" stop-color="#36504d" />
+              <stop offset="1" stop-color="#121618" />
+            </radialGradient>
+            <linearGradient id="sheen" x2=".7" y2="1">
+              <stop stop-color="#e5e9fb" stop-opacity=".83" />
+              <stop offset=".8" stop-color="#a7e7fa" stop-opacity="0" />
+            </linearGradient>
+            <pattern id="ribs" width="5" height="6" patternUnits="userSpaceOnUse">
+              <path d="M1 0v6" stroke="#151515" stroke-width="2" />
+              <path d="M3 0v6" stroke="#ffffff55" />
+            </pattern>
+            <pattern id="flash" width="7" height="6" patternUnits="userSpaceOnUse">
+              <rect width="7" height="6" fill="#dbd6c6" />
+              <path d="M0 0h7v6" fill="none" stroke="#807767" />
+              <path d="M0 2h7" stroke="white" />
+            </pattern>
+            <clipPath id="shell">
+              <rect x="61" y="131" width="798" height="444" rx="43" />
+            </clipPath>
+            <filter id="grain">
+              <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" seed="41" />
+            </filter>
+            <filter id="shadow" x="-60%" y="-150%" width="220%" height="400%">
+              <feGaussianBlur stdDeviation="17" />
+            </filter>
+            <filter id="soft"><feGaussianBlur stdDeviation="5" /></filter>
+            <path id="arc" d="M-145 0 A145 145 0 1 1 145 0 A145 145 0 1 1 -145 0" />
+            <g id="objective">
+              <circle r="193" fill="#161617" stroke="url(#rim)" stroke-width="4" />
+              <circle r="187" fill="#090909" stroke="#515151" stroke-dasharray="1.7 3.4" stroke-width="9" />
+              <circle r="178" fill="url(#barrel)" stroke="#888" stroke-width="1.6" />
+              <circle r="170" fill="#18191a" stroke="#060607" stroke-width="5" />
+              <circle r="164" fill="none" stroke="#666" stroke-width="1" />
+              <text fill="#efeee9" font-size="15" font-weight="570" letter-spacing="3.3">
+                <textPath href="#arc" startOffset="25%" text-anchor="middle">STILL OPTICS</textPath>
+              </text>
+              <text fill="#e1dfd8" font-size="14" letter-spacing="2">
+                <textPath href="#arc" startOffset="75%" text-anchor="middle">35 mm · 1:2.8</textPath>
+              </text>
+              <circle cx="-147" r="4" fill="#ff572c" />
+              <circle cx="147" r="4" fill="#faf6ef" />
+              <circle r="132" fill="#09090a" stroke="#424244" stroke-width="2" />
+              <g fill="none" stroke="#303134" stroke-width="1.4">
+                <circle r="128" />
+                <circle r="124" />
+                <circle r="120" />
+                <circle r="116" />
+                <circle r="112" />
+              </g>
+              <circle r="107" fill="url(#glass)" stroke="#050506" stroke-width="5" />
+              <circle r="89" fill="#181820" stroke="#60827d" stroke-width="1.5" />
+              <g id="blades" stroke="#0a0a0c" stroke-width="1" fill="#34363a"></g>
+              <circle id="iris" r="63" fill="#030609" />
+              <circle r="78" fill="url(#glass)" opacity=".34" />
+              <ellipse
+                cx="-25"
+                cy="-54"
+                rx="63"
+                ry="25"
+                fill="url(#sheen)"
+                transform="rotate(-24)"
+                opacity=".7"
+              />
+              <path d="M-72-45Q-25-103 40-68L-18-35Z" fill="#abcdf5" opacity=".14" />
+              <ellipse
+                cx="22"
+                cy="69"
+                rx="41"
+                ry="13"
+                fill="#c889d3"
+                opacity=".22"
+                transform="rotate(-22)"
+              />
+              <circle cx="-24" cy="-26" r="13" fill="#337b76" opacity=".34" />
+              <circle cx="21" cy="16" r="8" fill="#a074bf" opacity=".32" />
+            </g>
+          </defs>
+          <ellipse cx="472" cy="600" rx="376" ry="29" filter="url(#shadow)" opacity=".21" />
+          <g id="body">
+            <rect
+              x="142"
+              y="91"
+              width="96"
+              height="46"
+              rx="19"
+              fill="url(#alloy)"
+              stroke="#797974"
+              stroke-width="3"
+            />
+            <rect x="119" y="109" width="142" height="32" rx="9" fill="url(#barrel)" />
+            <rect x="119" y="109" width="142" height="32" rx="9" fill="url(#ribs)" />
+            <rect x="650" y="97" width="115" height="56" rx="10" fill="url(#barrel)" />
+            <rect x="650" y="98" width="115" height="56" rx="10" fill="url(#ribs)" />
+            <rect
+              x="61"
+              y="131"
+              width="798"
+              height="444"
+              rx="43"
+              fill="url(#alloy)"
+              stroke="#9e9d99"
+              stroke-width="2"
+            />
+            <path
+              d="M68 158Q81 132 108 134H816Q837 134 851 154"
+              stroke="white"
+              stroke-width="3"
+              opacity=".8"
+              fill="none"
+            />
+            <rect x="61" y="259" width="798" height="275" fill="var(--paint)" />
+            <rect x="61" y="259" width="798" height="275" fill="url(#caseLight)" />
+            <path d="M61 259h798M61 534h798" stroke="#0007" stroke-width="3" />
+            <rect
+              x="129"
+              y="175"
+              width="151"
+              height="50"
+              rx="8"
+              stroke="#767674"
+              stroke-width="5"
+              fill="#202020"
+            />
+            <rect x="137" y="183" width="135" height="34" rx="3" fill="url(#flash)" />
+            <rect
+              x="309"
+              y="174"
+              width="74"
+              height="52"
+              rx="7"
+              fill="#191919"
+              stroke="#777"
+              stroke-width="4"
+            />
+            <rect x="318" y="181" width="56" height="36" rx="5" fill="url(#glass)" />
+            <circle cx="343" cy="199" r="12" fill="#111" stroke="#474952" stroke-width="2" />
+            <path d="M319 182h46l-46 27Z" fill="url(#sheen)" opacity=".48" />
+            <text
+              x="796"
+              y="215"
+              text-anchor="end"
+              font-weight="910"
+              letter-spacing="-3"
+              font-size="55"
+              fill="#1e1f21"
+            >
+              still
+            </text>
+            <text x="125" y="323" fill="var(--type)" font-weight="750" font-size="23" letter-spacing="1">
+              POCKET 35
+            </text>
+            <path
+              d="M130 354v121M141 354v121M152 354v121M163 354v121M174 354v121"
+              opacity=".23"
+              stroke="#291608"
+              stroke-width="5"
+              stroke-linecap="round"
+            />
+            <circle cx="751" cy="319" r="17" fill="#131313" stroke="url(#rim)" stroke-width="3" />
+            <circle cx="747" cy="315" r="6" fill="#343638" />
+            <rect
+              x="123"
+              y="174"
+              width="674"
+              height="358"
+              rx="12"
+              clip-path="url(#shell)"
+              filter="url(#grain)"
+              opacity=".16"
+              style="mix-blend-mode: multiply"
+            />
+            <circle cx="509" cy="402" r="198" opacity=".44" filter="url(#shadow)" />
+            <circle cx="492" cy="374" r="202" fill="#161617" stroke="url(#rim)" stroke-width="6" />
+            <use href="#objective" transform="translate(490 369)" />
+          </g>
+        </svg>
+      </section>
+      <section id="lens">
+        <div class="chapter wrap">
+          <svg id="optic" viewBox="-222 -222 444 444" role="img" aria-label="Lens aperture">
+            <use href="#objective" />
+          </svg>
+          <div>
+            <h2>Let the<br />light in.</h2>
+            <p id="description" aria-live="polite">A wide opening for the last light of the day.</p>
+            <div class="settings" role="group" aria-label="Aperture">
+              <button aria-pressed="true" data-stop="2.8">ƒ/2.8</button>
+              <button aria-pressed="false" data-stop="5.6">ƒ/5.6</button>
+              <button aria-pressed="false" data-stop="11">ƒ/11</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="specs">
+        <div class="chapter wrap">
+          <h2>Travel<br />light.</h2>
+          <dl>
+            <div>
+              <dt>Weight</dt>
+              <dd>235 g</dd>
+            </div>
+            <div>
+              <dt>Film</dt>
+              <dd>35 mm</dd>
+            </div>
+            <div>
+              <dt>Focus</dt>
+              <dd>0.8 m to infinity</dd>
+            </div>
+            <div>
+              <dt>Shutter</dt>
+              <dd>1 s to 1/1000 s</dd>
+            </div>
+            <div>
+              <dt>Frame size</dt>
+              <dd>24 × 36 mm</dd>
+            </div>
+          </dl>
+        </div>
+        <footer class="row wrap"><strong>Still Pocket 35</strong><a href="#top">Back to top ↑</a></footer>
+      </section>
+    </main>
+    <script>
+      const $ = (selector) => document.querySelector(selector)
+      const swatches = document.querySelectorAll('.swatch')
+      for (const button of swatches)
+        button.onclick = () => {
+          const name = button.getAttribute('aria-label')
+          for (const other of swatches) other.setAttribute('aria-pressed', String(other === button))
+          document.body.dataset.finish = name
+          $('#finish').textContent = name
+          $('#cameraTitle').textContent = 'Pocket 35 film camera in ' + name
+        }
+      for (let i = 0; i < 9; i++) {
+        const blade = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+        blade.setAttribute('d', 'M0 0L-46 -75A88 88 0 0 1 12 -87Z')
+        blade.setAttribute('transform', 'rotate(' + 40 * i + ')')
+        $('#blades').append(blade)
+      }
+      const stops = document.querySelectorAll('[data-stop]')
+      const captions = [
+        'A wide opening for the last light of the day.',
+        'A little more depth for a portrait in soft light.',
+        'Keep the distant hills and the trail in focus.',
+      ]
+      stops.forEach(
+        (button, index) =>
+          (button.onclick = () => {
+            stops.forEach((other) => other.setAttribute('aria-pressed', String(other === button)))
+            $('#iris').setAttribute('r', (63 * 2.8) / Number(button.dataset.stop))
+            $('#blades').setAttribute('transform', 'rotate(' + index * 17 + ')')
+            $('#description').textContent = captions[index]
+          }),
+      )
+    </script>
+  </body>
+</html>

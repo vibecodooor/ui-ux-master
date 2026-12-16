@@ -21,6 +21,7 @@ Open [the interactive collection](Gallery.html) or read the closest source. The 
 
 | Task | Editable source | Decision to study |
 | --- | --- | --- |
+| Product page | [Pocket 35](assets/camera.html) | Connect finish choices to the illustration, then show what each aperture does in a close-up. |
 | Phone app | [Westward](assets/app.html) and [layered landscape](assets/alps.svg) | A continuous image leads into compact facts and one reversible action. |
 | Desktop workflow | [Proof](assets/queue.html) | Preserve scan lines, filters, keyboard focus, and undo when a row changes. |
 | Duo or foldable | [Field notes](assets/duo.html) | Share selection and drafts between list and detail as space changes. |

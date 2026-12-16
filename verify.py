@@ -7,13 +7,18 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parent / "ui-ux-master"
 PROBE = (ROOT / "scripts/inspect.js").read_text()
-PAGES = ["sky", "print", "app", "queue", "duo", "post", "chart"]
+PAGES = ["camera", "sky", "print", "app", "queue", "duo", "post", "chart"]
 SCREEN = [(320,640), (390,844), (679,760), (680,760), (681,760),
           (740,680), (741,680), (768,1012), (800,360), (820,640), (821,640), (1440,900)]
 
 
 def check_bundle(folder):
+    mit = (ROOT.parent / "LICENSE").read_text()
+    for name in ["Design-studies.html", "Pocket-35.html"]:
+        html = (folder / name).read_text()
+        assert mit in html and (ROOT / "assets/OFL.txt").read_text() in html
     with ZipFile(folder / "ui-ux-master.zip") as archive:
+        assert archive.read("ui-ux-master/LICENSE").decode() == mit
         assert archive.testzip() is None
         for path in ROOT.rglob("*"):
             if path.is_file() and not path.name.startswith("."):
@@ -50,7 +55,7 @@ def check_geometry(page):
               const rect=el.getBoundingClientRect(), box=el.ownerSVGElement.getBoundingClientRect()
               return rect.left>=box.left && rect.right<=box.right && rect.top>=box.top && rect.bottom<=box.bottom
             })"""), name
-        if name in ["duo", "queue", "app", "print", "sky"]:
+        if name in ["camera", "duo", "queue", "app", "print", "sky"]:
             page.set_viewport_size({"width":390, "height":780})
             page.evaluate("document.documentElement.style.fontSize = '200%'")
             page.evaluate("""() => {
@@ -63,7 +68,25 @@ def check_geometry(page):
     assert not failures, failures[:5]
 
 
+def check_camera(page):
+    for finish in ["Moss", "Chalk", "Ember"]:
+        page.get_by_role("button", name=finish).click()
+        expect(page.locator("#finish")).to_have_text(finish)
+        expect(page.locator("body")).to_have_attribute("data-finish", finish)
+        expect(page.locator(".swatch[aria-pressed=true]")).to_have_count(1)
+    page.locator(".action").click()
+    expect(page).to_have_url(re.compile("#lens$"))
+    for stop in ["5.6", "11", "2.8"]:
+        page.locator(f'[data-stop="{stop}"]').click()
+        radius = float(page.locator("#iris").get_attribute("r"))
+        assert abs(radius - 63 * 2.8 / float(stop)) < 0.001
+    page.locator('a[href="#top"]').click()
+    expect(page).to_have_url(re.compile("#top$"))
+
+
 def check_actions(page):
+    visit(page, "camera", (1280,720))
+    check_camera(page)
     visit(page,"app",(390,844))
     button = page.locator("button")
     page.keyboard.press("Alt+Tab" if page.context.browser.browser_type.name == "webkit" else "Tab")
@@ -127,11 +150,14 @@ def check_gallery(page, path):
     page.set_viewport_size({"width":1080,"height":820})
     page.goto(path.resolve().as_uri())
     frame = page.frame_locator("iframe")
-    for i, locator in enumerate(["#open","figure","img",".job","#note","#disc","#profile"]):
+    for i, locator in enumerate(["#camera","#open","figure","img",".job","#note","#disc","#profile"]):
         page.locator("nav button").nth(i).click()
         expect(frame.locator(locator).first).to_be_attached()
         expect(frame.locator("body")).to_have_css("font-family",re.compile("DM"))
-        if i==4:
+        if locator == "#camera":
+            frame.locator("#moss").click()
+            expect(frame.locator("#finish")).to_have_text("Moss")
+        if locator == "#note":
             note=frame.locator("#note")
             note.fill("Draft")
             page.locator("select").select_option("390")
@@ -155,6 +181,9 @@ def run(folder, webkit):
         page.on("request", lambda req: errors.append(req.url) if req.url.startswith("http") else None)
         check_geometry(page)
         check_actions(page)
+        page.set_viewport_size({"width":390,"height":844})
+        page.goto((folder / "Pocket-35.html").resolve().as_uri())
+        check_camera(page)
         check_gallery(page, ROOT / "Gallery.html")
         check_gallery(page, folder / "Design-studies.html")
         page.emulate_media(reduced_motion="no-preference")

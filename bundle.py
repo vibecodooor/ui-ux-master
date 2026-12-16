@@ -24,7 +24,12 @@ def build(dest):
         pages[page.stem] = source.replace('<link rel="stylesheet" href="system.css" />', f"<style>{css}</style>")
     gallery = (ROOT / "Gallery.html").read_text()
     license_text = (ASSETS / "OFL.txt").read_text()
-    gallery = gallery.replace("</html>", f'<script type="text/plain" id="font-license">{license_text}</script>\n</html>')
+    mit = (ROOT.parent / "LICENSE").read_text()
+    notices = (f'<script type="text/plain" id="project-license">{mit}</script>\n'
+               f'<script type="text/plain" id="font-license">{license_text}</script>\n')
+    gallery = gallery.replace("</html>", notices + "</html>")
+    with (dest / "Pocket-35.html").open("x") as file:
+        file.write(pages["camera"].replace("</body>", notices + "</body>"))
     gallery = gallery.replace('<link rel="stylesheet" href="assets/system.css" />', f"<style>{css}</style>")
     embedded = json.dumps(pages, ensure_ascii=False).replace("<", r"\u003c")
     gallery = gallery.replace("const sources = {}", "const sources = " + embedded)
@@ -32,6 +37,7 @@ def build(dest):
     with (dest / "Design-studies.html").open("x") as file:
         file.write(gallery)
     with ZipFile(dest / "ui-ux-master.zip", "x", ZIP_DEFLATED) as archive:
+        archive.write(ROOT.parent / "LICENSE", "ui-ux-master/LICENSE")
         for path in sorted(ROOT.rglob("*")):
             if path.is_file() and path.suffix in {".md", ".yaml", ".css", ".woff2", ".txt", ".svg", ".js", ".html", ".py"}:
                 archive.write(path, path.relative_to(ROOT.parent))

@@ -28,7 +28,7 @@ async function prepare(studies) {
             await doc.fonts.ready
             resolve()
           }
-          frame.srcdoc = studies[name]
+          frame.srcdoc = studies[frame.dataset.source || name]
         }),
     ),
   )
@@ -94,9 +94,12 @@ const shots = [
   [13, 'notes'],
   [18, 'air'],
   [22, 'press'],
-  [26, 'proof'],
-  [29.5, 'vinyl'],
-  [33, 'finish'],
+  [26, 'brief'],
+  [28.5, 'product'],
+  [38, 'triptych'],
+  [41, 'proof'],
+  [44.5, 'vinyl'],
+  [48, 'finish'],
 ]
 function draw(time) {
   const [start, id] = shots.findLast(([at]) => time >= at)
@@ -123,7 +126,8 @@ function draw(time) {
   }
   if (id === 'brief') {
     reveal($('.code'), t, 0, 45)
-    const value = 'Design a hiking app.'
+    const value = start === 26 ? 'Design a camera landing page.' : 'Design a hiking app.'
+    $('#prompt').style.fontSize = start === 26 ? '110px' : ''
     $('#prompt').textContent = value.slice(0, Math.floor(progress(t, 0.24, 1.48) * value.length))
     put($('#brief .left'), 0, 0, 0.98 + t * 0.012)
   }
@@ -196,6 +200,36 @@ function draw(time) {
     cursor(t, 'print', 'button', 1.5, 210, 90, 0.32)
     cursor(t, 'print', 'button', 2.5, 110, 70)
   }
+  if (id === 'product') {
+    const camera = (selector) => scene('camera', selector)
+    const enter = out(t, 0, 0.94)
+    reveal(camera('.hero > div'), t, 0.09)
+    put(camera('#camera'), 210 * (1 - enter), 0, 0.87 + enter * 0.13, -7 * (1 - enter))
+    const finishes = [[0, '#ember'], [1.5, '#moss'], [2.5, '#chalk'], [3.5, '#ember']]
+    const [, finish] = finishes.findLast(([at]) => t >= at)
+    if (camera(finish).getAttribute('aria-pressed') !== 'true') camera(finish).click()
+    for (const [at, selector] of finishes.slice(1)) cursor(t, 'camera', selector, at, 90, 60, 0.35)
+    frames.camera.contentWindow.scrollTo(0, Math.round(camera('#lens').offsetTop * ease(t, 4, 1.12)))
+    const stops = [[0, 2.8], [6.25, 5.6], [7.4, 11], [8.5, 2.8]]
+    const selector = (stop) => '[data-stop="' + stop + '"]'
+    const index = stops.findLastIndex(([at]) => t >= at)
+    const [hit, stop] = stops[index]
+    const choice = camera(selector(stop))
+    if (choice.getAttribute('aria-pressed') !== 'true') choice.click()
+    const k = ease(t, hit, 0.38)
+    const previous = stops[Math.max(0, index - 1)][1]
+    camera('#iris').setAttribute('r', 63 * 2.8 * ((1 - k) / previous + k / stop))
+    camera('#blades').setAttribute('transform', 'rotate(' + 17 * Math.max(0, index - 1 + k) + ')')
+    for (const [at, f] of stops.slice(1)) cursor(t, 'camera', selector(f), at, 130, 85, 0.4)
+  }
+  if (id === 'triptych') {
+    frames.lens.contentWindow.scrollTo(0, scene('lens', '#lens').offsetTop)
+    frames.specs.contentWindow.scrollTo(0, scene('specs', '#specs').offsetTop)
+    for (const [i, phone] of [...$('#phones').children].entries()) {
+      const a = out(t, i * 0.14, 0.94)
+      put(phone, 0, (1 - a) * 950 + (i === 1 ? -36 : 36) + 10 * Math.sin(t * 1.7 + i), 0.94 + 0.06 * a)
+    }
+  }
   if (id === 'proof') {
     put($('#jobs'), 420 * (1 - out(t, 0, 0.8)), 0)
     const first = scene('queue', '.job button')
@@ -232,9 +266,12 @@ function draw(time) {
     [13, '#d2dfb6'],
     [18, '#8bcdff'],
     [22, '#ffcf47'],
-    [26, '#3133bf'],
-    [29.5, '#ff754c'],
-    [33, '#f8f6e9'],
+    [26, '#ffcf47'],
+    [28.5, '#ee5d2d'],
+    [38, '#f9b851'],
+    [41, '#3133bf'],
+    [44.5, '#ff754c'],
+    [48, '#f8f6e9'],
   ]) {
     if (Math.abs(time - at) < 0.31) {
       wipe.style.display = 'block'
