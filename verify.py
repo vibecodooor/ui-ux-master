@@ -1,0 +1,175 @@
+"""Exercise the skill's local examples with Python Playwright, without network access."""
+import argparse
+import re
+from pathlib import Path
+from zipfile import ZipFile
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parent / "ui-ux-master"
+PROBE = (ROOT / "scripts/inspect.js").read_text()
+PAGES = ["sky", "print", "app", "queue", "duo", "post", "chart"]
+SCREEN = [(320,640), (390,844), (679,760), (680,760), (681,760),
+          (740,680), (741,680), (768,1012), (800,360), (820,640), (821,640), (1440,900)]
+
+
+def check_bundle(folder):
+    with ZipFile(folder / "ui-ux-master.zip") as archive:
+        assert archive.testzip() is None
+        for path in ROOT.rglob("*"):
+            if path.is_file() and not path.name.startswith("."):
+                assert archive.read(str(path.relative_to(ROOT.parent))) == path.read_bytes()
+    for path in ROOT.rglob("*.md"):
+        for target in re.findall(r'\]\(([^)]+)\)', path.read_text()):
+            assert (path.parent / target).is_file(), (path, target)
+
+
+def visit(page, name, size=(1024, 750)):
+    page.set_viewport_size(dict(zip(("width","height"),size)))
+    page.goto((ROOT / "assets" / f"{name}.html").as_uri())
+    page.evaluate("document.fonts.ready")
+    assert page.evaluate("Array.from(document.fonts).some(f => f.family==='DM' && f.status==='loaded')")
+
+
+def check_geometry(page):
+    page.set_content("""<button style="width:12px;height:12px"></button>
+        <div style="width:12px;white-space:nowrap;overflow:hidden">long label</div>
+        <div data-rail="a">One</div><div style="margin-left:2px" data-rail="a">Two</div>
+        <div style="width:2400px">Wide</div>""")
+    issues = {item["issue"] for item in page.evaluate(PROBE)["findings"]}
+    assert {"page overflow","small target","clipped text","misaligned rail"} <= issues, issues
+    failures = []
+    for name in PAGES:
+        visit(page,name)
+        for width, height in SCREEN:
+            page.set_viewport_size({"width":width,"height":height})
+            findings = page.evaluate(PROBE)["findings"]
+            if findings:
+                failures.append((name,width,findings))
+        if name in ["post","chart"]:
+            assert page.evaluate("""() => [...document.querySelectorAll('svg text')].every(el=>{
+              const rect=el.getBoundingClientRect(), box=el.ownerSVGElement.getBoundingClientRect()
+              return rect.left>=box.left && rect.right<=box.right && rect.top>=box.top && rect.bottom<=box.bottom
+            })"""), name
+        if name in ["duo", "queue", "app", "print", "sky"]:
+            page.set_viewport_size({"width":390, "height":780})
+            page.evaluate("document.documentElement.style.fontSize = '200%'")
+            page.evaluate("""() => {
+              const heading = document.querySelector('h1')
+              if (heading) heading.textContent = 'A longer title for the weekend edition'
+            }""")
+            issues = page.evaluate(PROBE)["findings"]
+            if issues:
+                failures.append((name, "large text", issues))
+    assert not failures, failures[:5]
+
+
+def check_actions(page):
+    visit(page,"app",(390,844))
+    button = page.locator("button")
+    page.keyboard.press("Alt+Tab" if page.context.browser.browser_type.name == "webkit" else "Tab")
+    expect(button).to_be_focused()
+    page.keyboard.press("Space")
+    expect(button).to_have_attribute("aria-pressed","true")
+    button.click()
+    expect(button).to_have_text("Save hike")
+    print("App label colors",page.locator("dt").first.evaluate(
+        "el=>[getComputedStyle(el).color,getComputedStyle(document.documentElement).backgroundColor]"))
+    visit(page,"print",(375,750))
+    for label in ["blue on lilac","burgundy on pink","pine on butter yellow"]:
+        page.locator("button").click()
+        expect(page.locator("#color")).to_contain_text(label)
+    visit(page,"sky",(375,750))
+    assert page.evaluate("document.getAnimations().length") == 0
+    page.locator("#open").press("Enter")
+    message = page.locator("#letter")
+    expect(message).to_be_focused()
+    message.fill("The light is blue")
+    page.keyboard.press("Escape")
+    expect(page.locator("#open")).to_be_focused()
+    page.locator("#open").press("Enter")
+    expect(message).to_have_value("The light is blue")
+    page.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject()}})")
+    page.locator("#copy").click()
+    expect(page.locator("output")).to_contain_text("selected text")
+    page.locator("#close").click()
+    visit(page,"duo",(900,640))
+    page.get_by_text("Oxeye daisy").click()
+    note = page.locator("textarea")
+    note.fill("A new field note")
+    note.evaluate("el=>el.setSelectionRange(5,5)")
+    for width in [460,640,900,679,680,320]:
+        page.set_viewport_size({"width":width,"height":640})
+        expect(note).to_be_visible()
+        expect(note).to_be_focused()
+        assert note.evaluate("el=>el.selectionStart") == 5
+        expect(note).to_have_value("A new field note")
+    page.locator("#back").click()
+    page.get_by_text("Lavender").click()
+    expect(note).to_have_value("")
+    page.locator("#back").click()
+    page.get_by_text("Oxeye daisy").click()
+    expect(note).to_have_value("A new field note")
+    page.get_by_text("Save note").click()
+    expect(page.get_by_role("status")).to_have_text("Saved")
+    visit(page,"queue",(1024,700))
+    page.get_by_role("button",name="In review",exact=True).click()
+    page.get_by_role("button",name="Approve After Hours").click()
+    expect(page.get_by_role("button",name="Approve The Lake Loop")).to_be_focused()
+    page.get_by_role("button",name="Approved",exact=True).click()
+    page.get_by_role("button",name="Undo approval for After Hours").click()
+    page.locator("input").fill("no-such-job")
+    page.locator("#reset").click()
+    expect(page.locator(".job:visible")).to_have_count(4)
+    expect(page.locator("input")).to_be_focused()
+
+
+def check_gallery(page, path):
+    page.set_viewport_size({"width":1080,"height":820})
+    page.goto(path.resolve().as_uri())
+    frame = page.frame_locator("iframe")
+    for i, locator in enumerate(["#open","figure","img",".job","#note","#disc","#profile"]):
+        page.locator("nav button").nth(i).click()
+        expect(frame.locator(locator).first).to_be_attached()
+        expect(frame.locator("body")).to_have_css("font-family",re.compile("DM"))
+        if i==4:
+            note=frame.locator("#note")
+            note.fill("Draft")
+            page.locator("select").select_option("390")
+            expect(frame.locator("#back")).to_be_visible()
+            page.locator("select").select_option("900")
+            expect(frame.locator("nav")).to_be_visible()
+            expect(note).to_have_value("Draft")
+    page.set_viewport_size({"width":320,"height":720})
+    assert not page.evaluate(PROBE)["findings"]
+
+
+def run(folder, webkit):
+    check_bundle(folder)
+    errors = []
+    with sync_playwright() as pw:
+        browser = pw.webkit.launch(executable_path=webkit) if webkit else pw.chromium.launch()
+        page = browser.new_page(reduced_motion="reduce",offline=not webkit)
+        page.route(re.compile("^https?://"), lambda route: route.abort())
+        page.set_default_timeout(3000)
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.on("request", lambda req: errors.append(req.url) if req.url.startswith("http") else None)
+        check_geometry(page)
+        check_actions(page)
+        check_gallery(page, ROOT / "Gallery.html")
+        check_gallery(page, folder / "Design-studies.html")
+        page.emulate_media(reduced_motion="no-preference")
+        visit(page,"sky")
+        page.wait_for_function("document.getAnimations().every(a => a.playState === 'finished')")
+        expect(page.locator(".plane")).to_have_css("opacity","1")
+        assert not errors, errors
+        print(browser.browser_type.name, browser.version, "passed",len(PAGES)*len(SCREEN),
+              "layout cases, interaction checks and both galleries")
+        browser.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--webkit")
+    args = parser.parse_args()
+    run(args.folder, args.webkit)

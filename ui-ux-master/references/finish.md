@@ -1,0 +1,24 @@
+# The finish pass
+
+## Inspect the composition first
+
+1. Render with final fonts and real-length content. Start at the intended viewing size. Look away and back. Name the first thing you see, the task, and the next step. If they conflict, change the layout before touching the decoration.
+2. Review a thumbnail and a grayscale view. Check the silhouette, relative emphasis, reading order, and whether state depends on hue. Remove duplicate labels, outlines, badges, and explanatory text that repeats the control.
+3. At actual size, trace the leading and trailing edges through each group. Check baselines, numeral columns, line endings, wrap points, and gaps before and after each section. Inspect the visible ink as well as the box. A triangle can need a slight optical offset inside a centered hit area.
+4. Enlarge a screenshot to inspect seams, inconsistent stroke weights, halos, cropped shadows, icon padding, and edge artifacts. Check thin rules at 1× and 2× when relevant. Retain fractional layout values where they improve alignment. Return to actual size before deciding.
+5. Exercise the hardest state. Long titles, validation errors, a narrow sheet with the keyboard open, or a changing number often expose a problem that the default state hides. Fix the rule responsible and rerender both affected and neighboring cases.
+
+## Choose a test matrix
+
+| Surface | Critical checks |
+| --- | --- |
+| Web | 320, 390, 768, and 1440 CSS px where applicable. Check each changed threshold one pixel to either side. Try short landscape, 200% zoom, long content, keyboard navigation, and reduced motion. |
+| Touch or Duo | Aim for 44 × 44 CSS px on touch web, 44 pt on iOS, and 48 dp on Android. Confirm safe areas, input visibility, and preservation of the active task through resizing. |
+| Data or poster | Inspect exact export dimensions, thumbnail readability, final crop, title clearance, units, labels, and font loading. Compare values to the supplied data. |
+| All | Measure actual foreground and background pairs including selected and error states. Target 4.5:1 for normal text and 3:1 for large text and meaningful control boundaries. Check focus against its surroundings. |
+
+Use [inspect.js](../scripts/inspect.js) as a read-only browser expression in an approved test environment. It returns viewport and geometry findings without copying page text. For Playwright Python, pass the script contents to `page.evaluate`. The built-in 44 px target flags candidates for touch review. Inspect inline links and intentional scrolling in context. To check a shared edge, give the elements the same `data-rail` value on a test fixture. It checks left edges within half a CSS pixel. Use a distinct name per pane.
+
+The probe covers the current document at the current state. Inspect frame contents separately. Check overlays, painted bounds, contrast, native semantics, focus, motion, and perceived weight directly. A scrollbar, a missing resource, or a control obscured by a sticky footer needs a real fix. Avoid hiding overflow to silence a check.
+
+Record the tested size, state, observation, correction, and outcome. For example, “At 320 px, the footer covered the last input. Added space for the dock and confirmed the input stays visible on focus.” Identify any untouched runtime or device. Keep private captures local.

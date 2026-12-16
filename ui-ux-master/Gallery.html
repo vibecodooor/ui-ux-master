@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UI/UX Master · Design studies</title
+  ><link rel="stylesheet" href="assets/system.css" />
+  <style>
+    :root {
+      --ink: #191a20;
+      --paper: #f6f6f5;
+      --line: #d6d6d4;
+    }
+    body {
+      margin: auto;
+      max-width: 1424px;
+      padding: 24px clamp(16px, 4vw, 48px) 40px;
+    }
+    h1 {
+      font-size: 1.55rem;
+      letter-spacing: -0.055em;
+      font-weight: 850;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 18px 0;
+    }
+    nav button,
+    select {
+      font:
+        650 0.9375rem DM,
+        sans-serif;
+      padding: 0 15px;
+      border-radius: 8px;
+      min-height: 44px;
+    }
+    nav button:hover {
+      background: #e6e6e4;
+    }
+    nav button[aria-pressed='true'] {
+      color: #fff;
+      background: var(--ink);
+    }
+    select {
+      color: var(--ink);
+      background: white;
+      border: 1px solid #878787;
+      max-width: 100%;
+    }
+    section {
+      padding: 20px 0;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      align-items: baseline;
+    }
+    h2 {
+      font-size: 1.25rem;
+      letter-spacing: -0.04em;
+    }
+    p {
+      color: #50505b;
+      font-size: 0.9625rem;
+    }
+    iframe {
+      display: block;
+      margin: auto;
+      max-width: 100%;
+      width: 100%;
+      height: clamp(540px, 74svh, 940px);
+      border: 0;
+      border-radius: 12px;
+      box-shadow:
+        0 0 0 1px #0001,
+        0 6px 26px #0000000a;
+    }
+    @media (max-width: 600px) {
+      nav button {
+        padding: 0 10px;
+      }
+      body {
+        padding-top: 16px;
+      }
+    }
+  </style>
+  <header class="row">
+    <h1>UI/UX Master</h1>
+    <select aria-label="Preview width">
+      <option value="auto">Fit window</option>
+      <option value="390">Phone · 390</option>
+      <option value="680">Split · 680</option>
+      <option value="900">Wide · 900</option>
+    </select>
+  </header>
+  <nav aria-label="Design studies"></nav>
+  <section aria-live="polite">
+    <h2></h2>
+    <p></p>
+  </section>
+  <iframe title="Design preview"></iframe>
+  <script>
+    const studies = [
+      [
+        'sky',
+        'Illustrated site',
+        'Airletter',
+        'Open the postcard, type a line, then close and reopen it.',
+      ],
+      ['print', 'Print site', 'Overprint', 'Change the ink and watch the poster update.'],
+      ['app', 'Mobile app', 'Westward', 'Save the hike, then tap again to undo.'],
+      [
+        'queue',
+        'Desktop app',
+        'Proof',
+        'Filter the queue, approve a job, then undo it in Approved.',
+      ],
+      [
+        'duo',
+        'Duo',
+        'Field notes',
+        'Edit a note and switch widths. Each plant keeps its own draft.',
+      ],
+      ['post', 'Social post', 'After Hours', '1080 × 1350 px · Portrait poster'],
+      ['chart', 'Data graphic', 'The Lake Loop', '1600 × 900 px · Elevation profile'],
+    ]
+    const $ = (selector) => document.querySelector(selector)
+    const frame = $('iframe'),
+      size = $('select')
+    const sources = {}
+    let current
+    function resize() {
+      const ratio = current === 'post' ? 1080 / 1350 : current === 'chart' ? 1600 / 900 : 0
+      frame.style.width = size.value === 'auto' ? '100%' : size.value + 'px'
+      frame.style.maxWidth =
+        current === 'app' ? 'min(100%, 430px)' : current === 'post' ? 'min(100%, 600px)' : '100%'
+      frame.style.height = ratio
+        ? Math.ceil(frame.getBoundingClientRect().width / ratio) + 'px'
+        : current === 'app'
+          ? '840px'
+          : ''
+    }
+    for (const [id, label, title, description] of studies) {
+      const button = document.createElement('button')
+      button.textContent = label
+      $('nav').append(button)
+      button.onclick = () => {
+        if (current === id) return
+        current = id
+        for (const item of document.querySelectorAll('nav button'))
+          item.setAttribute('aria-pressed', String(item === button))
+        $('h2').textContent = title
+        $('p').textContent = description
+        frame.title = title
+        size.value = 'auto'
+        size.hidden = ['post', 'chart', 'app'].includes(id)
+        resize()
+        if (sources[id]) frame.srcdoc = sources[id]
+        else frame.src = 'assets/' + id + '.html'
+      }
+    }
+    size.onchange = resize
+    window.addEventListener('resize', resize)
+    $('nav button').click()
+  </script>
+</html>

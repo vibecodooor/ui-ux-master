@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <title>Westward · The Lake Loop</title
+  ><link rel="stylesheet" href="system.css" />
+  <style>
+    :root {
+      --paper: #09272c;
+      --ink: #fff8df;
+      --action: #ffbc80;
+      --on-action: #10292c;
+      --focus: #ffea92;
+      --gutter: clamp(20px, 6vw, 32px);
+    }
+    main {
+      max-width: 520px;
+      margin: auto;
+    }
+    header {
+      position: relative;
+    }
+    .land {
+      width: 100%;
+      display: block;
+      mask-image: linear-gradient(black 80%, transparent);
+    }
+    .word {
+      position: absolute;
+      inset: 24px auto auto var(--gutter);
+      font-weight: 850;
+      letter-spacing: -0.05em;
+      font-size: 1.35rem;
+      color: #072329;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    article {
+      position: relative;
+      margin-top: -5%;
+      padding: 0 var(--gutter) 32px;
+    }
+    .small {
+      font-size: 0.875rem;
+      color: #abcfca;
+    }
+    h1 {
+      font-size: clamp(2.3rem, 10.5vw, 3.4rem);
+      line-height: 1.12;
+      letter-spacing: -0.05em;
+      margin: 4px 0 24px;
+    }
+    dl {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: space-between;
+      padding-block: 16px;
+      border-block: 1px solid var(--line);
+    }
+    dt {
+      color: #abcfca;
+      font-size: 0.875rem;
+    }
+    dd {
+      font-size: 1.25rem;
+      letter-spacing: -0.035em;
+      font-weight: 650;
+    }
+    h2 {
+      font-size: 1rem;
+    }
+    section {
+      margin-block: 26px;
+    }
+    figure {
+      margin: 12px 0 6px;
+    }
+    figure svg {
+      width: 100%;
+      display: block;
+    }
+    .action {
+      width: 100%;
+    }
+    .action[aria-pressed='true'] {
+      color: var(--ink);
+      background: #215356;
+    }
+  </style>
+  <main>
+    <header>
+      <img class="land" src="alps.svg" alt="" />
+      <div class="word">
+        <svg width="29" height="22" viewBox="0 0 29 22" fill="currentColor">
+          <path d="M0 20 11 1l4 7-7 12zm11 0L21 3l8 17h-6l-3-6-3 6z" /></svg
+        >westward
+      </div>
+    </header>
+    <article>
+      <p class="small">Day hike</p>
+      <h1>The Lake Loop</h1>
+      <dl class="num">
+        <div>
+          <dt>Distance</dt>
+          <dd>8.4 km</dd>
+        </div>
+        <div>
+          <dt>Duration</dt>
+          <dd>2h 40m</dd>
+        </div>
+        <div>
+          <dt>Ascent</dt>
+          <dd>420 m</dd>
+        </div>
+      </dl>
+      <section>
+        <div class="row">
+          <h2>Elevation</h2>
+          <span class="small">980 to 1,400 m</span>
+        </div>
+        <figure>
+          <svg
+            viewBox="0 0 336 64"
+            role="img"
+            aria-label="Climb to the pass at 5.2 km, then descend to the lake"
+          >
+            <defs>
+              <linearGradient id="wash" x2="0" y2="1">
+                <stop stop-color="#ffbc80" stop-opacity=".46" />
+                <stop offset="1" stop-color="#ffbc80" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              id="trail"
+              d="M0 61 24 57 52 44 80 42 100 32 132 29 160 19 180 16 208 5 224 14 240 15 264 31 280 35 304 52 336 61"
+              stroke="#ffbc80"
+              stroke-linejoin="round"
+              stroke-width="2.5"
+              fill="url(#wash)"
+            />
+            <circle cx="208" cy="5" r="4" fill="var(--paper)" stroke="#ffbc80" stroke-width="2" />
+          </svg>
+        </figure>
+        <div class="row small"><span>0 km</span><span>8.4 km</span></div>
+      </section>
+      <button class="action" aria-pressed="false">Save hike</button>
+    </article>
+  </main>
+  <script>
+    const save = document.querySelector('button')
+    save.onclick = () => {
+      const saved = save.getAttribute('aria-pressed') === 'true'
+      save.setAttribute('aria-pressed', String(!saved))
+      save.textContent = saved ? 'Save hike' : 'Saved ✓'
+    }
+  </script>
+</html>

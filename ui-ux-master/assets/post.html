@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>After Hours · Social poster</title
+  ><link rel="stylesheet" href="system.css" />
+  <style>
+    :root {
+      --ink: #191439;
+      --paper: #ff754c;
+      --light: #ffe4eb;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      max-width: 1080px;
+      margin: auto;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      fill: var(--ink);
+    }
+    .title {
+      font-size: 202px;
+      font-weight: 950;
+      letter-spacing: -11px;
+    }
+  </style>
+  <svg viewBox="0 0 1080 1350" role="img" aria-labelledby="name">
+    <title id="name">
+      After Hours. A vinyl night at The Courtyard. Friday, June 12 at 8 PM. Free entry.
+    </title>
+    <defs>
+      <g id="disc">
+        <circle r="309" fill="var(--ink)" />
+        <circle
+          r="234"
+          fill="none"
+          stroke="#766594"
+          stroke-width="136"
+          stroke-dasharray="2.1 11"
+          pathLength="13.1"
+          opacity=".14"
+        />
+        <g fill="none" stroke="#655383" stroke-width="2">
+          <circle r="296" />
+          <circle r="286" />
+          <circle r="276" />
+          <circle r="266" />
+          <circle r="256" />
+          <circle r="246" />
+          <circle r="236" />
+          <circle r="226" />
+          <circle r="216" />
+          <circle r="206" />
+          <circle r="196" />
+          <circle r="186" />
+          <circle r="176" />
+          <circle r="166" />
+          <circle r="156" />
+          <circle r="146" />
+          <circle r="136" />
+        </g>
+        <circle r="124" fill="var(--light)" />
+        <circle r="18" fill="var(--ink)" />
+      </g>
+      <path id="star" d="M0-110Q4 0 104 0Q0 5 0 110Q-6 0-104 0Q0-7 0-110Z" />
+    </defs>
+    <path fill="var(--paper)" d="M0 0h1080v1350H0z" />
+    <g font-size="44">
+      <text x="66" y="98">The Courtyard</text>
+      <text x="1012" text-anchor="end" y="98">Vinyl night</text>
+    </g>
+    <path d="M68 131H1012M68 1165H1012" stroke="var(--ink)" stroke-width="5" />
+    <text x="56" y="354" class="title">After</text>
+    <use href="#disc" transform="translate(719 594) rotate(25)" />
+    <use href="#disc" transform="translate(350 777) rotate(45)" />
+    <use href="#star" transform="translate(202 484) scale(.86)" />
+    <use href="#star" transform="translate(831 493) scale(.82)" fill="var(--paper)" />
+    <use href="#star" transform="translate(238 880) scale(.54)" fill="var(--paper)" />
+    <text
+      class="title"
+      x="1013"
+      text-anchor="end"
+      stroke="var(--paper)"
+      stroke-width="24"
+      paint-order="stroke"
+      y="1110"
+      fill="var(--ink)"
+    >
+      Hours
+    </text>
+    <g font-size="52">
+      <text x="66" y="1267">Fri, June 12 · 8 PM</text>
+      <text x="1012" text-anchor="end" y="1267">Free entry</text>
+    </g>
+  </svg>
+</html>

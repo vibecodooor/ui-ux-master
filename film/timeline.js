@@ -1,0 +1,246 @@
+// Shots use one clock in seconds. Each iframe runs the bundled study in isolation.
+const $ = (s) => document.querySelector(s)
+const frames = Object.fromEntries([...document.querySelectorAll('iframe')].map((f) => [f.dataset.study, f]))
+const scene = (name, selector) => frames[name].contentDocument.querySelector(selector)
+const clamp = (x) => Math.max(0, Math.min(1, x))
+const progress = (t, start, duration) => clamp((t - start) / duration)
+const out = (t, start, duration) => 1 - (1 - progress(t, start, duration)) ** 4
+const ease = (t, start, duration) => (1 - Math.cos(Math.PI * progress(t, start, duration))) / 2
+const put = (node, x = 0, y = 0, s = 1, r = 0) => {
+  node.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + r + 'deg) scale(' + s + ')'
+}
+function reveal(node, t, delay, y = 82) {
+  const x = out(t, delay, 0.72)
+  put(node, 0, y * (1 - x))
+  node.style.opacity = clamp(x * 1.6)
+}
+async function prepare(studies) {
+  await Promise.all(
+    Object.entries(frames).map(
+      ([name, frame]) =>
+        new Promise((resolve) => {
+          frame.onload = async () => {
+            const doc = frame.contentDocument
+            const style = doc.createElement('style')
+            style.textContent =
+              '*{transition:none!important;animation:none!important;caret-color:transparent!important} ::-webkit-scrollbar{display:none}'
+            doc.head.append(style)
+            await doc.fonts.ready
+            resolve()
+          }
+          frame.srcdoc = studies[name]
+        }),
+    ),
+  )
+  const poster = scene('post', 'body > svg').cloneNode(true)
+  poster.setAttribute(
+    'style',
+    'fill:#191439;--ink:#191439;--paper:#ff754c;--light:#ffe4eb;font-weight:700;letter-spacing:-.04em',
+  )
+  poster
+    .querySelectorAll('.title')
+    .forEach((el) => el.setAttribute('style', 'font-size:202px;font-weight:950;letter-spacing:-11px'))
+  $('#stack2').append(poster)
+  const bloom = scene('print', 'svg').cloneNode(true)
+  $('#stack3').append(bloom)
+  const mark = bloom.cloneNode(true)
+  mark.setAttribute('viewBox', '0 0 360 340')
+  mark.querySelector('text').remove()
+  mark.querySelector('#pair').id = 'markPair'
+  mark.querySelectorAll('use').forEach((n) => n.setAttribute('href', '#markPair'))
+  mark.querySelector('title').remove()
+  $('#flower').append(mark)
+  const paths = []
+  for (let i = 0; i < 33; i++) {
+    const points = []
+    for (let j = 0; j <= 240; j++) {
+      const a = (j / 240) * Math.PI * 2
+      const radius = (210 + i * 31) * (1 + 0.09 * Math.sin(3 * a + i * 0.027) + 0.06 * Math.cos(5 * a))
+      points.push([1500 + radius * Math.cos(a), 780 + 0.85 * radius * Math.sin(a)].join(' '))
+    }
+    paths.push(
+      '<path fill="none" stroke="#75a398" opacity=".29" stroke-width="2" d="M' + points.join('L') + 'Z"/>',
+    )
+  }
+  $('#contours').innerHTML = paths.join('')
+  await document.fonts.ready
+}
+function cursor(t, name, selector, hit, dx = 210, dy = 180, stay = 0.68) {
+  if (t < hit - 0.72 || t > hit + stay) return
+  const iframe = frames[name],
+    rect = iframe.getBoundingClientRect()
+  const target = scene(name, selector).getBoundingClientRect()
+  const k = rect.width / iframe.offsetWidth
+  const x = rect.x + (target.x + target.width * 0.72) * k,
+    y = rect.y + (target.y + target.height * 0.55) * k
+  const path = 1 - ease(t, hit - 0.72, 0.67),
+    fade = 1 - ease(t, hit + stay - 0.26, 0.26)
+  $('#pointer').style.opacity = fade * ease(t, hit - 0.72, 0.16)
+  put(
+    $('#pointer'),
+    x - 4 + dx * path,
+    y - 4 + dy * path + 30 * Math.sin(path * 3.14),
+    1 - 0.2 * Math.exp(-((t - hit) ** 2) / 0.006),
+  )
+  const wave = out(t, hit, 0.46)
+  $('#ripple').style.opacity = t >= hit ? 1 - wave : 0
+  put($('#ripple'), x - 60, y - 60, 0.2 + wave)
+}
+const shots = [
+  [0, 'intro'],
+  [3, 'brief'],
+  [6, 'hike'],
+  [10, 'graph'],
+  [13, 'notes'],
+  [18, 'air'],
+  [22, 'press'],
+  [26, 'proof'],
+  [29.5, 'vinyl'],
+  [33, 'finish'],
+]
+function draw(time) {
+  const [start, id] = shots.findLast(([at]) => time >= at)
+  const t = time - start + (start === 0 ? 0.12 : 0)
+  for (const node of document.querySelectorAll('section'))
+    node.style.display = node.id === id ? 'block' : 'none'
+  $('#pointer').style.opacity = $('#ripple').style.opacity = 0
+  const root = $('#' + id)
+  const lines = [...root.querySelectorAll('h2>span:not(.dot),h1>span,.sub')]
+  lines.forEach((node, i) => reveal(node, t, i * 0.12))
+  if (id === 'intro') {
+    for (let i = 0; i < 3; i++) {
+      const a = out(t, 0.02 + i * 0.14, 0.83)
+      const z = ease(t, 2.52, 0.5)
+      put(
+        $('#stack' + (i + 1)),
+        [0, 16, 6][i] * Math.sin(t * 1.5),
+        780 * (1 - a) - z * 1300 + i * 4 * Math.sin(t * 2),
+        0.9 + 0.1 * a,
+        [-16, 15, 1][i] + 22 * (1 - a) + 14 * z + Math.sin(t * 1.8 + i) * 2,
+      )
+    }
+    put($('#intro .left'), -1000 * ease(t, 2.61, 0.44))
+  }
+  if (id === 'brief') {
+    reveal($('.code'), t, 0, 45)
+    const value = 'Design a hiking app.'
+    $('#prompt').textContent = value.slice(0, Math.floor(progress(t, 0.24, 1.48) * value.length))
+    put($('#brief .left'), 0, 0, 0.98 + t * 0.012)
+  }
+  if (id === 'hike') {
+    put($('#contours'), -t * 15, t * 8, 1 + t * 0.018, -t * 1.2)
+    const a = out(t, 0, 0.83)
+    put($('#mobile'), 320 * (1 - a), 120 * (1 - a) - t * 3, 0.91 + a * 0.08 + t * 0.008, 9 * (1 - a))
+    const button = scene('app', 'button')
+    if ((button.getAttribute('aria-pressed') === 'true') !== t >= 2.5) button.click()
+    scene('app', 'figure').style.clipPath = 'inset(0 ' + 100 * (1 - ease(t, 0.54, 1.28)) + '% 0 0)'
+    cursor(t, 'app', 'button', 2.5, 160, -170)
+  }
+  if (id === 'graph') {
+    const line = scene('chart', '#profile')
+    line.style.clipPath = 'inset(0 ' + 100 * (1 - ease(t, 0, 1.55)) + '% 0 0)'
+    const svg = scene('chart', 'body > svg')
+    for (const n of svg.querySelectorAll('circle,text[x="1016.57"],path[stroke-dasharray]'))
+      n.style.opacity = ease(t, 0.9, 0.4)
+    svg.style.transform = 'scale(' + (1 + 0.015 * t) + ')'
+  }
+  if (id === 'notes') {
+    const fold = ease(t, 2.04, 0.84)
+    const width = Math.round(810 - 420 * fold)
+    $('#book').style.width = width * 1.3 + 'px'
+    frames.duo.style.width = width + 'px'
+    put($('#book'), (1 - out(t, 0, 0.7)) * 380 - fold * 193, 0)
+    const note = scene('duo', '#note')
+    const draft = 'Red petals in the tall grass.'
+    if (t < 4.2 && note.ownerDocument.activeElement !== note) note.focus({ preventScroll: true })
+    note.value = draft.slice(
+      0,
+      Math.floor(draft.length * (0.56 * progress(t, 0.54, 1.34) + 0.44 * progress(t, 2.94, 1.08))),
+    )
+    note.dispatchEvent(new Event('input', { bubbles: true }))
+    if (t >= 4.22) scene('duo', '.action').click()
+    cursor(t, 'duo', '.action', 4.22, -160, 80)
+    lines[2].style.opacity = ease(t, 1.73, 0.42)
+  }
+  if (id === 'air') {
+    const plane = scene('sky', '.plane'),
+      a = out(t, 0, 1.08)
+    put(
+      plane,
+      -740 * (1 - a),
+      255 * (1 - a) + Math.sin(t * 2.7) * 6,
+      0.8 + 0.2 * a,
+      -27 * (1 - a) + Math.sin(t * 3) * 2,
+    )
+    reveal(scene('sky', 'h1'), t, 0.18)
+    reveal(scene('sky', 'p'), t, 0.3)
+    reveal(scene('sky', '.action'), t, 0.43)
+    cursor(t, 'sky', '#open', 2.22, 180, 158, 0.18)
+    const dialog = scene('sky', 'dialog')
+    if (t >= 2.22) {
+      if (!dialog.open) scene('sky', '#open').click()
+      put(dialog, 0, 24 * (1 - out(t, 2.22, 0.3)), 0.89 + 0.11 * out(t, 2.22, 0.35))
+      const textarea = scene('sky', '#letter')
+      textarea.value = 'I saved you a seat.'.slice(0, Math.floor(progress(t, 2.45, 1.05) * 19))
+      textarea.dispatchEvent(new Event('input'))
+    } else if (dialog.open) dialog.close()
+  }
+  if (id === 'press') {
+    const choice = Number(t >= 1.5) + Number(t >= 2.5)
+    const svg = scene('print', 'svg')
+    const index = () => ['', 'cool', 'rose'].indexOf(svg.getAttribute('class') || '')
+    for (let n = 0; n < 3 && index() !== choice; n++) scene('print', 'button').click()
+    const hit = [0, 1.5, 2.5][choice]
+    const a = out(t, hit, 0.58)
+    put(svg, 0, choice ? 0 : 260 * (1 - a), 1 - 0.09 * (1 - a), 7 + (choice === 1 ? -15 : 14) * (1 - a))
+    cursor(t, 'print', 'button', 1.5, 210, 90, 0.32)
+    cursor(t, 'print', 'button', 2.5, 110, 70)
+  }
+  if (id === 'proof') {
+    put($('#jobs'), 420 * (1 - out(t, 0, 0.8)), 0)
+    const first = scene('queue', '.job button')
+    if ((first.textContent === 'Undo') !== (t >= 1.25 && t < 2.5)) first.click()
+    cursor(t, 'queue', '.job button', 1.25, -220, 190, 0.52)
+    cursor(t, 'queue', '.job button', 2.5, -120, 70)
+    lines[1].style.opacity = ease(t, 0.66, 0.42)
+    lines[2].style.opacity = ease(t, 1.52, 0.42)
+  }
+  if (id === 'vinyl') {
+    const a = out(t, 0, 0.69)
+    put($('#record'), -130 * (1 - a), 560 * (1 - a), 0.86 + 0.14 * a, -10 * (1 - a) - 2 + t * 1.3)
+    const discs = frames.post.contentDocument.querySelectorAll('use[href="#disc"]')
+    discs.forEach((d, i) =>
+      d.setAttribute(
+        'transform',
+        (i ? 'translate(350 777)' : 'translate(719 594)') + ' rotate(' + (i ? -1 : 1) * t * 105 + ')',
+      ),
+    )
+    const stars = frames.post.contentDocument.querySelectorAll('use[href="#star"]')
+    stars.forEach((s, i) => (s.style.opacity = 0.6 + 0.4 * Math.sin(t * 6.28 + i)))
+  }
+  if (id === 'finish') {
+    const a = out(t, 0, 0.72)
+    put($('#flower'), 0, -200 * (1 - a), 0.4 + 0.6 * a, -145 * (1 - a) + t * 7)
+    reveal($('#finish h2'), t, 0.08, 70)
+    reveal($('#finish .code'), t, 0.34, 50)
+  }
+  const wipe = $('#wipe')
+  wipe.style.display = 'none'
+  for (const [at, color] of [
+    [3, '#ffcf47'],
+    [6, '#ffbc80'],
+    [13, '#d2dfb6'],
+    [18, '#8bcdff'],
+    [22, '#ffcf47'],
+    [26, '#3133bf'],
+    [29.5, '#ff754c'],
+    [33, '#f8f6e9'],
+  ]) {
+    if (Math.abs(time - at) < 0.31) {
+      wipe.style.display = 'block'
+      wipe.style.background = color
+      const k = ease(time, at - 0.31, 0.62)
+      wipe.style.clipPath = 'circle(' + 75 * Math.sin(k * Math.PI) + '% at ' + k * 100 + '% 50%)'
+    }
+  }
+}

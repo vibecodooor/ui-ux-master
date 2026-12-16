@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Overprint · Print studio</title
+  ><link rel="stylesheet" href="system.css" />
+  <style>
+    :root {
+      --ink: #23150e;
+      --paper: #faf6f0;
+      --action: #1b4332;
+      --on-action: white;
+      --focus: #933118;
+      --butter: #ffd166;
+      --stroke: 2px solid var(--ink);
+      --shadow: 3px 3px var(--ink);
+    }
+    body {
+      margin: auto;
+      max-width: 1300px;
+      padding: 0 var(--gutter);
+    }
+    header {
+      padding: 24px 0;
+      border-bottom: var(--stroke);
+    }
+    b {
+      font-size: 1.7rem;
+      font-weight: 870;
+      letter-spacing: -0.047em;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1.04fr 1fr;
+      align-items: center;
+      gap: clamp(32px, 6vw, 104px);
+      padding: clamp(32px, 6vw, 88px) 0;
+    }
+    h1 {
+      font-size: clamp(3rem, 6.75vw, 7.1rem);
+      line-height: 0.98;
+      letter-spacing: -0.047em;
+      font-weight: 870;
+    }
+    p {
+      font-size: 1.2rem;
+      margin: 24px 0 32px;
+      max-width: 32ch;
+    }
+    .action {
+      border: var(--stroke);
+      box-shadow: var(--shadow);
+      transition:
+        transform 120ms,
+        box-shadow 120ms;
+    }
+    .action:active:enabled {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px var(--ink);
+    }
+    figure {
+      margin: 0 6px 6px 0;
+      border: var(--stroke);
+      border-radius: 20px;
+      box-shadow: 6px 6px var(--ink);
+      background: #f8d5c4;
+      padding: clamp(32px, 4vw, 64px);
+    }
+    svg {
+      display: block;
+      width: 80%;
+      margin: auto;
+      transform: rotate(7deg);
+      background: var(--butter);
+      color: #1b4332;
+      box-shadow: 0 12px 24px #40150028;
+    }
+    svg.cool {
+      background: #e9e2ff;
+      color: #382baf;
+    }
+    svg.rose {
+      background: #ff8f99;
+      color: #61133c;
+    }
+    @media (max-width: 740px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      h1 {
+        font-size: clamp(3rem, 11.7vw, 6rem);
+      }
+      header {
+        padding: 16px 0;
+      }
+      p {
+        margin: 16px 0 20px;
+        font-size: 1.05rem;
+      }
+    }
+  </style>
+  <header class="row"><b>overprint*</b><span>Screen printing</span></header>
+  <main>
+    <article>
+      <h1>Pull your<br />first print.</h1>
+      <p>Mix your own ink and screen print a poster at our Saturday workshop.</p>
+      <button class="action">Try another ink</button>
+    </article>
+    <figure>
+      <svg viewBox="0 0 360 460" role="img" aria-labelledby="color">
+        <title id="color">Flower in pine on butter yellow</title>
+        <g transform="translate(180 172)" fill="currentColor">
+          <g id="pair">
+            <ellipse cy="-84" rx="33" ry="74" />
+            <ellipse cy="84" rx="33" ry="74" />
+          </g>
+          <use href="#pair" transform="rotate(30)" />
+          <use href="#pair" transform="rotate(60)" />
+          <use href="#pair" transform="rotate(90)" />
+          <use href="#pair" transform="rotate(120)" />
+          <use href="#pair" transform="rotate(150)" />
+          <circle r="68" fill="#fff3d3" />
+          <g transform="rotate(-12)">
+            <ellipse cx="-18" cy="-12" rx="7" ry="17" />
+            <ellipse cx="18" cy="-12" rx="7" ry="17" />
+            <path
+              d="M-31 13q31 47 62 0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="7"
+              stroke-linecap="round"
+            />
+          </g>
+        </g>
+        <text
+          fill="currentColor"
+          x="180"
+          y="426"
+          text-anchor="middle"
+          font-family="DM"
+          font-size="87"
+          font-weight="950"
+          letter-spacing="-4"
+        >
+          Bloom!
+        </text>
+      </svg>
+    </figure>
+    <span
+      role="status"
+      style="position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden"
+    ></span>
+  </main>
+  <script>
+    const colors = [
+      ['', 'pine on butter yellow'],
+      ['cool', 'blue on lilac'],
+      ['rose', 'burgundy on pink'],
+    ]
+    let index = 0
+    document.querySelector('button').onclick = () => {
+      index = (index + 1) % colors.length
+      const [theme, label] = colors[index]
+      document.querySelector('svg').setAttribute('class', theme)
+      document.querySelector('#color').textContent = 'Flower in ' + label
+      document.querySelector('[role=status]').textContent = label
+    }
+  </script>
+</html>

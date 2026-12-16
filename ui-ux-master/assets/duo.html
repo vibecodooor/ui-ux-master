@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <title>Herbarium · Field notes</title
+  ><link rel="stylesheet" href="system.css" />
+  <style>
+    :root {
+      --ink: #233828;
+      --paper: #f9f8ef;
+      --action: #264c36;
+      --focus: #99412b;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(270px, 34%) 1fr;
+      max-width: 1100px;
+      margin: auto;
+    }
+    nav,
+    article {
+      padding: clamp(20px, 4vw, 48px);
+      min-width: 0;
+    }
+    nav {
+      background: #eeefe2;
+      padding-inline: 20px;
+      min-height: 100svh;
+    }
+    h1,
+    h2 {
+      font:
+        normal clamp(2.4rem, 5vw, 4.2rem) / 1.1 Georgia,
+        serif;
+      letter-spacing: -0.055em;
+    }
+    h1 {
+      margin: 0 12px 28px;
+      font-size: 2.25rem;
+    }
+    nav button {
+      width: 100%;
+      display: flex;
+      text-align: left;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 12px;
+      border-radius: 12px;
+      margin: 4px 0;
+    }
+    nav button[aria-current='true'] {
+      background: #d5ddc8;
+    }
+    nav button[aria-current='true'] strong {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    nav svg {
+      width: 48px;
+      height: 64px;
+      flex: none;
+    }
+    small {
+      display: block;
+      font-size: 0.875rem;
+      color: #4e5947;
+      margin-top: 4px;
+    }
+    #specimen {
+      height: clamp(192px, 34svh, 352px);
+      width: 100%;
+      margin-block: 12px;
+    }
+    #back {
+      display: none;
+    }
+    .meta {
+      color: #52604f;
+    }
+    label {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 8px;
+    }
+    textarea {
+      width: 100%;
+      display: block;
+      min-height: 96px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #6c7768;
+      background: transparent;
+      resize: vertical;
+      margin-bottom: 16px;
+    }
+    .action:disabled {
+      background: #dce1d4;
+      color: #425441;
+    }
+    @media (max-width: 679px) {
+      main {
+        display: block;
+      }
+      main[data-view='detail'] nav,
+      main[data-view='list'] article {
+        display: none;
+      }
+      #back {
+        display: block;
+        margin-bottom: 16px;
+      }
+      nav button::after {
+        content: '›';
+        margin-left: auto;
+        font-size: 1.75rem;
+      }
+    }
+  </style>
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <defs>
+      <g id="leaf">
+        <path fill="#577845" d="M0 0Q-61-65 4-161Q51-89 0 0" />
+        <path fill="#315438" d="M0 0 4-161Q43-84 0 0" />
+        <path
+          fill="none"
+          stroke="#90a65f"
+          stroke-width="1.8"
+          d="M0 0 4-149M1-80l-16-30M1-43l14-31"
+        />
+      </g>
+      <g id="stem">
+        <path fill="none" stroke="#365937" stroke-width="5" d="M164 311Q177 213 148 76" />
+        <use href="#leaf" transform="translate(166 277) rotate(-39)" />
+        <use href="#leaf" transform="translate(164 212) rotate(43) scale(.8)" />
+        <use href="#leaf" transform="translate(166 290) rotate(61) scale(.62)" />
+      </g>
+      <g id="petal">
+        <path
+          d="M0 4C-19-4-55-41-38-65Q-23-85-7-78Q3-89 25-77Q53-70 40-30Q31-3 0 4"
+          fill="currentColor"
+        />
+        <path
+          d="M0 0Q-22-20-25-57M0 0 1-63M0 0 25-63"
+          stroke="#601e17"
+          opacity=".21"
+          stroke-width="2"
+          fill="none"
+        />
+      </g>
+      <g id="poppy">
+        <use href="#stem" />
+        <g transform="translate(146 92) rotate(-15)">
+          <use href="#petal" color="#f95932" />
+          <use href="#petal" color="#d82c16" transform="rotate(84)" />
+          <use href="#petal" color="#ef4b1f" transform="rotate(265)" />
+          <use href="#petal" color="#c92b13" transform="rotate(164) scale(1.13 .8)" />
+          <circle r="22" fill="#362122" />
+          <circle r="17" stroke="#f4b859" stroke-dasharray="2 5" stroke-width="7" fill="none" />
+          <circle r="10" fill="#80904f" />
+        </g>
+      </g>
+      <g id="ray">
+        <use
+          href="#petal"
+          color="#fffcf0"
+          transform="scale(.25 .95)"
+          stroke="#bfa972"
+          stroke-width="2"
+        />
+      </g>
+      <g id="cross">
+        <use href="#ray" />
+        <use href="#ray" transform="rotate(90)" />
+        <use href="#ray" transform="rotate(180)" />
+        <use href="#ray" transform="rotate(270)" />
+      </g>
+      <g id="daisy">
+        <use href="#stem" />
+        <g transform="translate(146 92)">
+          <use href="#cross" />
+          <use href="#cross" transform="rotate(22.5)" />
+          <use href="#cross" transform="rotate(45)" />
+          <use href="#cross" transform="rotate(67.5)" />
+          <circle r="26" fill="#efad24" />
+          <circle r="18" fill="#ffcd48" />
+        </g>
+      </g>
+      <g id="bud">
+        <path fill="#675389" d="M0 0Q-33-4-30-36Q-5-28 0 0" />
+        <path fill="#9481c1" d="M0 0Q-6-29 26-40Q32-16 0 0" />
+      </g>
+      <g id="lavender">
+        <use href="#stem" />
+        <g transform="translate(155 142) rotate(-8)">
+          <use href="#bud" />
+          <use href="#bud" y="-25" />
+          <use href="#bud" y="-50" />
+          <use href="#bud" y="-74" />
+          <use href="#bud" transform="translate(0 -96) scale(.78)" />
+        </g>
+      </g>
+    </defs>
+  </svg>
+  <main data-view="detail">
+    <nav aria-label="Plants"><h1>Field notes</h1></nav>
+    <article>
+      <button id="back">‹ All plants</button>
+      <h2 tabindex="-1"></h2>
+      <p class="meta"></p>
+      <svg id="specimen" viewBox="0 0 320 320" aria-hidden="true">
+        <circle cx="160" cy="160" r="152" fill="#eeeada" />
+        <use />
+      </svg>
+      <label for="note">Observation</label>
+      <textarea id="note" rows="3"></textarea>
+      <div class="row"><small role="status"></small><button class="action">Save note</button></div>
+    </article>
+  </main>
+  <script>
+    const entries = [
+      [
+        'poppy',
+        'Field poppy',
+        'Riverbank',
+        '12 June',
+        'Growing in the tall grass along the gravel path.',
+      ],
+      [
+        'daisy',
+        'Oxeye daisy',
+        'Woodland edge',
+        '8 June',
+        'In the meadow at the edge of the woods.',
+      ],
+      ['lavender', 'Lavender', 'Garden bed', '3 June', ''],
+    ].map(([id, name, place, date, note]) => ({ id, name, place, date, note, draft: note }))
+    const $ = (selector) => document.querySelector(selector)
+    const main = $('main'),
+      note = $('#note'),
+      save = $('.action'),
+      statusText = $('[role=status]')
+    const compact = matchMedia('(max-width:679px)')
+    let current
+    function feedback(message) {
+      save.disabled = current.draft === current.note
+      statusText.textContent = save.disabled ? message : 'Unsaved'
+    }
+    function select(item, focus = true) {
+      current = item
+      main.dataset.view = 'detail'
+      for (const entry of entries)
+        entry.button.setAttribute('aria-current', String(entry === current))
+      $('h2').textContent = item.name
+      $('.meta').textContent = item.place + ' · ' + item.date
+      $('#specimen use').setAttribute('href', '#' + item.id)
+      note.value = item.draft
+      feedback('')
+      if (focus && compact.matches) $('h2').focus({ preventScroll: true })
+    }
+    for (const item of entries) {
+      const button = document.createElement('button')
+      button.innerHTML =
+        '<svg aria-hidden="true" viewBox="40 0 232 320"><use href="#' +
+        item.id +
+        '"/></svg><span><strong>' +
+        item.name +
+        '</strong><small>' +
+        item.date +
+        '</small></span>'
+      button.onclick = () => select(item)
+      $('nav').append(button)
+      item.button = button
+    }
+    note.oninput = () => {
+      current.draft = note.value
+      feedback('')
+    }
+    save.onclick = () => {
+      current.note = current.draft
+      feedback('Saved')
+    }
+    $('#back').onclick = () => {
+      main.dataset.view = 'list'
+      current.button.focus()
+    }
+    compact.onchange = () => {
+      if (!compact.matches || $('article').contains(document.activeElement))
+        main.dataset.view = 'detail'
+      if (compact.matches && !$('article').contains(document.activeElement)) {
+        if (main.dataset.view === 'list') current.button.focus()
+        else $('h2').focus({ preventScroll: true })
+      }
+    }
+    select(entries[0], false)
+  </script>
+</html>

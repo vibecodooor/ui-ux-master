@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Airletter · Postcard studio</title
+  ><link rel="stylesheet" href="system.css" />
+  <style>
+    :root {
+      --ink: #142958;
+      --paper: #e2f4ff;
+      --on-action: white;
+      --focus: #892920;
+    }
+    body {
+      overflow-x: clip;
+      min-height: 100svh;
+      background:
+        radial-gradient(ellipse at 50% 50%, #fffdea 3%, transparent 64%),
+        linear-gradient(#8bcdff, #d5eeff 52%, #fff0c8);
+      position: relative;
+      isolation: isolate;
+    }
+    .sky {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+    header {
+      padding: 24px var(--gutter);
+      font-size: 1.5rem;
+      letter-spacing: -0.06em;
+      font-weight: 900;
+    }
+    main {
+      text-align: center;
+      padding: 0 20px clamp(56px, 8vw, 112px);
+    }
+    h1 {
+      font-size: clamp(3.2rem, 8vw, 7.75rem);
+      line-height: 0.99;
+      letter-spacing: -0.058em;
+      font-weight: 650;
+      max-width: 11em;
+      margin: 0 auto 20px;
+      text-wrap: balance;
+    }
+    p {
+      font-size: clamp(1.05rem, 1.65vw, 1.375rem);
+      margin: 0 auto 28px;
+      max-width: 29ch;
+      text-wrap: balance;
+    }
+    .plane svg {
+      display: block;
+      width: 100%;
+    }
+    .plane .trail {
+      position: absolute;
+      right: 94%;
+      top: 45%;
+      width: 248%;
+      z-index: -1;
+    }
+    .plane {
+      position: relative;
+      margin: 0 auto 16px;
+      width: clamp(132px, 16vw, 238px);
+      transform-origin: 60% 50%;
+      animation: arrival 0.75s var(--curve) both;
+    }
+    @keyframes arrival {
+      from {
+        transform: translate(-50%, 35%) rotate(-12deg);
+        opacity: 0;
+      }
+    }
+    dialog {
+      background: #fffdf3;
+      color: var(--ink);
+      width: min(440px, 90%);
+      padding: 24px;
+      border: 0;
+      border-radius: 12px;
+      box-shadow: 0 20px 70px #11285936;
+    }
+    dialog::backdrop {
+      background: #1029585c;
+    }
+    label {
+      font-weight: 800;
+      font-size: 1.3rem;
+    }
+    textarea {
+      width: 100%;
+      margin: 12px 0;
+      resize: vertical;
+      background: transparent;
+      padding: 12px;
+      border: 1px solid;
+      border-radius: 4px;
+    }
+    #copy {
+      width: 100%;
+    }
+    output {
+      display: block;
+      text-align: center;
+      margin-top: 12px;
+    }
+    @media (max-width: 600px) {
+      .plane .trail {
+        width: 105%;
+      }
+      header {
+        font-size: 1.3rem;
+        padding: 20px;
+      }
+      main {
+        padding-top: 7svh;
+        padding-bottom: 22svh;
+      }
+    }
+  </style>
+  <svg class="sky" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="cloud" x2="0.2" y2="1">
+        <stop stop-color="#fffef0" />
+        <stop offset=".44" stop-color="#fffdf3" />
+        <stop offset=".89" stop-color="#c5e1fc" />
+      </linearGradient>
+      <g id="bank" fill="url(#cloud)">
+        <path
+          d="M0-180Q80-205 101-121Q174-160 207-65Q296-128 350-33Q382-99 448-84Q494-152 548-68Q618-70 635-15Q709-84 801-17T942 40V450H0Z"
+        />
+      </g>
+      <g id="spark" fill="#fffdf1"><path d="M0-21Q0 0 16 0Q0 0 0 21Q0 0-16 0Q0 0 0-21Z" /></g>
+      <filter id="grain"><feTurbulence baseFrequency=".6" numOctaves="3" /></filter>
+    </defs>
+    <use href="#spark" x="293" y="185" />
+    <use href="#spark" x="1280" y="302" />
+    <use href="#spark" x="974" y="97" />
+    <g fill="#fffef3" opacity=".8">
+      <path
+        d="M0 342Q89 284 145 336Q236 343 247 379H0M1440 167Q1398 144 1351 183Q1267 173 1252 218H1440"
+      />
+    </g>
+    <use href="#bank" transform="translate(0 657) skewY(11)" />
+    <use href="#bank" transform="translate(1440 601) scale(-1 1) skewY(15)" />
+    <use href="#bank" transform="translate(0 815) scale(1.12 1) skewY(8)" />
+    <use href="#bank" transform="translate(1440 840) scale(-1.16 1) skewY(5)" />
+
+    <rect width="100%" height="100%" filter="url(#grain)" opacity=".08" />
+  </svg>
+  <header>airletter</header>
+  <main>
+    <div class="plane">
+      <svg class="trail" aria-hidden="true" viewBox="0 0 600 340">
+        <path
+          d="M0 235C212 367 264 50 367 64C450 76 279 209 321 111Q359 26 600 2"
+          fill="none"
+          stroke="#2466ac"
+          stroke-width="2.5"
+          stroke-dasharray="9 10"
+          opacity=".5"
+        /></svg
+      ><svg viewBox="0 0 224 155" aria-hidden="true">
+        <path fill="#ed4928" d="M7 67 216 6 162 145 95 94Z" />
+        <path fill="#a71e19" d="M74 90 216 6 94 145Z" />
+        <path fill="#ffbf8b" d="M96 99 216 6 94 145Z" />
+        <path fill="#ff7049" d="M96 99 216 6 162 145Z" />
+        <path fill="#fff5eb" d="M12 65 216 6 73 89 40 77 176 23 32 74Z" />
+      </svg>
+    </div>
+    <h1>Wish you<br />were here.</h1>
+    <p>A small note for someone far away.</p>
+    <button class="action" id="open">Write a postcard</button>
+  </main>
+  <dialog aria-labelledby="heading">
+    <div class="row">
+      <label id="heading" for="letter">Your postcard</label
+      ><button aria-label="Close" id="close">✕</button>
+    </div>
+    <textarea id="letter" rows="5" autofocus></textarea>
+    <button id="copy" class="action" disabled>Copy message</button><output></output>
+  </dialog>
+  <script>
+    const $ = (id) => document.getElementById(id)
+    const dialog = document.querySelector('dialog'),
+      output = document.querySelector('output')
+    $('open').onclick = () => {
+      output.textContent = ''
+      dialog.showModal()
+    }
+    $('close').onclick = () => dialog.close()
+    $('letter').oninput = () => {
+      $('copy').disabled = !$('letter').value.trim()
+      output.textContent = ''
+    }
+    $('copy').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText($('letter').value)
+        output.textContent = 'Copied'
+      } catch {
+        $('letter').select()
+        output.textContent = 'Copy the selected text with your device’s Copy command.'
+      }
+    }
+  </script>
+</html>

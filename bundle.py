@@ -1,0 +1,43 @@
+"""Build the portable collection and an offline single-file viewer."""
+import argparse
+import base64
+import json
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
+
+ROOT = Path(__file__).parent / "ui-ux-master"
+ASSETS = ROOT / "assets"
+
+
+def data_url(name, mime):
+    payload = base64.b64encode((ASSETS / name).read_bytes()).decode()
+    return f"data:{mime};base64,{payload}"
+
+
+def build(dest):
+    dest.mkdir(parents=True, exist_ok=True)
+    css = (ASSETS / "system.css").read_text().replace("dm.woff2", data_url("dm.woff2", "font/woff2"))
+    art = data_url("alps.svg", "image/svg+xml")
+    pages = {}
+    for page in ASSETS.glob("*.html"):
+        source = page.read_text().replace("alps.svg", art)
+        pages[page.stem] = source.replace('<link rel="stylesheet" href="system.css" />', f"<style>{css}</style>")
+    gallery = (ROOT / "Gallery.html").read_text()
+    license_text = (ASSETS / "OFL.txt").read_text()
+    gallery = gallery.replace("</html>", f'<script type="text/plain" id="font-license">{license_text}</script>\n</html>')
+    gallery = gallery.replace('<link rel="stylesheet" href="assets/system.css" />', f"<style>{css}</style>")
+    embedded = json.dumps(pages, ensure_ascii=False).replace("<", r"\u003c")
+    gallery = gallery.replace("const sources = {}", "const sources = " + embedded)
+    assert 'href="assets/system.css"' not in gallery and "const sources = {}" not in gallery
+    with (dest / "Design-studies.html").open("x") as file:
+        file.write(gallery)
+    with ZipFile(dest / "ui-ux-master.zip", "x", ZIP_DEFLATED) as archive:
+        for path in sorted(ROOT.rglob("*")):
+            if path.is_file() and path.suffix in {".md", ".yaml", ".css", ".woff2", ".txt", ".svg", ".js", ".html", ".py"}:
+                archive.write(path, path.relative_to(ROOT.parent))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    build(parser.parse_args().folder)
