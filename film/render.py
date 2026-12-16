@@ -1,4 +1,4 @@
-"""Render a 51-second film or individual study frames without network access."""
+"""Render a 65-second film or individual study frames without network access."""
 import argparse
 import base64
 import subprocess
@@ -8,10 +8,11 @@ from playwright.sync_api import sync_playwright
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent / "ui-ux-master" / "assets"
 FPS = 30
-SECONDS = 51
+SECONDS = 65
 STILLS = [0.55, 1.8, 5, 7.65, 9.1, 11.9, 14.8, 16.8, 19.65,
           21.7, 23.2, 24.9, 27.9, 29.8, 30.6, 31.5, 32.8, 34.1,
-          36.3, 39.9, 42.6, 43.9, 46.4, 49.8]
+          36.3, 39.9, 42.4, 43.5, 44.65, 46.9, 49.25, 50.35, 51.3, 53.1,
+          54.45, 56.6, 57.9, 60.4, 63.8]
 
 
 def load_studies():

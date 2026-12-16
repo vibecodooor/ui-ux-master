@@ -97,9 +97,11 @@ const shots = [
   [26, 'brief'],
   [28.5, 'product'],
   [38, 'triptych'],
-  [41, 'proof'],
-  [44.5, 'vinyl'],
-  [48, 'finish'],
+  [41, 'retreat'],
+  [48, 'flavors'],
+  [55, 'proof'],
+  [58.5, 'vinyl'],
+  [62, 'finish'],
 ]
 function draw(time) {
   const [start, id] = shots.findLast(([at]) => time >= at)
@@ -205,12 +207,22 @@ function draw(time) {
     const enter = out(t, 0, 0.94)
     reveal(camera('.hero > div'), t, 0.09)
     put(camera('#camera'), 210 * (1 - enter), 0, 0.87 + enter * 0.13, -7 * (1 - enter))
-    const finishes = [[0, '#ember'], [1.5, '#moss'], [2.5, '#chalk'], [3.5, '#ember']]
+    const finishes = [
+      [0, '#ember'],
+      [1.5, '#moss'],
+      [2.5, '#chalk'],
+      [3.5, '#ember'],
+    ]
     const [, finish] = finishes.findLast(([at]) => t >= at)
     if (camera(finish).getAttribute('aria-pressed') !== 'true') camera(finish).click()
     for (const [at, selector] of finishes.slice(1)) cursor(t, 'camera', selector, at, 90, 60, 0.35)
     frames.camera.contentWindow.scrollTo(0, Math.round(camera('#lens').offsetTop * ease(t, 4, 1.12)))
-    const stops = [[0, 2.8], [6.25, 5.6], [7.4, 11], [8.5, 2.8]]
+    const stops = [
+      [0, 2.8],
+      [6.25, 5.6],
+      [7.4, 11],
+      [8.5, 2.8],
+    ]
     const selector = (stop) => '[data-stop="' + stop + '"]'
     const index = stops.findLastIndex(([at]) => t >= at)
     const [hit, stop] = stops[index]
@@ -229,6 +241,43 @@ function draw(time) {
       const a = out(t, i * 0.14, 0.94)
       put(phone, 0, (1 - a) * 950 + (i === 1 ? -36 : 36) + 10 * Math.sin(t * 1.7 + i), 0.94 + 0.06 * a)
     }
+  }
+  if (id === 'retreat') {
+    const cabin = (selector) => scene('pinefall', selector)
+    const dusk = ease(t, 2, 1.05)
+    const night = ease(t, 4.5, 1.15)
+    const selected = cabin(t < 2 ? '#dawn' : t < 4.5 ? '#dusk' : '#night')
+    if (selected.getAttribute('aria-pressed') !== 'true') selected.click()
+    cabin('canvas:nth-child(2)').style.opacity = dusk
+    cabin('canvas:nth-child(3)').style.opacity = night
+    cabin('body').classList.toggle('night', night >= 0.5)
+    put(cabin('#land'), 0, 0, 1.065 - 0.065 * ease(t, 0, 7))
+    reveal(cabin('h1'), t, 0.08, 36)
+    reveal(cabin('main p'), t, 0.27, 24)
+    cursor(t, 'pinefall', '#dusk', 2, -174, -98)
+    cursor(t, 'pinefall', '#night', 4.5, -133, 86)
+  }
+  if (id === 'flavors') {
+    const soda = (selector) => scene('rind', selector)
+    const hits = [0, 2, 4, 5.75]
+    const i = hits.findLastIndex((hit) => t >= hit)
+    const target = ['orange', 'lime', 'ruby'][i % 3]
+    for (let j = 0; j < 3 && soda('body').dataset.flavor !== target; j++) soda('#next').click()
+    const age = t - hits[i]
+    const swing = 1 - out(age, 0, 0.64)
+    const bob = 8 * Math.sin(t * Math.PI)
+    put(
+      soda('#product'),
+      0,
+      bob + (i ? -64 : 420) * swing,
+      1 - 0.12 * swing,
+      12 + 3 * Math.cos(t * 2.3) - swing * (i ? 24 : 38),
+    )
+    const decor = soda('#decor')
+    decor.style.transformOrigin = '700px 340px'
+    put(decor, 0, -bob, 1 + 0.12 * swing, swing * 11 + 2 * Math.sin(t * 2))
+    reveal(soda('#back'), age, 0, 55)
+    for (const hit of hits.slice(1)) cursor(t, 'rind', '#next', hit, -132, -76, 0.46)
   }
   if (id === 'proof') {
     put($('#jobs'), 420 * (1 - out(t, 0, 0.8)), 0)
@@ -269,9 +318,11 @@ function draw(time) {
     [26, '#ffcf47'],
     [28.5, '#ee5d2d'],
     [38, '#f9b851'],
-    [41, '#3133bf'],
-    [44.5, '#ff754c'],
-    [48, '#f8f6e9'],
+    [41, '#93c4d2'],
+    [48, '#ffa71e'],
+    [55, '#3133bf'],
+    [58.5, '#ff754c'],
+    [62, '#f8f6e9'],
   ]) {
     if (Math.abs(time - at) < 0.31) {
       wipe.style.display = 'block'

@@ -7,7 +7,7 @@ import numpy as np
 RATE = 48000
 TWO_PI = 2 * np.pi
 rng = np.random.default_rng(42)
-mix = np.zeros((51 * RATE, 2))
+mix = np.zeros((65 * RATE, 2))
 
 
 def clock(seconds):
@@ -67,10 +67,10 @@ def arrange():
         (31, [54, 59, 62, 69]), (33, [52, 57, 61, 71]),
         (35, [54, 57, 62, 66]), (30, [52, 57, 61, 66]),
     ]
-    for bar in range(24):
+    for bar in range(31):
         start = bar * 2
         bass, chord = chords[bar % 4]
-        quiet = bar in (1, 2, 7, 8, 13, 17)
+        quiet = bar in (1, 2, 7, 8, 13, 17, 21, 22, 23)
         for i, key in enumerate(chord):
             pan = (i - 1.5) * .28
             tone(start + .017 * i, key, 1.85, .079, pan)
@@ -90,13 +90,13 @@ def arrange():
             for subdivision in range(8):
                 offbeat = subdivision % 2
                 brush(start + subdivision*.25 + offbeat*.012, .08, .015 + .011 * offbeat, .28)
-        if bar in (0, 3, 5, 9, 11, 14, 16, 18, 19, 21, 23):
+        if bar in (0, 3, 5, 9, 11, 14, 16, 18, 19, 22, 24, 26, 28, 30):
             motif = [74, 78, 81, 83, 81] if bar % 4 != 3 else [76, 73, 69, 73, 76]
-            if bar in (5, 9, 16, 21):
+            if bar in (5, 9, 16, 22, 28):
                 motif = [81, 78, 76, 73, 69]
             for i, (offset, key) in enumerate(zip((0, .375, .75, 1.25, 1.5), motif)):
                 tone(start + offset, key, .88, .082, .32 * (-1)**i, 'bell')
-    for start in [3, 6, 10, 13, 18, 22, 26, 28.5, 38, 41, 44.5, 48]:
+    for start in [3, 6, 10, 13, 18, 22, 26, 28.5, 38, 41, 48, 55, 58.5, 62]:
         for pan in (-.48, .48):
             brush(start-.33 + pan*.09, .61, .095, pan, rise=True)
     for start, count in [(3.24, 20), (26.24, 29)]:
@@ -104,14 +104,15 @@ def arrange():
             brush(start + n*1.48/count, .036, rng.uniform(.013, .028), rng.uniform(-.35, .35))
     for hit, key in [(8.5, 78), (17.22, 81), (20.22, 74), (23.5, 76),
                      (24.5, 78), (30, 76), (31, 81), (32, 78), (34.75, 74),
-                     (35.9, 78), (37, 81), (42.25, 81), (43.5, 76)]:
+                     (35.9, 78), (37, 81), (43, 76), (45.5, 78), (50, 81), (52, 83),
+                     (53.75, 86), (56.25, 81), (57.5, 76)]:
         tone(hit, key, .26, .12, -.15, 'bell')
         tone(hit+.06, key+5, .21, .075, .15, 'bell')
-    beat(48, .38)
-    tone(48, 38, 2.4, .21, voice='bass')
+    beat(62, .38)
+    tone(62, 38, 2.4, .21, voice='bass')
     for i, key in enumerate([50, 57, 61, 66, 74, 81]):
-        tone(48+.07*i, key, 2.55, .117, (i-2.5)*.23)
-    tone(48.5, 86, 1.84, .086, voice='bell')
+        tone(62+.07*i, key, 2.55, .117, (i-2.5)*.23)
+    tone(62.5, 86, 1.84, .086, voice='bell')
 
 
 if __name__ == '__main__':
