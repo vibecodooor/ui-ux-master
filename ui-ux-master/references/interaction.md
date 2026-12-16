@@ -23,6 +23,10 @@ Test a draft while moving between compact, wide, short landscape, and split widt
 
 On a product page, identify the question someone would ask with the object in their hands. In [Pocket 35](../assets/camera.html), the first question is how each finish looks. The second is what the lens does. Keep the camera still while the paint changes so the finishes are easy to compare. Move closer for the aperture controls and pair each setting with a situation where it helps. Leave measurements in a separate, scannable list.
 
+When a choice changes several things, give it one source of truth. In [Rind](../assets/rind.html), the selected flavor supplies the label, art colors, tasting note and ingredient dialog. Check both ends of a carousel and open the dialog after cycling back to the first option.
+
+When the experience is the product, keep comparisons stable. In [Pinefall](../assets/pinefall.html), the mountains and cabin stay in place as the light changes. A labeled time button keeps the view understandable without motion or color. Recompose the scene for narrow screens so the cabin stays in view.
+
 Use the first screen to answer what someone can get and show the closest evidence. Give the visitor one meaningful action. Let the next section answer their next question. Decide the fold from content. A full-height scene is useful when it preserves the composition and the action stays reachable.
 
 In [Airletter](../assets/sky.html), an illustrated paper plane leads to an editable message. The dialog keeps the draft on close. A denied clipboard request leaves selectable text. In [Overprint](../assets/print.html), a color change updates the actual poster and an accessible color description. For another business, replace the demonstration with its real decision, such as comparing two crops of a photo or choosing a binding for a book.

@@ -7,14 +7,14 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parent / "ui-ux-master"
 PROBE = (ROOT / "scripts/inspect.js").read_text()
-PAGES = ["camera", "sky", "print", "app", "queue", "duo", "post", "chart"]
+PAGES = ["camera", "pinefall", "rind", "sky", "print", "app", "queue", "duo", "post", "chart"]
 SCREEN = [(320,640), (390,844), (679,760), (680,760), (681,760),
           (740,680), (741,680), (768,1012), (800,360), (820,640), (821,640), (1440,900)]
 
 
 def check_bundle(folder):
     mit = (ROOT.parent / "LICENSE").read_text()
-    for name in ["Design-studies.html", "Pocket-35.html"]:
+    for name in ["Design-studies.html", "Pocket-35.html", "Pinefall.html", "Rind.html"]:
         html = (folder / name).read_text()
         assert mit in html and (ROOT / "assets/OFL.txt").read_text() in html
     with ZipFile(folder / "ui-ux-master.zip") as archive:
@@ -55,7 +55,7 @@ def check_geometry(page):
               const rect=el.getBoundingClientRect(), box=el.ownerSVGElement.getBoundingClientRect()
               return rect.left>=box.left && rect.right<=box.right && rect.top>=box.top && rect.bottom<=box.bottom
             })"""), name
-        if name in ["camera", "duo", "queue", "app", "print", "sky"]:
+        if name in ["camera", "pinefall", "rind", "duo", "queue", "app", "print", "sky"]:
             page.set_viewport_size({"width":390, "height":780})
             page.evaluate("document.documentElement.style.fontSize = '200%'")
             page.evaluate("""() => {
@@ -87,7 +87,37 @@ def check_camera(page):
     expect(page).to_have_url(re.compile("#top$"))
 
 
+def check_pinefall(page):
+    for index, name in [(2, "Night"), (0, "Dawn"), (1, "Dusk")]:
+        button = page.get_by_role("button", name=name)
+        button.click()
+        expect(button).to_have_attribute("aria-pressed", "true")
+        expect(page.locator("canvas").nth(index)).to_have_class("active")
+        page.wait_for_function("document.querySelector('canvas.active').width > 0")
+    page.locator("#inside").click()
+    expect(page.locator("dialog")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.locator("dialog")).not_to_be_visible()
+
+
+def check_rind(page):
+    for arrow, name in [("#next","Key lime"), ("#next","Ruby grapefruit"),
+                        ("#next","Blood orange"), ("#prev","Ruby grapefruit")]:
+        page.locator(arrow).click()
+        expect(page.locator("h1")).to_have_text(name)
+        expect(page.locator("#name")).to_have_text(name.upper())
+        page.locator("#facts").click()
+        expect(page.locator("dialog h2")).to_have_text(name)
+        expect(page.locator("#ingredients")).to_contain_text(name.split()[-1])
+        page.locator(".close").click()
+        expect(page.locator("dialog")).not_to_be_visible()
+
+
 def check_actions(page):
+    visit(page, "pinefall", (1280,720))
+    check_pinefall(page)
+    visit(page, "rind", (1280,720))
+    check_rind(page)
     visit(page, "camera", (1280,720))
     check_camera(page)
     visit(page,"app",(390,844))
@@ -153,13 +183,19 @@ def check_gallery(page, path):
     page.set_viewport_size({"width":1080,"height":820})
     page.goto(path.resolve().as_uri())
     frame = page.frame_locator("iframe")
-    for i, locator in enumerate(["#camera","#open","figure","img",".job","#note","#disc","#profile"]):
+    for i, locator in enumerate(["#camera","#times","#product","#open","figure","img",".job","#note","#disc","#profile"]):
         page.locator("nav button").nth(i).click()
         expect(frame.locator(locator).first).to_be_attached()
         expect(frame.locator("body")).to_have_css("font-family",re.compile("DM"))
         if locator == "#camera":
             frame.locator("#moss").click()
             expect(frame.locator("#finish")).to_have_text("Moss")
+        if locator == "#times":
+            frame.locator("#night").click()
+            expect(frame.locator("#night")).to_have_attribute("aria-pressed","true")
+        if locator == "#product":
+            frame.locator("#next").click()
+            expect(frame.locator("h1")).to_have_text("Key lime")
         if locator == "#note":
             note=frame.locator("#note")
             note.fill("Draft")
@@ -187,6 +223,9 @@ def run(folder, webkit):
         page.set_viewport_size({"width":390,"height":844})
         page.goto((folder / "Pocket-35.html").resolve().as_uri())
         check_camera(page)
+        for name, check in [("Pinefall",check_pinefall), ("Rind",check_rind)]:
+            page.goto((folder / f"{name}.html").resolve().as_uri())
+            check(page)
         check_gallery(page, ROOT / "Gallery.html")
         check_gallery(page, folder / "Design-studies.html")
         page.emulate_media(reduced_motion="no-preference")

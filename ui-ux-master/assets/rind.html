@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rind · Sparkling citrus</title>
+  <link rel="stylesheet" href="system.css" />
+  <style>
+    :root {
+      --ink: #30160e;
+      --focus: #170d54;
+      --paper: #ffb021;
+    }
+    body {
+      --bg: #ffa71e;
+      --fruit: #ff7518;
+      --edge: #fc4a03;
+      --flesh: #ff8c09;
+      --ink: #341407;
+      --light: #fff1b7;
+      --label: #ff5612;
+      --shade: #d23808;
+      --green: #1d6030;
+      background: radial-gradient(ellipse at 48% 42%, var(--light) -24%, var(--bg) 69%);
+      color: var(--ink);
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    body[data-flavor='lime'] {
+      --bg: #c2db37;
+      --fruit: #7ab212;
+      --edge: #438e14;
+      --flesh: #c1dd20;
+      --ink: #123617;
+      --light: #fcffc3;
+      --label: #79c119;
+      --shade: #377417;
+    }
+    body[data-flavor='ruby'] {
+      --bg: #ff98b6;
+      --fruit: #ff733a;
+      --edge: #fd4b25;
+      --flesh: #ff4740;
+      --ink: #54102b;
+      --light: #fff5cb;
+      --label: #fd3b6b;
+      --shade: #c71645;
+    }
+    header,
+    footer {
+      margin: 0 4.5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    header {
+      padding-top: clamp(16px, 3.8svh, 55px);
+    }
+    .brand {
+      font-size: clamp(2.45rem, 4vw, 5rem);
+      font-weight: 1000;
+      font-style: italic;
+      letter-spacing: -0.087em;
+      line-height: 1;
+      transform: rotate(-6deg);
+    }
+    .brand sup {
+      font-size: 0.4em;
+      vertical-align: top;
+      margin-left: 0.38em;
+    }
+    #facts,
+    .close {
+      border-radius: 100px;
+      border: 2px solid;
+      font-weight: 750;
+      padding: 10px 20px;
+      letter-spacing: -0.02em;
+    }
+    #facts:hover,
+    .close:hover,
+    .arrows button:hover {
+      background: #ffffff42;
+    }
+    main {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: clamp(390px, 71svh, 80vw);
+      isolation: isolate;
+    }
+    body {
+      overflow-x: clip;
+    }
+    #art {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+    }
+    #big {
+      font-weight: 1000;
+      letter-spacing: -12px;
+    }
+    #product {
+      transform-origin: 700px 340px;
+      transform: rotate(12deg);
+    }
+    #can {
+      filter: drop-shadow(11px 20px 14px #60230050);
+    }
+    footer {
+      padding-bottom: clamp(24px, 5svh, 72px);
+      align-items: end;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 4.2vw, 5.25rem);
+      font-weight: 920;
+      letter-spacing: -0.058em;
+      line-height: 1.04;
+    }
+    footer p {
+      font-size: clamp(1rem, 1.42vw, 1.4rem);
+      letter-spacing: -0.02em;
+      margin-top: 8px;
+      max-width: 38ch;
+    }
+    .arrows {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .arrows output {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-right: 12px;
+      letter-spacing: 0.04em;
+    }
+    .arrows button {
+      border-radius: 50%;
+      width: clamp(54px, 5vw, 82px);
+      aspect-ratio: 1;
+      border: 2px solid;
+      display: grid;
+      place-items: center;
+    }
+    .arrows svg {
+      width: 50%;
+    }
+    #next {
+      background: var(--ink);
+      color: var(--light);
+      border-color: var(--ink);
+    }
+    #next:hover {
+      transform: scale(1.05);
+    }
+    dialog {
+      width: min(90%, 420px);
+      border: 0;
+      color: var(--ink);
+      background: var(--light);
+      border-radius: 24px;
+      padding: 32px;
+    }
+    dialog::backdrop {
+      background: #240d0c77;
+    }
+    dialog h2 {
+      margin: 0;
+      font-size: 2rem;
+      line-height: 1.05;
+      letter-spacing: -0.055em;
+      font-weight: 900;
+    }
+    dialog p {
+      line-height: 1.55;
+      margin: 20px 0;
+    }
+    .close {
+      margin-top: 8px;
+    }
+    @media (max-width: 700px) {
+      header {
+        padding-top: 22px;
+      }
+      header,
+      footer {
+        margin-inline: 6%;
+      }
+      #facts {
+        padding: 9px 14px;
+        font-size: 0.92rem;
+      }
+      main {
+        min-height: clamp(340px, 56svh, 115vw);
+      }
+      footer {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding-bottom: 24px;
+        gap: 22px;
+      }
+      .arrows output {
+        order: 1;
+        margin: 0 7px;
+      }
+      #next {
+        order: 2;
+      }
+      footer p {
+        max-width: 25ch;
+        min-height: 2lh;
+      }
+    }
+  </style>
+  <body data-flavor="orange">
+    <header>
+      <div class="brand">Rind<sup>✳</sup></div>
+      <button id="facts" aria-haspopup="dialog">What's inside?</button>
+    </header>
+    <main>
+      <svg
+        id="art"
+        viewBox="0 0 1400 680"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-labelledby="artTitle"
+        role="img"
+      >
+        <title id="artTitle">Orange soda with fresh citrus slices</title>
+        <defs>
+          <linearGradient id="silver">
+            <stop stop-color="#6d615e" />
+            <stop offset=".09" stop-color="#e6d9c8" />
+            <stop offset=".19" stop-color="#fffdf3" />
+            <stop offset=".38" stop-color="#bdb6a9" />
+            <stop offset=".62" stop-color="#f8f6e8" />
+            <stop offset=".83" stop-color="#9a958e" />
+            <stop offset=".96" stop-color="#fef9eb" />
+            <stop offset="1" stop-color="#756e67" />
+          </linearGradient>
+          <linearGradient id="gloss">
+            <stop stop-color="#390708" stop-opacity=".39" />
+            <stop offset=".05" stop-color="#580e00" stop-opacity=".1" />
+            <stop offset=".19" stop-color="#fff" stop-opacity=".29" />
+            <stop offset=".34" stop-color="#fff" stop-opacity="0" />
+            <stop offset=".6" stop-color="#fff" stop-opacity="0" />
+            <stop offset=".91" stop-color="#360002" stop-opacity=".34" />
+            <stop offset=".98" stop-color="#ffede8" stop-opacity=".16" />
+            <stop offset="1" stop-color="#360d07" stop-opacity=".3" />
+          </linearGradient>
+          <radialGradient id="drop" cx=".28" cy=".2" r=".83">
+            <stop stop-color="#fff" stop-opacity=".82" />
+            <stop offset=".25" stop-color="#fff" stop-opacity=".06" />
+            <stop offset=".9" stop-color="#432000" stop-opacity=".28" />
+            <stop offset="1" stop-color="#fff" stop-opacity=".44" />
+          </radialGradient>
+          <g id="leaf">
+            <path d="M0 0Q41 -105 158 -67 Q130 17 0 0" fill="#11592b" />
+            <path d="M0 0Q41 -105 158 -67 Q81 -56 0 0" fill="#338734" />
+            <path d="M0 0Q42 -39 122 -56" stroke="#abd245" stroke-width="2" fill="none" />
+          </g>
+          <g id="segment">
+            <path
+              d="M-20 -82Q0 -88 20 -82Q24 -81 22 -75L4 -11Q0 -4 -4 -11L-22 -75Q-24 -81 -20 -82"
+              fill="var(--flesh)"
+            />
+            <path
+              d="M-19 -78L-5 -23L-13 -76M18 -78L6 -28L12 -78M-5 -80L-2 -26L0 -82M7 -75L2 -18L3 -78"
+              fill="var(--light)"
+              opacity=".42"
+            />
+            <path d="M-12 -76L-5 -40L-6 -73M10 -80L4 -32L13 -69" fill="var(--edge)" opacity=".45" />
+          </g>
+          <g id="slice">
+            <circle r="104" fill="var(--edge)" />
+            <circle r="101" fill="var(--fruit)" />
+            <circle r="92" fill="var(--light)" />
+            <circle r="97" stroke="#ffffff70" stroke-width="3" stroke-dasharray="1 9" fill="none" />
+            <g id="pulp"></g>
+          </g>
+          <path
+            id="body"
+            d="M568 99Q568 82 579 67L592 45H808L821 67Q832 82 832 99V576Q832 597 818 612L808 630H592L582 612Q568 597 568 576Z"
+          />
+          <clipPath id="crop"><use href="#body" /></clipPath>
+          <path id="smile" d="M580 266Q700 314 820 266" />
+        </defs>
+        <g id="back">
+          <text
+            id="big"
+            font-size="398"
+            text-anchor="middle"
+            x="700"
+            y="472"
+            textLength="1310"
+            lengthAdjust="spacingAndGlyphs"
+            fill="var(--light)"
+          >
+            ORANGE
+          </text>
+        </g>
+        <g id="decor">
+          <g transform="translate(373 485) rotate(-23)">
+            <use href="#leaf" transform="rotate(-91) scale(.93)" />
+            <use href="#leaf" transform="rotate(-140) scale(.7)" />
+            <use href="#slice" y="14" transform="scale(1.17 .99)" />
+            <use href="#slice" transform="scale(1.17 .99)" />
+          </g>
+          <g transform="translate(1051 160) rotate(25)">
+            <use href="#leaf" transform="rotate(-25) scale(.92)" />
+            <use href="#slice" y="14" transform="scale(.97 .78)" />
+            <use href="#slice" transform="scale(.97 .78)" />
+          </g>
+          <use href="#leaf" transform="translate(967 499) rotate(70) scale(.86)" />
+          <g id="bubbles" fill="url(#drop)"></g>
+        </g>
+        <g id="product">
+          <g id="can">
+            <rect x="591" y="606" width="218" height="37" rx="14" fill="url(#silver)" />
+            <use href="#body" fill="var(--label)" />
+            <g clip-path="url(#crop)">
+              <path d="M560 346Q678 257 844 355V669H560Z" fill="var(--light)" />
+              <path d="M534 385Q717 232 846 367L830 406Q706 274 548 429" fill="var(--shade)" />
+              <use href="#slice" transform="translate(725 462) rotate(-16) scale(1.06)" />
+              <use href="#leaf" transform="translate(688 373) rotate(-116) scale(.51)" />
+              <use href="#leaf" transform="translate(697 379) rotate(8) scale(.57)" />
+              <g text-anchor="middle" fill="var(--light)">
+                <text x="700" y="127" font-size="16" letter-spacing="3.2" font-weight="830">SPARKLING</text>
+                <text
+                  x="694"
+                  y="254"
+                  font-size="137"
+                  textLength="225"
+                  lengthAdjust="spacingAndGlyphs"
+                  font-weight="1000"
+                  letter-spacing="-10"
+                  font-style="italic"
+                  transform="rotate(-8 700 209)"
+                >
+                  Rind
+                </text>
+                <text font-size="17" font-weight="900" letter-spacing="2">
+                  <textPath href="#smile" startOffset="50%" id="name">BLOOD ORANGE</textPath>
+                </text>
+                <text
+                  x="700"
+                  y="599"
+                  font-size="16"
+                  font-weight="900"
+                  letter-spacing="2.2"
+                  fill="var(--ink)"
+                >
+                  330 mL
+                </text>
+              </g>
+              <use href="#body" fill="url(#gloss)" />
+              <g id="dew" fill="url(#drop)"></g>
+            </g>
+            <rect
+              x="584"
+              y="34"
+              width="232"
+              height="16"
+              rx="8"
+              fill="url(#silver)"
+              stroke="#766853"
+              stroke-width="1"
+            />
+            <path d="M591 38H809" stroke="white" opacity=".82" stroke-width="3" />
+            <path d="M592 52H808" stroke="#36120c44" stroke-width="4" />
+          </g>
+        </g>
+      </svg>
+    </main>
+    <footer>
+      <div aria-live="polite">
+        <h1>Blood orange</h1>
+        <p id="taste"></p>
+      </div>
+      <div class="arrows">
+        <output></output>
+        <button id="prev" aria-label="Previous flavor">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M28 16H4m11-11L4 16l11 11" />
+          </svg>
+        </button>
+        <button id="next" aria-label="Next flavor">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M4 16h24M17 5l11 11-11 11" />
+          </svg>
+        </button>
+      </div>
+    </footer>
+    <dialog aria-labelledby="variety">
+      <h2 id="variety"></h2>
+      <p id="ingredients"></p>
+      <form method="dialog"><button class="close">Back to flavors</button></form>
+    </dialog>
+    <script>
+      const $ = (s) => document.querySelector(s)
+      let seed = 173
+      const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+      function shape(group, tag, attributes) {
+        const node = document.createElementNS('http://www.w3.org/2000/svg', tag)
+        for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value)
+        $(group).append(node)
+      }
+      for (let i = 0; i < 10; i++)
+        shape('#pulp', 'use', { href: '#segment', transform: 'rotate(' + 36 * i + ')' })
+      for (let i = 0; i < 220; i++)
+        shape('#dew', 'circle', {
+          cx: 568 + random() * 264,
+          cy: 60 + random() * 550,
+          r: 1 + random() ** 3 * 5,
+        })
+      for (let i = 0; i < 40; i++)
+        shape('#bubbles', 'circle', {
+          cx: 700 + (i % 2 ? 1 : -1) * (190 + random() * 320),
+          cy: 42 + random() * 566,
+          r: 3 + random() ** 2 * 14,
+        })
+      const fruits = [
+        {
+          id: 'orange',
+          name: 'Blood orange',
+          taste: 'A juicy start with a bitter peel finish.',
+          extra: 'blood orange juice and orange peel oil',
+        },
+        {
+          id: 'lime',
+          name: 'Key lime',
+          taste: 'Tart lime with a cool hint of mint.',
+          extra: 'key lime juice and a touch of mint',
+        },
+        {
+          id: 'ruby',
+          name: 'Ruby grapefruit',
+          taste: 'Pink grapefruit with a pinch of sea salt.',
+          extra: 'pink grapefruit juice and sea salt',
+        },
+      ]
+      let index = 0
+      function show(step) {
+        index = (index + step + fruits.length) % fruits.length
+        const fruit = fruits[index]
+        document.body.dataset.flavor = fruit.id
+        $('#big').textContent = fruit.id.toUpperCase()
+        $('#name').textContent = fruit.name.toUpperCase()
+        $('h1').textContent = $('#variety').textContent = fruit.name
+        $('#artTitle').textContent = fruit.name + ' soda with fresh citrus slices'
+        $('#taste').textContent = fruit.taste
+        $('output').textContent = '0' + (index + 1) + ' / 03'
+        $('#ingredients').textContent = 'Sparkling water, ' + fruit.extra + '. Each can holds 330 mL.'
+        if (step && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          $('#can').animate(
+            [
+              { transform: 'translateY(25px)' },
+              { transform: 'translateY(-13px)' },
+              { transform: 'translateY(0)' },
+            ],
+            { duration: 420, easing: 'ease-out' },
+          )
+        }
+      }
+      $('#prev').onclick = () => show(-1)
+      $('#next').onclick = () => show(1)
+      $('#facts').onclick = () => $('dialog').showModal()
+      show(0)
+      const narrow = matchMedia('(max-width:700px)')
+      function compose() {
+        $('#art').setAttribute('viewBox', narrow.matches ? '285 -42 830 764' : '0 0 1400 680')
+        $('#product').style.scale = narrow.matches ? '1.16' : '1'
+        $('#big').setAttribute('textLength', narrow.matches ? '800' : '1310')
+        $('#big').setAttribute('font-size', narrow.matches ? '328' : '398')
+      }
+      compose()
+      narrow.onchange = compose
+    </script>
+  </body>
+</html>
