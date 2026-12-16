@@ -1,16 +1,16 @@
 <p align="center">
-  <a href="https://github.com/vibecodooor/ui-ux-master/releases/download/v1.1.0/UI-UX-Master.mp4"><img src="media/cover.png" width="100%" alt="UI/UX Master. A design skill for coding agents. Download the 51-second trailer."></a>
+  <a href="https://github.com/vibecodooor/ui-ux-master/releases/download/v1.2.0/UI-UX-Master.mp4"><img src="media/cover.png" width="100%" alt="UI/UX Master. A design skill for coding agents. Download the 65-second trailer."></a>
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/vibecodooor/ui-ux-master/releases/download/v1.1.0/ui-ux-master.zip">Get the skill</a></strong>
+  <strong><a href="https://github.com/vibecodooor/ui-ux-master/releases/download/v1.2.0/ui-ux-master.zip">Get the skill</a></strong>
   &nbsp; · &nbsp;
-  <a href="https://github.com/vibecodooor/ui-ux-master/releases/download/v1.1.0/Design-studies.html">Try the offline gallery</a>
+  <a href="https://github.com/vibecodooor/ui-ux-master/releases/download/v1.2.0/Design-studies.html">Try the offline gallery</a>
   &nbsp; · &nbsp;
-  <a href="https://github.com/vibecodooor/ui-ux-master/releases/download/v1.1.0/UI-UX-Master.mp4">Trailer · 51s</a>
+  <a href="https://github.com/vibecodooor/ui-ux-master/releases/download/v1.2.0/UI-UX-Master.mp4">Trailer · 65s</a>
 </p>
 
-**UI/UX Master** gives a coding agent eight working examples and a way to judge its own designs. It starts with the task, picks a visual direction, then checks the result at real sizes.
+**UI/UX Master** gives a coding agent ten working examples and a way to judge its own designs. It starts with the task, picks a visual direction, then checks the result at real sizes.
 
 ## Pocket 35
 
@@ -19,18 +19,50 @@ $ui-ux-master Design a landing page for a pocket film camera.
 Let me compare finishes and see how the aperture works on desktop and mobile.
 ```
 
-<a href="https://github.com/vibecodooor/ui-ux-master/releases/download/v1.1.0/Pocket-35.html">
+<a href="https://github.com/vibecodooor/ui-ux-master/releases/download/v1.2.0/Pocket-35.html">
   <picture>
     <source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="media/pocket-35.webp">
     <img src="media/pocket-35.png" width="100%" alt="Pocket 35 film camera with three finishes. The preview shows the lens opening and closing, then the mobile layout.">
   </picture>
 </a>
 
-[Download the working page](https://github.com/vibecodooor/ui-ux-master/releases/download/v1.1.0/Pocket-35.html) and open it in a browser. Set the aperture to ƒ/11, then scroll back up. The camera and the close-up share [one SVG lens](ui-ux-master/assets/camera.html), so both show your setting.
+[Download the working page](https://github.com/vibecodooor/ui-ux-master/releases/download/v1.2.0/Pocket-35.html) and open it in a browser. Set the aperture to ƒ/11, then scroll back up. The camera and the close-up share [one SVG lens](ui-ux-master/assets/camera.html), so both show your setting.
+
+## Pinefall
+
+```text
+$ui-ux-master Build a landing page for a secluded cabin.
+Let guests see the same lake at dawn, dusk and night.
+```
+
+<a href="https://github.com/vibecodooor/ui-ux-master/releases/download/v1.2.0/Pinefall.html">
+  <picture>
+    <source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="media/pinefall.webp">
+    <img src="media/pinefall.png" width="100%" alt="Pinefall cabin and its reflection in the lake as daylight fades.">
+  </picture>
+</a>
+
+[Download Pinefall](https://github.com/vibecodooor/ui-ux-master/releases/download/v1.2.0/Pinefall.html) · [Edit the illustration](ui-ux-master/assets/pinefall.html)
+
+## Rind
+
+```text
+$ui-ux-master Design a site for three sparkling citrus drinks.
+When I switch flavors, change the can, fruit and ingredients together.
+```
+
+<a href="https://github.com/vibecodooor/ui-ux-master/releases/download/v1.2.0/Rind.html">
+  <picture>
+    <source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="media/rind.webp">
+    <img src="media/rind.png" width="100%" alt="A tilted Rind can surrounded by citrus slices. The selection cycles through blood orange, key lime and ruby grapefruit.">
+  </picture>
+</a>
+
+[Download Rind](https://github.com/vibecodooor/ui-ux-master/releases/download/v1.2.0/Rind.html) · [Edit the packaging](ui-ux-master/assets/rind.html)
 
 ## Try it
 
-Download the [skill ZIP](https://github.com/vibecodooor/ui-ux-master/releases/download/v1.1.0/ui-ux-master.zip) and extract it. Copy the entire `ui-ux-master` folder into your agent's skills directory. The folder should contain [SKILL.md](ui-ux-master/SKILL.md) directly.
+Download the [skill ZIP](https://github.com/vibecodooor/ui-ux-master/releases/download/v1.2.0/ui-ux-master.zip) and extract it. Copy the entire `ui-ux-master` folder into your agent's skills directory. The folder should contain [SKILL.md](ui-ux-master/SKILL.md) directly.
 
 | Agent | Install location | Invoke |
 | --- | --- | --- |
@@ -50,13 +82,15 @@ Fold the screen mid-sentence and check that I can keep typing.
   <img src="media/studies.gif" width="100%" alt="A hiker saves a route, a field journal folds with its draft intact, a paper plane arrives, and a poster changes ink.">
 </picture>
 
-## Eight studies, eight decisions
+## Ten studies, ten decisions
 
-Open the [single-file gallery](https://github.com/vibecodooor/ui-ux-master/releases/download/v1.1.0/Design-studies.html) in a browser. Everything runs locally. The examples use fictional data and keep edits in memory until you switch studies or reload.
+Open the [single-file gallery](https://github.com/vibecodooor/ui-ux-master/releases/download/v1.2.0/Design-studies.html) in a browser. Everything runs locally. The examples use fictional data and keep edits in memory until you switch studies or reload.
 
 | Study | What to try |
 | --- | --- |
 | [Pocket 35](ui-ux-master/assets/camera.html) · Product site | Change the finish, then narrow the viewport. The camera moves above the headline and keeps its color. |
+| [Pinefall](ui-ux-master/assets/pinefall.html) · Cabin site | Change the time of day. Open the cabin details, then return to the same view. |
+| [Rind](ui-ux-master/assets/rind.html) · Drink site | Step back from blood orange to ruby grapefruit. Check the ingredients. |
 | [Westward](ui-ux-master/assets/app.html) · Mobile | Save the hike and undo it. Notice how the elevation profile and the action share an edge. |
 | [Field notes](ui-ux-master/assets/duo.html) · Foldable | Write a note at 900 px, switch to 390 px, then return to the same plant. |
 | [Proof](ui-ux-master/assets/queue.html) · Desktop | Filter to jobs in review. Approve one and follow focus as the row disappears. |
@@ -64,6 +98,8 @@ Open the [single-file gallery](https://github.com/vibecodooor/ui-ux-master/relea
 | [Overprint](ui-ux-master/assets/print.html) · Print studio | Cycle through three ink pairings on the same piece of artwork. |
 | [After Hours](ui-ux-master/assets/post.html) · Social | Inspect the paper-colored outline where the title overlaps the vinyl. |
 | [The Lake Loop](ui-ux-master/assets/chart.html) · Data | Compare the tiny app profile with the annotated 1600 × 900 graphic. |
+
+[![Westward and its elevation chart, the Proof print queue and an After Hours poster](media/examples.jpg)](https://github.com/vibecodooor/ui-ux-master/releases/download/v1.2.0/Design-studies.html)
 
 ## Inside the skill
 

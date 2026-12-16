@@ -1,8 +1,8 @@
 # Bloom
 
-[Download the 51-second trailer](https://github.com/vibecodooor/ui-ux-master/releases/download/v1.1.0/UI-UX-Master.mp4)
+[Download the 65-second trailer](https://github.com/vibecodooor/ui-ux-master/releases/download/v1.2.0/UI-UX-Master.mp4)
 
-The opening cover stacks three prints from the collection. A typed brief leads into Westward and its elevation chart. Field notes collapses into one pane. Airletter opens a postcard and Overprint switches inks. At 00:26 a new brief introduces [Pocket 35](../ui-ux-master/assets/camera.html). The camera changes finish, the lens stops down, and the site breaks into three phone views. Proof approves a job and reverses it. A rotating record takes the film back to the flower on the cover.
+The opening cover stacks three prints from the collection. A typed brief leads into Westward and its elevation chart. Field notes collapses into one pane. Airletter opens a postcard and Overprint switches inks. At 00:26 a new brief introduces [Pocket 35](../ui-ux-master/assets/camera.html). The camera changes finish, the lens stops down, and the site breaks into three phone views. At 00:41, [Pinefall](../ui-ux-master/assets/pinefall.html) moves through three times of day. At 00:48, [Rind](../ui-ux-master/assets/rind.html) cycles through three flavors. Proof approves a job and reverses it. A rotating record takes the film back to the flower on the cover.
 
 [stage.html](stage.html) defines the composition. [timeline.js](timeline.js) drives the example pages at 30 frames per second. The shots use scripted inputs and animated overlays. The film shows the intended interactions and does not record an agent generating a product in real time.
 
