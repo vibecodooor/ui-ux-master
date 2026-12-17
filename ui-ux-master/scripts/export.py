@@ -16,7 +16,7 @@ def export(folder):
         browser = pw.chromium.launch()
         for name, (width, height) in CANVASES.items():
             page = browser.new_page(viewport={"width": width, "height": height},
-                                    device_scale_factor=1, offline=True)
+                                    device_scale_factor=1, offline=True, reduced_motion="reduce")
             page.goto((ASSETS / f"{name}.html").as_uri())
             page.evaluate("document.fonts.ready")
             if not page.evaluate("Array.from(document.fonts).some(f => f.family === 'DM' && f.status === 'loaded')"):
