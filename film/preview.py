@@ -11,7 +11,7 @@ for index,(name,start) in enumerate([('camera',3.65),('rind',.1),('print',3.6)])
                     '-vf','fps=12,scale=864:486:flags=lanczos','-frames:v','60',str(frames/f'{index}-%03d.png')],check=True)
 paths=sorted(frames.glob('*.png'))
 assert len(paths)==180
-args=['img2webp','-quiet','-loop','0','-o',str(root/'preview.webp'),'-lossy','-q','80','-m','4']
+args=['img2webp','-loop','0','-o',str(root/'preview.webp'),'-lossy','-q','80','-m','4']
 for i,path in enumerate(paths):
     args.extend(['-d',str([83,83,84][i%3]),str(path)])
 subprocess.run(args,check=True)
