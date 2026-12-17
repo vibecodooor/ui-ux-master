@@ -28,9 +28,9 @@ def build(dest):
     notices = (f'<script type="text/plain" id="project-license">{mit}</script>\n'
                f'<script type="text/plain" id="font-license">{license_text}</script>\n')
     gallery = gallery.replace("</html>", notices + "</html>")
-    for study, filename in [("camera", "Pocket-35"), ("pinefall", "Pinefall"), ("rind", "Rind")]:
+    for study, filename in [("camera", "Pocket-35"), ("pinefall", "Pinefall"), ("rind", "Rind"), ("print", "Overprint")]:
         with (dest / f"{filename}.html").open("x") as file:
-            file.write(pages[study].replace("</body>", notices + "</body>"))
+            file.write(pages[study].replace("</html>", notices + "</html>"))
     gallery = gallery.replace('<link rel="stylesheet" href="assets/system.css" />', f"<style>{css}</style>")
     embedded = json.dumps(pages, ensure_ascii=False).replace("<", r"\u003c")
     gallery = gallery.replace("const sources = {}", "const sources = " + embedded)

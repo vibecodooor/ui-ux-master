@@ -1,0 +1,23 @@
+[
+  {
+    "width": 390,
+    "height": 560,
+    "scale": 1,
+    "findings": [
+      {
+        "issue": "changed pixels",
+        "count": 14497,
+        "bounds": [
+          16,
+          315,
+          374,
+          524
+        ]
+      }
+    ],
+    "manual": [],
+    "browser": "159.0.8154.6",
+    "motion": false,
+    "tolerance": 0
+  }
+]

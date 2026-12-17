@@ -57,6 +57,17 @@
       else flag('control outside viewport')
     }
     if (control) {
+      if (node.hasAttribute('data-boundary') && !node.matches(':disabled')) {
+        const edge = luminance(
+          parseFloat(style.borderTopWidth) ? style.borderTopColor : style.backgroundColor,
+        )
+        const outside = backdrop(node.parentElement)
+        if (edge === null || outside === null) manual.add('Inspect control edge against artwork')
+        else {
+          const ratio = (Math.max(edge, outside) + 0.05) / (Math.min(edge, outside) + 0.05)
+          if (ratio < 3) flag('low boundary contrast', { ratio: +ratio.toFixed(2), min: 3 })
+        }
+      }
       for (const other of controls) {
         if (other.node.contains(node)) continue
         const x = Math.min(other.rect.right, rect.right) - Math.max(other.rect.left, rect.left)

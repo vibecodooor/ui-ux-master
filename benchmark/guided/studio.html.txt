@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two-color print workshop</title>
+<style>
+:root{--paper:#FAF6F0;--ink:#23150E;--mute:#6b5a4e;--blush:#F8D5C4;--butter:#FFD166;--pine:#1B4332}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:24px 16px 48px;display:grid;gap:32px}
+@media(min-width:820px){main{grid-template-columns:1fr 400px;align-items:start;gap:56px;padding:56px 40px}}
+h1{font-size:clamp(2.4rem,1.6rem + 3.6vw,4rem);line-height:1;letter-spacing:-.02em;margin:0 0 12px}
+.art{display:block;width:100%;max-width:360px;margin:0 0 20px}
+.art circle{mix-blend-mode:multiply}
+.meta{margin:0;padding:0;list-style:none;color:var(--mute)}
+.panel{background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);padding:24px}
+h2{margin:0 0 4px;font-size:20px;line-height:26px}
+.when{margin:0 0 20px;color:var(--mute);font-size:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:44px;height:44px;border:2px solid var(--ink);border-radius:10px;background:var(--butter);font:700 20px/1 inherit;color:var(--ink);cursor:pointer}
+.step button:disabled{background:#eee;color:#999;border-color:#bbb;cursor:not-allowed}
+#n{min-width:2ch;text-align:center;font:700 22px/1 inherit;font-variant-numeric:tabular-nums}
+.seats{display:flex;gap:6px;margin:16px 0}
+.seats i{width:22px;height:22px;border:2px solid var(--ink);border-radius:50%}
+.seats i.on{background:var(--blush)}
+.sum{border-top:2px dashed #d9cbbd;padding-top:14px;margin-bottom:20px;font-variant-numeric:tabular-nums}
+.sum strong{font-size:24px}
+.go{width:100%;min-height:52px;border:2px solid var(--ink);border-radius:12px;background:var(--pine);color:#fff;font:600 17px/1 inherit;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+.go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.ghost{min-height:44px;border:2px solid var(--ink);border-radius:12px;background:#fff;font:600 16px/1 inherit;padding:0 18px;cursor:pointer}
+button:focus-visible{outline:3px solid #2b6cb0;outline-offset:3px}
+dialog{border:2px solid var(--ink);border-radius:14px;padding:24px;max-width:min(92vw,380px);box-shadow:6px 6px 0 var(--ink)}
+dialog::backdrop{background:rgba(35,21,14,.4)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:16px 0 24px}
+dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:10px;flex-wrap:wrap}.acts .go{flex:1;width:auto}
+#done[hidden],#form[hidden]{display:none}
+</style></head><body>
+<main>
+<section>
+<svg class="art" viewBox="0 0 300 180" aria-hidden="true"><circle cx="110" cy="90" r="80" fill="#F59BB0"/><circle cx="190" cy="90" r="80" fill="#6FB6D9"/></svg>
+<h1>Two-color print workshop</h1>
+<p>Layer two inks by hand and watch a third color appear where they overlap. Ten finished prints go home with you.</p>
+<ul class="meta"><li>3 hours, beginners welcome</li><li>Inks, paper and aprons included</li></ul>
+</section>
+<section class="panel" aria-labelledby="p">
+<div id="form">
+<h2 id="p">Reserve seats</h2>
+<p class="when">Saturday session, 10:00 to 13:00</p>
+<div class="row"><span id="lbl">Seats <small>($24 each)</small></span>
+<div class="step" role="group" aria-labelledby="lbl"><button type="button" id="dec" aria-label="Remove a seat">−</button><output id="n" aria-live="polite">1</output><button type="button" id="inc" aria-label="Add a seat">+</button></div></div>
+<div class="seats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="row sum"><span id="calc">1 × $24</span><strong id="tot">$24</strong></div>
+<button type="button" class="go" id="rev">Review booking</button>
+</div>
+<div id="done" hidden role="status"><h2>Seats held</h2><p id="msg"></p><button type="button" class="ghost" id="chg">Change booking</button></div>
+</section>
+</main>
+<dialog id="dlg" aria-labelledby="dt">
+<h2 id="dt">Review your booking</h2>
+<dl><dt>Workshop</dt><dd>Two-color printing</dd><dt>Session</dt><dd>Sat, 10:00–13:00</dd><dt>Seats</dt><dd id="rs"></dd><dt>Total</dt><dd id="rt"></dd></dl>
+<div class="acts"><button type="button" class="ghost" id="edit">Edit</button><button type="button" class="go" id="ok">Confirm</button></div>
+</dialog>
+<script>
+const P=24,$=id=>document.getElementById(id);let n=1;
+function draw(){$('n').textContent=n;$('dec').disabled=n<=1;$('inc').disabled=n>=4;
+document.querySelectorAll('.seats i').forEach((s,i)=>s.classList.toggle('on',i<n));
+$('calc').textContent=n+' × $'+P;$('tot').textContent='$'+n*P;}
+$('dec').onclick=()=>{if(n>1){n--;draw()}};$('inc').onclick=()=>{if(n<4){n++;draw()}};
+$('rev').onclick=()=>{$('rs').textContent=n;$('rt').textContent='$'+n*P;$('dlg').showModal();$('ok').focus()};
+$('edit').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('close',()=>{if(!$('form').hidden)$('rev').focus()});
+$('ok').onclick=()=>{$('form').hidden=true;$('done').hidden=false;
+$('msg').textContent=n+(n>1?' seats':' seat')+' for Saturday, 10:00. Total $'+n*P+', paid at the studio.';$('dlg').close();$('chg').focus()};
+$('chg').onclick=()=>{$('done').hidden=true;$('form').hidden=false;$('rev').focus()};
+draw();
+</script>
+</body></html>

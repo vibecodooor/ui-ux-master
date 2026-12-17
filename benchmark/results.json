@@ -1,0 +1,64 @@
+{
+  "plain-glow-390": {
+    "flow": "pass",
+    "flags": {
+      "small target": 3,
+      "overlapping controls": 3
+    }
+  },
+  "plain-glow-1280": {
+    "flow": "pass",
+    "flags": {
+      "small target": 3,
+      "overlapping controls": 3
+    }
+  },
+  "plain-studio-390": {
+    "flow": "pass",
+    "flags": {
+      "low contrast": 4
+    }
+  },
+  "plain-studio-1280": {
+    "flow": "pass",
+    "flags": {
+      "low contrast": 4
+    }
+  },
+  "plain-pantry-390": {
+    "flow": "pass",
+    "flags": {
+      "low contrast": 2
+    }
+  },
+  "plain-pantry-1280": {
+    "flow": "pass",
+    "flags": {
+      "low contrast": 2
+    }
+  },
+  "guided-glow-390": {
+    "flow": "pass",
+    "flags": {}
+  },
+  "guided-glow-1280": {
+    "flow": "pass",
+    "flags": {}
+  },
+  "guided-studio-390": {
+    "flow": "pass",
+    "flags": {}
+  },
+  "guided-studio-1280": {
+    "flow": "pass",
+    "flags": {}
+  },
+  "guided-pantry-390": {
+    "flow": "pass",
+    "flags": {}
+  },
+  "guided-pantry-1280": {
+    "flow": "pass",
+    "flags": {}
+  }
+}

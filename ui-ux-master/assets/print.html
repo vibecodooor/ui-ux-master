@@ -179,7 +179,7 @@
       <article>
         <h1>Pull your<br />first print.</h1>
         <p>Mix your own ink and screen print a poster at our Saturday workshop.</p>
-        <button class="action">Try another ink</button>
+        <button data-boundary class="action">Try another ink</button>
       </article>
       <figure>
         <svg viewBox="0 0 360 460" role="img" aria-labelledby="color">
@@ -234,7 +234,8 @@
         <h2>Two inks.<br />Three colors.</h2>
         <p>Pull yellow over blue. Where the inks meet, a green sun appears.</p>
         <div class="row">
-          <button id="play" class="action">Run the press</button><output for="pull">0%</output>
+          <button id="play" data-boundary class="action">Run the press</button
+          ><output for="pull">0%</output>
         </div>
         <input id="pull" type="range" min="0" max="100" value="0" aria-label="Second ink coverage" />
       </div>

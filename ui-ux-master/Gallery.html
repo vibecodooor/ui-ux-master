@@ -45,6 +45,17 @@
       color: var(--ink);
       background: white;
       border: 1px solid #878787;
+      appearance: none;
+      height: 46px;
+      padding-right: 34px;
+      background-image:
+        linear-gradient(45deg, transparent 50%, currentColor 50%),
+        linear-gradient(135deg, currentColor 50%, transparent 50%);
+      background-size: 5px 5px;
+      background-position:
+        right 18px center,
+        right 13px center;
+      background-repeat: no-repeat;
       max-width: 100%;
     }
     section {
@@ -119,18 +130,27 @@
     section {
       padding: 10px 0;
     }
+    #picker {
+      display: none;
+    }
     @media (max-width: 600px) {
-      nav {
-        flex-wrap: nowrap;
-        overflow: auto;
-        padding: 6px;
-        margin: 6px -6px;
+      nav,
+      h2,
+      header select {
+        display: none;
       }
-      nav button {
-        flex: none;
+      #picker {
+        display: block;
+        background-color: var(--ink);
+        color: var(--paper);
+        max-width: 100%;
+      }
+      header {
+        margin-bottom: 14px;
       }
       section {
         align-items: center;
+        gap: 8px;
       }
       p {
         display: none;
@@ -148,6 +168,7 @@
   </header>
   <nav aria-label="Design studies"></nav>
   <section aria-live="polite">
+    <select id="picker" aria-label="Choose from ten studies"></select>
     <h2></h2>
     <p></p>
     <a hidden>Full page ↗</a>
@@ -189,6 +210,9 @@
     }
     for (const [id, label, title, description] of studies) {
       const button = document.createElement('button')
+      $('#picker').add(
+        new Option(title + ' · ' + (studies.findIndex((study) => study[0] === id) + 1) + '/10', id),
+      )
       button.textContent = title
       button.title = label
       button.dataset.key = id
@@ -196,6 +220,7 @@
       button.onclick = () => {
         if (current === id) return
         current = id
+        $('#picker').value = id
         for (const item of document.querySelectorAll('nav button'))
           item.setAttribute('aria-pressed', String(item === button))
         $('h2').textContent = label
@@ -214,6 +239,8 @@
         else frame.src = 'assets/' + id + '.html'
       }
     }
+    $('#picker').onchange = () =>
+      document.querySelectorAll('nav button')[$('#picker').selectedIndex].click()
     size.onchange = resize
     window.addEventListener('resize', resize)
     function openStudy() {
@@ -222,7 +249,6 @@
           (b) => b.dataset.key === location.hash.slice(1),
         ) || $('nav button')
       button.click()
-      $('nav').scrollLeft = button.offsetLeft - $('nav').offsetLeft
     }
     window.addEventListener('hashchange', openStudy)
     openStudy()

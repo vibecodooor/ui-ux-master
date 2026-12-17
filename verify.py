@@ -12,14 +12,14 @@ SCREEN = [(320,640), (390,844), (679,760), (680,760), (681,760),
           (740,680), (741,680), (768,1012), (800,360), (820,640), (821,640), (1440,900)]
 
 
-SCREEN += [(w+delta,820) for w in [360,600,679,680,700,740,800,820]
+SCREEN += [(w+delta,820) for w in [360,539,600,679,680,700,740,800,820]
            for delta in [-1,0,1] if w+delta not in {size[0] for size in SCREEN}]
 SCREEN = list(dict.fromkeys(SCREEN))
 
 
 def check_bundle(folder):
     mit = (ROOT.parent / "LICENSE").read_text()
-    for name in ["Design-studies.html", "Pocket-35.html", "Pinefall.html", "Rind.html"]:
+    for name in ["Design-studies.html", "Pocket-35.html", "Pinefall.html", "Rind.html", "Overprint.html"]:
         html = (folder / name).read_text()
         assert mit in html and (ROOT / "assets/OFL.txt").read_text() in html
     with ZipFile(folder / "ui-ux-master.zip") as archive:
@@ -47,6 +47,16 @@ def check_geometry(page):
         <div style="width:2400px">Wide</div>""")
     issues = {item["issue"] for item in page.evaluate(PROBE)["findings"]}
     assert {"page overflow","small target","clipped text","misaligned rail"} <= issues, issues
+    page.set_content("""<button data-boundary style="color:black;background:#eee;border:none">Test</button>
+       <div data-gap style="display:flex"><i>A</i><i style="margin-right:20px">B</i><i>C</i></div>""")
+    issues = {item["issue"] for item in page.evaluate(PROBE)["findings"]}
+    assert {"low boundary contrast","uneven spacing"} <= issues
+    for name in ['before','after']:
+        page.set_viewport_size(dict(width=390,height=560))
+        page.goto((ROOT.parent / 'audit' / f'{name}.html').as_uri())
+        flags = {item["issue"] for item in page.evaluate(PROBE)["findings"]}
+        assert flags == ({"low contrast","ancestor clips text box","misaligned rail","small target",
+                          "overlapping controls"} if name=='before' else set()), flags
     failures = []
     for name in PAGES:
         visit(page,name)
@@ -88,6 +98,7 @@ def check_camera(page):
         page.locator(f'[data-stop="{stop}"]').click()
         assert controls.evaluate("el => el.offsetTop") == top
         radius = float(page.locator("#iris").get_attribute("r"))
+        assert not page.evaluate(PROBE)["findings"]
         assert abs(radius - 63 * 2.8 / float(stop)) < 0.001
     page.locator('a[href="#top"]').click()
     expect(page).to_have_url(re.compile("#top$"))
@@ -130,6 +141,7 @@ def check_actions(page):
     button = page.locator("button")
     page.keyboard.press("Alt+Tab" if page.context.browser.browser_type.name == "webkit" else "Tab")
     expect(button).to_be_focused()
+    assert button.evaluate("el=>parseFloat(getComputedStyle(el).outlineWidth)>=2")
     page.keyboard.press("Space")
     expect(button).to_have_attribute("aria-pressed","true")
     button.click()
@@ -254,12 +266,14 @@ def check_gallery(page, path):
         if locator == "#note":
             note=frame.locator("#note")
             note.fill("Draft")
-            page.locator("select").select_option("390")
+            page.get_by_label("Preview width").select_option("390")
             expect(frame.locator("#back")).to_be_visible()
-            page.locator("select").select_option("900")
+            page.get_by_label("Preview width").select_option("900")
             expect(frame.locator("nav")).to_be_visible()
             expect(note).to_have_value("Draft")
     page.set_viewport_size({"width":320,"height":720})
+    page.locator("#picker").select_option("rind")
+    expect(frame.locator("#product")).to_be_attached()
     assert not page.evaluate(PROBE)["findings"]
 
 
@@ -281,6 +295,9 @@ def run(folder, webkit):
         for name, check in [("Pinefall",check_pinefall), ("Rind",check_rind)]:
             page.goto((folder / f"{name}.html").resolve().as_uri())
             check(page)
+        page.goto((folder / "Overprint.html").resolve().as_uri())
+        page.locator("#play").click()
+        expect(page.locator("output")).to_have_text("100%")
         check_gallery(page, ROOT / "Gallery.html")
         check_gallery(page, folder / "Design-studies.html")
         page.emulate_media(reduced_motion="no-preference")

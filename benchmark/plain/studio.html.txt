@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two-color print workshop · Reserve</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1f2a2e;background:#f6f1ea}
+main{max-width:1040px;margin:auto;padding:24px 20px 48px;display:grid;gap:28px}
+@media(min-width:880px){main{grid-template-columns:1fr 420px;gap:64px;padding:72px 32px;align-items:start}}
+.eyebrow{margin:0;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#d2492a}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:6px 0 12px}
+.intro p{color:#4a5559;max-width:44ch}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;margin:20px 0 0}
+dt{color:#6b7579}dd{margin:0;font-weight:600}
+.panel{background:#fff;border-radius:18px;padding:24px;box-shadow:0 2px 12px #1f2a2e14}
+h2{font-size:1.3rem;margin:0 0 20px}h2:focus{outline:none}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:50%;border:1.5px solid #1f2a2e;background:#fff;font-size:1.3rem;cursor:pointer}
+.step button[aria-disabled=true]{opacity:.3;cursor:default}
+.step output{min-width:2ch;text-align:center;font-size:1.2rem;font-weight:700}
+.hint{margin:0 0 18px;font-size:.85rem;color:#6b7579}
+label{display:block;font-weight:600;margin:0 0 14px}
+input{display:block;width:100%;margin-top:6px;font:inherit;padding:11px 12px;border:1.5px solid #c9cfd1;border-radius:10px}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #e3e6e7;padding-top:16px;margin:20px 0}
+.total strong{font-size:1.6rem}
+.total small{display:block;color:#6b7579}
+.primary,.ghost{font:inherit;font-weight:600;width:100%;min-height:48px;border-radius:12px;cursor:pointer}
+.primary{border:0;background:#d2492a;color:#fff}
+.ghost{border:1.5px solid #1f2a2e;background:#fff;margin-top:10px}
+:focus-visible{outline:2px solid #1f6f8b;outline-offset:2px}
+#rev dl{margin:0 0 24px}
+</style>
+</head>
+<body>
+<main>
+  <section class="intro">
+    <p class="eyebrow">Workshop</p>
+    <h1>Two-color screen printing</h1>
+    <p>Cut two stencils and print a two-color poster to take home. Ink, paper and aprons are provided.</p>
+    <dl><dt>When</dt><dd>Saturday, 10:00–13:00</dd><dt>Price</dt><dd>$24 per seat</dd><dt>Seats</dt><dd>1 to 4 per booking</dd></dl>
+  </section>
+  <div class="panel">
+    <form id="f">
+      <h2 tabindex="-1">Reserve seats</h2>
+      <div class="row">
+        <span id="sl">Seats</span>
+        <div class="step" role="group" aria-labelledby="sl">
+          <button type="button" id="minus" aria-label="Remove a seat">−</button>
+          <output id="n" aria-live="polite">1</output>
+          <button type="button" id="plus" aria-label="Add a seat">+</button>
+        </div>
+      </div>
+      <p class="hint">Up to 4 seats per booking.</p>
+      <label>Name<input id="name" required autocomplete="name"></label>
+      <label>Email<input id="email" type="email" required autocomplete="email"></label>
+      <p class="total"><span>Total<small id="br"></small></span><strong id="tot" aria-live="polite"></strong></p>
+      <button class="primary">Review booking</button>
+    </form>
+    <section id="rev" hidden>
+      <h2 tabindex="-1">Review your booking</h2>
+      <dl><dt>Workshop</dt><dd>Two-color screen printing</dd><dt>When</dt><dd>Saturday, 10:00–13:00</dd><dt>Seats</dt><dd id="rs"></dd><dt>Name</dt><dd id="rn"></dd><dt>Email</dt><dd id="re"></dd><dt>Total</dt><dd id="rt"></dd></dl>
+      <button class="primary" id="confirm">Confirm reservation</button>
+      <button class="ghost" id="edit">Edit booking</button>
+    </section>
+    <section id="done" hidden>
+      <h2 tabindex="-1">You're booked</h2>
+      <p id="msg"></p>
+      <button class="ghost" id="again">Make another booking</button>
+    </section>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id),PRICE=24;let n=1;
+const seats=k=>k+(k===1?' seat':' seats');
+function upd(){
+  $('n').textContent=n;
+  $('tot').textContent='$'+n*PRICE;
+  $('br').textContent=n+' × $'+PRICE;
+  $('minus').setAttribute('aria-disabled',n<=1);
+  $('plus').setAttribute('aria-disabled',n>=4);
+}
+$('minus').onclick=()=>{if(n>1){n--;upd()}};
+$('plus').onclick=()=>{if(n<4){n++;upd()}};
+function show(el){
+  [$('f'),$('rev'),$('done')].forEach(x=>x.hidden=x!==el);
+  el.querySelector('h2').focus();
+}
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  $('rs').textContent=seats(n);
+  $('rn').textContent=$('name').value.trim();
+  $('re').textContent=$('email').value.trim();
+  $('rt').textContent='$'+n*PRICE;
+  show($('rev'));
+};
+$('edit').onclick=()=>show($('f'));
+$('confirm').onclick=()=>{
+  $('msg').textContent=seats(n)+' reserved for '+$('name').value.trim()+', Saturday at 10:00. Total due: $'+n*PRICE+'.';
+  show($('done'));
+};
+$('again').onclick=()=>{$('f').reset();n=1;upd();show($('f'))};
+upd();
+</script>
+</body>
+</html>
