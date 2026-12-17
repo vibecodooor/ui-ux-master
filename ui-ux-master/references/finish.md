@@ -8,6 +8,19 @@
 4. Enlarge a screenshot to inspect seams, inconsistent stroke weights, halos, cropped shadows, icon padding, and edge artifacts. Check thin rules at 1× and 2× when relevant. Retain fractional layout values where they improve alignment. Return to actual size before deciding.
 5. Exercise the hardest state. Long titles, validation errors, a narrow sheet with the keyboard open, or a changing number often expose a problem that the default state hides. Fix the rule responsible and rerender both affected and neighboring cases.
 
+## Run the pixel audit
+
+From the skill folder, use Python 3 with Playwright, Chromium and Pillow installed. Run on a trusted local page or an authorized URL. The audit opens a clean browser context and saves local screenshots and JSON. Keep sensitive screens private.
+
+```sh
+python3 scripts/audit.py assets/camera.html --out checks/first --widths 390,800,1280
+python3 scripts/audit.py assets/camera.html --out checks/next --widths 390,800,1280 --baseline checks/first
+```
+
+Inspect the images before approving a baseline. Use the same engine, OS, fonts, scale, data and animation phase. A default run uses reduced motion. Run again with --motion for the real entrance and separately interact with the hardest state. Compare only settled or explicitly synchronized scenes. Use --scale 2 for high density. A pixel delta is a regression signal against your own approved design. Never require a reference image for original work.
+
+Treat nonzero deltas as review items. Look at the highlighted regions and distinguish an intentional change from a broken layout. Never overwrite the accepted baseline to silence a finding. Review visual weight and optical centering manually. Computed contrast covers opaque solid backgrounds only. Inspect image, gradient and animated backgrounds by sampling rendered pixels. Check actual ink, not antialiased edge pixels. Verify focus visibility by tabbing in both directions. Check equal spacing and baselines only where the design declares them.
+
 ## Choose a test matrix
 
 | Surface | Critical checks |

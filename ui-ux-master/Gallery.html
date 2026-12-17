@@ -5,8 +5,8 @@
   ><link rel="stylesheet" href="assets/system.css" />
   <style>
     :root {
-      --ink: #191a20;
-      --paper: #f6f6f5;
+      --ink: #15203c;
+      --paper: #fbf7f0;
       --line: #d6d6d4;
     }
     body {
@@ -83,6 +83,59 @@
         padding-top: 16px;
       }
     }
+    h1 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    h1::before {
+      content: '';
+      width: 34px;
+      height: 34px;
+      background:
+        repeating-conic-gradient(#fa5833 0deg 18deg, transparent 18deg 36deg),
+        radial-gradient(circle, #fa5833 38%, transparent 39%);
+      border-radius: 50%;
+    }
+    nav button,
+    select {
+      border-radius: 32px;
+    }
+    nav button {
+      padding-inline: 13px;
+    }
+    nav button[aria-pressed='true'] {
+      background: #15203c;
+      color: #fff4d6;
+    }
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: inherit;
+      font-weight: 700;
+      margin-left: auto;
+    }
+    section {
+      padding: 10px 0;
+    }
+    @media (max-width: 600px) {
+      nav {
+        flex-wrap: nowrap;
+        overflow: auto;
+        padding: 6px;
+        margin: 6px -6px;
+      }
+      nav button {
+        flex: none;
+      }
+      section {
+        align-items: center;
+      }
+      p {
+        display: none;
+      }
+    }
   </style>
   <header class="row">
     <h1>UI/UX Master</h1>
@@ -97,33 +150,24 @@
   <section aria-live="polite">
     <h2></h2>
     <p></p>
+    <a hidden>Full page ↗</a>
   </section>
   <iframe title="Design preview"></iframe>
   <script>
     const studies = [
-      ['camera', 'Product site', 'Pocket 35', 'Choose a finish, then explore the lens and change the aperture.'],
+      [
+        'camera',
+        'Product site',
+        'Pocket 35',
+        'Choose a finish, then explore the lens and change the aperture.',
+      ],
       ['pinefall', 'Cabin site', 'Pinefall', 'Visit the lake at dawn, dusk and night.'],
-      ['rind', 'Drink site', 'Rind', 'Pick a flavor, then check the ingredients.'],
-      [
-        'sky',
-        'Illustrated site',
-        'Airletter',
-        'Open the postcard, type a line, then close and reopen it.',
-      ],
-      ['print', 'Print site', 'Overprint', 'Change the ink and watch the poster update.'],
+      ['rind', 'Drink site', 'Rind', 'Drag the can or use the arrows to switch flavors.'],
+      ['sky', 'Illustrated site', 'Airletter', 'Open the postcard, type a line, then close and reopen it.'],
+      ['print', 'Print site', 'Overprint', 'Change inks, then scrub through a second pass.'],
       ['app', 'Mobile app', 'Westward', 'Save the hike, then tap again to undo.'],
-      [
-        'queue',
-        'Desktop app',
-        'Proof',
-        'Filter the queue, approve a job, then undo it in Approved.',
-      ],
-      [
-        'duo',
-        'Duo',
-        'Field notes',
-        'Edit a note and switch widths. Each plant keeps its own draft.',
-      ],
+      ['queue', 'Desktop app', 'Proof', 'Filter the queue, approve a job, then undo it in Approved.'],
+      ['duo', 'Duo', 'Field notes', 'Edit a note and switch widths. Each plant keeps its own draft.'],
       ['post', 'Social post', 'After Hours', '1080 × 1350 px · Portrait poster'],
       ['chart', 'Data graphic', 'The Lake Loop', '1600 × 900 px · Elevation profile'],
     ]
@@ -145,14 +189,22 @@
     }
     for (const [id, label, title, description] of studies) {
       const button = document.createElement('button')
-      button.textContent = label
+      button.textContent = title
+      button.title = label
+      button.dataset.key = id
       $('nav').append(button)
       button.onclick = () => {
         if (current === id) return
         current = id
         for (const item of document.querySelectorAll('nav button'))
           item.setAttribute('aria-pressed', String(item === button))
-        $('h2').textContent = title
+        $('h2').textContent = label
+        if (!sources[id]) {
+          $('a').hidden = false
+          $('a').href = 'assets/' + id + '.html'
+          if (location.protocol !== 'file:' && location.hash !== '#' + id)
+            history.replaceState(null, '', '#' + id)
+        }
         $('p').textContent = description
         frame.title = title
         size.value = 'auto'
@@ -164,6 +216,15 @@
     }
     size.onchange = resize
     window.addEventListener('resize', resize)
-    $('nav button').click()
+    function openStudy() {
+      const button =
+        [...document.querySelectorAll('nav button')].find(
+          (b) => b.dataset.key === location.hash.slice(1),
+        ) || $('nav button')
+      button.click()
+      $('nav').scrollLeft = button.offsetLeft - $('nav').offsetLeft
+    }
+    window.addEventListener('hashchange', openStudy)
+    openStudy()
   </script>
 </html>

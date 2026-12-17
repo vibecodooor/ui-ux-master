@@ -14,7 +14,7 @@
       --stroke: 2px solid var(--ink);
       --shadow: 3px 3px var(--ink);
     }
-    body {
+    .wrap {
       margin: auto;
       max-width: 1300px;
       padding: 0 var(--gutter);
@@ -97,59 +97,177 @@
         font-size: 1.05rem;
       }
     }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .action:hover:enabled:not(:active) {
+        transform: translate(-2px, -2px);
+        box-shadow: 5px 5px var(--ink);
+      }
+    }
+    section {
+      padding-block: clamp(48px, 7vw, 104px);
+      border-top: var(--stroke);
+      background: #c9e6d6;
+    }
+    .press {
+      display: grid;
+      align-items: center;
+      gap: clamp(32px, 7vw, 128px);
+      grid-template-columns: 1fr 1fr;
+    }
+    h2 {
+      font-size: clamp(2.4rem, 5.6vw, 6.4rem);
+      line-height: 1;
+      letter-spacing: -0.06em;
+      font-weight: 890;
+    }
+    small,
+    output,
+    time {
+      font:
+        700 0.95rem/1.5 ui-monospace,
+        monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    small {
+      display: block;
+      margin-bottom: 20px;
+    }
+    .press svg {
+      width: 90%;
+      transform: none;
+      border: var(--stroke);
+      box-shadow: 6px 6px var(--ink);
+      background: #fff5da;
+    }
+    input {
+      width: 100%;
+      margin: 12px 0 20px;
+      min-height: 44px;
+      accent-color: var(--ink);
+      cursor: ew-resize;
+    }
+    footer {
+      padding-block: 64px;
+      background: #1b4332;
+      color: #fff4df;
+      border-top: var(--stroke);
+    }
+    footer div div {
+      padding: 24px 0;
+      font-size: clamp(1.25rem, 2.4vw, 2rem);
+      border-top: 2px solid;
+    }
+    footer h2 {
+      margin-bottom: 40px;
+    }
+    footer time {
+      color: var(--butter);
+    }
+    @media (max-width: 740px) {
+      .press {
+        grid-template-columns: 1fr;
+      }
+      .press svg {
+        max-width: 380px;
+      }
+    }
   </style>
-  <header class="row"><b>overprint*</b><span>Screen printing</span></header>
-  <main>
-    <article>
-      <h1>Pull your<br />first print.</h1>
-      <p>Mix your own ink and screen print a poster at our Saturday workshop.</p>
-      <button class="action">Try another ink</button>
-    </article>
-    <figure>
-      <svg viewBox="0 0 360 460" role="img" aria-labelledby="color">
-        <title id="color">Flower in pine on butter yellow</title>
-        <g transform="translate(180 172)" fill="currentColor">
-          <g id="pair">
-            <ellipse cy="-84" rx="33" ry="74" />
-            <ellipse cy="84" rx="33" ry="74" />
+  <div class="wrap">
+    <header class="row" data-rail="studio"><b>overprint*</b><span>Screen printing</span></header>
+    <main data-rail="studio">
+      <article>
+        <h1>Pull your<br />first print.</h1>
+        <p>Mix your own ink and screen print a poster at our Saturday workshop.</p>
+        <button class="action">Try another ink</button>
+      </article>
+      <figure>
+        <svg viewBox="0 0 360 460" role="img" aria-labelledby="color">
+          <title id="color">Flower in pine on butter yellow</title>
+          <g transform="translate(180 172)" fill="currentColor">
+            <g id="pair">
+              <ellipse cy="-84" rx="33" ry="74" />
+              <ellipse cy="84" rx="33" ry="74" />
+            </g>
+            <use href="#pair" transform="rotate(30)" />
+            <use href="#pair" transform="rotate(60)" />
+            <use href="#pair" transform="rotate(90)" />
+            <use href="#pair" transform="rotate(120)" />
+            <use href="#pair" transform="rotate(150)" />
+            <circle r="68" fill="#fff3d3" />
+            <g transform="rotate(-12)">
+              <ellipse cx="-18" cy="-12" rx="7" ry="17" />
+              <ellipse cx="18" cy="-12" rx="7" ry="17" />
+              <path
+                d="M-31 13q31 47 62 0"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="7"
+                stroke-linecap="round"
+              />
+            </g>
           </g>
-          <use href="#pair" transform="rotate(30)" />
-          <use href="#pair" transform="rotate(60)" />
-          <use href="#pair" transform="rotate(90)" />
-          <use href="#pair" transform="rotate(120)" />
-          <use href="#pair" transform="rotate(150)" />
-          <circle r="68" fill="#fff3d3" />
-          <g transform="rotate(-12)">
-            <ellipse cx="-18" cy="-12" rx="7" ry="17" />
-            <ellipse cx="18" cy="-12" rx="7" ry="17" />
-            <path
-              d="M-31 13q31 47 62 0"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="7"
-              stroke-linecap="round"
-            />
-          </g>
+          <text
+            fill="currentColor"
+            x="180"
+            y="426"
+            text-anchor="middle"
+            font-family="DM"
+            font-size="87"
+            font-weight="950"
+            letter-spacing="-4"
+          >
+            Bloom!
+          </text>
+        </svg>
+      </figure>
+      <span
+        role="status"
+        style="position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden"
+      ></span>
+    </main>
+  </div>
+  <section>
+    <div class="press wrap">
+      <div>
+        <small>On the press / 02</small>
+        <h2>Two inks.<br />Three colors.</h2>
+        <p>Pull yellow over blue. Where the inks meet, a green sun appears.</p>
+        <div class="row">
+          <button id="play" class="action">Run the press</button><output for="pull">0%</output>
+        </div>
+        <input id="pull" type="range" min="0" max="100" value="0" aria-label="Second ink coverage" />
+      </div>
+      <svg viewBox="0 0 460 448" role="img" aria-label="A yellow disc crossing a blue wave">
+        <defs>
+          <clipPath id="window"><rect width="460" height="0" id="ink" /></clipPath>
+        </defs>
+        <g fill="#1e5ab4">
+          <path id="wave" d="M32 188 Q110 123 230 188T428 188V220Q328 286 230 220T32 220Z" />
+          <use href="#wave" y="46" />
+          <use href="#wave" y="92" />
+          <use href="#wave" y="138" />
+          <use href="#wave" y="184" />
         </g>
-        <text
-          fill="currentColor"
-          x="180"
-          y="426"
-          text-anchor="middle"
-          font-family="DM"
-          font-size="87"
-          font-weight="950"
-          letter-spacing="-4"
-        >
-          Bloom!
-        </text>
+        <g clip-path="url(#window)" style="mix-blend-mode: multiply">
+          <circle cx="230" cy="176" r="141" fill="#ffdb16" />
+        </g>
+        <g id="blade">
+          <rect y="-10" x="14" width="432" height="20" rx="5" fill="#24150d" />
+          <rect y="-6" x="20" width="420" height="8" rx="4" fill="#fe9178" />
+        </g>
       </svg>
-    </figure>
-    <span
-      role="status"
-      style="position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden"
-    ></span>
-  </main>
+    </div>
+  </section>
+  <footer>
+    <div class="wrap">
+      <small>Saturday / 03</small>
+      <h2>A day in the studio.</h2>
+      <div class="row"><time>10:00</time>Cut your stencil</div>
+      <div class="row"><time>11:00</time>Mix and pull both inks</div>
+      <div class="row"><time>12:30</time>Sign your edition</div>
+    </div>
+  </footer>
   <script>
     const colors = [
       ['', 'pine on butter yellow'],
@@ -163,6 +281,69 @@
       document.querySelector('svg').setAttribute('class', theme)
       document.querySelector('#color').textContent = 'Flower in ' + label
       document.querySelector('[role=status]').textContent = label
+      const poster = document.querySelector('figure svg')
+      poster.getAnimations().forEach((a) => a.cancel())
+      if (!reduced.matches)
+        poster.animate(
+          [
+            { rotate: '-12deg', scale: 0.94 },
+            { rotate: '2deg', scale: 1.02 },
+            { rotate: '0deg', scale: 1 },
+          ],
+          { duration: 420, easing: 'ease-out' },
+        )
     }
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const play = document.querySelector('#play'),
+      pull = document.querySelector('#pull')
+    let progress = 0,
+      playing = false,
+      visible = false,
+      last = 0,
+      frame
+    function paint(value) {
+      progress = Math.min(100, value)
+      const y = 4.48 * progress
+      document.querySelector('#ink').setAttribute('height', y)
+      document.querySelector('#blade').setAttribute('transform', 'translate(0 ' + y + ')')
+      pull.value = Math.round(progress)
+      document.querySelector('output').value = pull.value + '%'
+      if (progress === 100) playing = false
+      play.textContent = playing
+        ? 'Pause'
+        : progress === 100
+          ? 'Print again'
+          : progress
+            ? 'Resume'
+            : 'Run the press'
+    }
+    function tick(now) {
+      paint(progress + Math.max(0, now - last) / 32)
+      last = now
+      if (playing) frame = requestAnimationFrame(tick)
+    }
+    function sync() {
+      cancelAnimationFrame(frame)
+      if (!playing || !visible || document.hidden) return
+      if (reduced.matches) return paint(100)
+      last = performance.now()
+      frame = requestAnimationFrame(tick)
+    }
+    play.onclick = () => {
+      playing = !playing
+      paint(progress === 100 ? 0 : progress)
+      sync()
+    }
+    pull.oninput = () => {
+      playing = false
+      paint(Number(pull.value))
+      sync()
+    }
+    document.addEventListener('visibilitychange', sync)
+    reduced.onchange = sync
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    }).observe(document.querySelector('.press'))
   </script>
 </html>

@@ -12,6 +12,11 @@ SCREEN = [(320,640), (390,844), (679,760), (680,760), (681,760),
           (740,680), (741,680), (768,1012), (800,360), (820,640), (821,640), (1440,900)]
 
 
+SCREEN += [(w+delta,820) for w in [360,600,679,680,700,740,800,820]
+           for delta in [-1,0,1] if w+delta not in {size[0] for size in SCREEN}]
+SCREEN = list(dict.fromkeys(SCREEN))
+
+
 def check_bundle(folder):
     mit = (ROOT.parent / "LICENSE").read_text()
     for name in ["Design-studies.html", "Pocket-35.html", "Pinefall.html", "Rind.html"]:
@@ -45,6 +50,7 @@ def check_geometry(page):
     failures = []
     for name in PAGES:
         visit(page,name)
+        assert page.locator("[data-rail]").count() >= 2, name
         for width, height in SCREEN:
             page.set_viewport_size({"width":width,"height":height})
             findings = page.evaluate(PROBE)["findings"]
@@ -65,7 +71,7 @@ def check_geometry(page):
             issues = page.evaluate(PROBE)["findings"]
             if issues:
                 failures.append((name, "large text", issues))
-    assert not failures, failures[:5]
+    assert not failures, {name: (width, findings[:2]) for name,width,findings in failures}
 
 
 def check_camera(page):
@@ -128,11 +134,10 @@ def check_actions(page):
     expect(button).to_have_attribute("aria-pressed","true")
     button.click()
     expect(button).to_have_text("Save hike")
-    print("App label colors",page.locator("dt").first.evaluate(
-        "el=>[getComputedStyle(el).color,getComputedStyle(document.documentElement).backgroundColor]"))
+    assert not page.evaluate(PROBE)["findings"]
     visit(page,"print",(375,750))
     for label in ["blue on lilac","burgundy on pink","pine on butter yellow"]:
-        page.locator("button").click()
+        page.locator("main button").click()
         expect(page.locator("#color")).to_contain_text(label)
     visit(page,"sky",(375,750))
     assert page.evaluate("document.getAnimations().length") == 0
@@ -177,6 +182,56 @@ def check_actions(page):
     page.locator("#reset").click()
     expect(page.locator(".job:visible")).to_have_count(4)
     expect(page.locator("input")).to_be_focused()
+
+
+def check_motion(page):
+    visit(page, 'camera')
+    page.locator('[data-stop="11"]').evaluate('button=>button.click()')
+    radius = "Number(document.querySelector('#iris').getAttribute('r'))"
+    page.wait_for_function(f'{radius}<62 && {radius}>17')
+    start, redirected = page.evaluate('''() => {
+        const iris = document.querySelector('#iris')
+        const start = iris.r.baseVal.value
+        document.querySelector('[data-stop="5.6"]').click()
+        return [start, iris.r.baseVal.value]
+    }''')
+    assert abs(start-redirected)<.01
+    page.wait_for_function(f'Math.abs({radius}-31.5)<.001')
+    expect(page.locator('#blades')).to_have_attribute('transform','rotate(17)')
+    visit(page,'pinefall')
+    page.locator('#night').click()
+    alpha = "Number(getComputedStyle(document.querySelectorAll('canvas')[2]).opacity)"
+    page.wait_for_function(f'{alpha}>.05 && {alpha}<.9')
+    page.locator('#dawn').click()
+    page.wait_for_function(f'{alpha}===0')
+    visit(page,'rind')
+    page.mouse.move(510,330)
+    page.mouse.down()
+    page.mouse.move(360,330,steps=6)
+    page.mouse.up()
+    expect(page.locator('h1')).to_have_text('Key lime')
+    assert page.locator('#can').evaluate('el=>el.getAnimations().length===1')
+    page.locator('#next').click()
+    expect(page.locator('h1')).to_have_text('Ruby grapefruit')
+    page.emulate_media(reduced_motion='reduce')
+    page.wait_for_function('document.getAnimations().length===0')
+    page.locator('#prev').click()
+    assert not page.evaluate('document.getAnimations().length')
+    visit(page,'print')
+    page.locator('#play').click()
+    expect(page.locator('output')).to_have_text('100%')
+    page.emulate_media(reduced_motion='no-preference')
+    page.locator('#play').click()
+    page.wait_for_function("parseFloat(document.querySelector('#pull').value)<98")
+    page.wait_for_function("parseFloat(document.querySelector('#pull').value)>3")
+    page.locator('#play').click()
+    paused=page.locator('#pull').input_value()
+    page.wait_for_timeout(100)
+    assert page.locator('#pull').input_value()==paused
+    page.locator('#pull').press('Home')
+    expect(page.locator('output')).to_have_text('0%')
+    page.locator('#pull').press('End')
+    expect(page.locator('output')).to_have_text('100%')
 
 
 def check_gallery(page, path):
@@ -229,8 +284,9 @@ def run(folder, webkit):
         check_gallery(page, ROOT / "Gallery.html")
         check_gallery(page, folder / "Design-studies.html")
         page.emulate_media(reduced_motion="no-preference")
+        check_motion(page)
         visit(page,"sky")
-        page.wait_for_function("document.getAnimations().every(a => a.playState === 'finished')")
+        page.wait_for_function("document.getAnimations().every(a => a.playState === 'finished')", timeout=6500)
         expect(page.locator(".plane")).to_have_css("opacity","1")
         assert not errors, errors
         print(browser.browser_type.name, browser.version, "passed",len(PAGES)*len(SCREEN),

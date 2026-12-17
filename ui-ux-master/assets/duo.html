@@ -123,12 +123,7 @@
       <g id="leaf">
         <path fill="#577845" d="M0 0Q-61-65 4-161Q51-89 0 0" />
         <path fill="#315438" d="M0 0 4-161Q43-84 0 0" />
-        <path
-          fill="none"
-          stroke="#90a65f"
-          stroke-width="1.8"
-          d="M0 0 4-149M1-80l-16-30M1-43l14-31"
-        />
+        <path fill="none" stroke="#90a65f" stroke-width="1.8" d="M0 0 4-149M1-80l-16-30M1-43l14-31" />
       </g>
       <g id="stem">
         <path fill="none" stroke="#365937" stroke-width="5" d="M164 311Q177 213 148 76" />
@@ -137,10 +132,7 @@
         <use href="#leaf" transform="translate(166 290) rotate(61) scale(.62)" />
       </g>
       <g id="petal">
-        <path
-          d="M0 4C-19-4-55-41-38-65Q-23-85-7-78Q3-89 25-77Q53-70 40-30Q31-3 0 4"
-          fill="currentColor"
-        />
+        <path d="M0 4C-19-4-55-41-38-65Q-23-85-7-78Q3-89 25-77Q53-70 40-30Q31-3 0 4" fill="currentColor" />
         <path
           d="M0 0Q-22-20-25-57M0 0 1-63M0 0 25-63"
           stroke="#601e17"
@@ -162,13 +154,7 @@
         </g>
       </g>
       <g id="ray">
-        <use
-          href="#petal"
-          color="#fffcf0"
-          transform="scale(.25 .95)"
-          stroke="#bfa972"
-          stroke-width="2"
-        />
+        <use href="#petal" color="#fffcf0" transform="scale(.25 .95)" stroke="#bfa972" stroke-width="2" />
       </g>
       <g id="cross">
         <use href="#ray" />
@@ -207,8 +193,8 @@
     <nav aria-label="Plants"><h1>Field notes</h1></nav>
     <article>
       <button id="back">‹ All plants</button>
-      <h2 tabindex="-1"></h2>
-      <p class="meta"></p>
+      <h2 data-rail="plant" tabindex="-1"></h2>
+      <p data-rail="plant" class="meta"></p>
       <svg id="specimen" viewBox="0 0 320 320" aria-hidden="true">
         <circle cx="160" cy="160" r="152" fill="#eeeada" />
         <use />
@@ -220,20 +206,8 @@
   </main>
   <script>
     const entries = [
-      [
-        'poppy',
-        'Field poppy',
-        'Riverbank',
-        '12 June',
-        'Growing in the tall grass along the gravel path.',
-      ],
-      [
-        'daisy',
-        'Oxeye daisy',
-        'Woodland edge',
-        '8 June',
-        'In the meadow at the edge of the woods.',
-      ],
+      ['poppy', 'Field poppy', 'Riverbank', '12 June', 'Growing in the tall grass along the gravel path.'],
+      ['daisy', 'Oxeye daisy', 'Woodland edge', '8 June', 'In the meadow at the edge of the woods.'],
       ['lavender', 'Lavender', 'Garden bed', '3 June', ''],
     ].map(([id, name, place, date, note]) => ({ id, name, place, date, note, draft: note }))
     const $ = (selector) => document.querySelector(selector)
@@ -248,10 +222,17 @@
       statusText.textContent = save.disabled ? message : 'Unsaved'
     }
     function select(item, focus = true) {
+      if (current !== item && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+        const art = $('#specimen')
+        art.getAnimations().forEach((a) => a.cancel())
+        art.animate([{ transform: 'translateY(6px) rotate(-5deg)' }, { transform: 'none' }], {
+          duration: 320,
+          easing: 'ease-out',
+        })
+      }
       current = item
       main.dataset.view = 'detail'
-      for (const entry of entries)
-        entry.button.setAttribute('aria-current', String(entry === current))
+      for (const entry of entries) entry.button.setAttribute('aria-current', String(entry === current))
       $('h2').textContent = item.name
       $('.meta').textContent = item.place + ' · ' + item.date
       $('#specimen use').setAttribute('href', '#' + item.id)
@@ -286,8 +267,7 @@
       current.button.focus()
     }
     compact.onchange = () => {
-      if (!compact.matches || $('article').contains(document.activeElement))
-        main.dataset.view = 'detail'
+      if (!compact.matches || $('article').contains(document.activeElement)) main.dataset.view = 'detail'
       if (compact.matches && !$('article').contains(document.activeElement)) {
         if (main.dataset.view === 'list') current.button.focus()
         else $('h2').focus({ preventScroll: true })

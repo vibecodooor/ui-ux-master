@@ -1,8 +1,26 @@
-(async () => {
+;(async () => {
   await document.fonts.ready
   const root = document.documentElement
   const findings = []
   const rails = new Map()
+  const controls = []
+  const manual = new Set()
+  function luminance(color) {
+    const rgb = color.match(/^rgb\((\d+), (\d+), (\d+)\)$/)
+    if (!rgb) return null
+    return rgb.slice(1).reduce((sum, channel, i) => {
+      const v = Number(channel) / 255
+      return sum + [0.2126, 0.7152, 0.0722][i] * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    }, 0)
+  }
+  function backdrop(node) {
+    for (let ancestor = node; ancestor; ancestor = ancestor.parentElement) {
+      const s = getComputedStyle(ancestor)
+      if (s.backgroundImage !== 'none' || s.opacity !== '1' || s.mixBlendMode !== 'normal') return null
+      if (s.backgroundColor !== 'rgba(0, 0, 0, 0)') return luminance(s.backgroundColor)
+    }
+    return 1
+  }
   const width = root.clientWidth
   if (root.scrollWidth > width + 1)
     findings.push({ issue: 'page overflow', pixels: root.scrollWidth - width })
@@ -10,10 +28,11 @@
     const rect = node.getBoundingClientRect()
     const style = getComputedStyle(node)
     if (!rect.width || !rect.height || style.visibility !== 'visible') continue
-    if (rect.width <= 1 && rect.height <= 1 && style.clipPath === "inset(50%)") continue
-    const flag = (issue) =>
+    if (rect.width <= 1 && rect.height <= 1 && style.clipPath === 'inset(50%)') continue
+    const flag = (issue, detail = {}) =>
       findings.push({
         issue,
+        ...detail,
         index,
         tag: node.localName,
         box: [rect.x, rect.y, rect.width, rect.height].map((n) => Math.round(n * 10) / 10),
@@ -22,13 +41,63 @@
       'a[href],button,input:not([type=hidden]),textarea,select,summary,[role=button]',
     )
     if (control && (rect.width < 44 || rect.height < 44)) flag('small target')
-    if (control && (rect.left < -1 || rect.right > width + 1)) flag('control outside viewport')
+    if (control && (rect.left < -1 || rect.right > width + 1)) {
+      let scroller = node.parentElement
+      while (
+        scroller &&
+        scroller !== document.body &&
+        !(
+          ['auto', 'scroll'].includes(getComputedStyle(scroller).overflowX) &&
+          scroller.scrollWidth > scroller.clientWidth
+        )
+      )
+        scroller = scroller.parentElement
+      if (scroller && scroller !== document.body)
+        manual.add('Check reachability in horizontal scroll regions')
+      else flag('control outside viewport')
+    }
+    if (control) {
+      for (const other of controls) {
+        if (other.node.contains(node)) continue
+        const x = Math.min(other.rect.right, rect.right) - Math.max(other.rect.left, rect.left)
+        const y = Math.min(other.rect.bottom, rect.bottom) - Math.max(other.rect.top, rect.top)
+        if (x > 1 && y > 1) flag('overlapping controls', { other: other.index })
+      }
+      controls.push({ node, rect, index })
+      if (node === document.activeElement && style.outlineStyle === 'none' && style.boxShadow === 'none')
+        manual.add('Inspect focus indicator')
+    }
     if (
       node instanceof HTMLElement &&
       !node.matches('textarea,input,select') &&
       Array.from(node.childNodes).some((child) => child.nodeType === 3 && child.textContent.trim())
     ) {
       const clips = (value) => ['hidden', 'clip'].includes(value)
+      const ink = luminance(style.color)
+      const paper = node.closest('[data-over-art]') ? null : backdrop(node)
+      if (ink === null || paper === null) manual.add('Sample layered or translucent text backgrounds')
+      else if (!node.matches(':disabled')) {
+        const size = parseFloat(style.fontSize)
+        const min = size >= 24 || (size >= 18.67 && Number(style.fontWeight) >= 700) ? 3 : 4.5
+        const ratio = (Math.max(ink, paper) + 0.05) / (Math.min(ink, paper) + 0.05)
+        if (ratio < min) flag('low contrast', { ratio: +ratio.toFixed(2), min })
+      }
+      for (
+        let parent = node.parentElement;
+        parent && parent !== document.body;
+        parent = parent.parentElement
+      ) {
+        const s = getComputedStyle(parent)
+        if (!clips(s.overflowX) && !clips(s.overflowY)) continue
+        const bounds = parent.getBoundingClientRect()
+        if (
+          (clips(s.overflowX) && (rect.left < bounds.left - 1 || rect.right > bounds.right + 1)) ||
+          (clips(s.overflowY) && (rect.top < bounds.top - 1 || rect.bottom > bounds.bottom + 1))
+        ) {
+          flag('ancestor clips text box')
+          break
+        }
+      }
       if (
         (clips(style.overflowX) && node.scrollWidth > node.clientWidth + 1) ||
         (clips(style.overflowY) && node.scrollHeight > node.clientHeight + 1)
@@ -36,11 +105,40 @@
         flag('clipped text')
     }
     if (node.matches('img') && node.complete && !node.naturalWidth) flag('broken image')
-    const rail = node.getAttribute('data-rail')
-    if (rail) {
-      if (!rails.has(rail)) rails.set(rail, rect.left)
-      if (Math.abs(rect.left - rails.get(rail)) > 0.5) flag('misaligned rail')
+    if (node.matches('svg,canvas,video')) manual.add('Inspect artwork and text over media')
+    for (const attr of ['data-rail', 'data-rail-end', 'data-baseline']) {
+      if (!node.hasAttribute(attr)) continue
+      const rail = attr + ':' + node.getAttribute(attr)
+      let value = attr === 'data-rail' ? rect.left : rect.right
+      if (attr === 'data-baseline') {
+        const metrics = document.createElement('canvas').getContext('2d')
+        metrics.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily
+        const m = metrics.measureText('Hg')
+        const line = parseFloat(style.lineHeight) || rect.height
+        value =
+          rect.top +
+          parseFloat(style.paddingTop) +
+          parseFloat(style.borderTopWidth) +
+          (line + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2
+        if (!Number.isFinite(value)) {
+          manual.add('Check text baselines')
+          continue
+        }
+      }
+      if (!rails.has(rail)) rails.set(rail, value)
+      if (Math.abs(value - rails.get(rail)) > 0.5)
+        flag('misaligned rail', { rail, offset: value - rails.get(rail) })
+    }
+    if (node.hasAttribute('data-gap')) {
+      const children = [...node.children]
+        .map((c) => c.getBoundingClientRect())
+        .filter((r) => r.width && r.height)
+      const vertical = style.flexDirection.startsWith('column')
+      const gaps = children
+        .slice(1)
+        .map((r, i) => (vertical ? r.top - children[i].bottom : r.left - children[i].right))
+      if (gaps.length > 1 && Math.max(...gaps) - Math.min(...gaps) > 1) flag('uneven spacing', { gaps })
     }
   }
-  return { width, height: root.clientHeight, scale: devicePixelRatio, findings }
+  return { width, height: root.clientHeight, scale: devicePixelRatio, findings, manual: [...manual] }
 })()

@@ -193,10 +193,43 @@
         display: none;
       }
     }
+    header,
+    main {
+      position: relative;
+    }
+    body.night #land::after,
+    body.leaving #land::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(#0b2037bd 0 var(--sky), transparent calc(var(--sky) + 18%));
+      pointer-events: none;
+    }
+    body.leaving #land::after {
+      background: linear-gradient(#ffeacecc 0 var(--sky), transparent calc(var(--sky) + 18%));
+    }
+    body.leaving #land::after,
+    body.night #land::after {
+      animation: veil 0.87s ease forwards;
+    }
+    @keyframes veil {
+      0%,
+      12% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #land::after {
+        display: none;
+      }
+    }
   </style>
   <body>
     <div id="land" aria-hidden="true"></div>
-    <header>
+    <header data-over-art data-rail="stage">
       <div class="brand">
         <svg viewBox="0 0 56 40" fill="none" stroke="currentColor" stroke-width="3">
           <path d="M2 32 19 8l9 13L40 4l14 22H16l7-10M10 33h38M18 39h21" />
@@ -205,7 +238,7 @@
       </div>
       <button id="inside" aria-haspopup="dialog">The cabin <span aria-hidden="true">↗</span></button>
     </header>
-    <main>
+    <main data-over-art data-rail="stage">
       <h1>Stay a little <em>longer.</em></h1>
       <p>One cabin, two guests and a lake to yourselves.</p>
     </main>
@@ -285,7 +318,18 @@
       const layers = colors.map(() => land.appendChild(document.createElement('canvas')))
       const times = [...document.querySelectorAll('#times button')]
       function select(i) {
-        document.body.classList.toggle('night', i === 2)
+        const dark = document.body.classList.contains('night')
+        if (dark !== (i === 2)) {
+          land.style.setProperty(
+            '--sky',
+            document.querySelector('main').getBoundingClientRect().bottom -
+              land.getBoundingClientRect().top +
+              8 +
+              'px',
+          )
+          document.body.classList.toggle('leaving', dark)
+          document.body.classList.toggle('night', i === 2)
+        }
         times.forEach((b, n) => {
           b.setAttribute('aria-pressed', String(n === i))
           layers[n].classList.toggle('active', n === i)

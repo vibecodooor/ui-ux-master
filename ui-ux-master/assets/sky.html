@@ -69,7 +69,30 @@
       transform-origin: 60% 50%;
       animation: arrival 0.75s var(--curve) both;
     }
+    dialog[open] {
+      animation: unfold 0.28s var(--curve);
+    }
+    @keyframes unfold {
+      from {
+        translate: 0 12px;
+        rotate: -2deg;
+        scale: 0.97;
+      }
+    }
+    .plane svg:last-child {
+      animation: glide 1.65s 0.7s ease-in-out 2;
+    }
+    @keyframes glide {
+      50% {
+        translate: 3% -6%;
+        rotate: 3deg;
+      }
+    }
     @keyframes arrival {
+      68% {
+        transform: translate(1%, -5%) rotate(4deg);
+        opacity: 1;
+      }
       from {
         transform: translate(-50%, 35%) rotate(-12deg);
         opacity: 0;
@@ -141,9 +164,7 @@
     <use href="#spark" x="1280" y="302" />
     <use href="#spark" x="974" y="97" />
     <g fill="#fffef3" opacity=".8">
-      <path
-        d="M0 342Q89 284 145 336Q236 343 247 379H0M1440 167Q1398 144 1351 183Q1267 173 1252 218H1440"
-      />
+      <path d="M0 342Q89 284 145 336Q236 343 247 379H0M1440 167Q1398 144 1351 183Q1267 173 1252 218H1440" />
     </g>
     <use href="#bank" transform="translate(0 657) skewY(11)" />
     <use href="#bank" transform="translate(1440 601) scale(-1 1) skewY(15)" />
@@ -152,8 +173,8 @@
 
     <rect width="100%" height="100%" filter="url(#grain)" opacity=".08" />
   </svg>
-  <header>airletter</header>
-  <main>
+  <header data-over-art data-rail="sheet">airletter</header>
+  <main data-over-art data-rail="sheet">
     <div class="plane">
       <svg class="trail" aria-hidden="true" viewBox="0 0 600 340">
         <path
@@ -178,8 +199,7 @@
   </main>
   <dialog aria-labelledby="heading">
     <div class="row">
-      <label id="heading" for="letter">Your postcard</label
-      ><button aria-label="Close" id="close">✕</button>
+      <label id="heading" for="letter">Your postcard</label><button aria-label="Close" id="close">✕</button>
     </div>
     <textarea id="letter" rows="5" autofocus></textarea>
     <button id="copy" class="action" disabled>Copy message</button><output></output>

@@ -58,6 +58,25 @@ button {
 }
 button:disabled {
   cursor: default;
+  opacity: 0.58;
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .action:enabled:hover {
+    filter: brightness(1.13);
+  }
+}
+@media (forced-colors: active) {
+  button {
+    border: 1px solid ButtonText;
+  }
+  button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+}
+:where(button, input, textarea, select, a) {
+  scroll-margin-block: 16px;
 }
 :focus-visible {
   outline: 3px solid var(--focus);

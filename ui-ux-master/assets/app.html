@@ -90,19 +90,38 @@
       color: var(--ink);
       background: #215356;
     }
+    button[aria-pressed='true'] {
+      animation: mark 260ms var(--curve);
+    }
+    @keyframes mark {
+      50% {
+        scale: 0.96;
+      }
+    }
+    figure {
+      animation: route 750ms var(--curve);
+    }
+    @keyframes route {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
   </style>
   <main>
     <header>
       <img class="land" src="alps.svg" alt="" />
-      <div class="word">
+      <div data-over-art class="word">
         <svg width="29" height="22" viewBox="0 0 29 22" fill="currentColor">
           <path d="M0 20 11 1l4 7-7 12zm11 0L21 3l8 17h-6l-3-6-3 6z" /></svg
         >westward
       </div>
     </header>
     <article>
-      <p class="small">Day hike</p>
-      <h1>The Lake Loop</h1>
+      <p data-rail="story" class="small">Day hike</p>
+      <h1 data-rail="story">The Lake Loop</h1>
       <dl class="num">
         <div>
           <dt>Distance</dt>

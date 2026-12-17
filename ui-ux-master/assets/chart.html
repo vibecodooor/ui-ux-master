@@ -19,19 +19,29 @@
       fill: var(--ink);
       font-variant-numeric: tabular-nums;
     }
+    #profile {
+      animation: trace 0.95s var(--curve);
+    }
+    @keyframes trace {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
   </style>
   <svg viewBox="0 0 1600 900" role="img" aria-labelledby="name desc">
     <title id="name">The Lake Loop elevation profile</title>
     <desc id="desc">
-      The 8.4 km loop climbs from 980 m to 1,400 m after 5.2 km. The return is 3.2 km. Illustrative
-      route.
+      The 8.4 km loop climbs from 980 m to 1,400 m after 5.2 km. The return is 3.2 km. Illustrative route.
     </desc>
     <rect width="1600" height="900" fill="var(--paper)" />
     <text x="84" y="145" font-size="104" letter-spacing="-7" font-weight="830">The Lake Loop</text>
     <text x="1512" y="138" text-anchor="end" font-size="44" font-weight="800" letter-spacing="-2.6">
       westward
     </text>
-    <text x="88" y="212" font-size="40">8.4 km loop · 420 m ascent</text>
+    <text data-rail="notes" x="88" y="212" font-size="40">8.4 km loop · 420 m ascent</text>
     <g stroke="#99a9a0" stroke-width="2" stroke-dasharray="7 7">
       <path d="M231 341H1500M231 521H1500" />
     </g>
@@ -46,13 +56,7 @@
         <stop offset="1" stop-color="#ade2c5" />
       </linearGradient>
     </defs>
-    <path
-      id="profile"
-      fill="url(#tint)"
-      stroke="#0f564d"
-      stroke-width="7"
-      stroke-linejoin="round"
-    />
+    <path id="profile" fill="url(#tint)" stroke="#0f564d" stroke-width="7" stroke-linejoin="round" />
     <path d="M231 719H1500" stroke="#09272c" stroke-width="3" />
     <path d="M1016.57 341V719" stroke="#09272c" stroke-width="3" stroke-dasharray="7 7" />
     <circle cx="1016.57" cy="341" r="15" fill="#ff8756" stroke="#09272c" stroke-width="6" />
@@ -65,7 +69,7 @@
       <text x="1290" y="775">7</text>
     </g>
     <text x="1512" text-anchor="end" y="775">8.4 km</text>
-    <text x="88" y="857" font-size="28">Illustrative route</text>
+    <text data-rail="notes" x="88" y="857" font-size="28">Illustrative route</text>
   </svg>
   <script>
     const samples = [
@@ -90,9 +94,7 @@
       .setAttribute(
         'd',
         'M' +
-          samples
-            .map(([km, m]) => [231 + (1269 * km) / 8.4, 719 - (m - 980) * 0.9].join(' '))
-            .join('L'),
+          samples.map(([km, m]) => [231 + (1269 * km) / 8.4, 719 - (m - 980) * 0.9].join(' ')).join('L'),
       )
   </script>
 </html>

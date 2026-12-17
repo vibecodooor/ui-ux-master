@@ -1,11 +1,30 @@
 ---
 name: ui-ux-master
-description: Design and build original, precisely finished apps, adaptive Duo and foldable interfaces, websites, social posts, posters, and information graphics. Use for art direction, design systems, UI/UX polish, pixel-perfect layout, or a cohesive visual family across formats. For copy-only tasks, use the requested writing workflow.
+description: Design and build original, precisely finished apps, adaptive Duo and foldable interfaces, websites, social posts, posters, and information graphics. Use for art direction, design systems, advanced CSS, animation, interactive storytelling, UI/UX critique, pixel-perfect audits, visual regression or a cohesive visual family across formats. For copy-only tasks, use the requested writing workflow.
 ---
 
 # UI/UX Master
 
 Make the first view recognizably about this product. Make the next action obvious. Take the work through a rendered correction pass.
+
+## Route the brief
+
+Start with the task and finish with the rendered result. Open only the relevant guides. All paths resolve from this skill. No other skill is required.
+
+| Decision | Guide | Bring back |
+| --- | --- | --- |
+| What should the eye find first? | [Design direction](references/system.md) | Two compositions, one chosen hierarchy and tokens |
+| What must stay aligned as content changes? | [CSS](references/css.md) | Responsive component contracts and state rules |
+| What changes and when? | [Motion](references/motion.md) | Trigger, timing, interruption and still state |
+| How can a visitor try the product? | [Interactive storytelling](references/story.md) | A working scene with a result and replay |
+| Does the brief call for tactile print? | [Warm neobrutalism](references/print.md) | Section rhythm, ink and contact shadows |
+| What happens after the action? | [Product UX](references/interaction.md) | Complete flow including recovery |
+| What survives a change of posture? | [Mobile and foldables](references/mobile.md) | Preserved selection, input and focus |
+| What travels across formats? | [Graphics](references/graphics.md) | Editable art and composed exports |
+| How precisely does it fit? | [Pixel audit](references/finish.md) | Rendered evidence, fixes and retest |
+| What weakens the result? | [Critique](references/critique.md) | Specific revisions in priority order |
+
+For a new website read direction, CSS and product UX. Add motion and story when a demonstration, illustration or animation is part of the task. For an audit, inspect the existing design before proposing changes. For an app, establish the task and state map first. Keep the primary action keyboard reachable with a visible focus ring and at least a 44 × 44 CSS px touch area. For all interactive work, check the selected state, interruption and reduced motion. Before delivering any design, apply critique and the pixel audit.
 
 ## Set the direction
 
@@ -42,6 +61,6 @@ Use [the system guide](references/system.md) for type, color, component states, 
 
 Build the requested artifact in the target stack. Keep artwork, copy, and data editable. Strip copy that explains visible controls. Keep essential context, consequences, consent, units, and recovery. Stay inside the requested scope for deployment and publication.
 
-Run [the finish pass](references/finish.md) on the rendered result. Inspect the first view, the hardest real state, and the smallest intended size. Correct visible defects and render again. Use the optional [layout probe](scripts/inspect.js) to locate suspect geometry. A clean report alone cannot judge composition.
+Run [the finish pass](references/finish.md) on the rendered result. Inspect the first view, the hardest real state, and the smallest intended size. Correct visible defects and render again. For web, run [the browser audit](scripts/audit.py) when the environment permits, or use the [layout probe](scripts/inspect.js) in the approved browser. Inspect screenshots at actual size. Correct and repeat. If rendering is unavailable, state that explicitly. A clean report alone cannot judge composition.
 
 Return the artifact, the checks actually run, and material limits. Distinguish live behavior, a local prototype, and a static image. Describe exact observations when asked for pixel-perfect work. Avoid promising perfection across untested devices.

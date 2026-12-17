@@ -195,6 +195,21 @@
         gap: 16px;
       }
     }
+    main {
+      container-type: inline-size;
+    }
+    @container (max-width: 485px) {
+      form input[type='search'] {
+        width: 100%;
+        flex-basis: 100%;
+      }
+    }
+    .job:focus-within {
+      box-shadow: inset 3px 0 #343bd4;
+    }
+    .job button {
+      transition: background-color 0.16s;
+    }
   </style>
   <header>
     <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
@@ -204,8 +219,8 @@
     >proof<span>Prepress</span>
   </header>
   <main>
-    <h1>Print queue</h1>
-    <form role="search">
+    <h1 data-rail="work">Print queue</h1>
+    <form data-rail="work" role="search">
       <div class="filters" role="group" aria-label="Job status">
         <button type="button" aria-pressed="true">All jobs</button
         ><button type="button" aria-pressed="false">In review</button
@@ -216,7 +231,7 @@
     <div class="head" aria-hidden="true">
       <span>Job</span><span>Format</span><span>Copies</span><span>Status</span>
     </div>
-    <div id="jobs"></div>
+    <div data-rail="work" id="jobs"></div>
     <div id="empty" hidden>
       <p>No matching jobs</p>
       <button id="reset">Show all jobs</button>

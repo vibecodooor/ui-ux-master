@@ -250,16 +250,47 @@
         scroll-behavior: auto;
       }
     }
+    #camera rect[fill='var(--paint)'] {
+      transition: fill 320ms var(--curve);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #camera {
+        animation: land 700ms var(--curve);
+      }
+      @keyframes land {
+        from {
+          translate: 3% -5%;
+          rotate: 3deg;
+        }
+      }
+      @supports (animation-timeline: view()) {
+        #optic {
+          animation: focusLens linear both;
+          animation-timeline: view();
+          animation-range: entry 0% cover 42%;
+        }
+        @keyframes focusLens {
+          from {
+            scale: 0.82;
+            rotate: -18deg;
+          }
+          to {
+            scale: 1;
+            rotate: 0deg;
+          }
+        }
+      }
+    }
   </style>
   <body id="top" data-finish="Ember">
-    <header class="wrap">
+    <header data-rail="page" class="wrap">
       <nav>
         <div class="brand row"><i></i>still</div>
         <a href="#lens">Lens</a><a href="#specs">Specs</a>
       </nav>
     </header>
     <main>
-      <section class="hero wrap">
+      <section data-rail="page" class="hero wrap">
         <div>
           <h1>Pocket 35<span>.</span></h1>
           <p>A pocket-sized film camera with a 35 mm lens and 36 chances to get it right.</p>
@@ -548,7 +579,9 @@
             </div>
           </dl>
         </div>
-        <footer class="row wrap"><strong>Still Pocket 35</strong><a href="#top">Back to top ↑</a></footer>
+        <footer data-rail="page" class="row wrap">
+          <strong>Still Pocket 35</strong><a href="#top">Back to top ↑</a>
+        </footer>
       </section>
     </main>
     <script>
@@ -574,12 +607,33 @@
         'More depth for a portrait in soft light.',
         'Keep the distant hills and the trail in focus.',
       ]
+      const motion = matchMedia('(prefers-reduced-motion: reduce)')
+      let frame,
+        angle = 0,
+        selected = 0
+      function aperture(index) {
+        selected = index
+        cancelAnimationFrame(frame)
+        const from = Number($('#iris').getAttribute('r')),
+          target = (63 * 2.8) / Number(stops[index].dataset.stop)
+        const initial = angle,
+          start = performance.now()
+        function draw(now) {
+          const t = motion.matches ? 1 : Math.max(0, Math.min(1, (now - start) / 380))
+          const eased = 1 - (1 - t) ** 3
+          angle = initial + (index * 17 - initial) * eased
+          $('#iris').setAttribute('r', from + (target - from) * eased)
+          $('#blades').setAttribute('transform', 'rotate(' + angle + ')')
+          if (t < 1) frame = requestAnimationFrame(draw)
+        }
+        draw(start)
+      }
+      motion.onchange = () => aperture(selected)
       stops.forEach(
         (button, index) =>
           (button.onclick = () => {
             stops.forEach((other) => other.setAttribute('aria-pressed', String(other === button)))
-            $('#iris').setAttribute('r', (63 * 2.8) / Number(button.dataset.stop))
-            $('#blades').setAttribute('transform', 'rotate(' + index * 17 + ')')
+            aperture(index)
             $('#description').textContent = captions[index]
           }),
       )

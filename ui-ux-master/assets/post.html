@@ -23,6 +23,14 @@
       font-weight: 950;
       letter-spacing: -11px;
     }
+    #disc {
+      animation: spin 1.6s var(--curve);
+    }
+    @keyframes spin {
+      from {
+        transform: rotate(-140deg);
+      }
+    }
   </style>
   <svg viewBox="0 0 1080 1350" role="img" aria-labelledby="name">
     <title id="name">
@@ -66,7 +74,7 @@
     </defs>
     <path fill="var(--paper)" d="M0 0h1080v1350H0z" />
     <g font-size="44">
-      <text x="66" y="98">The Courtyard</text>
+      <text data-rail="poster" x="66" y="98">The Courtyard</text>
       <text x="1012" text-anchor="end" y="98">Vinyl night</text>
     </g>
     <path d="M68 131H1012M68 1165H1012" stroke="var(--ink)" stroke-width="5" />
@@ -89,7 +97,7 @@
       Hours
     </text>
     <g font-size="52">
-      <text x="66" y="1267">Fri, June 12 · 8 PM</text>
+      <text data-rail="poster" x="66" y="1267">Fri, June 12 · 8 PM</text>
       <text x="1012" text-anchor="end" y="1267">Free entry</text>
     </g>
   </svg>
