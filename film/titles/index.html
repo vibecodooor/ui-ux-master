@@ -11,7 +11,7 @@ body{margin:0;font:650 46px/1.1 DM,sans-serif;letter-spacing:-.04em;background:#
 #bloom,.card{position:absolute;inset:0;overflow:hidden}
 .card{padding:105px 116px}
 .top{display:flex;justify-content:space-between;align-items:center;font-size:36px;border-bottom:3px solid;padding-bottom:24px}
-h1{font:850 225px/.88 DM,sans-serif;margin:115px 0 0;letter-spacing:-.085em}
+h1{font:850 225px/.88 DM,sans-serif;margin:115px 0 0;letter-spacing:-.058em}
 p{position:absolute;bottom:92px;margin:0;font-size:54px}
 .flower{position:absolute;right:80px;top:230px;width:715px;height:715px}
 .petal{position:absolute;width:136px;height:354px;background:#ff6043;border-radius:100%;top:3px;left:290px;transform-origin:68px 354px}
@@ -25,10 +25,16 @@ p{position:absolute;bottom:92px;margin:0;font-size:54px}
 #close .petal{background:#fff4db}
 #close .core{background:#ffaed3}
 #close p{font-size:55px;letter-spacing:-.045em}
+#audit{background:#e2e7fd;color:#172040}
+#audit h1{font-size:156px;margin-top:148px}
+figure{position:absolute;margin:0;top:270px;right:104px;width:442px}
+figure:first-of-type{right:574px}
+img{display:block;width:100%;border-radius:16px}
+figcaption{font-size:34px;margin-top:16px}
 </style>
 </head>
 <body>
-<div id="bloom" data-composition-id="bloom" data-width="1920" data-height="1080" data-start="0" data-duration="10">
+<div id="bloom" data-composition-id="bloom" data-width="1920" data-height="1080" data-start="0" data-duration="14">
 <section id="open" class="clip card" data-track-index="0" data-start="0" data-duration="4">
 <div class="top"><span>Design tools for agents</span><span>Vol. 02</span></div>
 <h1>UI/UX<br>Master</h1><p>Ten working designs. One skill.</p>
@@ -38,7 +44,13 @@ p{position:absolute;bottom:92px;margin:0;font-size:54px}
 <div class="top"><span>UI/UX Master</span><span>02 / 02</span></div>
 <h1>From sites<br>to screens.</h1><div class="flower"></div>
 </section>
-<section id="close" class="clip card" data-track-index="0" data-start="6" data-duration="4">
+<section id="audit" class="clip card" data-track-index="0" data-start="6" data-duration="4">
+<div class="top"><span>Pixel audit</span><span>390 × 560 px</span></div>
+<h1>Five fixes.<br>One card.</h1><p>Contrast, clipping, targets,<br>overlap and alignment.</p>
+<figure><img src="before.png" alt="Five findings"><figcaption>Before</figcaption></figure>
+<figure><img src="after.png" alt="Retested"><figcaption>After</figcaption></figure>
+</section>
+<section id="close" class="clip card" data-track-index="0" data-start="10" data-duration="4">
 <div class="top"><span>UI/UX Master</span><span>Open source · MIT</span></div>
 <h1>Make it<br>yours.</h1><p>github.com/vibecodooor/ui-ux-master</p>
 <div class="flower"></div>
@@ -49,6 +61,10 @@ const timeline=gsap.timeline({paused:true})
 document.querySelectorAll('.card').forEach((card,i)=>{
  const start=Number(card.dataset.start),duration=Number(card.dataset.duration)
  const flower=card.querySelector('.flower')
+ if(!flower){
+ timeline.from(card.querySelectorAll('figure'),{y:60,opacity:0,duration:.46,stagger:.48,ease:'power3.out'},start)
+ return
+ }
  for(let j=0;j<12;j++){
   const petal=document.createElement('i')
   petal.className='petal'
