@@ -208,8 +208,7 @@
     body.leaving #land::after {
       background: linear-gradient(#ffeacecc 0 var(--sky), transparent calc(var(--sky) + 18%));
     }
-    body.leaving #land::after,
-    body.night #land::after {
+    body.leaving #land::after {
       animation: veil 0.87s ease forwards;
     }
     @keyframes veil {
@@ -222,7 +221,7 @@
       }
     }
     @media (prefers-reduced-motion: reduce) {
-      #land::after {
+      body.leaving #land::after {
         display: none;
       }
     }
@@ -317,16 +316,14 @@
       const land = document.querySelector('#land')
       const layers = colors.map(() => land.appendChild(document.createElement('canvas')))
       const times = [...document.querySelectorAll('#times button')]
+      function positionSky() {
+        const bottom = document.querySelector('main').getBoundingClientRect().bottom
+        land.style.setProperty('--sky', bottom - land.getBoundingClientRect().top + 8 + 'px')
+      }
       function select(i) {
         const dark = document.body.classList.contains('night')
         if (dark !== (i === 2)) {
-          land.style.setProperty(
-            '--sky',
-            document.querySelector('main').getBoundingClientRect().bottom -
-              land.getBoundingClientRect().top +
-              8 +
-              'px',
-          )
+          positionSky()
           document.body.classList.toggle('leaving', dark)
           document.body.classList.toggle('night', i === 2)
         }
@@ -567,7 +564,10 @@
         pine(w * 0.072, h, h * (compact ? 0.49 : 0.59), p[8])
         pine(w * 0.974, h, h * (compact ? 0.58 : 0.76), p[8])
       }
-      new ResizeObserver(() => layers.forEach((canvas, i) => paint(canvas, colors[i], i))).observe(land)
+      new ResizeObserver(() => {
+        positionSky()
+        layers.forEach((canvas, i) => paint(canvas, colors[i], i))
+      }).observe(land)
     </script>
   </body>
 </html>
