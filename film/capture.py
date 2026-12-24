@@ -1,10 +1,10 @@
 """Record real Chromium input. The arrow cursor is the only thing added to a page."""
 import base64
-import json
 import re
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -31,19 +31,6 @@ if (top === self) addEventListener('DOMContentLoaded', () => {
 """
 
 
-# Vesper presses any headline into its wall. The title cards change the words and hide the rest of the page.
-HEADLINE = """
-new MutationObserver((_, watch) => {
-  const headline = document.querySelector('h1')
-  if (!headline?.nextElementSibling) return
-  watch.disconnect()
-  headline.innerHTML = WORDS
-  document.head.append(Object.assign(document.createElement('style'), {
-    textContent: '.panel, .hero header { visibility: hidden } * { cursor: none !important }' }))
-}).observe(document, { childList: true, subtree: true })
-"""
-
-
 def open_browser(pw, scale=None):
     """The scenes need a real GPU on a Mac. Elsewhere Chromium decides. A recording has full size only with a forced scale."""
     metal = ["--use-angle=metal", "--ignore-gpu-blocklist"] if sys.platform == "darwin" else []
@@ -51,15 +38,41 @@ def open_browser(pw, scale=None):
     return pw.chromium.launch(channel="chromium", args=["--mute-audio", *metal, *size])
 
 
+@contextmanager
+def encoder(path):
+    """Takes one JPEG per film frame."""
+    command = ["ffmpeg", "-loglevel", "error", "-n", "-f", "image2pipe", "-vcodec", "mjpeg", "-framerate", "30",
+               "-i", "-", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2:out_range=tv,setsar=1,format=yuv420p",
+               "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-g", "15", str(path)]
+    with subprocess.Popen(command, stdin=subprocess.PIPE) as process:
+        yield process.stdin
+        process.stdin.close()
+    assert process.returncode == 0, path
+
+
+def draw(pw, path, start, seconds):
+    """The title is film art. Its page draws one exact frame at a time, however long that takes."""
+    browser = open_browser(pw)
+    page = browser.new_page(viewport=dict(width=1920, height=1080), offline=True)
+    page.goto((ROOT / "film/title.html").as_uri())
+    page.evaluate("document.fonts.ready")
+    with encoder(path) as film:
+        for n in range(round(seconds * 30)):
+            page.evaluate("t => frame(t, 32)", start + n / 30)
+            film.write(page.screenshot(type="jpeg", quality=96))
+    browser.close()
+    print(path.stem, round(seconds * 30), "frames drawn", flush=True)
+
+
 class Take:
     """One page, one clock. Every action names the second it happens."""
 
-    def __init__(self, pw, url, width, height, headline=None):
+    def __init__(self, pw, url, width, height):
         scale = 1920 / width if width > 900 else 1.5
         self.browser = open_browser(pw, scale)
         self.page = self.browser.new_page(viewport=dict(width=width, height=height), device_scale_factor=scale, offline=True)
         self.page.set_default_timeout(4000)
-        self.page.add_init_script(HEADLINE.replace("WORDS", json.dumps(headline)) if headline else CURSOR)
+        self.page.add_init_script(CURSOR)
         self.frames = []
         self.at = (width * .62, height + 40)
         self.session = self.page.context.new_cdp_session(self.page)
@@ -126,16 +139,12 @@ class Take:
         self.browser.close()
         # A page that rests sends no frames, so a still page has fewer than a scene.
         assert len(self.frames) > 10 * seconds, (path, len(self.frames))
-        command = ["ffmpeg", "-loglevel", "error", "-n", "-f", "image2pipe", "-vcodec", "mjpeg", "-framerate", "30",
-                   "-i", "-", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2:out_range=tv,setsar=1,format=yuv420p",
-                   "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-g", "15", str(path)]
-        with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
+        with encoder(path) as film:
             cursor = 0
             for n in range(round(seconds * 30)):
                 while cursor + 1 < len(self.frames) and self.frames[cursor + 1][0] - self.start <= n / 30:
                     cursor += 1
-                encoder.stdin.write(base64.b64decode(self.frames[cursor][1]))
-        assert encoder.returncode == 0
+                film.write(base64.b64decode(self.frames[cursor][1]))
         print(path.stem, len(self.frames), "frames", flush=True)
 
 
@@ -172,13 +181,6 @@ def drag(t, end, seconds):
     t.page.mouse.down()
     t.glide(*end, seconds)
     t.page.mouse.up()
-
-
-def swing(t):
-    """Pull the lamp aside and let it go."""
-    t.point(690, 120)
-    t.until(.1)
-    drag(t, (330, 190), .5)
 
 
 def camera(t):
@@ -255,13 +257,12 @@ def fold(t):
 
 BRIEFS = ROOT / "benchmark"
 CLOCK = "2027-04-17T08:30:00"
+DRAWN = {"title": (0, 3.1), "close": (3, 6)}  # start and length in seconds
 SHOTS = {
     "fan": (fan, BRIEFS / "fan/with.html", 1280, 720, 5),
     "fan-without": (fan_without, BRIEFS / "fan/without.html", 1280, 720, 5),
     "bakery": (bakery, BRIEFS / "bakery/with.html", 1280, 720, 4),
     "tide": (tide, BRIEFS / "tide/with.html", 390, 844, 4),
-    "title": (swing, STUDIES / "lamp.html", 1280, 720, 4, "UI/UX<br>Master"),
-    "close": (swing, STUDIES / "lamp.html", 1280, 720, 7, "Make it<br>yours."),
     "camera": (camera, STUDIES / "camera.html", 1280, 720, 4),
     "app": (app, STUDIES / "app.html", 1280, 720, 4),
     "pinefall": (pinefall, STUDIES / "pinefall.html", 1280, 720, 5),
@@ -294,9 +295,14 @@ if __name__ == "__main__":
     dest = Path(sys.argv[1])
     dest.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
-        for name in sys.argv[2:] or SHOTS:
-            act, path, width, height, seconds, *headline = SHOTS[name]
-            take = Take(pw, path.as_uri(), width, height, *headline)
+        for name in sys.argv[2:] or [*DRAWN, *SHOTS]:
+            if (dest / f"{name}.mp4").exists():  # Taken before. Drawing the title needs several minutes.
+                continue
+            if name in DRAWN:
+                draw(pw, dest / f"{name}.mp4", *DRAWN[name])
+                continue
+            act, path, width, height, seconds = SHOTS[name]
+            take = Take(pw, path.as_uri(), width, height)
             act(take)
             take.save(dest / f"{name}.mp4", seconds)
         if not sys.argv[2:]:

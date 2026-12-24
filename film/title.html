@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UI/UX Master</title>
+  <link rel="stylesheet" href="../ui-ux-master/assets/system.css" />
+  <style>
+    html, body { height: 100%; overflow: hidden; background: #2c62b8; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+  </style>
+  <body>
+    <canvas role="img" aria-label="UI/UX Master. A glass of blood orange soda, a camera, a squeegee, a valley and an agate, each in the shape of a letter"></canvas>
+  </body>
+  <script type="x-shader" id="common">
+// One unit is a tenth of a letter's height. x runs along the word, y up, z towards the camera.
+uniform vec2 size, shift; uniform vec2 pt[12];       // pt: this sample's place in each pair of dimensions
+uniform vec3 eye0, eye1, aim0, aim1;                 // camera when the shutter opens and when it closes
+uniform float zoom, focus, wide, now, turnSeed;      // wide: radius of the lens opening
+uniform vec4 pose0[6], pose1[6], cell[6];            // place and turn. Where a glyph lies in the atlas: start, half width, scale, depth
+uniform int skin[6];                                 // 0 soda, 1 camera, 2 squeegee, 3 valley, 4 agate, 5 plain
+uniform highp sampler2D atlas; uniform sampler2D blue; uniform highp sampler3D dust;
+uniform vec2 atlasSize; uniform vec4 state[6];
+const float PI = 3.14159265, FAR = 1e4;
+const vec3 SUN = normalize(vec3(-.62, .74, .56)), SUNC = vec3(3.3, 3.05, 2.7);
+
+float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+vec2 hash2(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(.1031, .103, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
+vec3 hash3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+float grit(vec3 p) { vec3 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return textureLod(dust, (i + f + .5) / 64., 0.).r; }
+float cloud(vec3 p) { return grit(p) * .5 + grit(p * 2.1 + 5.) * .28 + grit(p * 4.3 + 9.) * .15 + grit(p * 8.7 + 3.) * .07; }
+vec2 draw(int k) { ivec2 at = (ivec2(gl_FragCoord.xy) + ivec2(k * 23, k * 41) + ivec2(turnSeed * 64., turnSeed * 977.)) & 63; return fract(pt[k] + texelFetch(blue, at, 0).rg); }
+vec2 disc(vec2 u) { float a = u.x * 2. * PI, r = sqrt(u.y); return r * vec2(cos(a), sin(a)); }
+mat3 frame_(vec3 n) { vec3 a = abs(n.y) < .9 ? vec3(0, 1, 0) : vec3(1, 0, 0), x = normalize(cross(a, n)); return mat3(x, cross(n, x), n); }
+float fresnel_(vec3 n, vec3 rd) { return .04 + .7 * pow(1. - max(dot(n, -rd), 0.), 5.); }
+float soft(vec2 d, float f) { d += f; return min(max(d.x, d.y), 0.) + length(max(d, 0.)) - f; }
+float slab(vec2 p, vec2 b, float r) { p = abs(p) - b + r; return min(max(p.x, p.y), 0.) + length(max(p, 0.)) - r; }
+float brick(vec3 p, vec3 b, float r) { p = abs(p) - b + r; return min(max(p.x, max(p.y, p.z)), 0.) + length(max(p, 0.)) - r; }
+float smin(float a, float b, float k) { float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
+
+// Every letter comes out of the same typeface: the distance to its outline, negative inside.
+float glyph(int i, vec2 p) { vec4 c = cell[i]; p /= c.z; vec2 half_ = vec2(c.y + 1.4, 6.4), q = p - vec2(0, 5), e = clamp(q, -half_, half_);
+  float d = textureLod(atlas, (vec2(c.x, 0) + (e + half_) * PPU) / atlasSize, 0.).r; return (d + length(q - e)) * c.z; }
+vec4 poses[6]; vec2 turns[6];
+void place(float u) { for (int i = 0; i < 6; i++) { poses[i] = mix(pose0[i], pose1[i], u); turns[i] = vec2(cos(poses[i].w), sin(poses[i].w)); } }
+vec3 spinIn(int i, vec3 v) { vec2 c = turns[i]; return vec3(c.x * v.x - c.y * v.z, v.y, c.y * v.x + c.x * v.z); }
+vec3 spinOut(int i, vec3 v) { vec2 c = turns[i]; return vec3(c.x * v.x + c.y * v.z, v.y, c.x * v.z - c.y * v.x); }
+float solid(int i, vec3 p) { return soft(vec2(glyph(i, p.xy), abs(p.z) - cell[i].w), .1); }
+vec3 solidNormal(int i, vec3 p) { vec2 k = vec2(1, -1); float e = .035; return normalize(k.xyy * solid(i, p + k.xyy * e) + k.yyx * solid(i, p + k.yyx * e) + k.yxy * solid(i, p + k.yxy * e) + k.xxx * solid(i, p + k.xxx * e)); }
+bool box(int i, vec3 ro, vec3 rd, float grow, out vec2 t) { vec4 c = cell[i]; vec3 lo = vec3(-c.y * c.z, 0, -c.w) - grow, hi = vec3(c.y * c.z, 10. * c.z, c.w) + grow;
+  vec3 a = (lo - ro) / rd, b = (hi - ro) / rd, n = min(a, b), f = max(a, b); t = vec2(max(max(n.x, n.y), n.z), min(min(f.x, f.y), f.z)); t.x = max(t.x, 0.); return t.x < t.y; }
+
+// The set: a step, the floor in front of it and a wall that rises out of the ground in one curve.
+const float STEP = 6.1, EDGE = 2.7, WALL = -11., CURVE = 6., LIP = .22;
+float stage(vec3 ro, vec3 rd, out vec3 n) {
+  float best = FAR, t; vec3 p; n = vec3(0, 1, 0);
+  if (rd.y < 0.) { t = -ro.y / rd.y; p = ro + rd * t; if (t > 1e-3 && p.z < EDGE - LIP && p.z > WALL + CURVE) return t;
+    t = (-STEP - ro.y) / rd.y; p = ro + rd * t; if (t > 1e-3 && p.z > EDGE) best = t; }
+  if (rd.z < 0.) { t = (EDGE - ro.z) / rd.z; p = ro + rd * t; if (t > 1e-3 && t < best && p.y < -LIP && p.y > -STEP) { best = t; n = vec3(0, 0, 1); }
+    t = (WALL - ro.z) / rd.z; p = ro + rd * t; if (t > 1e-3 && t < best && p.y > CURVE) { best = t; n = vec3(0, 0, 1); }
+    float a = dot(rd.yz, rd.yz); vec2 q = ro.yz - vec2(CURVE, WALL + CURVE); float b = dot(q, rd.yz), c = dot(q, q) - CURVE * CURVE, h = b * b - a * c;
+    if (h > 0.) { t = (-b + sqrt(h)) / a; p = ro + rd * t; vec2 m = (p.yz - vec2(CURVE, WALL + CURVE)) / CURVE; if (t > 1e-3 && t < best && m.x <= 0. && m.y <= 0.) { best = t; n = vec3(0, -m); } } }
+  { float a = dot(rd.yz, rd.yz); vec2 q = ro.yz - vec2(-LIP, EDGE - LIP); float b = dot(q, rd.yz), h = b * b - a * (dot(q, q) - LIP * LIP);
+    if (h > 0.) { t = (-b - sqrt(h)) / a; p = ro + rd * t; vec2 m = (p.yz - vec2(-LIP, EDGE - LIP)) / LIP; if (t > 1e-3 && t < best && m.x >= 0. && m.y >= 0.) { best = t; n = vec3(0, m); } } }
+  return best;
+}
+const vec3 PAINT = vec3(.040, .155, .56);
+vec3 paint(vec3 p) { return PAINT * (.97 + .06 * grit(p * 9.)); }
+
+// What hangs in the studio: a big window of light on the left, a tall strip on the right, white above, dusk behind the camera.
+const vec3 KEY = normalize(vec3(-.66, .52, .62));
+vec2 across(vec3 d, vec3 to) { vec3 X = normalize(cross(vec3(0, 1, 0), to)); return vec2(dot(d, X), dot(d, cross(to, X))) / max(dot(d, to), .05); }
+float pane(vec3 d, vec3 to, vec2 reach, float blur) { if (dot(d, to) < .05) return 0.; vec2 e = smoothstep(vec2(blur), vec2(-blur), abs(across(d, to)) - reach); return e.x * e.y; }
+vec3 room(vec3 d, float rough) {
+  float b = .02 + rough * 1.1; vec3 c = mix(vec3(.10, .12, .16), vec3(.62, .68, .76), smoothstep(-.2, .95, d.y));
+  vec2 q = across(d, KEY), bar = smoothstep(vec2(.035 + b * .5), vec2(.02 - b * .2), vec2(abs(q.x), abs(q.y))); 
+  c += pane(d, KEY, vec2(.36, .50), b) * (1. - max(bar.x, bar.y) * .85 / (1. + rough * 8.)) * vec3(8.5, 8.3, 8.) / (1. + rough * 2.2);
+  c += pane(d + vec3(d.y * .22, 0, 0), normalize(vec3(-.25, .10, 1.)), vec2(.055, .7), b) * 1.7 / (1. + rough * 30.) + pane(d + vec3(d.y * .22, 0, 0), normalize(vec3(.24, .10, 1.)), vec2(.045, .7), b) * 1.7 / (1. + rough * 30.); // two narrow lights beside the camera give flat faces a sheen
+  c += pane(d, normalize(vec3(.93, .16, .34)), vec2(.13, .80), b) * vec3(3.4, 3.5, 3.7) / (1. + rough * 4.);
+  return c;
+}
+const vec3 AMBIENT = vec3(.27, .32, .40);
+vec3 ambient(vec3 n) { return AMBIENT * (.55 + .45 * n.y) + PAINT * .5 * (.5 - .5 * n.y); }
+
+// Everything that is not the letter in hand is seen in its simple form.
+vec3 tone(int k, vec3 p, vec3 n) {
+  if (k == 0) return vec3(.80, .16, .03);
+  if (k == 1) return p.y < 1.1 || p.y > 7.9 ? vec3(.5) : vec3(.66, .13, .03);
+  if (k == 2) return vec3(.24, .13, .07);
+  if (k == 3) return n.y > .7 ? vec3(.08, .13, .04) : vec3(.24, .22, .20);
+  if (k == 4) return vec3(.52, .24, .10);
+  return vec3(.70, .57, .40);
+}
+float hitSolid(int i, vec3 ro, vec3 rd, float far, out vec3 q, out vec3 d) {
+  q = spinIn(i, ro - poses[i].xyz); d = spinIn(i, rd); vec2 t; if (!box(i, q, d, .0, t) || t.x > far) return FAR;
+  for (int k = 0; k < 48; k++) { float h = solid(i, q + d * t.x); if (h < .004) { q += d * t.x; return t.x; } t.x += h; if (t.x > t.y) break; } return FAR; }
+vec3 shadow(vec3 ro, vec3 rd, int skip) {
+  vec3 lit = vec3(1), q, d; for (int i = 0; i < 6; i++) { if (i == skip) continue; float t = hitSolid(i, ro, rd, FAR, q, d); if (t >= FAR) continue;
+    if (skin[i] != 0) return vec3(0);
+    float run = 0.; for (int k = 0; k < 6; k++) { vec3 s = q + d * (float(k) + .5) * .7; run += step(solid(i, s), -.35) * .7; }   // the drink colors the light that comes through it
+    float rim = .5 + .9 * grit(q * 1.7 + vec3(now * .6, 0, 0)); lit *= mix(vec3(.75), vec3(1.25, .34, .04) * rim, smoothstep(.0, 1., run)); }
+  return lit; }
+float window(vec3 p);
+float pool(vec3 p) { vec2 q = (p.xz - vec2(-1., 1.)) * vec2(.030, .030); return window(p) * mix(1.08, .60, smoothstep(.05, 1.2, length(vec3(q, p.y * .022)))); }
+// The sun comes through a tall window: full on the letters, a soft slanted edge on the wall and the floor.
+float window(vec3 p) { vec2 q = across(p - vec3(1., 2., 0) + SUN * 200., SUN) * 200.; q.x += q.y * .16; vec2 e = smoothstep(vec2(1.1), vec2(-1.1), abs(q) - vec2(18.5, 11.6)); return mix(.36, 1.08, e.x * e.y); }
+vec3 sunray(vec2 u) { return normalize(SUN + frame_(SUN) * vec3(disc(u) * .055, 0)); }
+vec3 direct(vec3 p, vec3 n, vec2 u, int skip) { vec3 l = sunray(u); float nl = dot(n, l); return nl <= 0. ? vec3(0) : SUNC * nl * pool(p) * shadow(p + n * .01, l, skip); }
+// Color that arrives along a ray which has already left the letter.
+vec3 seen(vec3 ro, vec3 rd, float rough, vec2 u, int skip) {
+  vec3 n, m, q, d, c; float t = stage(ro, rd, n); int who = -1;
+  for (int i = 0; i < 6; i++) { if (i == skip) continue; vec3 a, b; float s = hitSolid(i, ro, rd, t, a, b); if (s < t) { t = s; who = i; q = a; } }
+  if (t >= FAR) return room(rd, rough);
+  vec3 p = ro + rd * t; if (who < 0) c = paint(p); else { m = solidNormal(who, q); n = spinOut(who, m); c = tone(skin[who], q, m); }
+  return c * (direct(p, n, u, who) + ambient(n) * (who < 0 ? 1. : .8)); }
+vec3 matte(vec3 p, vec3 n, vec2 a, vec2 b, vec2 c, int skip) { // light on a dull surface: the sun, then one ray for everything else
+  vec2 e = disc(b); vec3 d = frame_(n) * vec3(e, sqrt(max(0., 1. - dot(e, e)))); return direct(p, n, a, skip) + min(seen(p + n * .01, d, 1., c, skip), vec3(3.)); }
+
+void ray(out vec3 ro, out vec3 rd) {
+  float u = draw(0).x; place(u); vec3 eye = mix(eye0, eye1, u), aim = mix(aim0, aim1, u); vec2 uv = (2. * (gl_FragCoord.xy - .5 + draw(1)) - size) / size.y + shift;
+  vec3 F = normalize(aim - eye), X = normalize(cross(F, vec3(0, 1, 0))), Y = cross(X, F); vec2 b = disc(draw(2)) * wide;
+  ro = eye + X * b.x + Y * b.y; rd = normalize((F * zoom + X * uv.x + Y * uv.y) * focus / zoom - X * b.x - Y * b.y); }
+</script>
+  <script type="x-shader" id="set">
+out vec4 o;
+void main() {
+  vec3 ro, rd, n, q, d, col; ray(ro, rd); float t = stage(ro, rd, n), s = hitSolid(5, ro, rd, t, q, d); int who = -1;
+  if (s < t) { t = s; who = 5; n = spinOut(5, solidNormal(5, q)); }
+  gl_FragDepth = min(t / 300., 1.); if (t >= FAR) { o = vec4(room(rd, .5), 1); return; }
+  vec3 p = ro + rd * t, base = who < 0 ? paint(p) : tone(5, q, n);
+  float ink = 0.; if (who < 0 && n.y > .9 && p.y > -.1 && skin[2] == 2) { // the squeegee has dripped
+    vec2 d = p.xz - vec2(poses[2].x - cell[2].y + state[2].x + .15, 1.2); float r = length(d * vec2(.62, 1.)) + .55 * (grit(vec3(p.xz * 1.1, 3.)) - .5), R = min(state[2].y * 3., 1.) * (.45 + .6 * sqrt(state[2].z)); ink = smoothstep(.012, -.012, r - R); vec2 k = p.xz - vec2(poses[2].x + 1.9, 1.05); ink = max(ink, smoothstep(.01, -.01, length(k * vec2(.8, 1.)) - .24 * state[2].y + .02)); base = mix(base, vec3(.001, .125, .052), ink); n = normalize(n + vec3(d.x, 0, d.y) * ink * .5 * smoothstep(R - .25, R, r)); }
+  col = base * matte(p, n, draw(3), draw(4), draw(5), who);
+  float f = .035 + .5 * pow(1. - max(dot(n, -rd), 0.), 5.); vec2 g = disc(draw(6)); vec3 r = reflect(rd, normalize(n + frame_(n) * vec3(g * (who < 0 ? mix(.10, .01, ink) : .3), 0)));
+  if (dot(r, n) > 0.) col += f * min(seen(p + n * .01, r, .25, draw(7), who), vec3(4.));
+  o = vec4(col, 1);
+}</script>
+  <script type="x-shader" id="letter">
+out vec4 o; uniform int me;
+MATERIAL
+void main() {
+  vec3 ro, rd; ray(ro, rd); vec3 q = spinIn(me, ro - poses[me].xyz), d = spinIn(me, rd); vec2 t; if (!box(me, q, d, GROW, t)) discard;
+  float at; vec3 col = look(q, d, t, at); if (at >= FAR) discard; gl_FragDepth = min(at / 300., 1.); o = vec4(min(col, vec3(24.)), 1);
+}</script>
+  <script type="x-shader" id="plain">
+const float GROW = .02;
+vec3 look(vec3 ro, vec3 rd, vec2 t, out float at) {
+  at = FAR; for (int k = 0; k < 70; k++) { float h = solid(me, ro + rd * t.x); if (h < .002) { at = t.x; break; } t.x += h; if (t.x > t.y) return vec3(0); } if (at >= FAR) return vec3(0);
+  vec3 q = ro + rd * at, n = spinOut(me, solidNormal(me, q)), p = spinOut(me, q) + poses[me].xyz;
+  return tone(5, q, n) * matte(p, n, draw(3), draw(4), draw(5), me);
+}</script>
+  <script type="x-shader" id="own">
+// Shared by the solid letters: finding the surface, its normal, its own shadow, and the light that falls on it.
+float map(vec3 p); bool coarse = false;     // coarse: rays that only gather light do with less detail
+vec3 simple(vec3 p, vec3 n);
+float march(vec3 ro, vec3 rd, vec2 t, float close) { for (int k = 0; k < STEPS; k++) { float h = map(ro + rd * t.x); if (h < close) return t.x; t.x += h * CARE; if (t.x > t.y) break; } return FAR; }
+vec3 slope(vec3 p, float e) { vec2 k = vec2(1, -1); return normalize(k.xyy * map(p + k.xyy * e) + k.yyx * map(p + k.yyx * e) + k.yxy * map(p + k.yxy * e) + k.xxx * map(p + k.xxx * e)); }
+float own(vec3 q, vec3 l) { vec2 t; if (!box(me, q, l, GROW, t)) return 1.; float s = .03; for (int k = 0; k < 44; k++) { float h = map(q + l * s); if (h < .002) return 0.; s += max(h * CARE, .012); if (s > t.y) break; } return 1.; }
+vec3 toWorld(vec3 q) { return spinOut(me, q) + poses[me].xyz; }
+vec3 sunOn(vec3 q, vec3 n, vec3 g) { vec3 l = sunray(draw(3)), m = spinIn(me, l); float nl = dot(n, m); if (nl <= 0. || dot(g, m) <= 0.) return vec3(0); float s = own(q + g * .012, m); if (s <= 0.) return vec3(0); vec3 p = toWorld(q); return SUNC * nl * pool(p) * shadow(p, l, me); }
+vec3 look2(vec3 q, vec3 d, float rough, int k) { // what this point sees in direction d: the letter itself first, then the studio
+  vec2 t; if (box(me, q, d, GROW, t)) { t.x = .03; coarse = true; float s = march(q, d, t, .006); if (s < FAR) { vec3 a = q + d * s, n = slope(a, .01), l = spinIn(me, SUN); float nl = max(dot(n, l), 0.); if (nl > 0.) nl *= own(a + n * .02, l); coarse = false; return simple(a, n) * (SUNC * nl + ambient(n) * .7); } coarse = false; }
+  return seen(toWorld(q), spinOut(me, d), rough, draw(k), me); }
+vec3 rest(vec3 q, vec3 n) { vec2 e = disc(draw(4)); return min(look2(q + n * .01, frame_(n) * vec3(e, sqrt(max(0., 1. - dot(e, e)))), 1., 5), vec3(3.)); }
+vec3 mirror(vec3 q, vec3 rd, vec3 n, vec3 g, float rough) { vec2 e = disc(draw(6)); vec3 r = reflect(rd, normalize(n + frame_(n) * vec3(e * rough, 0))); float k = dot(r, g); if (k < 0.) r -= 1.9 * k * g; return min(look2(q + g * .012, normalize(r), rough * .7, 7), vec3(14.)); }
+float fresnel(vec3 n, vec3 rd, float f) { return f + (1. - f) * pow(1. - max(dot(n, -rd), 0.), 5.); }
+</script>
+  <script type="x-shader" id="soda">
+#define GROW (state[0].w < .95 ? 3.4 : 1.25)
+const float IN = .27;
+// The jump throws some of the drink into the air. Every blob flies on its own arc.
+const vec4 BLOB[11] = vec4[11](vec4(-.7, 7.6, .5, .25), vec4(.75, 10.1, .1, .22), vec4(-1.9, 9.7, .3, .17), vec4(2.3, 8.2, .4, .19), vec4(-3.0, 8.1, -.2, .12), vec4(.0, 10.9, -.3, .16), vec4(1.9, 9.2, .2, .13), vec4(-.9, 11.6, .4, .10), vec4(2.7, 7.9, .5, .085), vec4(-3.1, 9.9, .2, .075), vec4(.8, 12.3, .1, .07));
+float splash(vec3 p) { float s = state[0].w; if (s > .95 || p.y < 8.4) return p.y < 8.4 && s < .95 ? 8.8 - p.y : 9.; float d = 9.; vec3 root = vec3(-2.6, 8.9, 0.);
+  for (int i = 0; i < 11; i++) { vec4 b = BLOB[i]; vec3 c = root + vec3(b.x, 0, b.z) * s * 1.2 + vec3(0, b.y * 1.08 * s - 17. * s * s + .4, 0); float r = b.w * smoothstep(8.7, 9.5, c.y); vec3 q = p - c; float up = b.y * 1.08 - 34. * s; q.y /= 1. + .035 * abs(up); d = smin(d, length(q) - r, i < 5 ? .20 : .08);
+    if (i < 4 && s < .54) { float k = smoothstep(.54, .34, s); vec3 a = vec3(root.x + b.x * .18, 9.0, root.z + b.z * .3), e = c - a; float h = clamp(dot(p - a, e) / dot(e, e), 0., 1.); d = smin(d, length(p - a - e * h) - mix(.42, .075, pow(h, .5)) * k + .06 * (1. - k), .26); } }
+  return d * .8; }
+// A slice of the fruit sits on the rim.
+const vec3 SLICE = vec3(-3.78, 9.62, .35);
+vec3 inSlice(vec3 p) { p -= SLICE; const float c = .94, s = -.34; p = vec3(c * p.x + s * p.z, p.y, c * p.z - s * p.x); return vec3(p.x, .985 * p.y - .17 * p.z, .985 * p.z + .17 * p.y); }
+float slice(vec3 p) { vec3 q = inSlice(p); return soft(vec2(length(q.xy) - 1.02, abs(q.z) - .13), .04); }
+vec3 fruit(vec3 p, vec3 rd) {
+  vec3 q = inSlice(p); vec2 k = vec2(1, -1); float e = .01; vec3 n = normalize(k.xyy * slice(p + k.xyy * e) + k.yyx * slice(p + k.yyx * e) + k.yxy * slice(p + k.yxy * e) + k.xxx * slice(p + k.xxx * e)), l = spinIn(me, sunray(draw(3))), c;
+  float r = length(q.xy) / 1.02, a = atan(q.y, q.x) + .25, seg = a / 6.2832 * 10. + .22 * sin(a * 3.), f = abs(fract(seg) - .5), wall = (.5 - f) * r * .62, meat = smoothstep(.012, .035, wall) * smoothstep(.865, .84, r) * smoothstep(.075, .11, r), bump = 0.;
+  if (abs(q.z) > .10) { float id = floor(seg), pulp = grit(vec3(a * 26. + id * 5., r * 5. - f * 3., 2.)), fine = grit(vec3(a * 60., r * 14., 6.)); c = mix(vec3(.80, .13, .018), vec3(.40, .008, .012), smoothstep(.25, .85, cloud(vec3(q.xy * 1.3, id * .3)) + .35 * (.6 - r))) * (.55 + .8 * pulp); bump = (pulp - .5) + .5 * (fine - .5);
+    c = mix(mix(vec3(.90, .66, .40), vec3(.95, .42, .06), smoothstep(.90, .955, r)), c, meat); n = normalize(n + vec3(bump * .8, (fine - .5) * .7, 0) * meat); }
+  else c = vec3(.92, .30, .025) * (.8 + .3 * grit(q * 14.));
+  vec3 w = spinOut(me, p) + poses[me].xyz, m = spinOut(me, n); float nl = max(dot(n, l), 0.); vec3 lit = SUNC * pool(w) * shadow(w, spinOut(me, l), me); float fr = fresnel_(n, rd);
+  return c * (lit * (nl + .22 * meat) + ambient(m) * 1.2) + fr * min(seen(w, spinOut(me, reflect(rd, n)), .1, draw(7), me), vec3(8.)); }
+float level(vec3 p) { vec4 s = state[0]; float a = p.x < 0. ? -1. : 1., x = p.x - a * 2.6;
+  return 8.75 - a * s.x + x * s.y + s.z * (.10 * sin(p.x * 5.1 + now * 9.) + .07 * sin(p.z * 4.3 - now * 11. + p.x * 2.)) + .004 * sin(p.x * 9. + p.z * 5. + now * 5.); }
+float bowl(vec3 p) { return soft(vec2(glyph(me, vec2(p.x, min(p.y, 8.))) + IN, abs(p.z) - cell[me].w + IN), .22); }
+float outside(vec3 p) { float g = glyph(me, p.xy), z = abs(p.z) - cell[me].w; 
+  return max(soft(vec2(g, z), .03), (g + z) * .7071 + .20); }
+vec3 iceAt[5]; mat3 iceTurn[5];
+void freeze() { for (int i = 0; i < 5; i++) { float k = float(i), a = k * 2.1 + .5 + .12 * sin(now * 2. + k), b = k * 1.3 + .3 + .10 * sin(now * 2.6 + k * 2.);
+    float side = i < 3 ? -1. : 1.; vec3 c = vec3(side * 2.58 + .07 * sin(k * 5.), 0, i == 1 || i == 4 ? .62 : -.55); c.y = level(c) + (i == 2 ? -1.75 : i == 0 ? .02 : i == 3 ? .1 : i == 1 ? -.62 : -.75); if (i == 2) c.z = .35; iceAt[i] = c;
+    iceTurn[i] = mat3(cos(a), 0, sin(a), 0, 1, 0, -sin(a), 0, cos(a)) * mat3(cos(b), -sin(b), 0, sin(b), cos(b), 0, 0, 0, 1); } }
+float ice(vec3 p) { if (p.y < 5.) return p.y < 4. ? 9. : .8; float d = 9.; int first = p.x < 0. ? 0 : 3, last = p.x < 0. ? 3 : 5; for (int i = first; i < last; i++) { vec3 q = p - iceAt[i]; if (dot(q, q) > 2.5) { d = min(d, length(q) - .9); continue; } q = q * iceTurn[i]; d = min(d, brick(q, vec3(.47, .45, .47), .13) + .02 * dot(q, q)); } return d; }
+void walls(vec3 p, out float o, out float c) { float g = glyph(me, p.xy), i = p.y < 8. ? g : glyph(me, vec2(p.x, 8.)), z = abs(p.z) - cell[me].w; o = max(soft(vec2(g, z), .03), (g + z) * .7071 + .20); c = soft(vec2(i, z) + IN, .22); }
+float under(vec3 p) { return p.y < 6.2 ? 7. - p.y : (level(p) - p.y) * .9; }
+int medium(vec3 p) { if (splash(p) < 0. && (outside(p) > 0. || bowl(p) < 0.)) return 2; if (bowl(p) < 0.) return ice(p) < 0. ? 3 : p.y < level(p) ? 2 : 0; return outside(p) < 0. ? 1 : 0; }
+float gap(vec3 p, int m) {
+  if (m == 3) return -ice(p);
+  float o, c; walls(p, o, c); if (m == 1) return -max(o, -c); float s = splash(p), u = under(p); if (m == 2) { float d = min(-c, u); if (s < 1.) { float a = min(-s, c < 0. ? max(-c, p.y - 10.) : max(o, .0)); d = max(d, a); } return min(d, ice(p)); }
+  return min(min(max(o, -c), s), min(max(c, -u), ice(p)));
+}
+vec3 wall(vec3 p, int m) { vec2 k = vec2(1, -1); float e = .006; return normalize(k.xyy * gap(p + k.xyy * e, m) + k.yyx * gap(p + k.yyx * e, m) + k.yxy * gap(p + k.yxy * e, m) + k.xxx * gap(p + k.xxx * e, m)); }
+float bubble(vec3 p, out vec3 c) { if (-bowl(p) < .02) return .12; vec2 col = floor(p.xz / .50); vec2 h = hash2(col + 7.); vec3 q = p; q.y -= now * (.7 + .8 * h.x) + h.y * 7.; vec3 i = vec3(col.x, floor(q.y / .50), col.y); vec3 r = hash3(i + 11.); float size = r.x > .55 ? .018 + .070 * r.y * r.y : 0.;
+  c = (i + .5) * .50 + (vec3(h.y, r.z, h.x) - .5) * .28; c.y += p.y - q.y; float d = length(p - c) - size; vec3 edge = .25 - abs(vec3(p.x - (i.x + .5) * .50, q.y - (i.y + .5) * .50, p.z - (i.z + .5) * .50)); float room_ = max(min(edge.x, min(edge.y, edge.z)), 0.) + .02; if (size <= 0. || d > .12) return room_; return bowl(c) > -size - .01 || c.y > level(c) - size ? room_ : min(d, .12); }
+vec3 look(vec3 ro, vec3 rd, vec2 t, out float at) {
+  freeze(); at = FAR; vec3 p = ro + rd * t.x, sum = vec3(0), left = vec3(1), lead = spinIn(me, SUN); int m = 0; float run = t.x, wet = 0.; const float ior[4] = float[4](1., 1.5, 1.34, 1.22);
+  for (int k = 0; k < 90; k++) {
+    float h = gap(p, m); if (m == 0) { float s = slice(p); if (s < .002) { if (at >= FAR) at = run; return sum + left * fruit(p, rd); } h = min(h, s); } if (left.r < .03) return sum; vec3 c; float b = 1.; if (m == 2) { b = bubble(p, c); if (b < .002) { vec3 n = normalize(p - c); float g = dot(-rd, n);
+        sum += left * vec3(1.6, .60, .30) * 2.5 * smoothstep(.93, .98, dot(n, normalize(lead - rd))); float ring = smoothstep(.75, .15, g); sum += left * vec3(1.3, .50, .20) * ring * (.15 + .85 * smoothstep(-.3, .9, dot(n, vec3(-.55, .75, .3)))); left *= 1. - .6 * ring; p += rd * (2. * g * length(p - c) + .02); continue; } }
+    if (h < .002) {
+      vec3 n = wall(p, m), q = p + rd * .007; if (at >= FAR) at = run; int next = medium(q); if (next == m) { p = q; continue; }
+      float f0 = (ior[m] - ior[next]) / (ior[m] + ior[next]); f0 *= f0; float cs = max(dot(-rd, n), 0.), f = f0 + (.30 - f0) * pow(1. - cs, 5.); vec3 r = refract(rd, n, ior[m] / ior[next]);
+      if (dot(r, r) < .5) { rd = reflect(rd, n); p += n * .004; continue; }
+      if (m == 0) { vec3 s = reflect(rd, n); sum += left * f * min(seen(spinOut(me, p) + poses[me].xyz, spinOut(me, s), .02, draw(7), me), vec3(16.)); }
+      else if (m == 1 && next != 0) { vec3 s = reflect(rd, n); sum += left * f * room(spinOut(me, s), .05); }
+      left *= 1. - f; rd = r; p = q; m = next; continue; }
+    h = min(h, m == 2 ? max(b, .006) : h); h = max(h * .97, .003); p += rd * h; run += h;
+    if (m == 2) { wet += h; float low = smoothstep(8.6, .6, p.y); vec3 eat = mix(vec3(.05, 4.4, 5.0), vec3(.60, 9.0, 6.4), smoothstep(0., .85, low)), milk = vec3(.36, .30, .26); float deep = clamp(-bowl(p + lead * .4) + .25, 0., 1.3), thick = 1.; if (p.y > 9.7 || bowl(p) > .0) { eat = vec3(.05, 3.4, 4.8); thick = 5.; deep = .35; wet += h * 5.; } vec3 sun = SUNC * .62 * exp(-eat * deep * .9) * (.75 + .5 * grit(p * 1.3)) + vec3(.55, .26, .12);
+      vec3 pass = exp(-(eat + milk) * h * thick); sum += left * sun * (1. - pass) * milk / (eat * .30 + milk) * vec3(1.12, .42, .16); left *= pass; }
+    else if (m == 1) left *= exp(-vec3(.16, .055, .045) * h);
+    else if (m == 3) { float v = smoothstep(.52, .75, cloud(p * 2.3)) * 1.1 + .10; float pass = exp(-v * h); sum += left * (1. - pass) * vec3(1.35, 1.05, .9); left *= pass; }
+    if (m == 0) { vec3 a = (vec3(-cell[me].y, 0, -cell[me].w) - GROW - p) / rd, z = (vec3(cell[me].y, 10, cell[me].w) + GROW - p) / rd, e = max(a, z); if (min(e.x, min(e.y, e.z)) < 0.) break; }
+    if (max(left.x, max(left.y, left.z)) < .01) return sum;
+  }
+  if (at >= FAR) return vec3(0);
+  vec3 back = seen(spinOut(me, p) + poses[me].xyz, spinOut(me, rd), .02, draw(7), me); back = mix(back, vec3(1.5, 1.35, 1.2), .72 * smoothstep(.1, .8, wet)); // a white card hides behind the drink
+  return sum + left * min(back, vec3(12.));
+}</script>
+  <script type="x-shader" id="camera">
+const float GROW = 1.5, CARE = .92; const int STEPS = 110;
+OWN
+const vec2 AXIS = vec2(0, 5.0); const float K = .58, FOOT = 1.15, HEAD = 7.75;
+float drum(float r, float z, float R, float a, float b, float f) { return soft(vec2(r - R, abs(z - .5 * (a + b)) - .5 * (b - a)), f); }
+float ribs(vec2 p, float n) { float a = atan(p.y, p.x) * n / 6.2831853; return abs(fract(a) - .5) * 2.; }
+float shell(vec3 p) { float D = cell[me].w, g = max(glyph(me, vec2(p.x, clamp(p.y, 1.5, 8.))), max(-p.y, p.y - 9.55)); float inlay = smoothstep(0., .03, min(p.y - FOOT, HEAD - p.y));
+  float d = soft(vec2(g, abs(p.z) - D), .22) + .035 * inlay; vec2 q = p.xy - vec2(0, 8.72); return max(d, -max(min(slab(q - vec2(-.24, 0), vec2(.44, .33), .09), length(q - vec2(.52, .0)) - .19), D - .16 - p.z)); }
+float dials(vec3 p) { float y = p.y - 9.5; vec2 b = p.xz - vec2(0, -.55); float r = length(b); float d = drum(r + .028 * ribs(b, 46.), y, .86, -.1, .5, .05); b = p.xz - vec2(0, 1.05); r = length(b);
+  return min(d, max(drum(r, y, .40, -.1, .36, .04), .3 - length(vec3(b.x, y - .56, b.y)))); }
+float rings(vec3 p) { vec2 q = p.xy; float r = length(q), z = p.z; return min(drum(r, z, 2.24, -.1, .2, .05), drum(r + .055 * ribs(q, 72.), z, 2.24, .5, 1.22, .06)); }
+float barrel(vec3 p) { vec2 q = p.xy; float r = length(q), z = p.z, d = drum(r, z, 2., 0., 1.36, .02); d = min(d, drum(r + .02 * ribs(q, 96.) * step(1.62, z), z, 2.1, 1.3, 1.78, .04)); d = min(d, drum(r, z, 1.98, 1.7, 2.22, .05));
+  return max(d, (min((z - 1.72) * .92 - (r - 1.32) * .39, 1.9 - r)) * .8); }
+const float LENS = 2.3, APEX = 2.12;
+float dome(vec3 p) { return max(length(vec3(p.xy, p.z - APEX + LENS)) - LENS, length(p.xy) - 1.34); }
+vec3 onLens(vec3 p) { return vec3(p.xy - AXIS, p.z - cell[me].w) / K; }
+float map(vec3 p) { float d = min(shell(p), dials(p)); vec3 l = onLens(p); float far = max(length(l.xy) - 2.4, -.3 - l.z) * K; return far > .2 ? min(d, far) : min(d, K * min(dome(l), min(rings(l), barrel(l)))); }
+vec3 simple(vec3 p, vec3 n) { return p.z > cell[me].w + .1 ? vec3(.04) : p.y > FOOT && p.y < HEAD ? vec3(.55, .10, .025) : vec3(.55); }
+vec3 air(vec3 d, float rough) { return room(spinOut(me, d), rough); }
+float height(vec2 p) { vec2 q = p * 12. + .9 * grit(vec3(p * 3., 2.)), i = floor(q), f = q - i; float a = 9., b = 9.;
+  for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 g = vec2(x, y); float d = length(g + .15 + .7 * hash2(i + g) - f); if (d < a) { b = a; a = d; } else b = min(b, d); }
+  return smoothstep(0., .5, b - a) * (.62 + .3 * (1. - a)) + .16 * grit(vec3(p * 46., 1.)); }
+vec3 blades(vec2 p, vec3 d, out float open) { float iris = state[1].x;
+  const float N = 7., B = 1.32; float a = iris * .92, spin = (1. - iris) * 1.1, px = .012; float cover[8]; open = 1.;
+  for (int k = 0; k < 7; k++) { float t = 6.2831853 * float(k) / N + spin; cover[k] = length(p + vec2(cos(t), sin(t)) * (B - a)) - B; open = min(open, 1. - smoothstep(-px, px, cover[k])); }
+  cover[7] = cover[0]; vec3 c = vec3(.02);
+  for (int k = 0; k < 7; k++) if (cover[k] > -px && cover[k + 1] <= 0.) { float t = 6.2831853 * float(k) / N + spin; vec2 dir = vec2(cos(t), sin(t)); vec3 n = normalize(vec3(dir * .16 + p * .05 + vec2(-dir.y, dir.x) * .06, 1));
+    c = air(reflect(d, n), .35) * vec3(.23, .235, .25); c *= .35 + .65 * smoothstep(0., .16, -cover[k + 1]); c += air(reflect(d, normalize(vec3(-dir, .9))), .3) * (1. - smoothstep(0., .004 + px, abs(cover[k] - .005))) * .34; }
+  return c; }
+vec3 coat(vec3 p, vec3 d, float z, float R, float reach, vec3 tint) { vec3 c = vec3(0, 0, z - R), q = p - c; float b = dot(q, d), h = b * b - dot(q, q) + R * R; if (h < 0.) return vec3(0);
+  vec3 at = p + d * (-b - sign(R) * sqrt(h)); float r = length(at.xy) / reach; if (r > 1.) return vec3(0); vec3 m = reflect(d, (at - c) / R); m.xy *= 2.; m.z = sqrt(max(.02, 1. - dot(m.xy, m.xy)));
+  return air(normalize(m), .05) * tint * smoothstep(1., .88, r) * (.35 + .65 * smoothstep(.1, .9, r)); }
+vec3 optics(vec3 q, vec3 ray) {
+  vec3 n = normalize(q - vec3(0, 0, APEX - LENS)), d = refract(ray, n, 1. / 1.5); float f = .012 + .988 * pow(1. - max(dot(n, -ray), 0.), 5.), open;
+  vec2 at = q.xy + d.xy * ((q.z - .75) / -d.z), deep = q.xy + d.xy * ((q.z + .5) / -d.z); float r = length(at); vec3 b = blades(at, d, open);
+  vec3 behind = vec3(.004, .006, .010) + coat(q, d, .2, .5, .86, vec3(.16, .07, .02)) + coat(q, d, -.45, -.8, .8, vec3(.03, .12, .08));
+  b = mix(b, behind + vec3(.014, .026, .046) * smoothstep(.95, .2, length(deep)), open);
+  vec3 tube = air(reflect(d, normalize(vec3(-at / max(r, .01), .8))), .5) * .028 * (.35 + .9 * smoothstep(.25, .75, fract(r * 11.))); b = mix(b, tube, smoothstep(1.008, 1.032, r)) * (.4 + .6 * smoothstep(1.34, 1., r));
+  b += coat(q, d, 1.45, -1.35, 1.2, vec3(.02, .07, .05)) + coat(q, d, 1.2, .95, 1., vec3(.12, .025, .11)) + coat(q, d, 1., -.62, .9, vec3(.03, .05, .16));
+  return air(reflect(ray, normalize(vec3(n.xy * 1.5, n.z))), .015) * mix(vec3(.75, .85, 1.2), vec3(1), f) * f + b * (1. - f); }
+vec3 look(vec3 ro, vec3 rd, vec2 t, out float at) {
+  at = march(ro, rd, t, .0015); if (at >= FAR) return vec3(0); vec3 p = ro + rd * at, l = onLens(p), n = slope(p, .003), col; float D = cell[me].w;
+  float s = shell(p), c = dials(p), r = K * rings(l), k = K * barrel(l), g = K * dome(l), m = min(min(min(s, c), min(r, k)), g); if (l.z < -.3 || length(l.xy) > 2.5) m = min(s, c);
+  if (m == g) return optics(l, rd);
+  if (m == s && p.y > FOOT && p.y < HEAD) { // leather
+    float side = abs(n.x) > .7 ? 1. : 0.; vec2 q = side > .5 ? vec2(p.z * sign(n.x) + 3., p.y) : p.xy; vec3 X = side > .5 ? vec3(0, 0, sign(n.x)) : vec3(1, 0, 0); float d = .012, h = height(q); vec2 e = vec2(height(q + vec2(d, 0)) - h, height(q + vec2(0, d)) - h) / d * .020;
+    vec3 v = normalize(n - X * e.x - vec3(0, 1, 0) * e.y); float f = fresnel(v, rd, .04) * .6;
+    return vec3(.72, .115, .022) * (.70 + .30 * h) * (sunOn(p, v, n) * 1.02 + rest(p, v)) + f * mirror(p, rd, v, n, .34) * (.4 + .6 * h); }
+  if (m == s && p.z > D - .3 && n.z > .8 && abs(p.x) < .68 && abs(p.y - 8.72) < .36 && p.z < D - .1) { // the finder
+    float f = fresnel(n, rd, .06), tunnel = p.x > .3 ? -1. : slab(p.xy - vec2(-.24, 8.72) + rd.xy / -rd.z * .4, vec2(.30, .2), .05); if (p.x > .3) return vec3(.55, .60, .58) * (.35 + .8 * grit(vec3(p.x * 3., p.y * 30., 1.))) * rest(p, n) + air(reflect(rd, normalize(n + vec3((p.xy - vec2(.52, 8.72)) * 1.6, 0))), .03) * .10; vec3 v = normalize(n + vec3(p.x * .55 - .12, (p.y - 8.72) * .8 + .16, 0)); return mix(vec3(.10, .16, .20), vec3(.004), smoothstep(-.02, .02, tunnel)) + air(reflect(rd, v), .01) * vec3(.10, .085, .15) + mirror(p, rd, n, n, .01) * vec3(.7, .85, 1.1) * f; }
+  if (m == s) { vec2 fine = vec2(grit(vec3(p.xy * vec2(3., 70.), p.z * 3.)), grit(vec3(p.zy * vec2(3., 70.), p.x * 3.))) - .5; vec3 v = normalize(n + vec3(0, fine.x + fine.y, 0) * .07);
+    return vec3(.80, .81, .82) * mirror(p, rd, v, n, .17) + vec3(.16) * sunOn(p, v, n); }
+  if (m == c) return vec3(.78, .79, .80) * mirror(p, rd, n, n, .12) + vec3(.10) * sunOn(p, n, n);
+  if (m == r) return vec3(.80, .81, .82) * mirror(p, rd, n, n, .09) + vec3(.08) * sunOn(p, n, n);
+  float ring = length(l.xy), ink = 0., turn = atan(l.x, l.y) / 6.2831853; if (l.z > 1.3 && l.z < 1.78 && ring > 2.) ink = step(.86, fract(turn * 36.)) * smoothstep(1.42, 1.46, l.z) * smoothstep(1.62, 1.58, l.z);
+  if (n.z > .6 && l.z > 1.74 && ring > 1.4 && ring < 1.95) { ink = step(.70, fract(turn * 90.)) * step(.06, abs(fract(turn * 3. + .1) - .5) - .16) * smoothstep(1.60, 1.63, ring) * smoothstep(1.76, 1.73, ring) * .8; if (length(l.xy - vec2(0, 1.68)) < .085) return vec3(.85, .08, .015) * (sunOn(p, n, n) + rest(p, n)); }
+  vec3 v = n; if (n.z > .3 && l.z > 1.6) v = normalize(n + vec3(l.xy / ring, 0) * (grit(vec3(ring * 50., 1, 1)) - .5) * .12);
+  return mix(vec3(.018), vec3(.72), ink) * (sunOn(p, n, n) + rest(p, n)) + fresnel(v, rd, .05) * mirror(p, rd, v, n, .22);
+}</script>
+  <script type="x-shader" id="squeegee">
+const float GROW = .5, CARE = .85; const int STEPS = 100;
+OWN
+vec2 along; float half_;
+void measure() { float w = state[2].x, run = 2. * cell[me].y - w; along = normalize(vec2(run, 10.)); half_ = .5 * w * along.y; }
+vec2 on(vec3 p) { vec2 q = p.xy - vec2(0, 5); return vec2(dot(q, along), dot(q, vec2(along.y, -along.x))); } // up the handle, and out towards the blade
+float wood(vec3 p, vec2 a) { float D = cell[me].w, m = -half_ * .42, w = half_ * .66; vec2 c = vec2(a.y - m, p.z); float waist = .16 * smoothstep(.0, .5, c.x) ; float d = slab(c, vec2(w, D - waist), .42);
+  return soft(vec2(d, max(-p.y, p.y - 10.)), .09); }
+float edge(vec3 p, vec2 a) { return soft(vec2(slab(vec2(a.y - half_ * .45, p.z), vec2(half_ * .55, 1.38), .06), max(-p.y, p.y - 10.)), .05); }
+float coatLine(vec2 a) { return half_ * (.44 - .20 * smoothstep(.25, .75, grit(vec3(a.x * .62, 3.5, 1.5))) - .05 * grit(vec3(a.x * 1.9, 1.5, 7.5))); }
+float ink(vec3 p, vec2 a) {
+  float line = coatLine(a), thick = .05 + .05 * grit(vec3(a.x * 1.6, a.y * 1.6, p.z)) + .10 * smoothstep(half_ * .80, half_, a.y);
+  float d = slab(vec2(a.y - (line + half_ + .02) * .5, p.z), vec2((half_ + .02 - line) * .5, 1.38 + thick), min(.36, (half_ + .02 - line) * .48)); d = max(d, max(-p.y - .02, p.y - 9.9));
+  for (int i = 0; i < 2; i++) { float k = float(i), u = i == 0 ? -.6 : 2.7, len = (i == 0 ? 1.5 : .95) * (.55 + .45 * state[2].y) + state[2].z * .4; vec2 top = vec2(0, 5) + along * u + vec2(along.y, -along.x) * half_ * .90; vec3 q = p - vec3(top, 1.05 + .28 * sin(k * 4.));
+    float y = clamp(-q.y, 0., len), r = mix(.12, .034, smoothstep(.0, .35, y)) + .062 * smoothstep(len - .32, len - .02, y); d = smin(d, length(q + vec3(0, y, 0)) - r, .14); }
+  return d; }
+float map(vec3 p) { vec2 a = on(p); return min(min(wood(p, a), edge(p, a)), ink(p, a)); }
+const vec3 GREEN = vec3(.001, .125, .052);
+vec3 simple(vec3 p, vec3 n) { return on(p).y > half_ * .3 ? GREEN : vec3(.42, .21, .10); }
+vec3 look(vec3 ro, vec3 rd, vec2 t, out float at) {
+  measure(); at = march(ro, rd, t, .0015); if (at >= FAR) return vec3(0); vec3 p = ro + rd * at, n = slope(p, .004); vec2 a = on(p); float w = wood(p, a), e = edge(p, a), i = ink(p, a);
+  if (i <= w && i <= e) { vec3 v = normalize(n + (vec3(grit(p * vec3(1.4, .7, 1.)), grit(p * vec3(1.4, .7, 1.) + 7.), .5) - .5) * .22); return GREEN * (sunOn(p, v, n) + rest(p, v)) + fresnel(v, rd, .04) * min(mirror(p, rd, v, n, .035), vec3(9.)); }
+  if (e < w) return vec3(.030, .020, .018) * (sunOn(p, n, n) + rest(p, n)) + min(fresnel(n, rd, .05), .14) * mirror(p, rd, n, n, .12);
+  vec3 q = vec3(a.y, a.x, p.z); float ring = length(vec2(q.x + 1.6, q.z + 4.2)) * 7.5 + 3.2 * cloud(vec3(q.x * .5, q.y * .16, q.z * .5)) + .6 * grit(vec3(q.x * 2., q.y * .5, q.z * 2.)), late = smoothstep(.40, .95, fract(ring)) * smoothstep(1., .95, fract(ring));
+  float pore = smoothstep(.60, .85, grit(vec3(q.x * 26., q.y * 1.7, q.z * 26.))), silk = grit(vec3(q.x * 9., q.y * .8, q.z * 9.)) * .5 + grit(vec3(q.x * 31., q.y * 1.3, q.z * 31.)) * .5; vec3 c = mix(vec3(.40, .175, .070), vec3(.20, .070, .026), late * .75) * (1. - .34 * pore) * (.80 + .4 * silk);
+  if (abs(n.y) > .8) c *= .72; float stain = smoothstep(half_ * .125, half_ * .135, a.y + .5 * (cloud(vec3(a.x * 1.1, p.z * .6, 2.)) - .5)); c = mix(c, GREEN * 1.1 + c * .10, stain * .92);
+  vec3 v = normalize(n + (vec3(silk, pore, late) - .5) * .06); return c * (sunOn(p, v, n) + rest(p, v)) + min(fresnel(v, rd, .045), .14) * mirror(p, rd, v, n, .16) * (1. - .5 * pore);
+}</script>
+  <script type="x-shader" id="valley">
+const float GROW = 1.1, CARE = .62; const int STEPS = 170;
+OWN
+const float LAKE = 3.75, NEAR = 1.50, INNER = 1.75; const int FIRS = 26;
+// Firs: place and height. The first group stands on the cliffs, the second one on the far shore.
+const vec4 FIR[FIRS] = vec4[FIRS](vec4(-3.2, 8.7, .85, 1.5), vec4(-2.2, 8.7, 1.1, 1.0), vec4(-2.7, 8.7, .1, 2.0), vec4(-1.95, 8.7, -.5, 1.5), vec4(-3.3, 8.7, -1.0, 1.6), vec4(-2.4, 8.7, -1.2, 1.7), vec4(1.95, 8.7, .9, 1.25), vec4(2.75, 8.7, 1.2, .85), vec4(2.35, 8.7, 0., 1.9), vec4(3.2, 8.7, .2, 1.45), vec4(2.85, 8.7, -.9, 1.8), vec4(2.0, 8.7, -1.1, 1.3),
+  vec4(-1.35, 4.35, -.6, 1.7), vec4(-1.0, 4.5, -1.15, 2.1), vec4(-.6, 4.4, -.95, 1.5), vec4(-.25, 4.6, -1.4, 1.8), vec4(.15, 4.6, -1.5, 1.35), vec4(1.4, 4.7, -1.2, 1.9), vec4(1.05, 4.7, -1.5, 1.5), vec4(-1.45, 4.1, .1, 1.05), vec4(1.5, 4.2, .1, .9),
+  vec4(-3.55, 6.1, 1.35, .75), vec4(3.35, 4.5, 1.45, .8), vec4(-2.0, 4.9, 1.5, .7), vec4(1.75, 6.6, 1.5, .75), vec4(3.62, 7.2, .8, .7));
+float fir(vec3 p) { float d = 9.; int who = 0; vec3 at = vec3(0);
+  for (int i = 0; i < FIRS; i++) { vec4 f = FIR[i]; vec3 q = p - f.xyz; if (q.y < -.6 || abs(q.x) > 2.) { continue; } float h = clamp(q.y / f.w, 0., 1.), r = .27 * f.w * (1. - h), k = max(length(q.xz) - r, max(-q.y, q.y - f.w)); if (k < d) { d = k; who = i; at = q; } }
+  if (d > .25 || coarse) return d - .08 * step(.25, d); vec4 f = FIR[who]; float h = at.y / f.w, a = atan(at.x, at.z), row = h * 8. + .22 * sin(a * 5. + float(who)), step_ = fract(row), r = length(at.xz);
+  float reach = .29 * f.w * (1.02 - h) * (.50 + .55 * (1. - step_)) * (.80 + .28 * sin(a * 7. + floor(row) * 2.4 + float(who))) - .03 * f.w * grit(at * 26. / f.w) ;
+  return min(max(r - reach, max(.07 * f.w - at.y, at.y - f.w)) * .55, max(r - .022 * f.w, max(-at.y - .3, at.y - .3 * f.w))); }
+float crag(vec3 p) { vec3 q = p * vec3(.75, .24, .75) + 3.; float a = 0., k = .56; for (int i = 0; i < 5; i++) { float r = 1. - abs(2. * grit(q) - 1.); a += k * (i < 2 ? r * r * (3. - 2. * r) : r); q = q * vec3(1.95, 2.5, 1.95) + 7.3; k *= .46; }
+  float s = p.y * .62 + 2.6 * grit(p * .38 + 9.), f = fract(s); return a - .34 * smoothstep(.0, .16, f) * smoothstep(1., .3, f) * smoothstep(.42, .62, grit(p * vec3(.6, .5, .6) + 21.)) + .08; } // ledges
+float shore(vec2 q) { float back = -.15 + .35 * sin(q.x * 1.7 + 1.) * .5; return LAKE - .5 + 1.5 * smoothstep(.55, -1.4, q.y - back) + .55 * smoothstep(1.0, 1.7, abs(q.x)) * smoothstep(1.2, -.2, q.y) + .10 * grit(vec3(q * 3., 1.)); }
+float rock(vec3 p) { float D = cell[me].w, g = glyph(me, vec2(p.x, min(p.y, 8.6))); g = max(g, p.y - 8.72 - .25 * grit(vec3(p.xz * 1.1, 4.))); float d = soft(vec2(g, abs(p.z) - D + .08), .22), c = d < .7 ? crag(p) : .6; d += .62 * (.66 - c) + .03;
+  if (abs(p.x) < 2.2 && p.y < 7.) d = min(d, max(max((p.y - shore(p.xz)) * .7, abs(p.x) - 1.9), abs(p.z) - 1.3 + .12 * c)); return max(d, -p.y + .0); }
+// The cabin, turned a little to the light.
+const vec3 HOME = vec3(.62, 4.02, -.30);
+vec3 inHome(vec3 p) { p -= HOME; const float c = .93, s = .367; return vec3(c * p.x + s * p.z, p.y, c * p.z - s * p.x); }
+float cabin(vec3 p) { vec3 q = inHome(p); if (dot(q, q) > 3.) return length(q) - 1.2; float roof = max(abs(q.x) * .80 + q.y * .60 - .62, abs(q.z) - .50), under = max(abs(q.x) * .80 + q.y * .60 - .56, abs(q.z) - .54);
+  float body = max(max(abs(q.x) - .40, abs(q.z) - .42), max(abs(q.x) * .8 + q.y * .6 - .57, -q.y)); roof = max(max(roof, -under - .0), .22 - q.y); float deck = brick(q - vec3(0, -.03, .42), vec3(.58, .035, .42), .01), post = max(length(abs(q.xz - vec2(0, .42)) - vec2(.5, .34)) - .035, abs(q.y + .35) - .34);
+  return min(min(roof, body), min(min(deck, post), brick(q - vec3(-.24, .86, -.15), vec3(.07, .24, .07), .01))); }
+float map(vec3 p) { float d = min(rock(p), fir(p)); return abs(p.x) < 2.2 && p.y < 7. ? min(d, cabin(p)) : d; }
+float water(vec3 p) { return max(p.y - LAKE, max(abs(p.z) - NEAR, abs(p.x) - INNER - .2)); }
+vec3 simple(vec3 p, vec3 n) { float r = rock(p), f = fir(p); if (f < r) return vec3(.018, .05, .018); return n.y > .75 ? vec3(.10, .13, .035) : vec3(.23, .21, .19); }
+vec3 lampAt() { return HOME + vec3(-.1, .35, .55); }
+vec3 surface(vec3 p, vec3 rd) {
+  vec3 n = slope(p, .006), c; float r = rock(p), f = fir(p), h = cabin(p), lamp = state[3].x, gloss = 0.; vec3 k = lampAt() - p; vec3 glow = vec3(1., .47, .14) * lamp * 1.1 / (.12 + dot(k, k)) * max(dot(n, normalize(k)) * .6 + .4, 0.) * step(abs(p.x), 1.9) * step(p.y, 7.);
+  if (h < r && h < f) { vec3 q = inHome(p), m = vec3(.93 * n.x + .367 * n.z, n.y, .93 * n.z - .367 * n.x); bool front = m.z > .8;
+    if (abs(q.x) * .8 + q.y * .6 > .575 && q.y > .2) c = vec3(.055, .05, .052) * (.7 + .6 * step(.12, fract(q.z * 14.)));
+    else if (front && q.y > .06 && abs(q.x) * .8 + q.y * .6 < .50 && abs(abs(q.x) - .17) < .15) return vec3(1., .50, .15) * (.05 + lamp * (2.6 + 1.6 * smoothstep(.5, .1, q.y))) + .05 * mirror(p, rd, n, n, .02);
+    else c = vec3(.20, .095, .045) * (.55 + .6 * step(.14, fract((abs(m.y) > .7 ? q.x : q.y) * 13.)));
+  } else if (f < r) { c = mix(vec3(.012, .040, .016), vec3(.060, .115, .030), smoothstep(.3, .9, grit(p * 7.))) * 1.25; n = normalize(n + vec3(0, .5, 0)); }
+  else { float big = cloud(p * .9), fine = cloud(p * 5.), band = cloud(vec3(p.x * .5, p.y * 2.3 + big * 2., p.z * .5)); c = mix(vec3(.12, .118, .125), vec3(.42, .375, .33), band * .9 + fine * .35 - .15) * (.45 + .9 * fine); c = mix(c, vec3(.36, .21, .12), smoothstep(.50, .70, big) * .45); c *= mix(.30, 1., smoothstep(.45, .75, crag(p)));
+    float e = .03; vec3 b = vec3(cloud((p + vec3(e, 0, 0)) * 5.), cloud((p + vec3(0, e, 0)) * 5.), cloud((p + vec3(0, 0, e)) * 5.)) - fine; n = normalize(n - b / e * .10);
+    float grass = smoothstep(.55, .78, n.y + (fine - .5) * .5) ; c = mix(c, mix(vec3(.050, .085, .018), vec3(.17, .19, .045), fine * 1.3 - .15), grass);
+    if (abs(p.x) < 1.9 && p.y < LAKE + .4 && p.y > 2.) c = mix(c, vec3(.26, .22, .16) * (.6 + .6 * fine), smoothstep(LAKE + .22, LAKE + .06, p.y)); }
+  return c * (sunOn(p, n, n) + rest(p, n) + glow); }
+vec3 look(vec3 ro, vec3 rd, vec2 t, out float at) {
+  at = march(ro, rd, t, .003); vec3 a = (vec3(-INNER, 1.5, -NEAR) - ro) / rd, b = (vec3(INNER, LAKE, NEAR) - ro) / rd, lo = min(a, b), hi = max(a, b); float into = max(max(lo.x, lo.y), lo.z), end = min(hi.x, min(hi.y, hi.z));
+  if (into < end && into < at && into > 0.) { vec3 p = ro + rd * into; if (rock(p) > .0) { // the lake: open above, cut like glass in front
+      at = into; bool top = into == lo.y; vec3 n = top ? vec3(0, 1, 0) : into == lo.z ? vec3(0, 0, 1) : vec3(sign(-rd.x), 0, 0);
+      if (top) { vec2 q = p.xz * 3.; float s = now * .7; vec2 w = vec2(grit(vec3(q + s * .6, s)) - grit(vec3(q + vec2(.25, 0) + s * .6, s)), grit(vec3(q + s * .6, s)) - grit(vec3(q + vec2(0, .25) + s * .6, s))); n = normalize(vec3(w.x * .16, 1, w.y * .28)); }
+      float f = fresnel(n, rd, .02); vec3 r = reflect(rd, n); if (top) r.y = abs(r.y); vec3 image = min(look2(p + (top ? vec3(0, .02, 0) : n * .02), normalize(r), .02, 7), vec3(10.)); vec3 d = refract(rd, n, .75); vec2 s = vec2(.01, 5.); float run = march(p, d, s, .004); if (run >= FAR) run = 3.;
+      vec3 q = p + d * run, eat = vec3(1.9, .50, .30), bed = vec3(.34, .31, .22) * (.6 + .6 * cloud(q * 4.)); float deep = max(LAKE - q.y, 0.), net = pow(1. - abs(2. * grit(vec3(q.xz * 2.4, now * .5)) - 1.), 5.); vec3 sun = SUNC * .55 * exp(-eat * deep * 1.2);
+      vec3 body = bed * (sun * (.7 + 1.6 * net) + .2) * exp(-eat * run) + vec3(.006, .085, .15) * (1. - exp(-run * .9)) * (exp(-max(LAKE - p.y, 0.) * .55) * 1.5 + .2);
+      if (!top) body += vec3(.5, .8, .8) * smoothstep(.05, .0, LAKE - p.y) * .5; return mix(body, image, f); } }
+  if (at >= FAR) return vec3(0); return surface(ro + rd * at, rd);
+}</script>
+  <script type="x-shader" id="agate">
+const float GROW = .15, CARE = .7; const int STEPS = 110;
+OWN
+float inward(vec3 p) { return -glyph(me, p.xy) + .42 * (cloud(vec3(p.xy * .55, 2. + p.z * .12)) - .5) + .05 * (cloud(vec3(p.xy * 3., 5.)) - .5); }
+const float HOLLOW = .74, CELL = .30;
+// Quartz points: every cell has one crystal with six flat sides that lean a little.
+vec4 points(vec2 p) { vec2 g = p / CELL, i = floor(g); vec4 best = vec4(-9, 0, 0, 0); for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 c = i + vec2(x, y), h = hash2(c + 3.), d = g - c - .2 - .6 * h; float a = hash(c + 9.) * 6.28, big = .55 + .75 * hash(c + 17.); d -= (h - .5) * .2; float r = -9.; vec2 dir;
+      for (int k = 0; k < 6; k++) { float b = a + float(k) * 1.0472; vec2 u = vec2(cos(b), sin(b)); float s = dot(d, u) * (1. + .35 * sin(b * 2. + a * 3.)); if (s > r) { r = s; dir = u; } } float top = big * .9 - r * 1.35; if (top > best.x) best = vec4(top, dir, hash(c + 29.)); } return best; }
+float face(vec3 p, float e) { float D = cell[me].w, open = smoothstep(HOLLOW, HOLLOW + .10, e); if (open <= 0. || p.z < 0.) return D; return D - .75 * open + max(points(p.xy).x, -.2) * CELL * open; }
+float map(vec3 p) { if (coarse) return solid(me, p) + .03; float g = glyph(me, p.xy), D = cell[me].w; float skin = abs(p.z) < D - .08 ? .10 * cloud(p * 1.9) + .03 * cloud(p * 8.) : 0.; float d = g + skin * smoothstep(D - .06, D - .25, abs(p.z)); float z = p.z > .5 && g < -.3 && p.z < D + .12 ? p.z - face(p, inward(p)) : abs(p.z) - D; return soft(vec2(d, z), .05); }
+vec3 simple(vec3 p, vec3 n) { return vec3(.50, .22, .10); }
+vec3 band(float i, float n) { float h = hash(vec2(i, 3.7)), k = i / n; vec3 rust = vec3(.34, .035, .010), honey = vec3(.80, .24, .035), milk = vec3(.86, .76, .62), smoke = vec3(.22, .27, .34), deep = vec3(.045, .065, .11);
+  vec3 c = k < .16 ? mix(rust, honey, h * .5) : k < .42 ? (h > .66 ? milk : mix(honey, rust, h)) : k < .74 ? (h > .62 ? milk : mix(smoke, deep, h * 1.4)) : (h > .5 ? milk : vec3(.30, .17, .42)); return c * (.72 + .4 * hash(vec2(i, 9.1))); }
+vec3 stone(vec3 p) { float x = clamp(inward(p) / HOLLOW, 0., 1.); x += (grit(vec3(x * 6., 2., p.x * .3)) - .5) * .05; vec3 c = vec3(0); for (int k = 0; k < 2; k++) { float n = k == 0 ? 15. : 52., s = x * n, i = floor(s), f = s - i; vec3 b = mix(band(i - 1., n), band(i, n), smoothstep(0., .18, f)) * (1. - .22 * f); c = k == 0 ? b : mix(c, b, .36); }
+  c = mix(c, c * vec3(1.15, .66, .38), smoothstep(.45, .66, cloud(vec3(p.xy * .5, 8.))) * .7); return c * (.82 + .36 * cloud(p * 1.7)) * mix(.35, 1., smoothstep(.0, .05, x)); }
+vec3 look(vec3 ro, vec3 rd, vec2 t, out float at) {
+  at = march(ro, rd, t, .002); if (at >= FAR) return vec3(0); vec3 p = ro + rd * at, n = slope(p, .003); float D = cell[me].w, e = inward(p), lit = state[4].x;
+  if (p.z < D - .10 && (glyph(me, p.xy) > -.2 || p.z < 0.)) { float a = cloud(p * 1.3), b = grit(p * 11.); vec3 c = mix(vec3(.050, .036, .032), vec3(.26, .19, .15), smoothstep(.25, .8, a * .85 + b * .22)); vec3 g = vec3(cloud((p + vec3(.02, 0, 0)) * 7.), cloud((p + vec3(0, .02, 0)) * 7.), cloud((p + vec3(0, 0, .02)) * 7.)) - cloud(p * 7.); vec3 v = normalize(n - g * 2.2); return c * (sunOn(p, v, n) + rest(p, v)) + .03 * mirror(p, rd, v, n, .4); }
+  if (e > HOLLOW + .02) { // crystals
+    vec4 k = points(p.xy); float tip = clamp(k.x * .8 + .25, 0., 1.); vec3 violet = mix(vec3(.62, .52, .74), vec3(.17, .035, .40), smoothstep(HOLLOW + .02, HOLLOW + .30, e) * (.55 + .45 * tip)) * (.55 + .8 * k.w);
+    vec3 in_ = refract(rd, n, 1. / 1.55), out_ = reflect(in_, normalize(vec3(-n.xy * 1.6 + (hash2(floor(p.xy / CELL) + 2.) - .5), .9))); vec3 inside = room(spinOut(me, normalize(out_ + vec3(0, .1, .4))), .12) * violet * violet * 2.2;
+    float ao = smoothstep(-.2, .9, k.x) * .8 + .2; return violet * (sunOn(p, n, n) * .8 + rest(p, n)) * ao + inside * ao + violet * violet * lit * 2.5 * tip + fresnel(n, rd, .06) * mirror(p, rd, n, n, .02); }
+  vec2 lean = rd.xy / max(abs(rd.z), .3) * .10; vec3 c = stone(p) * .5 + stone(p + vec3(lean, 0)) * .5; c = pow(c, vec3(1.45, 1.55, 1.6)) * 1.12; vec3 polish = normalize(n + (vec3(cloud(p * .7), cloud(p * .7 + 5.), .5) - .5) * .05); vec3 light = sunOn(p, n, n) + rest(p, n); // the stone lets a little light in
+  return c * light + c * (.12 + lit * 1.2) * smoothstep(.1, .7, e) + fresnel(n, rd, .08) * mirror(p, rd, polish, n, .006);
+}</script>
+  <script type="x-shader" id="print">
+out vec4 o; uniform highp sampler2D sum; uniform float gain;
+vec3 film(vec3 x) { // highlights lose their hue on the way to white
+  x = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * x;
+  x = (x * (x + .0245786) - .000090537) / (x * (.983729 * x + .432951) + .238081);
+  return clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * x, 0., 1.); }
+float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+void main() { vec4 c = texelFetch(sum, ivec2(gl_FragCoord.xy), 0); o = vec4(pow(film(c.rgb / c.a * gain), vec3(1. / 2.2)) + (hash(gl_FragCoord.xy) - .5) / 200., 1); }
+</script>
+  <script type="x-shader" id="add">
+out vec4 o; uniform highp sampler2D one; void main() { o = texelFetch(one, ivec2(gl_FragCoord.xy), 0); }
+</script>
+  <script>
+    const $ = (s) => document.querySelector(s), canvas = $('canvas')
+    const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' })
+    const PPU = 48, WEIGHT = 900, WORDS = ['U', 'I', '/', 'U', 'X', 'Master']
+    const mix = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x) }
+    const random = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+
+    function build(fragment, material = '') {
+      const p = gl.createProgram(), at = {}, own = fragment === 'print' || fragment === 'add'
+      const text = `#version 300 es\nprecision highp float; precision highp int;\n#define PPU ${PPU}.\n` + (own ? '' : $('#common').textContent) + $('#' + fragment).textContent.replace('MATERIAL', material && $('#' + material).textContent).replace('OWN', $('#own').textContent)
+      for (const [type, code] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1,gl_VertexID==2)*4.-1.;gl_Position=vec4(p,0,1);}'], [gl.FRAGMENT_SHADER, text]]) {
+        const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(p, s); p.log = () => gl.getShaderInfoLog(s) }
+      gl.linkProgram(p); return { p, at, check() { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(`${fragment} ${material}: ${p.log() || gl.getProgramInfoLog(p)}`)
+        for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const u = gl.getActiveUniform(p, i); at[u.name.replace('[0]', '')] = [gl.getUniformLocation(p, u.name), u.type] } } }
+    }
+    const send = { [0x8b52]: 'uniform4fv', [0x8b51]: 'uniform3fv', [0x8b50]: 'uniform2fv', [0x1406]: 'uniform1f', [0x1404]: 'uniform1i' }
+    function set(prog, values) { for (const key in values) { const u = prog.at[key], v = values[key]; if (u) gl[(send[u[1]] || 'uniform1i') + (Array.isArray(v) && u[1] === 0x1404 ? 'v' : '')](u[0], v) } }
+    function texture(unit, filter, wrap, upload, kind = gl.TEXTURE_2D) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(kind, t)
+      for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(kind, k, filter); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(kind, k, wrap); upload(); return t }
+
+    // Distance to the nearest edge of a drawing, exact in two passes (Felzenszwalb and Huttenlocher).
+    function transform(grid, w, h) {
+      const f = new Float64Array(Math.max(w, h)), v = new Uint16Array(f.length), z = new Float64Array(f.length + 1)
+      const line = (offset, stride, length) => { v[0] = 0; z[0] = -1e20; z[1] = 1e20; f[0] = grid[offset]
+        for (let q = 1, k = 0, s = 0; q < length; q++) { f[q] = grid[offset + q * stride]; do { const r = v[k]; s = (f[q] - f[r] + q * q - r * r) / (q - r) / 2 } while (s <= z[k] && --k > -1); k++; v[k] = q; z[k] = s; z[k + 1] = 1e20 }
+        for (let q = 0, k = 0; q < length; q++) { while (z[k + 1] < q) k++; const r = v[k], d = q - r; grid[offset + q * stride] = f[r] + d * d } }
+      for (let x = 0; x < w; x++) line(x, w, h)
+      for (let y = 0; y < h; y++) line(y * w, 1, w)
+    }
+    let cells, atlasSize, slashRun = 0
+    function letters() { // drawn twice as large as it is stored, so that slanted edges come out straight
+      const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), S = 2, U = PPU * S, font = (px) => `${WEIGHT} ${px}px DM`
+      g.font = font(1000); const px = (10 * U * 1000) / g.measureText('I').actualBoundingBoxAscent; g.font = font(px)
+      const m = WORDS.map((w) => { const k = g.measureText(w); return { left: k.actualBoundingBoxLeft, wide: (k.actualBoundingBoxRight + k.actualBoundingBoxLeft) / U } })
+      let x = 0; cells = m.map((k) => { const at = x; x += Math.ceil((k.wide + 2.8) * PPU) + 4; return { at, half: k.wide / 2, ...k } })
+      const W = x, H = Math.round(12.8 * PPU), f = new Float32Array(W * H)
+      WORDS.forEach((word, i) => {
+        const cell = cells[i], cw = Math.ceil((cell.wide + 2.8) * PPU) + 2, w = (c.width = cw * S), h = (c.height = H * S), n = w * h, low = h - 1.4 * U; g.font = font(px); g.fillText(word, 1.4 * U + cell.left, low)
+        const a = g.getImageData(0, 0, w, h).data, outer = new Float32Array(n), inner = new Float32Array(n); let d = new Float32Array(n)
+        for (let k = 0; k < n; k++) { const v = a[k * 4 + 3] / 255, e = 0.5 - v; outer[k] = v === 1 ? 0 : v === 0 ? 1e12 : Math.max(0, e) ** 2; inner[k] = v === 1 ? 1e12 : v === 0 ? 0 : Math.max(0, -e) ** 2 }
+        if (word === '/') { const edge = (y) => { for (let k = 0; k < w; k++) if (a[(Math.round(y) * w + k) * 4 + 3] > 127) return k }; slashRun = ((edge(low - 9 * U) - edge(low - U)) / U) * 1.25 }
+        transform(outer, w, h); transform(inner, w, h); for (let k = 0; k < n; k++) d[k] = Math.sqrt(outer[k]) - Math.sqrt(inner[k])
+        for (let pass = 0; pass < 14; pass++) for (const stride of [1, w]) { const to = d.slice(); for (let k = stride; k < n - stride; k++) to[k] = (d[k - stride] + 2 * d[k] + d[k + stride]) / 4; d = to }
+        for (let y = 0; y < H; y++) for (let k = 0; k < cw; k++) { const o = (H - 1 - y) * S * w + k * S; f[y * W + cell.at + k] = clamp((d[o] + d[o + 1] + d[o + w] + d[o + w + 1]) / 4 / U, -9, 9) }
+      })
+      atlasSize = [W, H]; texture(0, gl.LINEAR, gl.CLAMP_TO_EDGE, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, W, H, 0, gl.RED, gl.FLOAT, f))
+    }
+    // Two layers of blue noise (void and cluster), so that few samples leave an even grain.
+    function blueNoise() {
+      const N = 64, n = N * N, out = new Float32Array(n * 2), R = 7, bell = []
+      for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) bell.push([x, y, Math.exp(-(x * x + y * y) / 4.5)])
+      for (let layer = 0; layer < 2; layer++) {
+        const rnd = random(7 + layer), heat = new Float32Array(n), on = new Uint8Array(n), rank = new Float32Array(n)
+        const put = (i, s) => { on[i] = s > 0; const X = i % N, Y = (i / N) | 0; for (const [x, y, k] of bell) heat[((Y + y + N) % N) * N + ((X + x + N) % N)] += s * k }
+        const pick = (want, sign) => { let best = -1, v = Infinity; for (let i = 0; i < n; i++) if (on[i] === want && sign * heat[i] < v) { v = sign * heat[i]; best = i } return best }
+        let ones = 0; while (ones < n / 10) { const i = (rnd() * n) | 0; if (!on[i]) { put(i, 1); ones++ } }
+        for (let k = 0; k < 2000; k++) { const a = pick(1, -1); put(a, -1); const b = pick(0, 1); put(b, 1); if (a === b) break }
+        const first = on.slice(), warm = heat.slice(); for (let r = ones - 1; r >= 0; r--) { const i = pick(1, -1); put(i, -1); rank[i] = r }
+        on.set(first); heat.set(warm); for (let r = ones; r < n; r++) { const i = pick(0, 1); put(i, 1); rank[i] = r }
+        for (let i = 0; i < n; i++) out[i * 2 + layer] = (rank[i] + 0.5) / n
+      }
+      texture(1, gl.NEAREST, gl.REPEAT, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, N, N, 0, gl.RG, gl.FLOAT, out))
+    }
+    function dust() { const rnd = random(3), a = Uint8Array.from({ length: 64 ** 3 }, () => rnd() * 256)
+      texture(2, gl.LINEAR, gl.REPEAT, () => { gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, 64, 64, 64, 0, gl.RED, gl.UNSIGNED_BYTE, a) }, gl.TEXTURE_3D) }
+
+    let targets, width = 0, height = 0
+    function resize() {
+      const w = Math.round(innerWidth * devicePixelRatio), h = Math.round(innerHeight * devicePixelRatio); if (w === width && h === height) return
+      width = canvas.width = w; height = canvas.height = h; if (targets) for (const t of targets) { gl.deleteFramebuffer(t.f); gl.deleteTexture(t.t) }
+      targets = [[3, gl.RGBA16F, gl.HALF_FLOAT, true], [4, gl.RGBA32F, gl.FLOAT, false]].map(([unit, inner, type, deep]) => { const f = gl.createFramebuffer(); const t = texture(unit, gl.NEAREST, gl.CLAMP_TO_EDGE, () => gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, gl.RGBA, type, null))
+        gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0)
+        if (deep) { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT32F, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r) }
+        return { f, t } })
+    }
+
+    // The score. A letter jumps, spins and lands on its beat, made of something else. The spin leaves out the
+    // moment in which the letter would be seen edge-on, so the word can be read in every frame.
+    const BEATS = [0, 0.5, 1, 1.5, 2], HOP = 0.36, GAP = 0.95, DEPTH = 1.75
+    function letterPose(i, t, before) {
+      const u = (t - BEATS[i] + HOP) / HOP, after = t - BEATS[i]; let y = 0, a = 0
+      if (i && u > 0 && u < 1) { y = 4 * 1.7 * u * (1 - u); a = before ? 0.98 * clamp((u - 0.06) / 0.44) ** 2 : -0.98 * clamp((0.94 - u) / 0.44) ** 2 }
+      if (i && after >= 0) { a = 0.10 * Math.exp(-9 * after) * Math.sin(24 * after); y = 0.16 * Math.exp(-10 * after) * Math.abs(Math.sin(22 * after)) }
+      return [y, a]
+    }
+    // What moves inside the letters.
+    function state(t) {
+      const ring = (k, f, d) => Math.exp(-d * k) * Math.sin(2 * Math.PI * f * k), hits = BEATS.slice(1).reduce((s, b) => s + (t > b ? ring(t - b, 1.5, 2.2) * 0.12 : 0), 0)
+      const slosh = 0.95 * Math.exp(-1.5 * t) * Math.cos(2 * Math.PI * 1.15 * t) + hits, tilt = 0.55 * Math.exp(-1.7 * t) * Math.cos(2 * Math.PI * 1.9 * t + 0.6) + hits * 0.8, rough = Math.exp(-1.6 * t) + 0.12
+      const shot = t - BEATS[1], iris = shot < 0.02 ? 0.8 : shot < 0.12 ? mix(0.8, 0.06, (shot - 0.02) / 0.1) : shot < 0.2 ? 0.06 : mix(0.06, 0.8, smooth(0.2, 0.55, shot)), slash = 2 * cells[2].half - slashRun
+      const lamp = smooth(0.02, 0.2, t - BEATS[3]) * (1 + 0.05 * Math.sin(t * 7) + 0.03 * Math.sin(t * 17)), agate = 0.9 * Math.exp(-3 * Math.max(0, t - BEATS[4])) * (t > BEATS[4] - 0.2) + 0.1
+      return [slosh, tilt, rough, t + 0.36, iris, 0, 0, 0, slash, smooth(0, 1, t - BEATS[2]), clamp((t - BEATS[2]) / 6), 0, lamp, 0, 0, 0, agate, 0, 0, 0, 0, 0, 0, 0]
+    }
+    const early = (i, t) => i > 0 && t < BEATS[i] - HOP / 2, skinAt = (i, t) => (early(i, t) ? 5 : i)
+    function place(t, middle) {
+      const wide = cells.slice(0, 5).reduce((s, c) => s + 2 * c.half, 0) + GAP * 4; let x = -wide / 2; const out = []
+      for (let i = 0; i < 5; i++) { x += cells[i].half; const [y, a] = letterPose(i, t, early(i, middle)); out.push(x, y, 0, a); x += cells[i].half + GAP }
+      return [...out, 0, -6.1, 5, 0]
+    }
+    function camera(t) {
+      const e = (1 - clamp(t / 2.8)) ** 2.3, drift = Math.max(0, t) * 0.006, turn = 1 - smooth(-0.9, 2.55, t), yaw = -0.05 - 0.56 * turn + drift, far = mix(60, 45, e), lift = mix(13.5, 6.5, e)
+      const aim = [mix(0, -2.6, e), mix(0, 0.4, e), 0]
+      return { eye: [aim[0] + Math.sin(yaw) * far, lift, Math.cos(yaw) * far], aim, zoom: mix(4.55, 3.3, e), focus: far - mix(1.7, 3, e), wide: mix(0.10, 0.22, e) }
+    }
+    let ready, chain = Promise.resolve(); const programs = {}
+    const KINDS = ['soda', 'camera', 'squeegee', 'valley', 'agate', 'plain']
+    async function start() {
+      if (!gl.getExtension('EXT_color_buffer_float')) throw Error('needs float targets'); gl.getExtension('EXT_float_blend'); gl.getExtension('OES_texture_float_linear')
+      await document.fonts.load(`${WEIGHT} 100px DM`); letters(); blueNoise(); dust()
+      programs.set = build('set'); programs.print = build('print'); programs.add = build('add'); for (const k of new Set(KINDS)) programs[k] = build('letter', k)
+      for (const k in programs) programs[k].check(); gl.bindVertexArray(gl.createVertexArray())
+    }
+    const sub = (a, b) => a.map((x, i) => x - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l) }
+    function bounds(cams, poses, i, shift) { // the part of the picture a letter can touch
+      let [x0, y0, x1, y1] = [1e9, 1e9, -1e9, -1e9]; const c = cells[i]
+      cams.forEach((cam, k) => { const F = unit(sub(cam.aim, cam.eye)), X = unit(cross(F, [0, 1, 0])), Y = cross(X, F), [px, py, pz, a] = poses[k].slice(i * 4, i * 4 + 4), r = Math.hypot(c.half, DEPTH) + 0.9
+        for (const x of [-1, 1]) for (const y of [-0.3, i ? 13 : 15]) for (const z of [-1, 1]) { const wx = i === 5 ? c.half * 0.5 : Math.abs(a) > 0.2 ? r : c.half + (i ? 0.9 : 1.7), d = sub([px + x * wx, py + y, pz + z * (Math.abs(a) > 0.2 ? r : DEPTH + 2)], cam.eye), depth = dot(d, F)
+          const u = ((dot(d, X) / depth) * cam.zoom - shift[0]) * height / 2 + width / 2, v = ((dot(d, Y) / depth) * cam.zoom - shift[1]) * height / 2 + height / 2; x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v) } })
+      x0 = clamp(Math.floor(x0 - 12), 0, width); y0 = clamp(Math.floor(y0 - 12), 0, height); return [x0, y0, clamp(Math.ceil(x1 + 12), 0, width) - x0, clamp(Math.ceil(y1 + 12), 0, height) - y0]
+    }
+    async function render(t, samples = 32, view = {}) {
+      await (ready ||= start()); resize(); const began = performance.now(), n = Math.max(1, Math.round(samples)), OPEN = 1 / 60
+      const cams = [camera(t), camera(t + OPEN)].map((c) => ({ ...c, ...view })), poses = [place(t, t + OPEN / 2), place(t + OPEN, t + OPEN / 2)], shift = view.shift || [0, 0]
+      const all = { size: [width, height], shift, eye0: cams[0].eye, eye1: cams[1].eye, aim0: cams[0].aim, aim1: cams[1].aim, zoom: cams[0].zoom, focus: cams[0].focus, wide: cams[0].wide, now: t, pose0: poses[0], pose1: poses[1],
+        cell: cells.flatMap((c, i) => [c.at, c.half, i === 5 ? 0.47 : 1, i === 5 ? 0.8 : DEPTH]), skin: cells.map((_, i) => skinAt(i, t + OPEN / 2)), state: state(t), atlasSize, atlas: 0, blue: 1, dust: 2, one: 3, sum: 4, gain: 1, turnSeed: random(Math.round(t * 60) + 11)() }
+      // Each pair of dimensions walks through the same even sequence in its own order.
+      const orders = Array.from({ length: 12 }, (_, k) => { const rnd = random(k * 97 + 5), a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]] } return a })
+      gl.viewport(0, 0, width, height); gl.bindFramebuffer(gl.FRAMEBUFFER, targets[1].f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
+      for (const k in programs) { gl.useProgram(programs[k].p); set(programs[k], all) }
+      const pixel = new Uint8Array(4), solo = view.solo
+      for (let s = 0; s < n; s++) {
+        const pt = orders.flatMap((o) => [((o[s] + 0.5) / n) % 1, (o[s] * 0.6180339887) % 1])
+        gl.bindFramebuffer(gl.FRAMEBUFFER, targets[0].f); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT)
+        gl.useProgram(programs.set.p); set(programs.set, { pt }); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.SCISSOR_TEST)
+        for (let i = 0; i < 5; i++) { if (solo !== undefined && solo !== i) continue; const p = programs[KINDS[all.skin[i]]], b = bounds(cams, poses, i, shift); if (b[2] <= 0 || b[3] <= 0) continue
+          gl.scissor(...b); gl.useProgram(p.p); set(p, { pt, me: i }); gl.drawArrays(gl.TRIANGLES, 0, 3) }
+        gl.disable(gl.SCISSOR_TEST); gl.disable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, targets[1].f); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE)
+        gl.useProgram(programs.add.p); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND); gl.flush()
+        if (s % 8 === 7) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel) }
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(programs.print.p); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
+      const wrong = gl.getError(); if (wrong) console.log('GL error ' + wrong); return Math.round(performance.now() - began)
+    }
+    window.frame = (t, samples = 32, view) => (chain = chain.catch(() => {}).then(() => render(t, samples, view)))
+    frame(1.5, 16).catch((e) => console.log(e.message))
+  </script>
+</html>

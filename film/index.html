@@ -6,38 +6,38 @@
 <script src="gsap.min.js"></script>
 <style>
 @font-face{font-family:DM;src:url(dm.woff2);font-weight:100 1000}
-:root{--room:#17120f;--cream:#f8eddd;--ink:#1c1613;--red:#c22a1f;--coral:#ff8468;--blue:#8fa9ff;--rail:240px}
+:root{--room:#0e2f73;--cream:#fbf4e6;--ink:#0b1c44;--orange:#f0501a;--coral:#ff9078;--blue:#a9c2ff;--rail:240px}
 *{box-sizing:border-box;margin:0}
 body{font:650 40px/1.2 DM,sans-serif;letter-spacing:-.035em;color:var(--cream);background:var(--room)}
 #film{position:absolute;inset:0;overflow:hidden;background:var(--room)}
-.scene{position:absolute;inset:0;visibility:hidden;overflow:hidden;background:radial-gradient(1500px 900px at 50% -140px,#4d2f1f,#2a1c14 46%,var(--room))}
+.scene{position:absolute;inset:0;visibility:hidden;overflow:hidden;background:linear-gradient(118deg,#2458b4,#17479f 44%,var(--room))}
 /* Captions and pages share one left edge and one right edge for the whole film. */
 .line{position:absolute;left:var(--rail);right:var(--rail);top:72px;height:112px;display:flex;align-items:center;justify-content:space-between}
 h2{font-size:76px;line-height:1;font-weight:800;letter-spacing:-.042em;white-space:nowrap}
 .line .alt{position:absolute;left:0}
 .step{font-size:36px;white-space:nowrap;opacity:.8;letter-spacing:-.02em}
-.frame{position:absolute;left:var(--rail);top:208px;width:1440px;height:810px;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 32px 96px #0009}
+.frame{position:absolute;left:var(--rail);top:208px;width:1440px;height:810px;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 32px 96px #04102c99}
 .frame>div,video{position:absolute;inset:0;width:100%;height:100%}
 video{object-fit:cover}
-/* Vesper's lamp opens and closes the film. */
+/* title.html draws the picture that opens and closes the film. */
 #title p{position:absolute;left:0;right:0;top:916px;text-align:center;font-size:64px;line-height:1.1}
 /* Brief */
-#ask{position:absolute;left:var(--rail);width:1440px;top:296px;padding:56px 64px 168px;border-radius:40px;background:var(--cream);color:var(--ink);box-shadow:0 32px 96px #0009;font-size:64px;line-height:1.28;font-weight:600;letter-spacing:-.04em}
+#ask{position:absolute;left:var(--rail);width:1440px;top:296px;padding:56px 64px 168px;border-radius:40px;background:var(--cream);color:var(--ink);box-shadow:0 32px 96px #04102c99;font-size:64px;line-height:1.28;font-weight:600;letter-spacing:-.04em}
 #ask span{position:relative;opacity:0}
-#ask i{position:absolute;right:-5px;top:.12em;width:5px;height:1em;background:var(--red);opacity:0}
-#skill{position:absolute;left:56px;bottom:36px;height:80px;padding:0 32px 0 20px;border-radius:40px;background:var(--red);color:#fff;display:flex;align-items:center;gap:16px;font-size:40px;font-weight:750}
+#ask i{position:absolute;right:-5px;top:.12em;width:5px;height:1em;background:var(--orange);opacity:0}
+#skill{position:absolute;left:56px;bottom:36px;height:80px;padding:0 32px 0 20px;border-radius:40px;background:#17479f;color:#fff;display:flex;align-items:center;gap:16px;font-size:40px;font-weight:750}
 #send{position:absolute;right:40px;bottom:36px;width:80px;height:80px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
 /* Three answers */
 #answers h2.long{font-size:56px;letter-spacing:-.04em}
 #bakery,#tide{position:absolute;inset:0;background:inherit}
-.phone{position:absolute;left:var(--rail);top:208px;width:374px;height:810px;border-radius:40px;overflow:hidden;background:#fff;box-shadow:0 0 0 10px #0b0908,0 32px 96px #0009}
+.phone{position:absolute;left:var(--rail);top:208px;width:374px;height:810px;border-radius:40px;overflow:hidden;background:#fff;box-shadow:0 0 0 10px #06122f,0 32px 96px #04102c99}
 #rest{position:absolute;left:740px;top:416px;width:940px;font-size:76px;line-height:1.14;font-weight:800;letter-spacing:-.045em}
 /* Without and with, side by side */
 #compare{--rail:120px}
 .side{position:absolute;top:200px;width:820px}
 #left{left:120px}#right{left:980px}
 .side h3{font-size:48px;line-height:1;font-weight:700;letter-spacing:-.04em}
-.view{position:relative;height:461px;margin-top:28px;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 32px 96px #0009}
+.view{position:relative;height:461px;margin-top:28px;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 32px 96px #04102c99}
 .view img{position:absolute;inset:0;width:100%;height:100%}
 .count{display:flex;align-items:baseline;gap:24px;margin-top:40px;font-size:48px;letter-spacing:-.04em}
 .count b{font-size:192px;line-height:.9;font-weight:850;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
@@ -45,15 +45,15 @@ video{object-fit:cover}
 #legend{opacity:1;font-size:44px;font-weight:700;letter-spacing:-.04em;color:var(--blue)}#legend em{font-style:normal;color:var(--coral)}
 #verdict{position:absolute;left:120px;top:816px;font-size:64px;line-height:1.2;font-weight:750;letter-spacing:-.045em}
 /* Audit. Boxes come from audit/before.json at 390 x 560. */
-.card{position:absolute;left:var(--rail);top:208px;width:564px;height:810px;border-radius:24px;overflow:hidden;box-shadow:0 32px 96px #0009}
+.card{position:absolute;left:var(--rail);top:208px;width:564px;height:810px;border-radius:24px;overflow:hidden;box-shadow:0 32px 96px #04102c99}
 .card img{position:absolute;inset:0;width:100%;height:100%}
 .box{position:absolute;border:5px solid #f0402f;border-radius:8px;transform-origin:center}
-#terminal{position:absolute;left:880px;top:208px;width:800px;height:228px;border-radius:24px;background:#0b0908;box-shadow:inset 0 0 0 2px #f8eddd2e;font:500 25px/36px ui-monospace,Menlo,monospace;letter-spacing:-.02em;overflow:hidden}
+#terminal{position:absolute;left:880px;top:208px;width:800px;height:228px;border-radius:24px;background:#081a42;box-shadow:inset 0 0 0 2px #fbf4e62e;font:500 25px/36px ui-monospace,Menlo,monospace;letter-spacing:-.02em;overflow:hidden}
 #terminal p{position:absolute;inset:24px 28px}
 #terminal u{text-decoration:none;color:#ffc873}
 #terminal span{color:#ffb7a6}#terminal p+p span{color:#8fe0b0}
 #list{position:absolute;left:880px;top:456px;width:800px;padding:0}
-#list li{list-style:none;display:flex;align-items:center;gap:24px;height:94px;border-top:2px solid #f8eddd2e;font-size:46px;letter-spacing:-.045em;white-space:nowrap}
+#list li{list-style:none;display:flex;align-items:center;gap:24px;height:94px;border-top:2px solid #fbf4e63d;font-size:46px;letter-spacing:-.045em;white-space:nowrap}
 #list li:first-child{border:0}
 #list li small{margin-left:auto;display:grid;text-align:right;font-size:42px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #list small>*{grid-area:1/1;white-space:nowrap;text-decoration:none;font-weight:inherit}#list small b{color:#8fe0b0}
@@ -84,8 +84,8 @@ video{object-fit:cover}
 <section class="scene" id="brief">
   <div class="line"><h2>Write what you need.</h2></div>
   <div id="ask"><p>Make a landing page for Hush, a quiet desk fan. Let people try the three speeds. Make it look premium.</p>
-  <div id="skill"><svg width="48" height="48" viewBox="0 0 48 48" fill="#fff"><path d="M22 2h4v9h-4zM4 32a20 20 0 0 1 40 0zM17 35h14a7 7 0 0 1-14 0z"/></svg>UI/UX Master</div>
-  <div id="send"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#f8eddd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 34V7M8 18 20 6l12 12"/></svg></div></div>
+  <div id="skill"><svg width="48" height="48" viewBox="0 0 48 48" fill="#fff"><path d="M12 4v22a12 12 0 0 0 24 0V4" fill="none" stroke="#ff6a33" stroke-width="11"/></svg>UI/UX Master</div>
+  <div id="send"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#fbf4e6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 34V7M8 18 20 6l12 12"/></svg></div></div>
 </section>
 
 <section class="scene" id="answers">

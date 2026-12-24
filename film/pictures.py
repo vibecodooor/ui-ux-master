@@ -14,9 +14,6 @@ SPACING = (ROOT / "ui-ux-master/scripts/spacing.js").read_text()
 STEPS = re.search(r"--spacing-scale: ([\d ]+);", (ASSETS / "system.css").read_text())[1]
 MEASURE = f"""() => {{ document.documentElement.style.setProperty('--spacing-scale', '{STEPS}')
   {SPACING}; spacingView(document, true) }}"""
-# The lamp's own page with another headline pressed into its wall.
-TITLE = """words => { document.querySelector('h1').innerHTML = words
-  for (const part of document.querySelectorAll('.panel, .hero header')) part.style.visibility = 'hidden' }"""
 SHOTS = {  # file: page, width, height, what to do before the picture
     "vesper.jpg": ("lamp", 1440, 900, None),
     "pocket-35.jpg": ("camera", 1440, 900, None),
@@ -32,7 +29,7 @@ SHOTS = {  # file: page, width, height, what to do before the picture
     "spacing.png": ("queue", 1280, 720, MEASURE),
     "gaps-without.png": ("without", 1280, 720, MEASURE),
     "gaps-with.png": ("with", 1280, 720, MEASURE),
-    "cover.jpg": ("lamp", 1280, 640, "title"),
+    "cover.jpg": ("title", 1280, 640, "() => frame(2.8, 64)"),
 }
 
 
@@ -41,16 +38,11 @@ def shoot(name):
     with sync_playwright() as pw:
         browser = open_browser(pw)
         page = browser.new_page(viewport=dict(width=width, height=height), offline=True, reduced_motion="reduce")
-        folder = ROOT / "benchmark/bakery" if name.startswith("gaps") else ASSETS
-        page.goto((folder / f"{study}.html").as_uri())
+        folder = {"with": "benchmark/bakery", "without": "benchmark/bakery", "title": "film"}.get(study, "ui-ux-master/assets")
+        page.goto((ROOT / folder / f"{study}.html").as_uri())
         page.evaluate("document.fonts.ready")
         page.wait_for_timeout(1500)
-        if prepare == "title":
-            page.evaluate(TITLE, "UI/UX<br>Master")
-            for across in [width - 2, width]:  # A new width makes the page press its headline again.
-                page.set_viewport_size(dict(width=across, height=height))
-                page.wait_for_timeout(200)
-        elif prepare:
+        if prepare:
             page.evaluate(prepare)
         page.wait_for_timeout(700)
         picture = page.screenshot()

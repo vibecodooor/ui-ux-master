@@ -18,8 +18,12 @@ def run(*command):
     subprocess.run([str(part) for part in command], check=True)
 
 
-def collect(cut):
+def collect(cut, drawn):
     """Put everything the composition loads beside it."""
+    if drawn:
+        (cut / "shots").mkdir()
+        for name in ("title.mp4", "close.mp4"):
+            shutil.copy(drawn / name, cut / "shots")
     tools = cut.parent / "tools"
     run("npm", "install", "--silent", "--prefix", tools, "--ignore-scripts", "gsap@3.14.2")
     shutil.copy(tools / "node_modules/gsap/dist/gsap.min.js", cut)
@@ -62,10 +66,12 @@ def encode(movie, cut):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("movie", type=Path, help="New folder for the clips and the finished film")
-    movie = parser.parse_args().movie.resolve()
+    parser.add_argument("--drawn", type=Path, help="Folder with title.mp4 and close.mp4 from an earlier build")
+    args = parser.parse_args()
+    movie = args.movie.resolve()
     check_counts()
     cut = movie / "cut"
     cut.mkdir(parents=True)
-    collect(cut)
+    collect(cut, args.drawn)
     run("npx", "--yes", "hyperframes@0.10.15", "render", cut, "--workers", 3, "--fps", 30, "--output", movie / "silent.mp4")
     encode(movie, cut)
