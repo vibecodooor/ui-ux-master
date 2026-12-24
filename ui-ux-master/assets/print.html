@@ -497,11 +497,13 @@
       return view.eye[0] - (ray[0] * view.eye[2]) / Math.min(ray[2], -1) + W
     }
 
+    // Ink dries from the side that is farthest from the blade, and stays wet next to it.
+    const damp = (i, at) => Math.max(0, 1 - Math.abs(i / (N - 1) - at) * 1.5)
     // The blade leaves more ink where it moves slowly. A pull over a printed part adds a second, thinner coat.
     function lay(from, to, speed) {
       const thick = Math.max(0.42, Math.min(2.1, (0.42 / Math.max(speed, 0.02)) ** 0.5)), a = Math.min(from, to), b = Math.max(from, to)
       for (let i = a ? Math.floor(a * (N - 1)) + 1 : 0; i <= b * (N - 1); i++) { coat.thick[i] = coat.thick[i] ? Math.min(2.2, coat.thick[i] + thick * 0.25) : thick; coat.wet[i] = 1 }
-      if (reduced.matches) for (let i = 0; i < N; i++) coat.wet[i] = coat.thick[i] ? Math.max(0, 1 - Math.abs(i / (N - 1) - to) * 1.5) : 0
+      if (reduced.matches) for (let i = 0; i < N; i++) coat.wet[i] = coat.thick[i] ? damp(i, to) : 0
     }
     function wipe() { coat.thick.fill(0); coat.wet.fill(0) }
     function move(to, speed = 0.42) {
@@ -628,7 +630,7 @@
       const { clientWidth: w, clientHeight: h } = close, k = Math.min(devicePixelRatio, 2), hero = [canvas.width, canvas.height], g = close.getContext('2d')
       detail.due = false; canvas.width = close.width = w * k; canvas.height = close.height = h * k
       const from = look({ yaw: 0.30, down: 0.62, far: 2.4, unit: Math.max(w, h) * 1.9, middle: [w * 0.42, h * 0.62], at: [0, -0.40], sun: [-0.75, 3, 2.45], focus: 2.4, blur: 0.05 })
-      const ink = { thick: coat.thick.map(() => 1.1), wet: coat.wet.map((_, i) => Math.min(1, Math.max(0, (i / N - 0.40) * 5))) }
+      const ink = { thick: coat.thick.map(() => 1.1), wet: coat.wet.map((_, i) => Math.min(1, Math.max(0, (i / N - 0.50) * 5))) }
       shoot({ ...from, width: w, height: h, quiet: [0, 0] }, ink, { tip: [9, 9, 9], hold: [1, 0, 0, 0, 1, 0, 0, 0, 1] }, 0, 0, [0, 0, 0])
       g.drawImage(canvas, 0, 0); [canvas.width, canvas.height] = hero
     }
@@ -692,7 +694,7 @@
       }
       const to = away(); if (!reduced.matches) rest += Math.sign(to - rest) * Math.min(Math.abs(to - rest), dt / (to ? 1 : 0.45))
       let wet = 0
-      if (!reduced.matches) for (let i = 0; i < N; i++) if (coat.wet[i]) { coat.wet[i] = Math.max(0, coat.wet[i] - dt / 9); wet = Math.max(wet, coat.wet[i]) }
+      if (!reduced.matches) for (let i = 0; i < N; i++) { const end = damp(i, progress); if (coat.wet[i] > end + 0.001) { coat.wet[i] = Math.max(end, coat.wet[i] - (dt * Math.abs(i / (N - 1) - progress)) / 5); wet = 1 } }
       return swap || playing || intro || gap || wet || rest !== to
     }
     function tick(now) {
