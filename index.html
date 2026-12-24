@@ -284,11 +284,14 @@
       height: 620px;
     }
     .result {
+      display: block;
       margin-top: 40px;
       color: inherit;
     }
-    .result iframe {
-      height: 720px;
+    .result span {
+      display: block;
+      padding: 16px 24px;
+      font-weight: 600;
     }
     .result img {
       display: block;
@@ -516,11 +519,12 @@
       <div class="wrap">
         <h2>One brief in. This came back.</h2>
         <q class="brief">Make a landing page for Hush, a quiet desk fan. Let people try the three speeds. Make it look premium.</q>
-        <div class="stage result only-wide">
-          <iframe data-src="benchmark/fan/with.html" title="The Hush page, working" loading="lazy"></iframe>
-        </div>
-        <a class="stage result only-narrow" href="benchmark/fan/with.html">
-          <img src="benchmark/fan/with-390.png" width="390" height="844" alt="The Hush page on a phone. Open it to try the speeds." />
+        <a class="stage result" href="benchmark/fan/with.html">
+          <picture>
+            <source media="(max-width: 600px)" srcset="benchmark/fan/with-390.png" width="390" height="844" />
+            <img src="benchmark/fan/with-1280.png" width="1280" height="720" alt="The Hush page: a fan with red ribbons and buttons for its speeds" />
+          </picture>
+          <span>Open it and try the speeds</span>
         </a>
         <p>One fresh session, nothing edited. Two more came out like this.</p>
         <div class="pair">
@@ -677,11 +681,6 @@
       $('.worlds').append(button)
     }
     $('.worlds button').click()
-    // A phone shows a picture of this page, so the page itself loads only where it is visible.
-    const hush = $('.result iframe')
-    const load = () => hush.offsetWidth && !hush.src && (hush.src = hush.dataset.src)
-    addEventListener('resize', load)
-    load()
     $('.steps').innerHTML = [2, 4, 8, 12, 16, 24, 32, 40, 48]
       .map((n) => `<li style="--n: ${n}">${n}</li>`)
       .join('')
