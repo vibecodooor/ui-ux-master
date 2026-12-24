@@ -2,7 +2,7 @@
 from io import BytesIO
 from PIL import Image
 from playwright.sync_api import expect
-from . import contrast_over_art, visit
+from . import readable, visit
 
 LANDMARK = "#play"
 INKS = ["blue on lilac","burgundy on pink","pine on butter yellow"]
@@ -62,7 +62,7 @@ def scene(page):
         for key in ["Home", "End"]:
             page.locator("#pull").press(key)
             page.wait_for_timeout(200)
-            contrast_over_art(page)
+            readable(page, whole=False)
             colors = swatches(page)
             apart = [max(abs(a - b) for a, b in zip(colors[i], colors[j])) for i, j in [(0, 1), (1, 2), (0, 2)]]
             if key == "End":

@@ -2,7 +2,7 @@
 from io import BytesIO
 from PIL import Image, ImageChops, ImageStat
 from playwright.sync_api import expect
-from . import contrast_over_art, visit
+from . import readable, visit
 
 LANDMARK = "#product"
 
@@ -79,7 +79,7 @@ def scene(page):
         page.locator("#next").click()
         expect(page.locator("h1")).to_have_text(name)
         page.wait_for_timeout(200)
-        contrast_over_art(page)
+        readable(page, whole=False)
         sets.append(picture(page).getpixel((12, 40)))
     assert all(max(abs(a - b) for a, b in zip(sets[i], sets[i - 1])) > 60 for i in range(3)), sets
     front = picture(page)

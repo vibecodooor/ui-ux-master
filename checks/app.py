@@ -1,7 +1,7 @@
 """Westward"""
 import re
 from playwright.sync_api import expect
-from . import PROBE, contrast_over_art, visit
+from . import PROBE, readable, visit
 
 LANDMARK = "figure"
 
@@ -95,4 +95,4 @@ def scene(page):
         for place, turn, near in [(0, 0, 0), (4, 3.1, 1), (8.4, 2.2, 0)]:
             page.evaluate("([s, turn, near]) => pose(s, turn, near)", [place, turn, near])
             page.wait_for_timeout(100)
-            contrast_over_art(page)
+            readable(page, whole=False)

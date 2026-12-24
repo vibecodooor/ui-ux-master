@@ -1,6 +1,6 @@
 """Proof"""
 from playwright.sync_api import expect
-from . import contrast_over_art, visit
+from . import readable, visit
 
 LANDMARK = ".job"
 
@@ -47,7 +47,7 @@ def scene(page):
     page.get_by_role("button", name="Field notes Booklet").click()
     page.wait_for_timeout(300)
     assert picture.screenshot() != plain
-    contrast_over_art(page)
+    readable(page, whole=False)
     before = loupe.bounding_box()
     page.mouse.move(before["x"] + before["width"] / 2, before["y"] + before["height"] / 2)
     page.mouse.down()

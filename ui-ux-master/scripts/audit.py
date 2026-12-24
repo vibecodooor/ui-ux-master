@@ -9,10 +9,14 @@ from playwright.sync_api import sync_playwright
 PROBE = Path(__file__).with_name("inspect.js").read_text()
 SPACING = Path(__file__).with_name("spacing.js").read_text()
 GLYPHS = """async ({ choose, at }) => {
-  const nodes = [], brush = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
-  for (const root of document.querySelectorAll('[data-over-art]:not([data-over-art] *)')) {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-    while (walker.nextNode()) if (walker.currentNode.data.trim()) nodes.push(walker.currentNode)
+  const brush = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  const texts = () => {
+    const nodes = []
+    for (const root of document.querySelectorAll('[data-over-art]:not([data-over-art] *)')) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+      while (walker.nextNode()) if (walker.currentNode.data.trim()) nodes.push(walker.currentNode)
+    }
+    return nodes.map(read)
   }
   const read = (node) => {
     const el = node.parentElement, style = getComputedStyle(el), size = parseFloat(style.fontSize)
@@ -34,14 +38,14 @@ GLYPHS = """async ({ choose, at }) => {
     if (scrollY !== at) scrollTo({ top: at, behavior: 'instant' })
     await frames()
     await frames()
-    return nodes.map(read)
+    return texts()
   }
   // Every text gets the first scroll position where it is strongest, starting with the current one.
-  const best = nodes.map(() => ({ ink: 0 })), home = scrollY
+  const best = [], home = scrollY
   const visit = async () => {
     await frames()
-    nodes.forEach((node, i) => {
-      const { ink, shows } = read(node)
+    texts().forEach(({ ink, shows }, i) => {
+      best[i] ??= { ink: 0 }
       if (shows && ink[3] > best[i].ink + 1) best[i] = { ink: ink[3], at: scrollY }
     })
   }
@@ -55,7 +59,7 @@ GLYPHS = """async ({ choose, at }) => {
   return best.map(({ at }) => at ?? null)
 }"""
 BARE = """[data-over-art], [data-over-art] * { -webkit-text-fill-color: transparent !important;
-  text-decoration-color: transparent !important; transition: none !important }
+  text-decoration-color: transparent !important; outline-color: transparent !important; transition: none !important }
   [data-over-art] text, [data-over-art] tspan, text[data-over-art] { fill: transparent !important }"""
 
 
@@ -104,12 +108,12 @@ def contrast_over_art(page, whole=True):
         for _ in range(8):  # The picture may follow the scroll a moment later. One that never rests is read as it is.
             if shot == before:
                 break
-            page.wait_for_timeout(60)
+            page.wait_for_timeout(120)
             shot, before = page.screenshot(), shot
         page.evaluate("document.getElementById('bare').remove()")
         picture, density = Image.open(BytesIO(shot)).convert("RGB"), page.evaluate("devicePixelRatio")
         for i, text in enumerate(page.evaluate(GLYPHS, {"at": spot})):
-            if spots[i] == spot and (ratio := weakest(picture, density, text)):
+            if i < len(spots) and spots[i] == spot and (ratio := weakest(picture, density, text)):
                 readings[i] = {"text": text["text"], "ratio": ratio, "min": text["min"]}
     page.evaluate("top => scrollTo({ top, behavior: 'instant' })", home)
     return [readings[i] for i in sorted(readings)]

@@ -3,7 +3,7 @@ import re
 from io import BytesIO
 from PIL import Image
 from playwright.sync_api import expect
-from . import ROOT, contrast_over_art, visit
+from . import ROOT, readable, visit
 
 LANDMARK = "#profile"
 READINGS = [(0, 980), (.6, 1010), (1.3, 1107.5), (2, 1122.5), (2.5, 1197.5), (3.3, 1220), (4, 1295), (4.5, 1317.5),
@@ -67,7 +67,7 @@ def scene(page):
         page.wait_for_timeout(200)
         for km in [0, 2.4, 6.6, 8.4, 5.2]:
             page.evaluate("km => pose(km)", km)
-            contrast_over_art(page)
+            readable(page, whole=False)
         page.evaluate("() => { document.querySelector('svg').style.visibility = 'hidden'; pose(5.2, 1) }")
         picture = Image.open(BytesIO(page.screenshot())).convert("L")
         scale = picture.width / width

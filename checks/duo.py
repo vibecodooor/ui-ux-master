@@ -1,6 +1,6 @@
 """Field notes"""
 from playwright.sync_api import expect
-from . import contrast_over_art, visit
+from . import readable, visit
 
 LANDMARK = "#note"
 
@@ -53,12 +53,13 @@ def scene(page):
     expect(page.locator("#back")).to_be_visible()
     assert turn.input_value() == turned
     expect(page.locator("#note")).to_have_value("Turned by hand")
-    contrast_over_art(page)
+    page.wait_for_timeout(300)
+    readable(page, whole=False)
     page.set_viewport_size(dict(width=900, height=600))
     for name in ["Agate", "Amethyst"]:
         page.locator("nav button", has_text=name).click()
         page.wait_for_timeout(300)
-        contrast_over_art(page)
+        readable(page, whole=False)
 
 
 def gallery(frame, page):
