@@ -102,6 +102,40 @@ def scene(page):
     assert max(change) > 8, change
     edge = (40, 40, 100, front.height // 3)
     assert max(ImageStat.Stat(ImageChops.difference(front.crop(edge), turned.crop(edge))).mean) < 2
+    one_type_size(page)
+
+
+def letters(page, name, size):
+    """The picture, and for one of its rows the runs of pixels that differ from the wall."""
+    page.set_viewport_size(dict(width=size[0], height=size[1]))
+    if page.locator("h1").inner_text() != name:
+        page.locator(".shelf button", has_text=name).click()
+    expect(page.locator("h1")).to_have_text(name)
+    page.wait_for_timeout(200)
+    shot = Image.open(BytesIO(page.screenshot())).convert("RGB")
+
+    def runs(y):
+        wall, found, start = shot.getpixel((12, y)), [], None
+        for x in range(12, shot.width):
+            differs = sum(abs(a - b) for a, b in zip(shot.getpixel((x, y)), wall)) > 60
+            if differs and start is None:
+                start = x
+            if not differs and start is not None:
+                found, start = found + [(start, x - start)], None
+        return [run for run in found if run[1] > 6]
+    return runs
+
+
+def one_type_size(page):
+    """The name behind the can is drawn in the picture, where the audit can't read it. Every fruit gets the same letters."""
+    tops, stems = {}, {}
+    for name in ["Blood orange", "Key lime", "Ruby grapefruit"]:
+        runs = letters(page, name, (390, 844))
+        tops[name] = next(y for y in range(62, 200) if runs(y))
+        if name != "Ruby grapefruit":  # the other two end in the same letter
+            stems[name] = letters(page, name, (1440, 900))(230)[-1][1]
+    assert max(tops.values()) - min(tops.values()) <= 3, tops
+    assert max(stems.values()) - min(stems.values()) <= 6, stems
 
 
 def gallery(frame, page):

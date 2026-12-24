@@ -437,13 +437,14 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
       brush.font = `${style.fontWeight} 100px DM`
       const plain = (s) => s.replaceAll('\u00ad', '').trim(), wide = (s) => brush.measureText(plain(s)).width / 100 + plain(s).length * track
       // Across a spread every line opens at the fold: at a space or a soft hyphen near the middle, else between two letters.
+      // The third value is the room on each side of the fold. A split word keeps close to it, so it still reads as one.
       const parts = lines.map((line) => {
-        if (!spread) return ['', plain(line)]
+        if (!spread) return ['', plain(line), 1.15]
         const middle = wide(line) / 2, cost = (i) => Math.abs(wide(line.slice(0, i)) - middle) - (/[ \u00ad]/.test(line[i]) ? 1.2 : 0)
         const cut = [...line].map((_, i) => i).slice(1).sort((a, b) => cost(a) - cost(b))[0] ?? line.length
-        return [plain(line.slice(0, cut)), plain(line.slice(cut))]
+        return [plain(line.slice(0, cut)), plain(line.slice(cut)), line[cut] === ' ' ? 0.95 : 0.14]
       })
-      const fold = spread ? 0.55 : 1.15, em = Math.min((spread ? 13.9 : 12.9) / Math.max(...parts.flat().map(wide)), 11.8 / lines.length)
+      const em = Math.min(...parts.map(([left, right, room]) => (14.1 - room) / Math.max(wide(left), wide(right))), 11.8 / lines.length)
       const box = title.getBoundingClientRect(), home = hero.getBoundingClientRect(), padTop = parseFloat(style.paddingTop), padEnd = parseFloat(style.paddingBottom)
       const middle = [(box.left + box.right - parseFloat(style.paddingRight)) / 2 - home.left, (box.top + padTop + box.bottom - padEnd) / 2 - home.top]
       const far = 70, up = 0.36, x = spread ? 0 : 7.5, z = spread ? 0 : 1.5, centre = onPage(x, z)
@@ -454,7 +455,7 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
       view.x = middle[0] - cx * view.f
       view.y = middle[1] - cy * view.f
       const stretch = k / ((near[1] - away[1]) / 2)
-      Object.assign(view, { parts, em, fold, stretch, track, z, tail: spread ? 9.7 : 8, glass: [W / H < 0.55 ? 40 : 18.9, 0, -1], weight: style.fontWeight, density: size / em })
+      Object.assign(view, { parts, em, spread, stretch, track, z, tail: spread ? 9.7 : 8, glass: [W / H < 0.55 ? 40 : 18.9, 0, -1], weight: style.fontWeight, density: size / em })
       const head = project(onPage(x, z - (lines.length * 0.42 * em + 0.1) * stretch))[1]
       const s = project([x, 14, LAMP_Z])[2], brand = $('header b').getBoundingClientRect(), link = $('header a').getBoundingClientRect()
       const low = Math.min(head - 0.36 * R * s, project([x, 11.6, LAMP_Z])[1]), under = Math.min(low, link.bottom - home.top + 1.22 * R * s)
@@ -462,7 +463,7 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
     }
     // The headline as ink: set across the pages, drawn out so it looks upright from the reader's place.
     function set() {
-      const { parts, em, fold, stretch, track } = view, unit = Math.min(4096, Math.ceil(PAGE[0] * view.density * Math.min(2, devicePixelRatio) * 2)) / PAGE[0]
+      const { parts, em, stretch, track } = view, unit = Math.min(4096, Math.ceil(PAGE[0] * view.density * Math.min(2, devicePixelRatio) * 2)) / PAGE[0]
       view.unit = unit
       const sheet = document.createElement('canvas')
       sheet.width = PAGE[0] * unit
@@ -472,9 +473,9 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
       const px = em * unit
       g.font = `${view.weight} ${px}px DM`
       const pitchOf = 0.84 * em * stretch, ink = g.measureText('x'), rise = ink.actualBoundingBoxAscent / px
-      parts.forEach((pair, n) => pair.forEach((text, side) => {
+      parts.forEach(([left, right, room], n) => [left, right].forEach((text, side) => {
         const at = (s) => g.measureText(s).width / px + s.length * track
-        const from = side ? fold : -fold - (at(text) - track) * em
+        const from = side ? room : -room - (at(text) - track) * em
         const base = (n - (parts.length - 1) / 2) * pitchOf + 0.5 * rise * em * stretch
         for (let i = 0; i < text.length; i++) {
           g.setTransform(1, 0, 0, stretch, (PAGE[0] / 2 + from + (at(text.slice(0, i + 1)) - at(text[i])) * em) * unit, (PAGE[1] / 2 + view.z + base) * unit)
@@ -482,7 +483,7 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
         }
       }))
       g.font = `600 ${0.62 * unit}px DM`
-      if (view.fold < 1) for (const [text, x] of [['212', -14.2], ['213', 14.2]]) {
+      if (view.spread) for (const [text, x] of [['212', -14.2], ['213', 14.2]]) {
         g.textAlign = x < 0 ? 'left' : 'right'
         g.setTransform(1, 0, 0, stretch, (PAGE[0] / 2 + x) * unit, (PAGE[1] / 2 + 7.9) * unit)
         g.fillText(text, 0, 0)
