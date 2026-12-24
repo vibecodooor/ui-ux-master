@@ -658,8 +658,16 @@
     }
     live.onload = () => {
       $('.live').classList.add('shown')
-      // The visitor scrolls this page, never the one inside.
-      if (location.protocol !== 'file:') live.contentDocument.documentElement.style.overflow = 'hidden'
+      if (location.protocol === 'file:') return
+      // The visitor scrolls this page, never the one inside. A link to a lower section opens the full page there.
+      const inside = live.contentDocument
+      inside.documentElement.style.overflow = 'hidden'
+      inside.addEventListener('click', (event) => {
+        const link = event.target.closest('a[href^="#"]')
+        if (!link) return
+        event.preventDefault()
+        location.href = live.src + link.hash
+      }, true)
     }
     for (const world of worlds) {
       const button = document.createElement('button')

@@ -208,11 +208,34 @@ def check_scenes(browser, names):
         page.close()
 
 
-CUT = """() => [...document.querySelectorAll('button, a, input, label')].filter(el => el.checkVisibility()).filter(el => {
-  const box = el.getBoundingClientRect(); return box.top < innerHeight && box.bottom > innerHeight - 8 }).map(el => el.innerText || el.id)"""
+CUT = """() => {
+  const first = document.querySelector('.hero, section') || document.body
+  return [...first.querySelectorAll('button, a, input, label')].filter(el => el.checkVisibility())
+    .filter(el => el.getBoundingClientRect().bottom > innerHeight - 8).map(el => el.innerText || el.id) }"""
 
 
-def check_site(browser):
+def check_live(page, home):
+    """Every example fits its frame on the front page, and its links to lower sections open the full page there."""
+    problems = []
+    for width in (390, 768, 1280):
+        page.set_viewport_size(dict(width=width, height=800))
+        page.goto(home)
+        for i, world in enumerate(page.locator(".worlds button").all()):
+            world.click()
+            expect(page.locator(".live")).to_have_class(re.compile("shown"))
+            frame = page.locator("#live").element_handle().content_frame()
+            if cut := frame.evaluate(CUT):
+                problems.append((width, frame.url.split("/")[-1], "below the frame", cut))
+            anchor = frame.query_selector('section a[href^="#"]')
+            if width == 1280 and anchor:
+                target = frame.url + anchor.get_attribute("href")
+                anchor.click()
+                page.wait_for_url(target)
+                page.go_back()
+    return problems
+
+
+def check_front(browser):
     """Read the front page over HTTP, the way a visitor gets it."""
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=ROOT.parent))
     server.handle_error = lambda *args: None  # A browser may drop a request when it moves on.
@@ -224,7 +247,7 @@ def check_site(browser):
     notice = "ResizeObserver loop completed"
     page.on("pageerror", lambda exc: None if str(exc).startswith(notice) else problems.append(str(exc)))
     page.on("response", lambda reply: problems.append(reply.url) if reply.status >= 400 else None)
-    for width in (320, 390, 768, 1280):
+    for width in (1280, 768, 390, 320):
         page.set_viewport_size(dict(width=width, height=800))
         page.goto(f"http://127.0.0.1:{server.server_port}/")
         page.evaluate("document.fonts.ready")
@@ -234,6 +257,8 @@ def check_site(browser):
                 expect(picture).not_to_have_js_property("naturalWidth", 0)
         findings = page.evaluate(PROBE)["findings"]
         assert not findings, (width, findings)
+        page.add_init_script(NO_WEBGL)  # After the widest size. The layout is the same without the pictures, and much faster.
+    page.set_viewport_size(dict(width=1280, height=800))
     page.get_by_label("Move between").fill("80")
     expect(page.locator(".compare")).to_have_attribute("style", re.compile("80%"))
     layer = page.frame_locator("#proof").locator("[data-spacing-view]")
@@ -242,27 +267,20 @@ def check_site(browser):
     expect(layer).to_have_count(0)
     page.get_by_role("button", name="Fold", exact=True).click()
     expect(page.locator("#fold")).to_have_text("Unfold")
-    page.add_init_script(NO_WEBGL)  # The layout is the same, and seven pictures at two sizes would take a minute.
-    for width in (390, 768):
-        page.set_viewport_size(dict(width=width, height=800))
-        page.goto(f"http://127.0.0.1:{server.server_port}/")
-        for world in page.locator(".worlds button").all():
-            world.click()
-            expect(page.locator(".live")).to_have_class(re.compile("shown"))
-            cut = page.locator("#live").element_handle().content_frame().evaluate(CUT)
-            assert not cut, (width, world.inner_text(), "cut off by the frame", cut)
     page.goto(f"http://127.0.0.1:{server.server_port}/#duo")
     page.reload()
     page.wait_for_url("**/Gallery.html#duo")
+    problems += check_live(page, f"http://127.0.0.1:{server.server_port}/")
     page.close()
     server.shutdown()
     assert not problems, problems
 
 
 def run(folder, webkit, only=None):
-    """Everything, or one part: a single example, or "site" for the probe, the bundle, the galleries and the front page."""
-    names, site = [name for name in PAGES if only in (None, name)], only in (None, "site")
-    if site:
+    """Everything, or one part: a single example, "gallery" for the probe, the bundle and the galleries, or "front" for the front page."""
+    names = [name for name in PAGES if only in (None, name)]
+    gallery, front = only in (None, "gallery"), only in (None, "front")
+    if gallery:
         check_bundle(folder)
         check_links()
     errors = []
@@ -275,12 +293,12 @@ def run(folder, webkit, only=None):
         page.on("request", lambda req: errors.append(req.url) if req.url.startswith("http") else None)
         # Layout and controls must work without WebGL. That also keeps these many sizes quick on a machine without a GPU.
         page.add_init_script(NO_WEBGL)
-        if site:
+        if gallery:
             check_probe(page)
         check_layouts(page, names)
         for name in names:
             CHECKS[name].actions(page)
-        if site:
+        if gallery:
             page.set_viewport_size({"width":390,"height":844})
             for name, file in NAMES.items():
                 page.goto((folder / f"{file}.html").resolve().as_uri())
@@ -295,9 +313,9 @@ def run(folder, webkit, only=None):
                 CHECKS[name].motion(page)
         assert not errors, errors
         check_scenes(browser, names)
-        if site:
-            check_site(browser)
-        done = ([f"{len(names) * len(SCREEN)} layouts and the controls"] if names else []) + (["both galleries and the front page"] if site else [])
+        if front:
+            check_front(browser)
+        done = [f"{len(names) * len(SCREEN)} layouts and the controls"] * bool(names) + ["both galleries"] * gallery + ["the front page"] * front
         print(browser.browser_type.name, browser.version, "passed", " and ".join(done))
         browser.close()
 
@@ -306,6 +324,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--webkit")
-    parser.add_argument("--only", choices=[*PAGES, "site"], help="Run one part, so several can run side by side")
+    parser.add_argument("--only", choices=[*PAGES, "gallery", "front"], help="Run one part, so several can run side by side")
     args = parser.parse_args()
     run(args.folder, args.webkit, args.only)

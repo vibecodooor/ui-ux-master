@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [site, lamp, camera, pinefall, rind, sky, print, app, queue, duo, post, chart]
+        part: [gallery, front, lamp, camera, pinefall, rind, sky, print, app, queue, duo, post, chart]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -21,13 +21,13 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python bundle.py build
       - run: python verify.py build --only ${{ matrix.part }}
-      - if: matrix.part == 'site'
+      - if: matrix.part == 'gallery'
         run: python audit/sky.py
-      - if: matrix.part == 'site'
+      - if: matrix.part == 'gallery'
         run: python benchmark/replay.py build/replay
-      - if: matrix.part == 'site'
+      - if: matrix.part == 'gallery'
         run: python ui-ux-master/scripts/export.py build/images
-      - if: matrix.part == 'site'
+      - if: matrix.part == 'gallery'
         run: |
           python ui-ux-master/scripts/audit.py audit/after.html --widths 390 --out build/first
           python ui-ux-master/scripts/audit.py audit/after.html --widths 390 --out build/second --baseline build/first

@@ -144,7 +144,7 @@ python3 benchmark/replay.py build/replay
 python3 ui-ux-master/scripts/export.py build/images
 ```
 
-The suite opens every example at 29 window sizes and checks large text, keyboard use, interrupted motion, drafts, the scale, text over pictures, the front page and the release files. To run one part, add `--only` and its name, such as `--only lamp` or `--only site`. Folding is simulated by changing the window. Real hinges and software keyboards need a device. [How the trailer is made](film/).
+The suite opens every example at 29 window sizes and checks large text, keyboard use, interrupted motion, drafts, the scale, text over pictures, the front page and the release files. To run one part, add `--only` and its name, such as `--only lamp` or `--only front`. Folding is simulated by changing the window. Real hinges and software keyboards need a device. [How the trailer is made](film/).
 
 </details>
 
