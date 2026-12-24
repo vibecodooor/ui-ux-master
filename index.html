@@ -2,9 +2,530 @@
 <html lang="en">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UI/UX Master · Design studies</title>
-  <a href="ui-ux-master/Gallery.html">Open the ten design studies</a>
+  <title>UI/UX Master · The design skill for your coding agent</title>
+  <meta
+    name="description"
+    content="Write a brief. Your coding agent returns an original interface, built on one layout scale and checked in a real browser. Free and open source."
+  />
+  <meta property="og:title" content="UI/UX Master" />
+  <meta property="og:description" content="The design skill for your coding agent." />
+  <meta property="og:image" content="https://vibecodooor.github.io/ui-ux-master/media/cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="ui-ux-master/assets/system.css" />
   <script>
-    location.replace('ui-ux-master/Gallery.html' + location.hash)
+    // Links to a single study used to start here.
+    if (/^#(camera|pinefall|rind|sky|print|app|queue|duo|post|chart)$/.test(location.hash))
+      location.replace('ui-ux-master/Gallery.html' + location.hash)
+  </script>
+  <style>
+    :root {
+      --ink: #172040;
+      --paper: #fff6e2;
+      --coral: #fc6044;
+      --focus: #172040;
+      --action: #172040;
+      --on-action: #fff6e2;
+      scroll-behavior: smooth;
+    }
+    .wrap {
+      width: min(100% - 2 * var(--gutter), 1200px);
+      margin: auto;
+    }
+    section {
+      padding-block: var(--section);
+    }
+    h1,
+    h2 {
+      letter-spacing: -0.05em;
+      line-height: 1;
+      text-wrap: balance;
+    }
+    h1 {
+      font-size: clamp(3rem, 7.4vw, 6.5rem);
+      font-weight: 850;
+    }
+    h2 {
+      font-size: clamp(2.25rem, 4.6vw, 4rem);
+      font-weight: 800;
+    }
+    p {
+      font-size: 1.25rem;
+      line-height: 1.5;
+      letter-spacing: -0.015em;
+      max-width: 46ch;
+      margin-top: 24px;
+    }
+    a {
+      color: inherit;
+      text-underline-offset: 4px;
+    }
+    .link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      min-width: 44px;
+      font-weight: 700;
+    }
+    header {
+      background: var(--coral);
+      padding-block: 16px var(--section);
+      overflow: hidden;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 24px;
+      align-items: center;
+    }
+    nav strong {
+      font-size: 1.25rem;
+      letter-spacing: -0.045em;
+      font-weight: 850;
+      margin-right: auto;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      align-items: center;
+      gap: 40px;
+      padding-top: 40px;
+    }
+    .flower {
+      width: 100%;
+      overflow: visible;
+    }
+    .install {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 32px;
+      padding: 8px 8px 8px 24px;
+      width: fit-content;
+      max-width: 100%;
+      border-radius: 16px;
+      background: var(--ink);
+      color: var(--paper);
+      --focus: var(--paper);
+    }
+    code {
+      font:
+        600 1rem/1.5 ui-monospace,
+        monospace;
+      letter-spacing: -0.02em;
+      min-width: 0;
+    }
+    .install button {
+      flex: none;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 700;
+      min-width: 84px;
+    }
+    .agents {
+      font-size: 1rem;
+      margin-top: 16px;
+    }
+    .brief {
+      display: block;
+      padding: 24px;
+      border-radius: 24px;
+      background: white;
+      font-size: clamp(1.25rem, 2.6vw, 2rem);
+      line-height: 1.35;
+      letter-spacing: -0.03em;
+      font-weight: 600;
+      margin-block: 32px 24px;
+    }
+    .compare {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px #17204020,
+        0 24px 64px #17204020;
+    }
+    .compare img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .compare img + img {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(0 0 0 var(--at, 50%));
+    }
+    .compare i {
+      position: absolute;
+      inset-block: 0;
+      left: var(--at, 50%);
+      width: 4px;
+      translate: -2px;
+      background: var(--coral);
+    }
+    .compare i::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      translate: -50% -50%;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--coral)
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23172040' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m18 16-8 8 8 8m12-16 8 8-8 8'/%3E%3C/svg%3E");
+    }
+    .compare input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: ew-resize;
+      touch-action: pan-y;
+    }
+    .compare:has(input:focus-visible) {
+      outline: 3px solid var(--ink);
+      outline-offset: 4px;
+    }
+    .ends {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 16px;
+      font-weight: 700;
+    }
+    .looks {
+      background: #ffca58;
+    }
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px 16px;
+      margin-top: 40px;
+    }
+    .tiles a {
+      font-weight: 700;
+      text-decoration: none;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+    .tiles img,
+    .tiles b {
+      width: 100%;
+      aspect-ratio: 16/10;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 16px;
+      display: block;
+    }
+    .tiles b {
+      background: var(--ink);
+      color: var(--paper);
+      display: grid;
+      place-items: center;
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      letter-spacing: -0.05em;
+    }
+    @media (hover: hover) {
+      .tiles a:hover {
+        text-decoration: underline;
+      }
+    }
+    .scale {
+      background: #dfe5ff;
+    }
+    .steps {
+      display: flex;
+      align-items: end;
+      flex-wrap: wrap;
+      gap: 16px 24px;
+      list-style: none;
+      padding: 0;
+      margin: 32px 0 40px;
+    }
+    .steps li {
+      display: grid;
+      gap: 8px;
+      justify-items: center;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .steps li::before {
+      content: '';
+      width: calc(var(--n) * 1px);
+      height: calc(var(--n) * 1px);
+      background: #2f54ff;
+    }
+    .stage {
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px #17204020;
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      border: 0;
+      height: 620px;
+    }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 24px;
+      margin-block: 24px 16px;
+    }
+    .fold {
+      background: #dfe6d3;
+    }
+    .device {
+      width: min(100%, 980px);
+      margin: auto;
+      padding: 12px;
+      border-radius: 40px;
+      background: #1c231d;
+      transition: width 0.72s cubic-bezier(0.65, 0, 0.25, 1);
+    }
+    .device iframe {
+      border-radius: 28px;
+    }
+    .device.closed {
+      width: min(100%, 414px);
+    }
+    .check {
+      background: #e6e1ff;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+      margin-top: 40px;
+    }
+    figcaption {
+      font-weight: 700;
+      margin-top: 12px;
+    }
+    .cards img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 16px;
+    }
+    .end {
+      background: var(--coral);
+    }
+    @media (max-width: 840px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+      .flower {
+        width: 200px;
+        order: -1;
+      }
+      .hero {
+        padding-top: 16px;
+      }
+      .tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cards {
+        grid-template-columns: 1fr 1fr;
+      }
+      .cards figure:last-child {
+        display: none;
+      }
+      .only-wide {
+        display: none;
+      }
+    }
+    @media (max-width: 480px) {
+      .install {
+        flex-wrap: wrap;
+        padding: 16px;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .petals {
+        transform-origin: 200px 200px;
+        animation: open 1.1s var(--curve);
+      }
+      @keyframes open {
+        from {
+          rotate: -50deg;
+          scale: 0.5;
+        }
+      }
+    }
+  </style>
+  <header>
+    <div class="wrap">
+      <nav aria-label="Main">
+        <strong>UI/UX Master</strong>
+        <a class="link" href="watch.html">Trailer</a>
+        <a class="link" href="ui-ux-master/Gallery.html">Gallery</a>
+        <a class="link" href="https://github.com/vibecodooor/ui-ux-master">GitHub</a>
+      </nav>
+      <div class="hero">
+        <div>
+          <h1>The design skill for your coding agent.</h1>
+          <p>
+            Write a brief. Your agent finds a look that fits the product, builds it on one layout scale, then
+            opens it in a browser and fixes what is off.
+          </p>
+          <div class="install">
+            <code>npx skills add vibecodooor/ui-ux-master</code><button type="button" id="copy">Copy</button>
+          </div>
+          <p class="agents">Free and open source. Works in Claude Code, Codex and other agents that read skills.</p>
+        </div>
+        <svg class="flower" viewBox="0 0 400 400" aria-hidden="true">
+          <g class="petals" fill="#fff6e2"></g>
+          <circle cx="200" cy="200" r="80" fill="#ffaed3" />
+          <g fill="#172040">
+            <ellipse cx="176" cy="182" rx="6" ry="14" />
+            <ellipse cx="224" cy="182" rx="6" ry="14" />
+          </g>
+          <path d="M160 214q40 48 80 0" fill="none" stroke="#172040" stroke-width="7" stroke-linecap="round" />
+        </svg>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="difference">
+      <div class="wrap">
+        <h2>Same model. Same brief.</h2>
+        <q class="brief">Make a landing page for Hush, a quiet desk fan. Let people try the three speeds. Make it look premium.</q>
+        <div class="compare">
+          <img src="benchmark/fan/without-1280.png" width="1280" height="720" alt="The page made without the skill" />
+          <img src="benchmark/fan/with-1280.png" width="1280" height="720" alt="The page made with the skill" />
+          <i></i>
+          <input type="range" min="2" max="98" value="50" aria-label="Move between the two pages" />
+        </div>
+        <div class="ends"><span>Without</span><span>With the skill</span></div>
+        <p>Two fresh sessions got this brief once. We changed nothing in either page.</p>
+        <div class="bar">
+          <a class="link" href="benchmark/fan/without.html">Open without</a>
+          <a class="link" href="benchmark/fan/with.html">Open with</a>
+          <a class="link" href="https://github.com/vibecodooor/ui-ux-master/tree/main/benchmark">All three comparisons</a>
+        </div>
+      </div>
+    </section>
+    <section class="looks">
+      <div class="wrap">
+        <h2>Every product gets its own look.</h2>
+        <div class="tiles">
+          <a href="ui-ux-master/assets/camera.html"><img src="media/pocket-35.png" alt="" loading="lazy" />Pocket 35, a film camera</a>
+          <a href="ui-ux-master/assets/rind.html"><img src="media/rind.png" alt="" loading="lazy" />Rind, a sparkling citrus drink</a>
+          <a href="ui-ux-master/assets/pinefall.html"><img src="media/pinefall.png" alt="" loading="lazy" />Pinefall, a cabin on a lake</a>
+          <a href="ui-ux-master/assets/print.html"><img src="media/overprint.png" alt="" loading="lazy" />Overprint, a print workshop</a>
+          <a href="ui-ux-master/assets/sky.html"><img src="media/airletter.png" alt="" loading="lazy" />Airletter, postcards that fly</a>
+          <a href="ui-ux-master/Gallery.html#app"><b>+ 5 more</b>Apps, a foldable, a poster and a chart</a>
+        </div>
+      </div>
+    </section>
+    <section class="scale">
+      <div class="wrap">
+        <h2>One scale. Every gap has a reason.</h2>
+        <p>
+          Carbon, Atlassian and Fluent publish three different spacing scales. These nine steps appear in all of them,
+          so the skill starts there and picks one system as the authority for each project.
+        </p>
+        <ol class="steps" aria-label="Shared spacing steps in pixels"></ol>
+        <div class="bar">
+          <button type="button" class="action" id="spacing" aria-pressed="true">Hide spacing</button>
+          <span>This page is live. Approve a job and the measurements follow.</span>
+        </div>
+        <div class="stage"><iframe id="proof" src="ui-ux-master/assets/queue.html" title="Print queue with its spacing drawn on top"></iframe></div>
+      </div>
+    </section>
+    <section class="fold">
+      <div class="wrap">
+        <h2>Fold the screen. Keep typing.</h2>
+        <p>Write a note, then fold. Your text, cursor and place in the list stay where you left them.</p>
+        <div class="bar only-wide"><button type="button" class="action" id="fold" aria-pressed="false">Fold</button></div>
+        <div class="device"><iframe src="ui-ux-master/assets/duo.html" title="Field notes on a folding screen" loading="lazy"></iframe></div>
+      </div>
+    </section>
+    <section class="check">
+      <div class="wrap">
+        <h2>Then it checks the real page.</h2>
+        <p>
+          The audit measures the rendered result: contrast, clipped text, small or overlapping buttons, crooked edges
+          and any spacing that misses the scale. We planted five mistakes here. It found all five.
+        </p>
+        <div class="cards">
+          <figure><img src="audit/before.png" width="390" height="560" alt="A review card with five layout mistakes" loading="lazy" /><figcaption>Before</figcaption></figure>
+          <figure><img src="audit/after.png" width="390" height="560" alt="The same card, corrected" loading="lazy" /><figcaption>After</figcaption></figure>
+          <figure><img src="audit/diff.png" width="390" height="560" alt="Every changed pixel marked in pink" loading="lazy" /><figcaption>What changed</figcaption></figure>
+        </div>
+      </div>
+    </section>
+    <section class="end">
+      <div class="wrap">
+        <h2>Make it yours.</h2>
+        <div class="install"><code>npx skills add vibecodooor/ui-ux-master</code></div>
+        <p>Then tell your agent what you want to make. MIT licensed.</p>
+        <div class="bar">
+          <a class="link" href="https://github.com/vibecodooor/ui-ux-master">Read the source</a>
+          <a class="link" href="watch.html">Watch the trailer</a>
+          <a class="link" href="ui-ux-master/Gallery.html">Try all ten designs</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="ui-ux-master/scripts/spacing.js"></script>
+  <script>
+    const $ = (selector) => document.querySelector(selector)
+    $('.petals').innerHTML = Array.from(
+      { length: 12 },
+      (_, i) => `<ellipse cx="200" cy="100" rx="38" ry="98" transform="rotate(${i * 30} 200 200)"/>`,
+    ).join('')
+    $('.steps').innerHTML = [2, 4, 8, 12, 16, 24, 32, 40, 48]
+      .map((n) => `<li style="--n: ${n}">${n}</li>`)
+      .join('')
+    $('#copy').onclick = async () => {
+      const command = $('.install code')
+      try {
+        await navigator.clipboard.writeText(command.textContent)
+        $('#copy').textContent = 'Copied'
+      } catch {
+        getSelection().selectAllChildren(command)
+        $('#copy').textContent = 'Selected'
+      }
+      setTimeout(() => ($('#copy').textContent = 'Copy'), 2000)
+    }
+    $('.compare input').oninput = (event) => $('.compare').style.setProperty('--at', event.target.value + '%')
+    const proof = $('#proof')
+    const spacing = $('#spacing')
+    // A folder opened from disk keeps frames apart. The control only appears where it works.
+    spacing.hidden = location.protocol === 'file:'
+    function draw() {
+      if (spacing.hidden) return
+      const shown = spacing.getAttribute('aria-pressed') === 'true'
+      spacing.textContent = shown ? 'Hide spacing' : 'Show spacing'
+      spacingView(proof.contentDocument, shown)
+    }
+    function follow() {
+      draw()
+      if (spacing.hidden) return
+      proof.contentWindow.addEventListener('resize', draw)
+      proof.contentDocument.addEventListener('click', () => setTimeout(draw, 60))
+    }
+    proof.onload = follow
+    if (!spacing.hidden && proof.contentDocument?.readyState === 'complete' && proof.contentWindow.location.href !== 'about:blank')
+      follow()
+    spacing.onclick = () => {
+      spacing.setAttribute('aria-pressed', String(spacing.getAttribute('aria-pressed') !== 'true'))
+      draw()
+    }
+    $('#fold').onclick = () => {
+      const closed = $('.device').classList.toggle('closed')
+      $('#fold').textContent = closed ? 'Unfold' : 'Fold'
+      $('#fold').setAttribute('aria-pressed', String(closed))
+    }
   </script>
 </html>

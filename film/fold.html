@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Fold rig</title>
+  <style>
+    html {
+      height: 100%;
+      display: grid;
+      place-items: center;
+      background: #dfe6d3;
+    }
+    /* The frame changes width. The page inside is the real example and does its own work. */
+    #device {
+      width: 980px;
+      height: 640px;
+      box-sizing: border-box;
+      padding: 12px;
+      border-radius: 48px;
+      background: #1c231d;
+      box-shadow: 0 24px 60px #26352640;
+      transition: width 0.72s cubic-bezier(0.65, 0, 0.25, 1);
+    }
+    #device.closed {
+      width: 414px;
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: 36px;
+    }
+  </style>
+  <div id="device"><iframe src="../ui-ux-master/assets/duo.html"></iframe></div>
+</html>

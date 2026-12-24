@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One brief · UI/UX Master trailer</title>
+<script src="gsap.min.js"></script>
+<style>
+@font-face{font-family:DM;src:url(dm.woff2);font-weight:100 1000}
+:root{--navy:#172040;--cream:#fff6e2;--coral:#fc6044;--butter:#ffca58;--blue:#2f54ff;--rail:240px}
+*{box-sizing:border-box;margin:0}
+body{font:650 40px/1.2 DM,sans-serif;letter-spacing:-.035em;color:var(--navy);background:var(--navy)}
+#film{position:absolute;inset:0;overflow:hidden;background:var(--navy)}
+.scene{position:absolute;inset:0;visibility:hidden;overflow:hidden}
+/* Captions and pages share one left edge and one right edge for the whole film. */
+.line{position:absolute;left:var(--rail);right:var(--rail);top:72px;height:112px;display:flex;align-items:center;justify-content:space-between}
+h2{font-size:76px;line-height:1;font-weight:800;letter-spacing:-.042em;white-space:nowrap}
+.line .alt{position:absolute;left:0}
+.step{font-size:34px;font-variant-numeric:tabular-nums;opacity:.72;letter-spacing:-.02em}
+.frame{position:absolute;left:var(--rail);top:208px;width:1440px;height:810px;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #17204014,0 24px 64px #17204030}
+.frame>div,video{position:absolute;inset:0;width:100%;height:100%}
+video{object-fit:cover}
+/* Brief */
+#brief{background:var(--cream)}
+#ask{position:absolute;left:var(--rail);width:1440px;top:328px;padding:56px 64px 136px;border-radius:40px;background:#fff;box-shadow:0 0 0 2px #17204018,0 24px 64px #17204018;font-size:64px;line-height:1.28;font-weight:600;letter-spacing:-.04em}
+#ask span{position:relative;opacity:0}
+#ask i{position:absolute;right:-5px;top:.12em;width:5px;height:1em;background:var(--coral);opacity:0}
+#send{position:absolute;right:40px;bottom:36px;width:80px;height:80px;border-radius:50%;background:var(--navy);display:grid;place-items:center}
+/* Compare */
+#compare{background:#e9e5da}
+#wipe{position:absolute;top:0;bottom:0;left:0;width:8px;background:var(--coral);border-radius:0;z-index:2}
+/* Title */
+.poster{background:var(--coral)}
+.poster h1{position:absolute;left:112px;top:248px;font:850 232px/.88 DM,sans-serif;letter-spacing:-.06em}
+.poster p{position:absolute;left:120px;top:752px;font-size:60px;letter-spacing:-.036em;line-height:1.16}
+.flower{position:absolute;right:64px;top:168px;width:744px;height:744px}
+.petal{position:absolute;width:142px;height:368px;background:var(--cream);border-radius:100%;top:4px;left:301px}
+.core{position:absolute;inset:29%;background:#ffaed3;border-radius:100%;display:grid;place-items:center}
+.core svg{width:64%;height:64%}
+/* Chapters */
+#looks{background:var(--butter)}
+#scale,#merge{background:#dfe5ff}
+#fold{background:#dfe6d3}
+#undo{background:#e4e6f3}
+#check{background:#e6e1ff}
+#fold .frame{background:#dfe6d3;box-shadow:none;border-radius:0}
+/* Twenty text sizes become five */
+#sizes{position:absolute;inset:0}
+.chip{position:absolute;left:0;top:0;width:176px;height:88px;border-radius:20px;background:#fff;display:grid;place-items:center;font-size:40px;font-variant-numeric:tabular-nums;letter-spacing:-.03em;box-shadow:0 0 0 2px #17204014}
+#sum{position:absolute;left:var(--rail);right:var(--rail);top:720px;display:flex;gap:96px;font-size:48px;letter-spacing:-.04em}
+#sum b{font-size:112px;line-height:1;font-weight:850;letter-spacing:-.06em;display:block;color:var(--blue)}
+/* Audit. Boxes come from audit/before.json at 390 x 560. */
+.card{position:absolute;left:var(--rail);top:208px;width:564px;height:810px;border-radius:24px;overflow:hidden;box-shadow:0 24px 64px #17204030}
+.card img{position:absolute;inset:0;width:100%;height:100%}
+.box{position:absolute;border:5px solid var(--coral);border-radius:8px;transform-origin:center}
+#list{position:absolute;left:916px;top:236px;width:764px}
+#list li{list-style:none;display:flex;align-items:center;gap:32px;height:148px;border-top:3px solid #17204026;font-size:52px;letter-spacing:-.045em}
+#list li small{margin-left:auto;font-size:40px;opacity:.72;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dot{width:48px;height:48px;border-radius:50%;background:var(--coral);position:relative;flex:none}
+.dot svg{position:absolute;inset:0;opacity:0}
+/* Range */
+#range{background:var(--navy);color:var(--cream)}
+#row{position:absolute;top:232px;left:var(--rail);display:flex;gap:40px;align-items:flex-start}
+#row div{position:relative;height:752px;border-radius:32px;overflow:hidden;flex:none;background:#fff}
+#row .tall{width:348px}#row .post{width:602px}#row .wide{width:1337px}
+/* Close */
+#close h1{top:104px}
+#close p{top:596px;font-size:56px}
+#cmd{position:absolute;left:112px;top:824px;height:144px;padding:0 48px;border-radius:32px;background:var(--navy);color:var(--cream);display:flex;align-items:center;font:600 50px/1 ui-monospace,Menlo,monospace;letter-spacing:-.045em;white-space:pre}
+#cmd span{opacity:0}
+#cmd span.on{opacity:1}
+#close .flower{right:-40px;top:32px;width:744px;height:744px}
+</style>
+</head>
+<body>
+<div id="film" data-composition-id="film" data-width="1920" data-height="1080" data-start="0" data-duration="64">
+
+<section class="scene" id="brief">
+  <div class="line"><h2>You write a brief.</h2></div>
+  <div id="ask"><p>Make a landing page for Hush, a quiet desk fan. Let people try the three speeds. Make it look premium.</p>
+  <div id="send"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#fff6e2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 34V7M8 18 20 6l12 12"/></svg></div></div>
+</section>
+
+<section class="scene" id="compare">
+  <div class="line"><h2 class="alt" id="without">Without the skill.</h2><h2 class="alt" id="with">With the skill.</h2><span></span><span class="step">Same model, same brief</span></div>
+  <div class="frame">
+    <div><video class="clip" data-start="5" data-duration="5" data-track-index="0" src="shots/fan-without.mp4" muted playsinline></video></div>
+    <div id="guided"><video class="clip" data-start="8.5" data-duration="5.8" data-track-index="1" src="shots/fan-with.mp4" muted playsinline></video></div>
+    <i id="wipe"></i>
+  </div>
+</section>
+
+<section class="scene poster" id="title">
+  <h1>UI/UX<br>Master</h1><p>The design skill for<br>your coding agent.</p><div class="flower"></div>
+</section>
+
+<section class="scene" id="looks">
+  <div class="line"><h2>Every product gets its own look.</h2><span class="step">1 / 4</span></div>
+  <div class="frame">
+    <div class="site"><video class="clip" data-start="18" data-duration="2.3" data-media-start="0.2" data-track-index="0" src="shots/camera.mp4" muted playsinline></video></div>
+    <div class="site"><video class="clip" data-start="19.7" data-duration="2.6" data-media-start="0" data-track-index="1" src="shots/rind.mp4" muted playsinline></video></div>
+    <div class="site"><video class="clip" data-start="21.7" data-duration="2.6" data-media-start="0.1" data-track-index="0" src="shots/pinefall.mp4" muted playsinline></video></div>
+    <div class="site"><video class="clip" data-start="23.7" data-duration="2.6" data-media-start="0.1" data-track-index="1" src="shots/press.mp4" muted playsinline></video></div>
+    <div class="site"><video class="clip" data-start="25.7" data-duration="2.5" data-media-start="0.6" data-track-index="0" src="shots/sky.mp4" muted playsinline></video></div>
+  </div>
+</section>
+
+<section class="scene" id="scale">
+  <div class="line"><h2>One scale. Every gap has a reason.</h2><span class="step">2 / 4</span></div>
+  <div class="frame"><div><video class="clip" data-start="28" data-duration="5.2" data-track-index="0" src="shots/measured.mp4" muted playsinline></video></div></div>
+</section>
+
+<section class="scene" id="merge">
+  <div class="line"><h2>We held our own ten designs to it.</h2><span class="step">2 / 4</span></div>
+  <div id="sizes"></div>
+  <div id="sum"><span><b>20 → 5</b>text sizes</span><span><b>24 → 10</b>spacing values</span></div>
+</section>
+
+<section class="scene" id="fold">
+  <div class="line"><h2>Fold the screen. Keep typing.</h2><span class="step">3 / 4</span></div>
+  <div class="frame"><div><video class="clip" data-start="38" data-duration="5.2" data-track-index="0" src="shots/fold.mp4" muted playsinline></video></div></div>
+</section>
+
+<section class="scene" id="undo">
+  <div class="line"><h2>Approve it. Change your mind.</h2><span class="step">3 / 4</span></div>
+  <div class="frame"><div><video class="clip" data-start="42.8" data-duration="4.2" data-track-index="1" src="shots/queue.mp4" muted playsinline></video></div></div>
+</section>
+
+<section class="scene" id="check">
+  <div class="line"><h2 class="alt" id="found">Then it checks the real page.</h2><h2 class="alt" id="fixed">Found, fixed and checked again.</h2><span></span><span class="step">4 / 4</span></div>
+  <div class="card"><img src="before.png" alt=""><img src="after.png" id="after" alt=""></div>
+  <ul id="list"></ul>
+</section>
+
+<section class="scene" id="range">
+  <div class="line"><h2>Sites, apps, foldables, posters, charts.</h2></div>
+  <div id="row">
+    <div class="tall"><video class="clip" data-start="54" data-duration="4.2" data-track-index="0" src="shots/app.mp4" muted playsinline></video></div>
+    <div class="tall"><video class="clip" data-start="54" data-duration="4.2" data-track-index="1" src="shots/phone.mp4" muted playsinline></video></div>
+    <div class="tall"><video class="clip" data-start="54" data-duration="4.2" data-track-index="2" src="shots/note.mp4" muted playsinline></video></div>
+    <div class="post"><video class="clip" data-start="54" data-duration="4.2" data-track-index="3" src="shots/post.mp4" muted playsinline></video></div>
+    <div class="wide"><video class="clip" data-start="54" data-duration="4.2" data-track-index="4" src="shots/chart.mp4" muted playsinline></video></div>
+  </div>
+</section>
+
+<section class="scene poster" id="close">
+  <h1>Make it<br>yours.</h1><p>Free and open source.<br>Claude Code, Codex and more.</p>
+  <div class="flower"></div>
+  <div id="cmd">npx skills add vibecodooor/ui-ux-master</div>
+</section>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)]
+const film=gsap.timeline({paused:true})
+const SCENES=[['brief',0,5],['compare',5,14],['title',14,18],['looks',18,28],['scale',28,33],['merge',33,38],
+  ['fold',38,43],['undo',43,47],['check',47,54],['range',54,58],['close',58,64]]
+// Every cut lands on a beat and carries the movement across it.
+SCENES.forEach(([id,start,end],i)=>{
+  const scene=$('#'+id), parts=$$(':scope > *',scene)
+  film.set(scene,{visibility:'visible'},start)
+  if(i<SCENES.length-1)film.set(scene,{visibility:'hidden'},end)
+  if(!scene.classList.contains('poster'))
+    film.from($('.line',scene),{x:180,opacity:0,duration:.44,ease:'power4.out'},start)
+        .from(parts.slice(1),{x:230,opacity:.3,duration:.5,ease:'power4.out'},start)
+  if(i<SCENES.length-1)film.to(parts,{x:-230,duration:.24,ease:'power4.in'},end-.24)
+})
+
+// The brief types itself.
+const ask=$('#ask p'), words=ask.textContent
+ask.innerHTML=[...words].map(c=>`<span>${c}<i></i></span>`).join('')
+$$('span',ask).forEach((letter,i,all)=>{
+  const t=.55+i*.031
+  film.set(letter,{opacity:1},t).set(letter.firstElementChild,{opacity:1},t)
+  film.set(letter.firstElementChild,{opacity:0},i<all.length-1?t+.031:4.6)
+})
+film.from('#send',{scale:.7,opacity:.35,duration:.24},3.85).to('#send',{scale:.86,duration:.1},4.42).to('#send',{scale:1,duration:.16},4.52)
+
+// Same frame, same brief. The divider carries the second answer in.
+film.set('#with',{opacity:0},5).set('#guided',{clipPath:'inset(0 0 0 100%)'},5).set('#wipe',{x:1460},5)
+  .fromTo('#guided',{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0 0 0 0%)',duration:.9,ease:'power3.inOut'},8.75)
+  .fromTo('#wipe',{x:1440},{x:-12,duration:.9,ease:'power3.inOut'},8.75)
+  .to('#without',{x:-120,opacity:0,duration:.26,ease:'power3.in'},8.8)
+  .fromTo('#with',{x:160,opacity:0},{x:0,opacity:1,duration:.44,ease:'power4.out'},9.06)
+
+// Flowers.
+$$('.flower').forEach(flower=>{
+  const start=flower.closest('#title')?14:58
+  for(let j=0;j<12;j++){
+    const petal=document.createElement('i')
+    petal.className='petal'
+    flower.append(petal)
+    gsap.set(petal,{rotation:j*30,transformOrigin:'71px 368px'})
+  }
+  flower.insertAdjacentHTML('beforeend','<div class="core"><svg viewBox="0 0 200 200" fill="#172040"><ellipse cx="70" cy="73" rx="12" ry="27"/><ellipse cx="130" cy="73" rx="12" ry="27"/><path d="M47 122 Q100 195 153 122" stroke="#172040" stroke-width="12" stroke-linecap="round" fill="none"/></svg></div>')
+  film.from($$('.petal',flower),{scale:.2,duration:.46,stagger:.026,ease:'back.out(1.45)'},start)
+    .from($('.core',flower),{scale:0,duration:.5,ease:'back.out(1.6)'},start+.12)
+    .fromTo(flower,{rotation:-30},{rotation:start===14?14:20,duration:start===14?4:6,ease:'power2.out'},start)
+  const scene=flower.parentNode
+  film.from($('h1',scene),{y:90,opacity:0,duration:.5,ease:'power4.out'},start)
+    .from($('p',scene),{y:48,opacity:0,duration:.46,ease:'power4.out'},start+.3)
+})
+
+// Five sites pass through one frame.
+$$('.site').forEach((site,i)=>{
+  const at=18+i*2
+  gsap.set(site,{zIndex:i})
+  if(i)film.fromTo(site,{xPercent:100},{xPercent:0,duration:.5,ease:'power4.inOut'},at-.25)
+      .to($$('.site')[i-1],{xPercent:-30,duration:.5,ease:'power4.inOut'},at-.25)
+})
+
+// The sizes we measured in the published version, and where each one went.
+const MERGE={14:[14,14.08,14.72,15,15.04,15.2],16:[16,16.8,17.6],20:[19.2,20,20.8,21.6],24:[24,24.8,26.4,27.2,28],32:[32,36]}
+const chips=Object.entries(MERGE).flatMap(([to,all])=>all.map(from=>({from,to:+to}))).sort((a,b)=>a.from-b.from)
+chips.forEach((chip,i)=>{
+  const el=document.createElement('div')
+  el.className='chip'
+  el.textContent=chip.from
+  $('#sizes').append(el)
+  const col=i%7,row=Math.floor(i/7), home={x:240+col*210.6,y:296+row*120}
+  const goal=Object.keys(MERGE).indexOf(String(chip.to)), end={x:264.6+goal*303.7,y:432}
+  gsap.set(el,home)
+  film.fromTo(el,{scale:.6,opacity:0},{scale:1,opacity:1,duration:.3,ease:'back.out(1.6)'},33.1+i*.03)
+    .to(el,{...end,duration:.62,ease:'power4.inOut'},34.9+goal*.07)
+  if(chip.from!==chip.to)film.to(el,{opacity:0,duration:.12},35.42+goal*.07)
+  else film.to(el,{backgroundColor:'#2f54ff',color:'#fff',scale:1.28,duration:.4,ease:'back.out(1.8)'},35.46+goal*.07)
+})
+film.from('#sum span',{y:60,opacity:0,duration:.46,stagger:.24,ease:'power4.out'},35.9)
+
+// Values and boxes copied from the audit report.
+const FINDINGS=[['Off the shared edge','9 px',[48.6,299,302,46]],['Faint text','1.96 : 1',[39.6,349,311,23]],['Clipped status','14 px',[39.6,396,311,16]],
+  ['Small button','33 px',[39.6,442,145,34]],['Overlapping buttons','20 px',[165,434,186,50]]]
+FINDINGS.forEach(([name,value,[x,y,w,h]],i)=>{
+  const k=564/390, box=document.createElement('i')
+  box.className='box'
+  box.style.cssText=`left:${x*k-8}px;top:${y*k-6}px;width:${w*k+12}px;height:${h*k+12}px`
+  $('.card').append(box)
+  $('#list').insertAdjacentHTML('beforeend',`<li><span class="dot"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="m14 25 7 7 14-16"/></svg></span>${name}<small>${value}</small></li>`)
+  const row=$('#list').lastElementChild, dot=$('.dot',row), t=47.7+i*.42
+  film.from(box,{scale:1.3,opacity:0,duration:.3,ease:'power3.out'},t).from(row,{x:70,opacity:0,duration:.36,ease:'power3.out'},t)
+    .to(box,{opacity:0,duration:.2},50.7+i*.12)
+    .to(dot,{backgroundColor:'#188151',duration:.2},50.8+i*.12).to($('svg',dot),{opacity:1,duration:.12},50.86+i*.12)
+    .to($('small',row),{opacity:.32,duration:.2},50.8+i*.12)
+})
+film.set('#after',{clipPath:'inset(0 100% 0 0)'},47).to('#after',{clipPath:'inset(0 0% 0 0)',duration:.8,ease:'power3.inOut'},50.5)
+  .set('#fixed',{opacity:0},47).to('#found',{x:-120,opacity:0,duration:.26,ease:'power3.in'},50.5)
+  .fromTo('#fixed',{x:160,opacity:0},{x:0,opacity:1,duration:.44,ease:'power4.out'},50.76)
+
+film.to('#row',{x:-1806,duration:3.3,ease:'power2.inOut'},54.5)
+
+// The install line types itself and stays.
+const cmd=$('#cmd')
+cmd.innerHTML=[...cmd.textContent].map(c=>`<span>${c}</span>`).join('')
+film.from(cmd,{y:70,opacity:0,duration:.46,ease:'power4.out'},58.6)
+$$('span',cmd).forEach((letter,i)=>film.set(letter,{opacity:1},59.1+i*.032))
+film.set({},{},64)
+window.__timelines={film}
+</script>
+</body>
+</html>
