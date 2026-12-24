@@ -1,4 +1,4 @@
-"""Open the six published pages, do the task on each and measure the layout."""
+"""Open the six published pages, do the task on each, try every choice and measure the layout."""
 import json
 import re
 import sys
@@ -9,7 +9,8 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 HERE = Path(__file__).resolve().parent
-PROBE = (HERE.parent / "ui-ux-master/scripts/inspect.js").read_text()
+sys.path.insert(0, str(HERE.parent / "ui-ux-master/scripts"))
+from audit import PROBE, try_states
 RENDERED = """() => {
   const type = new Set(), gaps = new Set(), sides = ['top', 'right', 'bottom', 'left']
   for (const el of document.querySelectorAll('body *')) {
@@ -98,7 +99,11 @@ def visit(task, side, out):
                 done = "done"
             except Exception as error:
                 done = str(error).splitlines()[0]
-            row[str(width)] = dict(task=done, **measured, flags=Counter(f["issue"] for f in report["findings"]))
+            page.reload()
+            page.evaluate("document.fonts.ready")
+            page.wait_for_timeout(600)
+            row[str(width)] = dict(task=done, **measured, flags=Counter(f["issue"] for f in report["findings"]),
+                                   choices=Counter(f["issue"] for f in try_states(page)["findings"]))
         browser.close()
     return row
 
