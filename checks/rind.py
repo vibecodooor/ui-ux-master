@@ -22,6 +22,17 @@ def actions(page):
     expect(can).to_have_attribute("aria-valuenow", str((before + 15) % 360))
     can.press("Home")
     expect(can).to_have_attribute("aria-valuenow", "0")
+    framed(page)
+
+
+def framed(page):
+    """The gallery shows the first screen in a frame. No control may touch its lower edge."""
+    for size in [(358, 752), (720, 800)]:
+        page.set_viewport_size(dict(width=size[0], height=size[1]))
+        page.evaluate("scrollTo(0, 0)")
+        for control in ["#facts", "#prev", "#next", "#product"]:
+            box = page.locator(control).bounding_box()
+            assert box["y"] + box["height"] <= size[1] - 8, (control, box, size)
 
 
 def controls(page):
