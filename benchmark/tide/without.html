@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quillet Island crossing</title>
+<meta name="description" content="When it is safe to walk to Quillet Island, and when to be back.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quillet">
+<meta name="theme-color" content="#b9dcea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e2a3a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2386c1da'/%3E%3Cpath d='M0 23c9-4 22-3 32 0v9H0z' fill='%23f6e2a0'/%3E%3Ccircle cx='16' cy='9' r='5' fill='%23f6e2a0'/%3E%3Cpath d='M16 13v11' stroke='%2316212b' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+/* Colours follow a printed sea chart: buff land, green drying sand, blue shallows,
+   magenta for anything the reader must not miss. */
+:root{
+  color-scheme:light dark;
+  --land:#f6e2a0; --land-2:#ecd483; --ink:#16212b; --ink-2:#4d4a30; --rule:#c9b266;
+  --sand:#bccf9c; --shoal:#86c1da; --sea:#b9dcea; --deep:#dceef4;
+  --alert:#a10d5c; --on-alert:#fff; --btn:#16212b; --on-btn:#fbeebf;
+  --sans:"Avenir Next","Avenir","Segoe UI",Roboto,"Noto Sans",system-ui,sans-serif;
+  --water-name:Georgia,"Noto Serif",serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --land:#262213; --land-2:#36301b; --ink:#f3e7bd; --ink-2:#c3b88f; --rule:#574e2d;
+  --sand:#34482f; --shoal:#1d5873; --sea:#143d52; --deep:#0e2a3a;
+  --alert:#ff8cc8; --on-alert:#2b0419; --btn:#f3e7bd; --on-btn:#262213;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--land)}
+body{margin:0;background:var(--land);color:var(--ink);font:500 17px/1.42 var(--sans);font-variant-numeric:tabular-nums}
+h1,h2,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--alert);outline-offset:3px;border-radius:4px}
+
+/* Chart */
+.chart{position:relative;height:clamp(236px,37svh,340px);overflow:hidden;background:var(--sea)}
+.chart canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chart-head{position:absolute;left:20px;right:20px;top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:600;pointer-events:none}
+.chart-head span{background:var(--land);border-radius:4px;padding:3px 8px;margin:0 -8px}
+.chart-head b{font-weight:inherit}
+.chart-head span:last-child{font-weight:500}
+.place{font:600 14px var(--sans);fill:var(--ink)}
+.sea-name{font:italic 400 13px var(--water-name);fill:var(--ink)}
+.path-case{fill:none;stroke:var(--land);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.path-dry{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.path-wet{fill:none;stroke:var(--alert);stroke-width:3.5;stroke-dasharray:2 7;stroke-linecap:round}
+.call{font:600 14px var(--sans);fill:var(--ink)}
+.call.wet{fill:var(--alert)}
+.tag{fill:var(--land)}
+.lead{stroke:var(--ink);stroke-width:1.25;fill:none}
+.preview{position:absolute;right:20px;bottom:10px;white-space:nowrap;background:var(--btn);color:var(--on-btn);border-radius:8px;min-height:44px;padding:0 16px;font-size:15px;font-weight:600}
+.preview[hidden]{display:none}
+.preview u{text-underline-offset:3px;margin-left:8px}
+
+/* Answer */
+.panel{padding:0 20px calc(28px + env(safe-area-inset-bottom))}
+.answer{padding:14px 0 26px}
+h1{font-size:32px;line-height:1.08;font-weight:700;letter-spacing:-.018em;text-wrap:balance}
+.no h1{color:var(--alert)}
+.why{margin-top:8px;text-wrap:pretty}
+.when{margin-top:18px;font-weight:700}
+.pair{display:grid;grid-template-columns:1fr 1fr;margin:14px 0 0;border-block:2px solid var(--ink)}
+.when + .pair{margin-top:6px}
+.pair div{padding:10px 0 7px}
+.pair div + div{padding-left:18px;border-left:2px solid var(--ink)}
+dt{font-size:15px;line-height:1.25}
+dd{margin:0;font-size:clamp(42px,14.6vw,60px);line-height:1.08;font-weight:700;letter-spacing:-.035em}
+.turn{margin-top:12px;text-wrap:pretty}
+.turn b{font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{min-height:52px;padding:0 14px;border-radius:8px;font-weight:700;background:var(--btn);color:var(--on-btn);flex:1 1 auto;white-space:nowrap}
+.btn.quiet{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn:active{transform:translateY(1px)}
+.urgent{background:var(--alert);color:var(--on-alert);margin:0 -20px 20px;padding:18px 20px 22px}
+.urgent h1{color:inherit}
+.urgent .pair,.urgent .pair div + div{border-color:currentColor}
+.urgent .btn{background:var(--on-alert);color:var(--alert)}
+.urgent :focus-visible{outline-color:currentColor}
+
+/* Week */
+section{padding-top:22px}
+h2{font-size:21px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.cols,.row{display:grid;grid-template-columns:98px minmax(40px,1fr) 58px 58px;column-gap:10px;align-items:center;width:100%;text-align:left}
+.cols{font-size:15px;line-height:1.2;color:var(--ink-2);padding:8px 0 6px;align-items:end}
+.cols span:nth-last-child(-n+2){text-align:right}
+.day{border-top:1px solid var(--rule)}
+.day:last-child{border-bottom:1px solid var(--rule)}
+.row{min-height:52px;padding:6px 0}
+.row .name{font-weight:700;white-space:nowrap}
+.row .t{text-align:right;font-weight:600;white-space:nowrap}
+.row .t small{font-size:12px;width:0;display:inline-block}
+.row:focus-visible{outline-offset:-1px}
+.row .none{grid-column:3/5;text-align:right;color:var(--ink-2);font-size:15px;line-height:1.2}
+.bar{position:relative;height:12px;background:var(--shoal);border-radius:2px;display:block}
+.bar + .bar{margin-top:4px}
+.bar i{position:absolute;top:0;bottom:0;background:var(--ink)}
+.bars{display:block}
+.day.open .name{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+@media (hover:hover){.row:hover{background:var(--land-2)}.btn:hover{filter:brightness(1.15)}}
+.detail{padding:8px 0 20px}
+.read{display:flex;justify-content:space-between;gap:12px;font-size:15px;min-height:22px}
+.read b{font-weight:700}
+.curve{position:relative;height:184px;margin:6px 0 0;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.curve svg{display:block;width:100%;height:100%;overflow:visible}
+.curve text{font:500 13px var(--sans);fill:var(--ink)}
+.curve .ax{fill:var(--ink-2)}
+.detail p{margin-top:12px;font-size:16px;text-wrap:pretty}
+.link{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+
+/* Settings */
+.set{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.set:first-of-type{margin-top:8px;border-top:1px solid var(--rule)}
+.set small{display:block;font-size:14px;line-height:1.3;color:var(--ink-2)}
+.step{display:flex;align-items:center;flex:none}
+.step button{width:44px;height:44px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--ink);font-size:22px;font-weight:600;line-height:1}
+.step button:disabled{opacity:.35;cursor:default}
+.step output{width:66px;text-align:center;font-weight:700}
+.switch{flex:none;width:60px;height:44px;display:grid;place-items:center}
+.switch i{display:block;width:56px;height:32px;border-radius:16px;box-shadow:inset 0 0 0 2px var(--ink);position:relative;transition:background .15s}
+.switch i::after{content:"";position:absolute;top:6px;left:6px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.switch[aria-checked=true] i{background:var(--ink)}
+.switch[aria-checked=true] i::after{transform:translateX(24px);background:var(--land)}
+.notes{padding-top:22px;font-size:15px}
+.notes p + p{margin-top:10px}
+@media (max-width:359px){
+  .chart-head b,.land-name{display:none}
+  h1{font-size:28px}
+  .cols,.row{grid-template-columns:1fr 58px 58px}
+  .cols span:nth-child(2),.bars{display:none}
+  .row .none{grid-column:2/4}
+}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Wide: the chart turns on its side so the mainland still runs into the panel. */
+@media (min-width:860px){
+  body{display:grid;grid-template-columns:minmax(0,1fr) minmax(440px,500px)}
+  .chart{position:sticky;top:0;height:100vh;height:100svh}
+  .chart-head{left:32px;right:32px;top:26px;font-size:17px;justify-content:flex-start;gap:26px}
+  .place{font-size:18px}.sea-name{font-size:17px}.call{font-size:17px}
+  .preview{right:auto;left:32px;bottom:32px}
+  .panel{padding:26px 48px 40px 16px}
+  h1{font-size:40px}
+  dd{font-size:68px}
+  .urgent{margin:0 -16px 20px;padding:18px 16px 20px;border-radius:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="chart" id="chart">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <svg id="ov" role="img" aria-label="Chart of the path between the mainland and Quillet Island"></svg>
+  <div class="chart-head"><span id="clock"></span><span>Sample tides</span></div>
+  <button class="preview" id="preview" hidden></button>
+</header>
+<main class="panel">
+  <div id="answer"></div>
+  <p class="sr" role="status" id="live"></p>
+  <section aria-labelledby="wk">
+    <h2 id="wk">Next seven days</h2>
+    <div class="cols" aria-hidden="true"><span>Day</span><span>Time of day</span><span>Go from</span><span>Back by</span></div>
+    <div id="week"></div>
+  </section>
+  <section aria-labelledby="yw">
+    <h2 id="yw">Your walk</h2>
+    <div class="set"><span>Walk one way</span><span class="step" data-key="walk" data-name="walking time"></span></div>
+    <div class="set"><span>Spare time<small>Kept clear before the water arrives</small></span><span class="step" data-key="spare" data-name="spare time"></span></div>
+    <div class="set"><span id="dl">Daylight only<small>Leaves out crossings before sunrise or after sunset</small></span><button class="switch" role="switch" aria-labelledby="dl" id="light"><i></i></button></div>
+  </section>
+  <div class="notes">
+    <p><b>Cut off by the water?</b> Stay on the island and call the emergency number. Never wade.</p>
+    <p>Strong wind can bring the water in early. Give yourself more spare time on a rough day.</p>
+    <p><b>Quillet Island and its tides are invented.</b> Do not use these times for a real crossing.</p>
+  </div>
+</main>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
+const PATH = 2.33;          // height of the lowest point of the path, metres
+const MIN_STAY = 15;        // shortest stay worth walking over for, minutes
+const ISLAND = 'Quillet Island';
+
+/* ---------- clock (add ?at=2026-12-24T10:30 to view another moment) ---------- */
+const at = Date.parse(new URLSearchParams(location.search).get('at') || '');
+const skew = isNaN(at) ? 0 : at - Date.now();
+const now = () => Date.now() + skew;
+
+/* ---------- storage ---------- */
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem('quillet.' + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem('quillet.' + k, JSON.stringify(v)); } catch {} };
+const cfg = Object.assign({ walk: 30, spare: 20, light: true }, load('cfg', {}));
+let trip = load('trip', null);
+
+/* ---------- invented tide: two main waves plus a small daily one ---------- */
+const EPOCH = Date.UTC(2026, 11, 24, 10, 30);
+const level = t => {
+  const h = (t - EPOCH) / HOUR, w = 2 * Math.PI;
+  return 3.1 - 1.88 * Math.cos(w * h / 12.4206) - .62 * Math.cos(w * h / 12) - .14 * Math.cos(w * h / 25.82 + .8);
+};
+
+/* ---------- days and daylight ---------- */
+const midnight = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return +d; };
+const addDays = (m, n) => { const d = new Date(m); d.setDate(d.getDate() + n); return +d; };
+const sun = m => {
+  const d = new Date(m), jan = new Date(d.getFullYear(), 0, 1);
+  const n = Math.round((m - jan) / DAY) + 1;
+  const dec = -.4093 * Math.cos(2 * Math.PI * (n + 10) / 365), lat = .953;
+  const cosH = (Math.sin(-.01454) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec));
+  const half = Math.acos(Math.max(-1, Math.min(1, cosH))) / (2 * Math.PI) * 24;
+  const summer = (jan.getTimezoneOffset() - new Date(m + DAY / 2).getTimezoneOffset()) / 60;
+  const noon = 12.1 + summer, clock = h => +new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, Math.round(h * 60));
+  return { rise: clock(noon - half), set: clock(noon + half) };
+};
+
+/* ---------- safe windows ---------- */
+const up5 = t => Math.ceil(t / (5 * MIN)) * 5 * MIN, down5 = t => Math.floor(t / (5 * MIN)) * 5 * MIN;
+let windows = [], calcKey = '';
+function calc() {
+  const m0 = midnight(now()), key = [m0, cfg.walk, cfg.spare, cfg.light].join();
+  if (key === calcKey) return;
+  calcKey = key; windows = [];
+  let dryFrom = null, was = level(m0 - DAY) < PATH;
+  for (let t = m0 - DAY; t < m0 + 10 * DAY; t += MIN) {
+    const dry = level(t) < PATH;
+    if (dry && !was) dryFrom = t;
+    if (!dry && was && dryFrom) {
+      const s = sun(midnight((dryFrom + t) / 2));
+      const tideA = up5(dryFrom + cfg.spare * MIN), tideB = down5(t - cfg.spare * MIN);
+      let a = tideA, b = tideB;
+      if (cfg.light) { a = Math.max(a, up5(s.rise)); b = Math.min(b, down5(s.set)); }
+      windows.push({ dryA: dryFrom, dryB: t, mid: (dryFrom + t) / 2, a, b, tideB,
+        bySun: b < tideB, leave: b - cfg.walk * MIN, lastGo: b - (2 * cfg.walk + MIN_STAY) * MIN,
+        ok: b - a >= (2 * cfg.walk + MIN_STAY) * MIN });
+    }
+    was = dry;
+  }
+}
+const nextWindow = t => windows.find(w => w.ok && w.lastGo >= t);
+const ofDay = m => windows.filter(w => { const s = midnight(w.ok ? w.a : w.mid); return s === m; });
+
+/* ---------- words ---------- */
+const two = n => String(n).padStart(2, '0');
+const hm = t => { const d = new Date(t); return two(d.getHours()) + ':' + two(d.getMinutes()); };
+const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dayGap = t => Math.round((midnight(t) - midnight(now())) / DAY);
+const dayWord = t => { const g = dayGap(t); return g === 0 ? 'today' : g === 1 ? 'tomorrow' : 'on ' + WD[new Date(t).getDay()]; };
+const dur = ms => { const m = Math.max(0, Math.round(ms / MIN)), h = Math.floor(m / 60); return h ? h + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min'; };
+const depth = x => Math.abs(x) < .05 ? 'level with the path' : Math.abs(x).toFixed(1) + ' m';
+const nextDay = (t, base) => midnight(t) > midnight(base) ? ', ' + WD[new Date(t).getDay()] : '';
+
+/* ---------- which situation are we in? ---------- */
+function situation() {
+  const t = now(), lv = level(t), next = nextWindow(t);
+  const cur = windows.find(w => t >= w.dryA && t <= w.dryB);
+  if (trip) {
+    const w = windows.find(x => Math.abs(x.mid - trip) < 3 * HOUR);
+    if (w) {
+      const cutoff = w.dryB - (cfg.walk + cfg.spare / 2) * MIN;
+      if (t < w.leave - 20 * MIN) return { id: 'over', w };
+      if (t < w.leave) return { id: 'soon', w };
+      if (t <= cutoff) return { id: 'leave', w };
+      if (t < w.b) return { id: 'stay', w, next: nextAfter(w), walking: true };
+      return { id: 'stay', w, next: nextAfter(w) };
+    }
+    trip = null; save('trip', null);
+  }
+  if (cur && cur.ok && t >= cur.a && t <= cur.lastGo) return { id: 'open', w: cur };
+  const s = { id: 'closed', next, t, lv, cur };
+  if (cur && cur.ok && t > cur.lastGo && t < cur.dryB) s.id = 'late';
+  return s;
+}
+const nextAfter = w => windows.find(x => x.ok && x.mid > w.mid + HOUR);
+
+function reason(s) {
+  const { t, lv, cur } = s, sn = sun(midnight(t)), dark = t < sn.rise || t > sn.set;
+  if (!cur) return `The path is under ${depth(lv - PATH) === 'level with the path' ? 'shallow' : depth(lv - PATH) + ' of'} water.`;
+  if (t < cur.dryA + cfg.spare * MIN) return 'The water has only just left the path.';
+  if (t > cur.dryB - (cfg.spare + 2 * cfg.walk) * MIN) return 'The path is dry, but the water is on its way back.';
+  if (cfg.light && dark) return 'The path is dry, but it is dark out there.';
+  return 'The path is dry, but not for long enough to get there and back.';
+}
+
+const pair = (l1, t1, l2, t2) => `<dl class="pair"><div><dt>${l1}</dt><dd>${hm(t1)}</dd></div><div><dt>${l2}${nextDay(t2, t1)}</dt><dd>${hm(t2)}</dd></div></dl>`;
+const walkBack = w => `<p class="turn"><b>Leave the island by ${hm(w.leave)}.</b> The walk back takes ${cfg.walk} min${w.bySun ? ', and the sun sets soon after' : ''}.</p>`;
+
+let shown = '';
+function drawAnswer() {
+  const s = situation(), t = now(); let c = '', h, body = '', acts = '';
+  const remind = w => `<button class="btn ${s.id === 'open' || s.id === 'over' || (s.id === 'late') ? 'quiet' : ''}" data-act="remind" data-w="${w.mid}">Add to calendar</button>`;
+  const back = '<button class="btn" data-act="back">I’m back on the mainland</button>';
+  if (s.id === 'open') {
+    h = 'You can walk over now';
+    body = `<p class="why">Set off now and you have ${dur(s.w.leave - t - cfg.walk * MIN)} on the island.</p>` +
+      pair('Set off before', s.w.lastGo, 'Be back by', s.w.b) + walkBack(s.w);
+    acts = '<button class="btn" data-act="go">I’m walking over</button>' + remind(s.w);
+  } else if (s.id === 'over' || s.id === 'soon') {
+    c = s.id === 'soon' ? 'urgent' : '';
+    h = 'Start back in ' + dur(Math.ceil((s.w.leave - t) / MIN) * MIN);
+    body = pair('Leave the island by', s.w.leave, 'Be back by', s.w.b) +
+      `<p class="turn">${s.w.bySun ? 'The sun sets soon after ' + hm(s.w.b) + '.' : 'Water reaches the path around ' + hm(down5(s.w.dryB)) + '.'} The walk back takes ${cfg.walk} min.</p>`;
+    acts = back + (s.id === 'over' ? remind(s.w) : '');
+  } else if (s.id === 'leave') {
+    c = 'urgent'; h = 'Leave the island now';
+    body = `<p class="why">Walk straight back and don’t stop. The walk takes ${cfg.walk} min.</p>` + pair('It is now', t, 'Water on path', down5(s.w.dryB));
+    acts = back;
+  } else if (s.id === 'stay') {
+    c = 'urgent'; h = 'Stay on the island';
+    body = `<p class="why">${t < s.w.dryB ? 'There is no longer time to walk back before the water arrives.' : 'The path is not safe.'} Never wade.${s.walking ? ' If you are already on the path, keep going to the nearer shore.' : ''}</p>` +
+      (s.next ? `<p class="when">Next safe walk back is ${dayWord(s.next.a)}</p>` + pair('Walk back from', s.next.a, 'Be back by', s.next.b) : '');
+    acts = back;
+  } else {
+    c = 'no'; const late = s.id === 'late', n = s.next;
+    h = late ? 'Too late to walk over' : 'Don’t walk over now';
+    const stuck = late && t > s.cur.dryB - (cfg.walk + cfg.spare / 2) * MIN;
+    body = `<p class="why">${late ? (stuck ? 'If you are on the island, stay there until the next safe time.' : t > s.cur.leave ? 'If you are on the island, leave now.' : `There is no time to get there and back. If you are on the island, leave by ${hm(s.cur.leave)}.`) : reason(s)}</p>`;
+    if (n) {
+      body += `<p class="when">Next safe walk is ${dayWord(n.a)}${dayGap(n.a) === 0 ? ', in ' + dur(n.a - t) : ''}</p>` + pair('Walk over from', n.a, 'Be back by', n.b) + walkBack(n);
+      acts = (late && !stuck ? '<button class="btn" data-act="go">I’m on the island</button>' : '') + remind(n);
+    } else body += '<p class="when">No safe walk in the next nine days with your settings.</p>';
+  }
+  const html = `<div class="answer ${c}"><h1>${h}</h1>${body}${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
+  if (html === shown) return;
+  const focus = document.activeElement?.dataset?.act;
+  $('answer').innerHTML = html; shown = html;
+  if (focus) $('answer').querySelector(`[data-act="${focus}"]`)?.focus();
+  const say = s.id === 'over' ? 'On the island. Leave by ' + hm(s.w.leave) : s.id === 'soon' ? 'Start back soon. Leave by ' + hm(s.w.leave) : h;
+  if ($('live').textContent !== say) $('live').textContent = say;
+}
+
+/* ---------- week ---------- */
+let openDay = null, probe = null;   // probe = moment picked on the curve
+function drawWeek() {
+  const m0 = midnight(now()); openDay ??= 0;
+  let out = '';
+  for (let i = 0; i < 7; i++) {
+    const m = addDays(m0, i), end = addDays(m, 1), d = new Date(m), ws = ofDay(m).filter(w => w.ok);
+    const pc = t => Math.max(0, Math.min(100, (t - m) / (end - m) * 100));
+    const name = i ? `${WD[d.getDay()].slice(0, 3)} ${d.getDate()} ${MO[d.getMonth()]}` : 'Today';
+    const line = f => ws.map(f).join('<br>');
+    const lab = `${i ? WD[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()] : 'Today'}. ` + (ws.length ? ws.map(w => `Walk over from ${hm(w.a)}, be back by ${hm(w.b)}`).join('. ') : 'No safe walk');
+    out += `<div class="day${openDay === i ? ' open' : ''}"><button class="row" data-day="${i}" aria-expanded="${openDay === i}" aria-label="${lab}">
+      <span class="name">${name}</span>
+      <span class="bars"><span class="bar">${ws.map(w => `<i style="left:${pc(w.a)}%;width:${pc(w.b) - pc(w.a)}%"></i>`).join('')}</span></span>
+      ${ws.length ? `<span class="t">${line(w => hm(w.a))}</span><span class="t">${line(w => hm(w.b) + (midnight(w.b) > m ? '<small>+1</small>' : ''))}</span>` : '<span class="none">No safe walk</span>'}
+    </button>${openDay === i ? `<div class="detail" id="detail"></div>` : ''}</div>`;
+  }
+  $('week').innerHTML = out;
+  if (openDay >= 0) drawDetail();
+}
+
+const dayStart = () => addDays(midnight(now()), openDay);
+function drawDetail() {
+  const m = dayStart(), all = ofDay(m), ws = all.filter(w => w.ok), sn = sun(m);
+  let p;
+  const top = $('answer').querySelector('[data-act=remind]')?.dataset.w;
+  if (ws.length) p = ws.map(w => w.b < now() ? `<p>The ${hm(w.a)} to ${hm(w.b)} walk is over for today.</p>` : `<p><b>Leave the island by ${hm(w.leave)}</b>${ws.length > 1 ? ` on the ${hm(w.a)} walk` : ''}. ${
+      w.bySun ? `The path stays dry until about ${hm(down5(w.dryB))}, but the sun sets at ${hm(sn.set)}.` : `Water reaches the path around ${hm(down5(w.dryB))}.`}</p>
+      ${top === String(w.mid) ? '' : `<button class="link" data-act="remind" data-w="${w.mid}">Add ${ws.length > 1 ? 'the ' + hm(w.a) + ' walk' : 'this walk'} to calendar</button>`}`).join('');
+  else {
+    const best = Math.max(0, ...all.map(w => w.b - w.a));
+    p = `<p>${best > 0 ? `The path is safe for only ${dur(best)}${cfg.light ? ' in daylight' : ''}. You need ${dur((2 * cfg.walk + MIN_STAY) * MIN)} to get there and back.` : cfg.light ? `The path is only clear in the dark. Daylight is ${hm(sn.rise)} to ${hm(sn.set)}.` : 'The path does not stay clear for long enough.'}</p>`;
+  }
+  $('detail').innerHTML = `<div class="read" id="read"></div>
+    <div class="curve" id="curve" tabindex="0" role="slider" aria-label="Time of day" aria-valuemin="0" aria-valuemax="1440"></div>${p}`;
+  drawCurve();
+  const el = $('curve');
+  const pick = e => { const r = el.getBoundingClientRect(); setProbe(m + Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (addDays(m, 1) - m - MIN)); };
+  el.onpointerdown = e => { if (e.button) return; el.setPointerCapture(e.pointerId); pick(e); };
+  el.onpointermove = e => { if (el.hasPointerCapture(e.pointerId)) pick(e); };
+  el.onkeydown = e => {
+    const by = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10, PageUp: 60, PageDown: -60 }[e.key];
+    if (e.key === 'Escape') return setProbe(null);
+    if (!by) return; e.preventDefault();
+    setProbe(Math.max(m, Math.min(addDays(m, 1) - MIN, cursor() + by * MIN)));
+  };
+}
+const cursor = () => {
+  if (probe) return probe;
+  if (openDay === 0) return now();
+  const w = ofDay(dayStart()).find(x => x.ok); return w ? w.a : dayStart() + 12 * HOUR;
+};
+function setProbe(t) {
+  probe = t; if (openDay >= 0) drawCurve(); drawChart();
+}
+function drawCurve() {
+  const el = $('curve'); if (!el) return;
+  const m = dayStart(), end = addDays(m, 1), W = el.clientWidth, H = 184, top = 40, bot = 158;
+  const X = t => (t - m) / (end - m) * W, Y = v => bot - (v + 1) / 6.9 * (bot - top);
+  const sn = sun(m), c = cursor(), lv = level(c);
+  let pts = [], ext = '';
+  for (let i = 0; i <= 144; i++) pts.push(X(m + i * 10 * MIN).toFixed(1) + ' ' + Y(level(m + i * 10 * MIN)).toFixed(1));
+  for (let t = m + 5 * MIN; t < end; t += 5 * MIN) {
+    const a = level(t - 5 * MIN), b = level(t), d = level(t + 5 * MIN), hi = b >= a && b > d, lo = b <= a && b < d;
+    if (hi || lo) { const e = hi ? 19 : 36, x = Math.max(e, Math.min(W - e, X(t)));
+      ext += hi ? `<text x="${x}" y="${Y(b) - 22}" text-anchor="middle">High<tspan x="${x}" dy="14">${hm(t)}</tspan></text>` : `<text x="${x}" y="${Y(b) + 17}" text-anchor="middle" class="low">Low ${hm(t)}</text>`; }
+  }
+  const safe = ofDay(m).filter(w => w.ok).map(w => { const x0 = X(w.a), x1 = Math.min(W, X(w.b));
+    return `<rect x="${x0}" y="${top - 14}" width="${x1 - x0}" height="${bot - top + 14}" fill="var(--sand)"/><text x="${(x0 + x1) / 2}" y="${top - 20}" text-anchor="middle" style="font-weight:700">Safe</text>`; }).join('');
+  const night = cfg.light ? [[m, sn.rise], [sn.set, end]].map(([a, b]) => `<rect x="${X(a)}" y="${top - 14}" width="${X(b) - X(a)}" height="${bot - top + 14}" fill="var(--land-2)"/>`).join('') : '';
+  const cx = X(c), cy = Y(lv);
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${night}${safe}
+    <path d="M0 ${bot} L${pts.join(' L')} L${W} ${bot}Z" fill="var(--shoal)"/>
+    <path d="M${pts.join(' L')}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+    <path d="M0 ${Y(PATH)}H${W}" stroke="var(--alert)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    ${ext}
+    ${[0, 6, 12, 18, 24].map(h => `<text class="ax" x="${h / 24 * W}" y="${H - 6}" text-anchor="${h ? h === 24 ? 'end' : 'middle' : 'start'}">${two(h)}:00</text>`).join('')}
+    <path d="M${cx} ${top - 14}V${bot}" stroke="var(--ink)" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="8" fill="var(--land)" stroke="var(--ink)" stroke-width="3"/></svg>`;
+  const diff = lv - PATH, word = Math.abs(diff) < .05 ? 'Water is level with the path' : diff > 0 ? `Path under ${depth(diff)} of water` : `Path dry, water ${depth(diff)} below`;
+  const isNow = !probe && openDay === 0;
+  $('read').innerHTML = `<b>${isNow ? 'Now' : hm(c)}</b><span>${word}</span>`;
+  el.setAttribute('aria-valuenow', Math.round((c - m) / MIN)); el.setAttribute('aria-valuetext', hm(c) + '. ' + word);
+}
+
+/* ---------- calendar file ---------- */
+function calendar(w) {
+  const z = t => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Quillet//Crossing//EN', 'BEGIN:VEVENT', 'UID:' + w.mid + '@quillet.invalid', 'DTSTAMP:' + z(now()),
+    'DTSTART:' + z(w.a), 'DTEND:' + z(w.b), `SUMMARY:${ISLAND}: leave by ${hm(w.leave)}\\, back by ${hm(w.b)}`, 'DESCRIPTION:Sample tides. Not for a real crossing.',
+    ...[30, 10].flatMap(n => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:Leave the island by ${hm(w.leave)}`, 'TRIGGER;VALUE=DATE-TIME:' + z(w.leave - n * MIN), 'END:VALARM']),
+    'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  a.download = 'quillet-island.ics'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+/* ---------- the chart: a height map flooded to the current water level ---------- */
+const cv = $('cv'), ctx = cv.getContext('2d'), ov = $('ov');
+let geo = null;
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g);
+  return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
+const fbm = (x, y) => (noise(x, y) * .55 + noise(x * 2.1 + 9, y * 2.1) * .29 + noise(x * 4.3, y * 4.3 + 5) * .16) - .5;
+const sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+// s runs from the island (0) to the mainland (1); c is sideways, same scale
+const lane = s => .03 + .075 * Math.sin((s - .3) * 6.4) * sm(.25, .45, s) * sm(1, .75, s);
+const S0 = .27, S1 = .93, SLOW = .6;                       // path ends and lowest point
+const profile = s => PATH + 1.5 * Math.pow(Math.abs(s - SLOW) / .3, 1.6) + .12 * (1 - Math.cos((s - SLOW) * 34)) + 3.4 * (sm(.35, .285, s) + sm(.83, .9, s));
+function ground(s, c) {
+  const n = fbm(s * 5 + 3, c * 5 + 11), k = lane(s);
+  const flat = 2.7 - 5.6 * sm(.03, .5, Math.abs(c - k - .04) + n * .3) + n * 2.6 - 1.7 * sm(.2, -.1, s);
+  const isl = 12 - 58 * Math.max(0, Math.hypot((s - .19) * 1.25, (c - .05) * .82) - .02 + n * .1);
+  const main = 6 + (s - .885 + .035 * Math.sin(c * 5 + 1) + n * .09) * 46;
+  const K = .55, top = Math.max(flat, isl, main);
+  const h = top + K * Math.log(Math.exp((flat - top) / K) + Math.exp((isl - top) / K) + Math.exp((main - top) / K));
+  const e = Math.exp(-Math.pow((c - k) / .035, 2)) * sm(.24, .33, s) * sm(.93, .85, s);
+  return h * (1 - e) + profile(s) * e;
+}
+const rgb = v => { const x = getComputedStyle(document.documentElement).getPropertyValue(v).trim(); return [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); };
+function build() {
+  const box = $('chart'), W = box.clientWidth, H = box.clientHeight, wide = matchMedia('(min-width:860px)').matches;
+  const q = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1.3e6 / (W * H))), w = Math.round(W * q), h = Math.round(H * q);
+  const len = wide ? W : H, cx = wide ? H * .5 : W * .5;
+  const toSC = (x, y) => wide ? [x / len, (y - cx) / len] : [y / len, (x - cx) / len];
+  const toXY = (s, c) => wide ? [s * len, cx + c * len] : [cx + c * len, s * len];
+  const st = 3, gw = Math.ceil(w / st) + 2, gh = Math.ceil(h / st) + 2, g = new Float32Array(gw * gh);
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const [s, c] = toSC(i * st / q, j * st / q); g[j * gw + i] = ground(s, c); }
+  const hh = new Float32Array(w * h), gr = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) { const j = y / st | 0, v = y / st - j;
+    for (let x = 0; x < w; x++) { const i = x / st | 0, u = x / st - i, o = j * gw + i, a = g[o], b = g[o + 1], c = g[o + gw], d = g[o + gw + 1];
+      hh[y * w + x] = (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+      gr[y * w + x] = Math.max(.002, Math.hypot((b - a) * (1 - v) + (d - c) * v, (c - a) * (1 - u) + (d - b) * u) / st); } }
+  cv.width = w; cv.height = h;
+  geo = { W, H, w, h, q, wide, len, toXY, hh, gr, img: ctx.createImageData(w, h),
+    col: { land: rgb('--land'), sand: rgb('--sand'), shoal: rgb('--shoal'), sea: rgb('--sea'), deep: rgb('--deep'), ink: rgb('--ink') } };
+}
+const LAND = 6;
+function flood(lv) {
+  const { w, h, hh, gr, img, q, col } = geo, px = img.data, { land, sand, shoal, sea, deep, ink } = col;
+  const k = x => x < 0 ? 0 : x > 1 ? 1 : x, lw = .7 * q;
+  for (let i = 0, p = 0; i < hh.length; i++, p += 4) {
+    const z = hh[i], g = gr[i];
+    const eL = (z - LAND) / g, eW = (z - lv) / g, isL = k(eL + .5), dry = k(eW + .5);
+    const d1 = k((lv - z - 1.2) / g + .5), d2 = k((lv - z - 3) / g + .5);
+    const line = Math.max(k(lw + .5 - Math.abs(eL)), (1 - isL) * k(lw + .5 - Math.abs(eW)) * .75,
+      .22 * (1 - isL) * dry * k(1 - Math.abs((z - 3.6) / g)), .3 * (1 - dry) * Math.max(k(1 - Math.abs((lv - z - 1.2) / g)), k(1 - Math.abs((lv - z - 3) / g))));
+    for (let c = 0; c < 3; c++) {
+      let v = shoal[c] + (sea[c] - shoal[c]) * d1; v += (deep[c] - v) * d2;
+      v += (sand[c] - v) * dry; v += (land[c] - v) * isL; px[p + c] = v + (ink[c] - v) * line;
+    }
+    px[p + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+function overlay(lv) {
+  const { toXY, wide, W, H } = geo, xy = (s, c) => toXY(s, c).map(n => n.toFixed(1)).join(' ');
+  let dry = '', wet = '', full = '', last = null; const N = 90;
+  for (let i = 0; i <= N; i++) {
+    const s = S0 + (S1 - S0) * i / N, p = xy(s, lane(s)), isWet = profile(s) < lv;
+    full += (i ? 'L' : 'M') + p;
+    if (last !== isWet) { if (i) { if (last) wet += 'L' + p; else dry += 'L' + p; } if (isWet) wet += 'M' + p; else dry += 'M' + p; } else if (isWet) wet += 'L' + p; else dry += 'L' + p;
+    last = isWet;
+  }
+  const diff = lv - PATH, [lx, ly] = toXY(SLOW, lane(SLOW)), under = diff > .05;
+  const [ix, iy] = toXY(.17, .05), [mx, my] = toXY(.955, wide ? .0 : -.52), [sx, sy] = toXY(wide ? .52 : .5, wide ? -.42 : -.47);
+  const msg = under ? `Path under ${diff.toFixed(1)} m of water` : diff > -.05 ? 'Path awash' : 'Path dry';
+  const tx = wide ? lx + 34 : lx + 30, ty = wide ? ly + 74 : ly + 20;
+  ov.innerHTML = `<path class="path-case" d="${dry}"/><path class="path-dry" d="${dry}"/><path class="path-wet" d="${wet}"/>
+    <text class="place" text-anchor="middle" x="${ix}" y="${iy - 4}">Quillet<tspan x="${ix}" dy="${wide ? 21 : 17}">Island</tspan></text>
+    <text class="place land-name" ${wide ? `text-anchor="middle" x="${W * .945}" y="${H * .5 + 110}"` : `x="20" y="${H - 8}"`}>Mainland</text>
+    <text class="sea-name" text-anchor="${wide ? 'middle' : 'start'}" x="${wide ? sx : 20}" y="${sy}">Quillet Sound</text>
+    <path class="lead" d="M${lx + 7} ${ly + (wide ? 9 : 4)}L${tx - 2} ${ty - 7}"/>
+    <rect class="tag" rx="4"/><text class="call ${under ? 'wet' : ''}" x="${tx + 4}" y="${ty}">${under ? `Path under<tspan x="${tx + 4}" dy="${wide ? 21 : 17}">${diff.toFixed(1)} m of water</tspan>` : msg}</text>`;
+  const b = ov.querySelector('.call').getBBox(), tag = ov.querySelector('.tag');
+  for (const [k, v] of [['x', b.x - 7], ['y', b.y - 3], ['width', b.width + 14], ['height', b.height + 6]]) tag.setAttribute(k, v);
+  ov.setAttribute('aria-label', `Chart of the path from the mainland to ${ISLAND}. ${msg}.`);
+}
+let raf = 0, level0 = null;
+function drawChart(from) {
+  cancelAnimationFrame(raf);
+  const t = probe || now(), target = level(t), p = $('preview');
+  p.hidden = !probe;
+  if (probe) p.innerHTML = `${dayGap(probe) ? WD[new Date(probe).getDay()].slice(0, 3) : 'At'} ${hm(probe)}<u>Back to now</u>`;
+  const paint = v => { flood(v); overlay(v); level0 = v; };
+  if (from == null || matchMedia('(prefers-reduced-motion:reduce)').matches) return raf = requestAnimationFrame(() => paint(target));
+  const t0 = performance.now(), go = n => { const k = Math.min(1, (n - t0) / 900), e = 1 - Math.pow(1 - k, 3); paint(from + (target - from) * e); if (k < 1) raf = requestAnimationFrame(go); };
+  raf = requestAnimationFrame(go);
+}
+
+/* ---------- settings ---------- */
+const LIM = { walk: [15, 60], spare: [10, 60] };
+document.querySelectorAll('.step').forEach(el => {
+  const k = el.dataset.key, name = el.dataset.name;
+  el.innerHTML = `<button aria-label="Less ${name}">−</button><output aria-live="polite"></output><button aria-label="More ${name}">+</button>`;
+  const [a, b] = el.querySelectorAll('button');
+  const show = () => { el.querySelector('output').textContent = cfg[k] + ' min'; a.disabled = cfg[k] <= LIM[k][0]; b.disabled = cfg[k] >= LIM[k][1]; };
+  const by = n => { cfg[k] = Math.max(LIM[k][0], Math.min(LIM[k][1], cfg[k] + n)); show(); changed(); };
+  a.onclick = () => by(-5); b.onclick = () => by(5); show();
+});
+const lightOn = () => $('light').setAttribute('aria-checked', cfg.light);
+$('light').onclick = () => { cfg.light = !cfg.light; lightOn(); changed(); }; lightOn();
+function changed() { save('cfg', cfg); calc(); drawAnswer(); drawWeek(); }
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const act = e.target.closest('[data-act]'), day = e.target.closest('[data-day]');
+  if (act) {
+    const a = act.dataset.act;
+    if (a === 'go') { const t = now(), w = windows.find(x => t >= x.dryA && t <= x.dryB); if (w) { trip = w.mid; save('trip', trip); } drawAnswer(); }
+    if (a === 'back') { trip = null; save('trip', null); drawAnswer(); }
+    if (a === 'remind') { calendar(windows.find(w => w.mid === +act.dataset.w)); const old = act.textContent; act.textContent = 'Saved. Open the file'; setTimeout(() => { act.textContent = old; }, 4000); }
+  } else if (day) {
+    const i = +day.dataset.day, keep = day.getBoundingClientRect().top;
+    openDay = openDay === i ? -1 : i; const had = probe; probe = null; drawWeek(); if (had) drawChart(level0);
+    const b = document.querySelector(`[data-day="${i}"]`); b.focus({ preventScroll: true });
+    scrollBy(0, b.getBoundingClientRect().top - keep);      // keep the tapped day under the thumb
+  }
+});
+$('preview').onclick = () => { probe = null; if (openDay >= 0) drawCurve(); drawChart(level0); };
+
+let lastDay = midnight(now());
+function tick() {
+  $('clock').innerHTML = (() => { const d = new Date(now()); return `<b>${WD[d.getDay()].slice(0, 3)} </b>${d.getDate()} ${MO[d.getMonth()]}, ${hm(d)}`; })();
+  calc(); drawAnswer();
+  if (midnight(now()) !== lastDay) { lastDay = midnight(now()); probe = null; drawWeek(); }
+  if (!probe) { if (openDay === 0) drawCurve(); drawChart(); }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const c = $('chart'); if (c.clientWidth === geo.W && c.clientHeight === geo.H) return; build(); drawChart(); if (openDay >= 0) drawCurve(); }, 120); });
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { build(); drawChart(); });
+
+build(); calc(); drawAnswer(); drawWeek(); tick(); drawChart(level(now()) + (level(now()) < 3 ? 1.6 : -1.6));
+setInterval(tick, 10000);
+})();
+</script>
+</body>
+</html>

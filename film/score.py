@@ -7,7 +7,7 @@ import numpy as np
 RATE = 48000
 TWO_PI = 2 * np.pi
 rng = np.random.default_rng(42)
-mix = np.zeros((64 * RATE, 2))
+mix = np.zeros((52 * RATE, 2))
 
 
 def clock(seconds):
@@ -67,10 +67,10 @@ def arrange():
         (31, [54, 59, 62, 69]), (33, [52, 57, 61, 71]),
         (35, [54, 57, 62, 66]), (30, [52, 57, 61, 66]),
     ]
-    for bar in range(29):
+    for bar in range(23):
         start = bar * 2
         bass, chord = chords[bar % 4]
-        quiet = bar in (0, 1, 2, 3, 16, 23, 24)
+        quiet = bar in (0, 1, 10, 11)
         for i, key in enumerate(chord):
             pan = (i - 1.5) * .28
             tone(start + .017 * i, key, 1.85, .079, pan)
@@ -90,30 +90,31 @@ def arrange():
             for subdivision in range(8):
                 offbeat = subdivision % 2
                 brush(start + subdivision*.25 + offbeat*.012, .08, .015 + .011 * offbeat, .28)
-        if bar in (4, 5, 7, 8, 10, 12, 14, 17, 19, 21, 25, 27, 28):
+        if bar in (2, 3, 5, 6, 8, 9, 12, 13, 15, 16, 18, 19, 21, 22):
             motif = [74, 78, 81, 83, 81] if bar % 4 != 3 else [76, 73, 69, 73, 76]
-            if bar in (5, 10, 17, 21, 28):
+            if bar in (3, 6, 13, 19, 22):
                 motif = [81, 78, 76, 73, 69]
             for i, (offset, key) in enumerate(zip((0, .375, .75, 1.25, 1.5), motif)):
                 tone(start + offset, key, .88, .082, .32 * (-1)**i, 'bell')
     # A rise leads into every cut that changes the subject.
-    for start in [5, 9.1, 14, 18, 28, 33, 38, 43, 47, 54, 58]:
+    for start in [4, 8, 10.5, 13, 21, 24, 32, 38, 43, 46]:
         for pan in (-.48, .48):
             brush(start-.33 + pan*.09, .61, .095, pan, rise=True)
     # Soft key taps under both typed lines and the note on the folding screen.
-    for start, count, length in [(.55, 51, 3.16), (39.0, 26, 3.1), (59.1, 37, 1.18)]:
+    for start, count, length in [(.45, 51, 2.35), (39.0, 26, 3.1), (47.1, 37, 1.18)]:
         for n in range(count):
             brush(start + n*length/count, .036, rng.uniform(.013, .028), rng.uniform(-.35, .35))
-    for hit, key in [(4.42, 78), (8.75, 74), (9.6, 81), (18.6, 78), (20.7, 81), (22.6, 74), (24.5, 78), (26.5, 81), (28.7, 83),
-                     (35.46, 74), (35.53, 78), (35.6, 81), (35.67, 86), (35.74, 90), (39.95, 74), (41.4, 81), (43.8, 78), (45.2, 74),
-                     (47.7, 74), (48.12, 76), (48.54, 78), (48.96, 81), (49.38, 83), (50.8, 78), (50.92, 81), (51.04, 83), (51.16, 86), (51.28, 90)]:
+    for hit, key in [(3.45, 78), (4.9, 78), (6.3, 83), (8.6, 78), (9.7, 81), (11.2, 83),
+                     (14.1, 74), (14.44, 76), (14.78, 78), (15.12, 81), (15.46, 83), (15.8, 86),
+                     (17.3, 78), (17.45, 81), (17.6, 83), (17.75, 86), (17.9, 90), (18.05, 93),
+                     (26, 78), (27.75, 81), (28.6, 74), (28.8, 81), (29.0, 86), (32.6, 78), (33.7, 81), (35.2, 74), (36.7, 78), (39.95, 74), (41.4, 81)]:
         tone(hit, key, .26, .12, -.15, 'bell')
         tone(hit+.06, key+5, .21, .075, .15, 'bell')
-    beat(58, .38)
-    tone(58, 38, 4.6, .21, voice='bass')
+    beat(46, .38)
+    tone(46, 38, 4.6, .21, voice='bass')
     for i, key in enumerate([50, 57, 61, 66, 74, 81]):
-        tone(58+.07*i, key, 5.2, .117, (i-2.5)*.23)
-    tone(60.5, 86, 2.4, .086, voice='bell')
+        tone(46+.07*i, key, 5.2, .117, (i-2.5)*.23)
+    tone(48.5, 86, 2.4, .086, voice='bell')
 
 
 if __name__ == '__main__':

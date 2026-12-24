@@ -1,5 +1,6 @@
 """Record real Chromium input. The arrow cursor is the only thing added to a page."""
 import base64
+import re
 import subprocess
 import sys
 import time
@@ -97,10 +98,6 @@ class Take:
     def top(self, selector):
         return self.page.locator(selector).first.evaluate("el => el.getBoundingClientRect().top + scrollY")
 
-    def spacing(self, second, show=True):
-        self.until(second)
-        self.page.evaluate(f"show => {{ {SPACING}; spacingView(document, show) }}", show)
-
     def save(self, path, seconds):
         self.until(seconds + .15)
         self.session.send("Page.stopScreencast")
@@ -117,6 +114,25 @@ class Take:
                 encoder.stdin.write(base64.b64decode(self.frames[cursor][1]))
         assert encoder.returncode == 0
         print(path.stem, len(self.frames), "frames", flush=True)
+
+
+def fan(t):
+    t.click(.9, t.page.get_by_role("radio", name="2").locator("xpath=.."), .5, .8)
+    t.click(2.3, t.page.get_by_role("radio", name="3").locator("xpath=.."), .5, .8)
+
+
+def fan_without(t):
+    t.click(.9, t.page.get_by_role("radio", name="2").locator("xpath=.."), .5, .9)
+    t.click(2.3, t.page.get_by_role("radio", name="3").locator("xpath=.."), .5, .9)
+
+
+def bakery(t):
+    t.click(.8, '[aria-label^="Put in the oven: 28"]')
+    t.click(1.9, '[aria-label^="Mark ready: Marek"]')
+
+
+def tide(t):
+    t.click(.9, "text=I’m walking over")
 
 
 def camera(t):
@@ -145,30 +161,9 @@ def pinefall(t):
     t.click(2.3, "#dawn")
 
 
-def overprint(t):
-    t.click(.7, "main button")
-    t.click(1.6, "main button")
-
-
 def press(t):
     t.page.evaluate("document.querySelector('.press').scrollIntoView({block: 'center'})")
     t.click(.6, "#play")
-
-
-def sky(t):
-    t.click(1.1, "#open")
-    t.until(1.6)
-    t.page.keyboard.type("Saved you a window seat.", delay=45)
-
-
-def measured(t):
-    t.spacing(.7)
-    t.scroll(2.2, t.top(".press") - 60, 1.1)
-
-
-def queue(t):
-    t.click(.8, '[aria-label="Approve After Hours"]')
-    t.click(2.2, '[aria-label="Undo approval for After Hours"]')
 
 
 def fold(t):
@@ -203,15 +198,17 @@ def still(t):
     pass
 
 
+BRIEFS = ROOT / "benchmark"
+CLOCK = "2027-04-17T08:30:00"
 SHOTS = {
+    "fan": (fan, BRIEFS / "fan/with.html", 1280, 720, 5),
+    "fan-without": (fan_without, BRIEFS / "fan/without.html", 1280, 720, 5),
+    "bakery": (bakery, BRIEFS / "bakery/with.html", 1280, 720, 4),
+    "tide": (tide, BRIEFS / "tide/with.html", 390, 844, 4),
     "camera": (camera, STUDIES / "camera.html", 1280, 720, 6),
     "rind": (rind, STUDIES / "rind.html", 1280, 720, 4),
     "pinefall": (pinefall, STUDIES / "pinefall.html", 1280, 720, 4),
-    "overprint": (overprint, STUDIES / "print.html", 1280, 720, 3),
     "press": (press, STUDIES / "print.html", 1280, 720, 4),
-    "sky": (sky, STUDIES / "sky.html", 1280, 720, 4),
-    "measured": (measured, STUDIES / "print.html", 960, 540, 6),
-    "queue": (queue, STUDIES / "queue.html", 1120, 630, 5),
     "fold": (fold, ROOT / "film/fold.html", 1280, 720, 6),
     "app": (app, STUDIES / "app.html", 390, 844, 5),
     "phone": (phone, STUDIES / "rind.html", 390, 844, 5),
@@ -219,6 +216,23 @@ SHOTS = {
     "post": (still, STUDIES / "post.html", 800, 1000, 5),
     "chart": (still, STUDIES / "chart.html", 1280, 720, 5),
 }
+
+
+def pairs(browser, dest):
+    """Both answers at the same size. The gaps of both are drawn against the skill's scale."""
+    steps = re.search(r"--spacing-scale: ([\d ]+);", (STUDIES / "system.css").read_text())[1]
+    for brief in ("tide", "bakery"):
+        for side in ("without", "with"):
+            page = browser.new_page(viewport=dict(width=1280, height=720), device_scale_factor=1.5, offline=True, reduced_motion="reduce")
+            page.clock.install(time=CLOCK)
+            page.goto((BRIEFS / brief / f"{side}.html").as_uri())
+            page.evaluate("document.fonts.ready")
+            page.wait_for_timeout(500)
+            page.screenshot(path=dest / f"{brief}-{side}.png")
+            page.evaluate("steps => document.documentElement.style.setProperty('--spacing-scale', steps)", steps)
+            page.evaluate(f"() => {{ {SPACING}; spacingView(document, true) }}")
+            page.screenshot(path=dest / f"{brief}-{side}-gaps.png")
+            page.close()
 
 
 if __name__ == "__main__":
@@ -231,4 +245,6 @@ if __name__ == "__main__":
             take = Take(browser, path.as_uri(), width, height)
             act(take)
             take.save(dest / f"{name}.mp4", seconds)
+        if not sys.argv[2:]:
+            pairs(browser, dest)
         browser.close()

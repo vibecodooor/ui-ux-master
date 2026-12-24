@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Morning orders</title>
+<style>
+:root{
+  color-scheme:light;
+  --tile:#dfeae4; --tile-line:#c3d4cb; --paper:#fafdfb;
+  --ink:#2a1a2d; --soft:#625466;
+  --yolk:#ffc52e; --yolk-ink:#5a3d00;
+  --oven:#2a1a2d; --oven-line:#4c394f; --oven-soft:#cdbfd0; --glow:#ff9a4d;
+  --done:#0d6547; --done-pale:#d3ebdd; --late:#a11717;
+  --crust:#f0ae52; --cut:#9b4f14; --r:12px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--tile);color:var(--ink);
+  font:500 16px/1.4 "Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.oven :focus-visible,.toast :focus-visible{outline-color:var(--yolk)}
+[tabindex="-1"]:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.page{max-width:1280px;margin:0 auto;padding:0 24px 88px}
+
+/* top */
+header{display:flex;align-items:baseline;gap:8px 20px;padding:20px 0 16px}
+h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.tally{color:var(--soft)}
+.clock{margin-left:auto;font-size:34px;line-height:1;font-weight:700;letter-spacing:-.02em}
+.cols{display:grid;grid-template-columns:minmax(0,min(41%,488px)) minmax(0,1fr);gap:24px;align-items:start}
+.cols>*{min-width:0}
+
+/* next batch */
+.next{background:var(--yolk);border-radius:var(--r);padding:20px 24px 24px}
+.next h2{font-size:17px;font-weight:700}
+.what{font-size:54px;line-height:1;font-weight:700;letter-spacing:-.035em;margin:8px 0 10px;text-wrap:balance}
+.by{font-size:22px;font-weight:700;line-height:1.25}
+.by span{font-weight:500;white-space:nowrap}
+.late{color:var(--late);font-weight:700!important}
+.trays{display:flex;gap:12px;margin:18px 0 16px}
+.trays svg{display:block;flex:0 1 auto;min-width:0;height:auto;max-height:150px}
+.how{font-weight:600;text-wrap:balance}
+.for{color:var(--yolk-ink);text-wrap:pretty;margin-top:2px}
+.go{display:block;width:100%;min-height:60px;margin-top:18px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-size:20px;font-weight:700}
+.go:active{background:#150c17}
+.next.none{background:var(--done-pale)}
+.next.none .what{font-size:36px;line-height:1.1}
+
+/* oven */
+.oven{background:var(--oven);color:#fff;border-radius:var(--r);margin-top:12px;padding:16px 24px 18px}
+.oven h2{font-size:17px;font-weight:700}
+.load{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;padding-top:10px}
+.load+.load{margin-top:14px;border-top:1px solid var(--oven-line);padding-top:14px}
+.load b{font-size:20px;line-height:1.2}
+.load p{color:var(--oven-soft)}
+.left{color:var(--glow);font-weight:700}
+.left.over{color:var(--yolk)}
+.bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--oven-line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--glow);border-radius:3px}
+.acts{display:flex;flex-direction:column;align-items:stretch}
+.out{min-height:48px;padding:0 18px;border:0;border-radius:8px;background:#fff;color:var(--ink);font-weight:700}
+
+.out.due{background:var(--yolk)}
+.quiet{min-height:44px;padding:0 10px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+
+.load .quiet{color:var(--oven-soft);justify-self:start;padding:0;grid-column:1/-1;min-height:44px;margin-bottom:-12px}
+
+/* queue */
+.queue{padding:22px 0 0}
+.queue h2,.orders>h2,.shelf h2{font-size:17px;font-weight:700}
+.queue li{display:grid;grid-template-columns:64px 44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--tile-line)}
+.queue li:last-child{border:0}
+.queue .t{font-weight:700;font-size:18px;line-height:1.15}
+.queue .t small{display:block;font-size:14px;font-weight:500;color:var(--soft)}
+.queue .t small.late{color:var(--late)}
+.queue svg{display:block;width:44px;height:36px}
+.queue b{display:block;font-size:18px;line-height:1.25;font-weight:700}
+.queue p{color:var(--soft);font-size:15px}
+.line{min-height:48px;padding:0 16px;border:1.5px solid var(--ink);border-radius:8px;background:transparent;font-weight:700;white-space:nowrap}
+
+
+/* orders */
+.orders{background:var(--paper);border-radius:var(--r);padding:20px 24px 8px;container-type:inline-size}
+.slot{display:grid;grid-template-columns:120px minmax(0,1fr);border-top:1px solid var(--tile-line)}
+.orders>h2+.slot{border-top:0}
+.when{padding-top:16px}
+.when h3{font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.when p{font-size:15px;color:var(--soft)}
+.order{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:14px 0}
+.order+.order{border-top:1px solid #e3ece7}
+.order h4{margin:0;font-size:18px;line-height:1.3;font-weight:700}
+.items{display:flex;flex-wrap:wrap;gap:2px 20px;margin-top:3px}
+.items li{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.items svg{width:16px;height:16px;flex:none}
+.items small{font-size:14px;color:var(--soft);font-weight:500}
+.note{font-size:15px;color:var(--soft);margin-top:2px}
+.order .line{min-width:124px}
+.order .full{background:var(--done);border-color:var(--done);color:#fff}
+
+.alldone{padding:12px 0 20px;font-size:20px;font-weight:700}
+
+/* ready */
+.shelf{padding:22px 24px 0}
+.shelf li{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;padding:8px 0;border-bottom:1px solid var(--tile-line)}
+.shelf li:last-child{border:0}
+.shelf .t{font-weight:700;color:var(--done);font-size:18px}
+.shelf b{font-weight:700}
+.shelf p{color:var(--soft);font-size:15px}
+.shelf .quiet{margin-right:-10px}
+.shelf .empty{color:var(--soft);padding-top:6px}
+.fresh{animation:land 1.4s ease-out}
+@keyframes land{from{background:var(--done-pale);box-shadow:0 0 0 8px var(--done-pale)}}
+
+footer{margin-top:40px;color:var(--soft);font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}
+
+.toast{position:fixed;z-index:5;left:max(24px,calc(50vw - 616px));bottom:24px;width:max-content;max-width:calc(100vw - 24px);
+  display:flex;align-items:center;gap:16px;background:var(--ink);color:#fff;border-radius:10px;padding:6px 8px 6px 20px;border:1px solid #6d5a70}
+.toast[hidden]{display:none}
+.toast button{min-height:48px;padding:0 16px;border:0;border-radius:7px;background:transparent;color:var(--yolk);font-weight:700}
+
+.jump{display:none}
+
+@container (max-width:600px){
+  .slot{display:block}
+  .when{display:flex;align-items:baseline;gap:10px;padding-top:14px}
+  .when h3{font-size:24px}
+  .order{gap:2px 12px;padding:8px 0 14px}
+  .order>div{display:contents}
+  .order h4{grid-column:1;grid-row:1}
+  .order .line{grid-column:2;grid-row:1}
+  .items,.note{grid-column:1/-1}
+  .items{flex-direction:column;margin-top:0}
+  .order .line{min-width:112px;padding:0 12px}
+}
+@media (max-width:1180px) and (min-width:941px){.what{font-size:46px}.next,.oven{padding-left:18px;padding-right:18px}}
+@media (max-width:940px){
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .page{max-width:720px;padding-bottom:160px}
+  .jump{display:grid;grid-template-columns:1fr 1fr;position:fixed;z-index:4;inset:auto 0 0;background:var(--paper);border-top:1px solid var(--tile-line);padding-bottom:env(safe-area-inset-bottom)}
+  .jump a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;color:var(--ink);text-decoration:none;line-height:1.25;border-top:4px solid transparent}
+  .jump a+a{border-left:1px solid var(--tile-line)}
+  .jump b{font-size:17px}
+  .jump span{font-size:14px;color:var(--soft)}
+  .jump a[aria-current]{border-top-color:var(--ink)}
+  .jump :focus-visible{outline-offset:-5px}
+  .toast{bottom:calc(74px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
+}
+@media (max-width:560px){
+  .page{padding-left:12px;padding-right:12px}
+  header{padding:14px 4px 12px;flex-wrap:wrap;gap:0 12px}
+  .tally{order:3;width:100%}
+  h1{font-size:20px}.clock{font-size:28px}
+  .next{padding:16px 16px 16px}
+  .what{font-size:46px}
+  .by{font-size:20px}
+  .trays{gap:8px;margin:14px 0 12px}
+  .oven{padding:14px 16px 16px}
+  .queue{padding:20px 4px 0}
+  .queue li{grid-template-columns:62px 36px minmax(0,1fr) auto;gap:10px}
+  .queue svg{width:36px}
+  .queue b{font-size:17px}
+  .orders{padding:16px 16px 4px;margin-top:4px}
+  .shelf{padding:22px 4px 0}
+  .shelf li{grid-template-columns:60px minmax(0,1fr) auto}
+  .toast{width:calc(100vw - 24px);justify-content:space-between;padding-left:16px}
+}
+@media (hover:hover){.go:hover{background:#432b47}.out:hover{background:#ece4ee}.quiet:hover{text-decoration-thickness:2px}.line:hover{background:#2a1a2d14}.order .full:hover{background:#094c35}.toast button:hover{background:#432b47}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fresh{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="i-croissant"><path fill="var(--crust)" d="M2.5 28C3 13 12 6 20 6s17 7 17.500 22c.1 3.400-4 4.400-6 1.300C29 24 25 21.500 20 21.500S11 24 8.500 29.300c-2 3.100-6.100 2.100-6-1.300Z"/><path fill="none" stroke="var(--cut)" stroke-width="1.800" stroke-linecap="round" d="M14.500 8.500 17 20M25.500 8.500 23 20M7.500 15l4.800 7.500M32.500 15l-4.800 7.500"/></g>
+    <g id="i-roll"><circle cx="20" cy="20" r="16" fill="var(--crust)"/><g fill="var(--cut)"><ellipse cx="14" cy="13" rx="1.300" ry="2.200" transform="rotate(30 14 13)"/><ellipse cx="22" cy="10" rx="1.300" ry="2.200" transform="rotate(-40 22 10)"/><ellipse cx="28" cy="16" rx="1.300" ry="2.200" transform="rotate(15 28 16)"/><ellipse cx="20" cy="19" rx="1.300" ry="2.200" transform="rotate(80 20 19)"/><ellipse cx="11" cy="22" rx="1.300" ry="2.200" transform="rotate(-20 11 22)"/><ellipse cx="17" cy="28" rx="1.300" ry="2.200" transform="rotate(50 17 28)"/><ellipse cx="26" cy="26" rx="1.300" ry="2.200" transform="rotate(-60 26 26)"/></g></g>
+    <g id="i-cinnamon"><circle cx="20" cy="20" r="16.500" fill="var(--crust)"/><path fill="none" stroke="var(--cut)" stroke-width="2.600" stroke-linecap="round" d="M20 20c1-2.500 5-1.500 4.500 2C24 26 17 27 14.500 22.500 12 17 17 11.500 22.500 12.500 30 14 31.500 22 28 27c-4 5.500-13 5.500-17 0"/></g>
+    <g id="i-muffin"><path fill="var(--crust)" d="M20 3.500c4 0 5 2.500 8 3.500s5.500 2 6.300 5.300c.6 2.700 2.200 4.200 2.200 7.700s-2 5-2.700 8-3 4.500-6 5.300-4.300 3.200-7.800 3.200-5-2.300-8-3.200-5.200-2.300-6-5.300-2.500-4.500-2.500-8 1.700-5 2.500-7.700S9 8 12 7s4-3.500 8-3.500Z"/><g fill="#4b3a86"><circle cx="15" cy="14" r="3"/><circle cx="26" cy="16" r="2.600"/><circle cx="19" cy="24" r="3"/><circle cx="28" cy="26" r="2.200"/><circle cx="10.500" cy="22" r="2.200"/></g></g>
+    <g id="i-sourdough"><circle cx="20" cy="20" r="17.500" fill="var(--crust)"/><path fill="none" stroke="var(--cut)" stroke-width="2" stroke-linecap="round" d="M20 6v28M20 14l-6-4M20 14l6-4M20 21l-8-5M20 21l8-5M20 28l-7-5M20 28l7-5"/></g>
+    <g id="i-rye"><rect x="1" y="2" width="58" height="30" rx="8" fill="#c9833a"/><path stroke="#7a3b0d" stroke-width="2.400" stroke-linecap="round" d="M10 17h40"/></g>
+    <g id="i-baguette"><rect x="1" y="1.500" width="94" height="17" rx="8.500" fill="var(--crust)"/><path stroke="var(--cut)" stroke-width="2.400" stroke-linecap="round" d="m16 14 10-8M34 14l10-8M52 14l10-8M70 14l10-8"/></g>
+    <g id="i-focaccia"><rect x="1" y="1" width="82" height="54" rx="10" fill="var(--crust)"/><g fill="var(--cut)"><circle cx="16" cy="15" r="3"/><circle cx="34" cy="13" r="3"/><circle cx="52" cy="16" r="3"/><circle cx="69" cy="14" r="3"/><circle cx="24" cy="28" r="3"/><circle cx="43" cy="29" r="3"/><circle cx="62" cy="28" r="3"/><circle cx="15" cy="42" r="3"/><circle cx="34" cy="43" r="3"/><circle cx="53" cy="42" r="3"/><circle cx="70" cy="41" r="3"/></g><g stroke="#2e6b3f" stroke-width="2.200" stroke-linecap="round"><path d="m24 18 5 4M58 36l6-2M42 20l5-1M22 36l4 2"/></g></g>
+  </defs>
+</svg>
+
+<div class="page">
+  <header>
+    <h1>Morning orders</h1>
+    <p class="tally" id="tally"></p>
+    <p class="clock"><span class="sr">Time now </span><span id="clock"></span></p>
+  </header>
+  <main class="cols">
+    <div id="bake">
+      <section class="next" id="next" aria-labelledby="nextT"></section>
+      <section class="oven" id="oven" aria-labelledby="ovenT"></section>
+      <section class="queue" id="queue" aria-labelledby="queueT"></section>
+    </div>
+    <div id="orders">
+      <section class="orders" id="todo" aria-labelledby="ordersT"></section>
+      <section class="shelf" id="shelf" aria-labelledby="shelfT"></section>
+    </div>
+  </main>
+  <footer>
+    <span>Sample orders. The practice clock starts at 5:42.</span>
+    <button class="quiet" data-act="skip">Skip 10 minutes</button>
+    <button class="quiet" data-act="reset">Start over</button>
+  </footer>
+</div>
+<nav class="jump" aria-label="Sections">
+  <a href="#bake" id="jBake"><b>Bake</b><span id="jBakeS"></span></a>
+  <a href="#orders" id="jOrders"><b>Orders</b><span id="jOrdersS"></span></a>
+</nav>
+<div class="toast" id="toast" hidden><span id="toastMsg" role="status"></span><button data-act="undo">Undo</button></div>
+
+<script>
+(() => {
+'use strict';
+/* ---------- data: replace PRODUCTS and ORDERS with your own ---------- */
+// bake and cool in minutes; tray = [columns, rows]; cell = drawing size of one piece
+const PRODUCTS = {
+  croissant:{one:'croissant',many:'croissants',bake:18,cool:10,temp:190,tray:[4,3],cell:[40,36]},
+  roll:{one:'seeded roll',many:'seeded rolls',bake:16,cool:10,temp:210,tray:[4,3],cell:[40,40]},
+  baguette:{one:'baguette',many:'baguettes',bake:24,cool:15,temp:240,tray:[1,4],cell:[96,20]},
+  cinnamon:{one:'cinnamon bun',many:'cinnamon buns',bake:22,cool:15,temp:180,tray:[4,3],cell:[40,40]},
+  muffin:{one:'blueberry muffin',many:'blueberry muffins',bake:24,cool:10,temp:180,tray:[4,3],cell:[40,40]},
+  focaccia:{one:'focaccia',many:'focaccias',bake:25,cool:15,temp:220,tray:[1,1],cell:[84,56]},
+  sourdough:{one:'sourdough loaf',many:'sourdough loaves',bake:40,cool:30,temp:230,tray:[2,2],cell:[40,40]},
+  rye:{one:'rye loaf',many:'rye loaves',bake:50,cool:60,temp:200,tray:[2,3],cell:[60,34]}
+};
+const at = s => { const [h,m] = s.split(':'); return h*60 + +m; };
+const ORDERS = [
+  ['a','6:15','Anselm',{rye:1}],
+  ['b','6:30','Tin Kettle Café',{croissant:12,rye:2},'Slice both loaves'],
+  ['c','6:30','Odile',{croissant:4,sourdough:1}],
+  ['d','6:45','Bram',{roll:8,rye:1}],
+  ['e','7:00','Ines',{rye:2}],
+  ['f','7:00','Rowing club',{croissant:8,baguette:6}],
+  ['g','7:15','Marlow',{cinnamon:6,sourdough:1}],
+  ['h','7:15','Paloma',{roll:4,baguette:2}],
+  ['i','7:30','Book club',{muffin:12,cinnamon:6},'Two boxes'],
+  ['j','8:00','Teodor',{focaccia:1,roll:4}],
+  ['k','8:15','Studio Pim',{croissant:12,focaccia:1}],
+  ['l','8:30','Wren',{muffin:6,sourdough:2}]
+].map(([id,t,name,items,note]) => ({id,time:at(t),name,note,
+  lines:Object.entries(items).map(([p,n]) => ({id:id+'-'+p,p,n}))}));
+const START = at('5:42');
+const SAME_BATCH = 75; // pickups within this many minutes share one batch
+const fresh = () => ({ready:['a'],loads:[
+  {id:1,p:'rye',n:6,lines:['a-rye','b-rye','d-rye','e-rye'],start:at('4:16'),out:at('5:06')},
+  {id:2,p:'sourdough',n:4,lines:['c-sourdough','g-sourdough','l-sourdough'],start:at('5:16'),out:null}
+]});
+
+/* ---------- state ---------- */
+const KEY = 'bakery-morning-1';
+let state = fresh(), base = START, since = Date.now(), before = null, landed = null, lastTap = 0, toastTimer;
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) { state = s.state; base = s.now; } } catch (e) {}
+const now = () => base + (Date.now() - since) / 60000;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({state, now:now()})); } catch (e) {} };
+
+const $ = id => document.getElementById(id);
+const clock = m => { m = Math.floor(m + 1e-6); return Math.floor(m/60)%24 + ':' + String(m%60).padStart(2,'0'); };
+const dur = m => { m = Math.round(m); return m < 60 ? m + ' min' : Math.floor(m/60) + ' h' + (m%60 ? ' ' + m%60 + ' min' : ''); };
+const label = (p,n) => PRODUCTS[p][n === 1 ? 'one' : 'many'];
+const list = a => a.length < 2 ? a.join('') : a.slice(0,-1).join(', ') + ' and ' + a[a.length-1];
+const isReady = o => state.ready.includes(o.id);
+const loadOf = l => state.loads.find(x => x.lines.includes(l.id));
+
+// Everything not yet in an oven, grouped by product and pickup window, most urgent first.
+function batches() {
+  const out = [];
+  for (const o of ORDERS.filter(o => !isReady(o)).sort((a,b) => a.time - b.time))
+    for (const l of o.lines) {
+      if (loadOf(l)) continue;
+      const pr = PRODUCTS[l.p];
+      let b = out.find(b => b.p === l.p && o.time - b.first <= SAME_BATCH);
+      if (!b) out.push(b = {key:l.id,p:l.p,n:0,first:o.time,by:o.time - pr.bake - pr.cool,lines:[],who:[]});
+      b.n += l.n; b.lines.push(l.id); b.who.push(o.name + '\u00a0' + l.n);
+    }
+  return out.sort((a,b) => a.by - b.by);
+}
+
+/* ---------- drawing ---------- */
+const icon = p => { const [w,h] = PRODUCTS[p].cell; return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><use href="#i-${p}"/></svg>`; };
+function trays(p, n) {
+  const {tray:[c,r],cell:[w,h]} = PRODUCTS[p], gap = 6, pad = 11, per = c*r;
+  const W = c*w + (c-1)*gap + pad*2, H = r*h + (r-1)*gap + pad*2;
+  let s = '';
+  for (let left = n; left > 0; left -= per) {
+    s += `<svg viewBox="0 0 ${W} ${H}" width="${W*1.08}"><rect width="${W}" height="${H}" rx="9" fill="var(--ink)"/><rect x="4" y="4" width="${W-8}" height="${H-8}" rx="6" fill="none" stroke="#6d5a70" stroke-width="1.500"/>`;
+    for (let i = 0; i < Math.min(left, per); i++) s += `<use href="#i-${p}" x="${pad + (i%c)*(w+gap)}" y="${pad + Math.floor(i/c)*(h+gap)}"/>`;
+    s += '</svg>';
+  }
+  return `<div class="trays" aria-hidden="true">${s}</div>`;
+}
+function trayText(p, n) {
+  const per = PRODUCTS[p].tray[0] * PRODUCTS[p].tray[1], full = Math.floor(n/per), rest = n % per;
+  if (per === 1) return n === 1 ? '1 tray' : n + ' trays';
+  if (!full) return '1 tray of ' + rest;
+  const f = full === 1 ? '1 tray of ' + per : `${full} trays of ${per}`;
+  return rest ? `${f}, 1 of ${rest}` : f;
+}
+const MARK = {
+  baked:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2.500 8.500 3.700 3.700 7.300-8" fill="none" stroke="#0d6547" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  oven:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#ff9a4d" stroke="#b4500a" stroke-width="2"/></svg>',
+  wait:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#83758a" stroke-width="2"/></svg>'
+};
+const live = (kind, m, cls='') => `<span class="${cls}" data-live="${kind}" data-at="${m}"></span>`;
+
+function render() {
+  const q = batches(), first = q[0], rest = q.slice(1);
+  const baking = state.loads.filter(l => l.out === null).sort((a,b) => a.start + PRODUCTS[a.p].bake - b.start - PRODUCTS[b.p].bake);
+
+  $('next').className = 'next' + (first ? '' : ' none');
+  if (first) {
+    const pr = PRODUCTS[first.p];
+    $('next').innerHTML = `<h2 id="nextT" tabindex="-1">Bake next</h2>
+      <p class="what">${first.n} ${label(first.p,first.n)}</p>
+      <p class="by">In the oven by ${clock(first.by)}, ${live('togo',first.by)}</p>
+      ${trays(first.p,first.n)}
+      <p class="how">${trayText(first.p,first.n)}. Bake ${pr.bake} min at ${pr.temp} °C, cool ${pr.cool} min.</p>
+      <p class="for">For ${list(first.who)}. First pickup ${clock(first.first)}.</p>
+      <button class="go" data-act="start" data-key="${first.key}">Start baking</button>`;
+  } else $('next').innerHTML = `<h2 id="nextT" tabindex="-1">Bake next</h2>
+      <p class="what">Nothing left to bake</p><p>${baking.length ? 'The last trays are in the oven now.' : 'No open order is waiting for the oven.'}</p>`;
+
+  $('oven').hidden = !baking.length;
+  $('oven').innerHTML = '<h2 id="ovenT">In the oven</h2>' + baking.map(l => {
+    const end = l.start + PRODUCTS[l.p].bake;
+    return `<div class="load"><div><b>${l.n} ${label(l.p,l.n)}</b><p>Out at ${clock(end)}, ${live('left',end,'left')}</p></div>
+      <button class="out" data-act="out" data-id="${l.id}" data-due="${end}">Take out<span class="sr"> ${label(l.p,l.n)}</span></button>
+      <div class="bar" aria-hidden="true"><i data-from="${l.start}" data-to="${end}"></i></div>
+      <button class="quiet" data-act="unstart" data-id="${l.id}">Put back on the list<span class="sr">: ${label(l.p,l.n)}</span></button></div>`;
+  }).join('');
+
+  $('queue').hidden = !rest.length;
+  $('queue').innerHTML = '<h2 id="queueT">After that</h2><ul>' + rest.map(b => `<li>
+      <p class="t" style="color:inherit"><small data-live="by" data-at="${b.by}">oven by</small>${clock(b.by)}</p>${icon(b.p)}
+      <div><b>${b.n} ${label(b.p,b.n)}</b><p>${b.who.length === 1 ? '1 order' : b.who.length + ' orders'}, first at ${clock(b.first)}</p></div>
+      <button class="line" data-act="start" data-key="${b.key}">Start<span class="sr"> baking ${label(b.p,b.n)}</span></button></li>`).join('') + '</ul>';
+
+  const byLine = {}; q.forEach(b => b.lines.forEach(id => byLine[id] = b.by));
+  const open = ORDERS.filter(o => !isReady(o)), slots = [...new Set(open.map(o => o.time))].sort((a,b) => a-b);
+  let packable = 0;
+  $('todo').innerHTML = '<h2 id="ordersT" tabindex="-1">Orders by pickup time</h2>' + (open.length ? '' : `<p class="alldone">All ${ORDERS.length} orders are ready.</p>`) +
+    slots.map(t => `<div class="slot"><div class="when"><h3>${clock(t)}</h3><p>${live('until',t)}</p></div><div>` +
+      open.filter(o => o.time === t).map(o => {
+        let all = true;
+        const items = o.lines.map(l => {
+          const ld = loadOf(l); let k = 'wait', x = `<small>oven by ${clock(byLine[l.id])}</small>`;
+          if (ld && ld.out !== null) { k = 'baked'; x = '<span class="sr">baked</span>'; }
+          else { all = false; if (ld) { k = 'oven'; x = `<small>in oven, out ${clock(ld.start + PRODUCTS[l.p].bake)}</small>`; } }
+          return `<li>${MARK[k]}<span>${l.n} ${label(l.p,l.n)}</span>${x}</li>`;
+        }).join('');
+        if (all) packable++;
+        return `<article class="order${landed === o.id ? ' fresh' : ''}"><div><h4>${o.name}</h4><ul class="items">${items}</ul>${o.note ? `<p class="note">${o.note}</p>` : ''}</div>
+          <button class="line${all ? ' full' : ''}" data-act="ready" data-id="${o.id}">Mark ready<span class="sr">: ${o.name}, ${clock(o.time)}</span></button></article>`;
+      }).join('') + '</div></div>').join('');
+
+  const done = ORDERS.filter(isReady);
+  $('shelf').innerHTML = '<h2 id="shelfT">Ready for pickup</h2>' + (done.length ? '<ul>' + done.map(o => `<li${landed === o.id ? ' class="fresh"' : ''}>
+      <span class="t">${clock(o.time)}</span><div><b>${o.name}</b><p>${o.lines.map(l => l.n + ' ' + label(l.p,l.n)).join(', ')}</p></div>
+      <button class="quiet" data-act="unready" data-id="${o.id}">Move back<span class="sr">: ${o.name}</span></button></li>`).join('') + '</ul>'
+      : '<p class="empty">Orders you mark ready move here.</p>');
+
+  $('tally').textContent = `${done.length} of ${ORDERS.length} ready` + (packable ? `, ${packable} baked and waiting to be packed` : '');
+  $('jBakeS').textContent = first ? `next by ${clock(first.by)}` : 'nothing left';
+  $('jOrdersS').textContent = packable ? `${packable} to pack` : `${done.length} of ${ORDERS.length} ready`;
+  document.title = first ? `${first.n} ${label(first.p,first.n)} by ${clock(first.by)} · Morning orders` : 'Morning orders';
+  landed = null; tick();
+}
+
+// Once a second only the times change, so a tap in progress is never interrupted.
+function tick() {
+  const n = Math.floor(now() + 1e-6);
+  const set = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+  set($('clock'), clock(n));
+  document.querySelectorAll('[data-live]').forEach(el => {
+    const d = el.dataset.at - n, k = el.dataset.live;
+    if (k === 'until') { set(el, d > 0 ? 'in ' + dur(d) : d === 0 ? 'now' : dur(-d) + ' late'); el.classList.toggle('late', d < 0); }
+    if (k === 'togo') { set(el, d > 0 ? dur(d) + ' to go' : d === 0 ? 'now' : dur(-d) + ' late'); el.classList.toggle('late', d < 0); }
+    if (k === 'by') { set(el, d < 0 ? 'late, by' : 'oven by'); el.classList.toggle('late', d < 0); }
+    if (k === 'left') { set(el, d > 0 ? dur(d) + ' left' : d === 0 ? 'done now' : dur(-d) + ' over'); el.classList.toggle('over', d <= 0); }
+  });
+  document.querySelectorAll('[data-due]').forEach(el => el.classList.toggle('due', el.dataset.due <= n));
+  document.querySelectorAll('[data-from]').forEach(el => { const {from,to} = el.dataset; el.style.width = Math.max(0, Math.min(100, (now()-from)/(to-from)*100)) + '%'; });
+}
+
+/* ---------- actions ---------- */
+function toast(msg) {
+  $('toast').hidden = false; $('toastMsg').textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function hide() {
+    if ($('toast').matches(':hover, :focus-within')) toastTimer = setTimeout(hide, 3000); else $('toast').hidden = true;
+  }, 10000);
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-act]'); if (!btn) return;
+  const {act,id,key} = btn.dataset;
+  // A double tap must not also hit the button that slides into the same spot.
+  if (Date.now() - lastTap < 450 && act !== 'skip') return;
+  lastTap = Date.now();
+  if (act === 'skip') { base = now() + 10; since = Date.now(); save(); tick(); return; }
+  if (act === 'reset') { state = fresh(); base = START; since = Date.now(); before = null; $('toast').hidden = true; save(); render(); scrollTo(0,0); return; }
+
+  const snap = JSON.stringify(state), keyboard = e.detail === 0;
+  let msg = '', focus = 'nextT';
+  if (act === 'undo') { if (before) state = JSON.parse(before); before = null; $('toast').hidden = true; }
+  if (act === 'start') {
+    const b = batches().find(b => b.key === key); if (!b) return;
+    state.loads.push({id:Date.now(),p:b.p,n:b.n,lines:b.lines,start:Math.floor(now()+1e-6),out:null});
+    msg = `${b.n} ${label(b.p,b.n)} in the oven until ${clock(now() + PRODUCTS[b.p].bake)}`;
+  }
+  if (act === 'out' || act === 'unstart') {
+    const l = state.loads.find(l => l.id == id);
+    if (act === 'out') { l.out = now(); msg = `${l.n} ${label(l.p,l.n)} baked`; }
+    else { state.loads = state.loads.filter(x => x !== l); msg = `${l.n} ${label(l.p,l.n)} back on the list`; }
+  }
+  if (act === 'ready') {
+    const o = ORDERS.find(o => o.id === id), left = o.lines.filter(l => { const x = loadOf(l); return !x || x.out === null; });
+    const buttons = [...document.querySelectorAll('[data-act=ready]')], nx = buttons[buttons.indexOf(btn)+1];
+    state.ready.push(id); landed = id; focus = nx ? nx.dataset.id : 'ordersT';
+    msg = left.length ? `${o.name} marked ready, but ${list(left.map(l => l.n + ' ' + label(l.p,l.n)))} not baked` : `${o.name} is ready`;
+  }
+  if (act === 'unready') { state.ready = state.ready.filter(x => x !== id); landed = id; focus = id; msg = `${ORDERS.find(o => o.id === id).name} is back in the orders`; }
+  if (msg) { before = snap; toast(msg); }
+  save(); render();
+  if (keyboard) (document.querySelector(`[data-act=ready][data-id="${focus}"]`) || $(focus) || $('nextT')).focus();
+});
+
+const spy = () => { const o = $('orders').getBoundingClientRect().top < innerHeight * .5;
+  for (const [el,on] of [[$('jOrders'),o],[$('jBake'),!o]]) on ? el.setAttribute('aria-current','true') : el.removeAttribute('aria-current'); };
+addEventListener('scroll', spy, {passive:true}); addEventListener('resize', spy);
+setInterval(tick, 1000); setInterval(save, 15000); addEventListener('pagehide', save);
+render(); spy();
+})();
+</script>
+</body>
+</html>

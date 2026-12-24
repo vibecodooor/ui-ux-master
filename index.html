@@ -54,6 +54,7 @@
       letter-spacing: -0.015em;
       max-width: 46ch;
       margin-top: 24px;
+      text-wrap: pretty;
     }
     a {
       color: inherit;
@@ -110,6 +111,8 @@
     code {
       font:
         600 1rem/1.5 ui-monospace,
+        Menlo,
+        Consolas,
         monospace;
       letter-spacing: -0.02em;
       min-width: 0;
@@ -197,6 +200,78 @@
       margin-top: 16px;
       font-weight: 700;
     }
+    figure {
+      margin: 0;
+    }
+    .result {
+      margin-top: 32px;
+      color: inherit;
+    }
+    .result iframe {
+      height: 675px;
+    }
+    .result img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .only-narrow {
+      display: none;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px 24px;
+      margin-top: 40px;
+    }
+    .pair a {
+      display: grid;
+      gap: 16px;
+      align-content: start;
+      font-size: 1.25rem;
+      line-height: 1.4;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .pair img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 16px;
+      box-shadow: 0 0 0 1px #17204020;
+    }
+    .difference {
+      background: #dfe5ff;
+    }
+    .difference .compare {
+      margin-top: 32px;
+    }
+    table {
+      width: 100%;
+      max-width: 640px;
+      margin-block: 40px 16px;
+      border-collapse: collapse;
+      font-size: 1.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+    caption {
+      text-align: left;
+      font-weight: 700;
+      padding-bottom: 12px;
+    }
+    th,
+    td {
+      text-align: right;
+      padding: 12px 0;
+      border-top: 1px solid #17204040;
+    }
+    th:first-child {
+      text-align: left;
+    }
+    td:last-child {
+      font-weight: 850;
+    }
     .looks {
       background: #ffca58;
     }
@@ -216,7 +291,7 @@
     .tiles img,
     .tiles b {
       width: 100%;
-      aspect-ratio: 16/10;
+      aspect-ratio: 16/9;
       object-fit: cover;
       object-position: top;
       border-radius: 16px;
@@ -231,12 +306,10 @@
       letter-spacing: -0.05em;
     }
     @media (hover: hover) {
+      .pair a:hover,
       .tiles a:hover {
         text-decoration: underline;
       }
-    }
-    .scale {
-      background: #dfe5ff;
     }
     .steps {
       display: flex;
@@ -342,11 +415,23 @@
       .only-wide {
         display: none;
       }
+      .only-narrow {
+        display: block;
+      }
+      .device {
+        margin-top: 32px;
+      }
+      .pair {
+        grid-template-columns: 1fr;
+      }
     }
     @media (max-width: 480px) {
       .install {
         flex-wrap: wrap;
         padding: 16px;
+      }
+      .steps {
+        gap: 16px 8px;
       }
     }
     @media (prefers-reduced-motion: no-preference) {
@@ -381,6 +466,7 @@
             <code>npx skills add vibecodooor/ui-ux-master</code><button type="button" id="copy">Copy</button>
           </div>
           <p class="agents">Free and open source. Works in Claude Code, Codex and other agents that read skills.</p>
+          <a class="link" href="watch.html">Watch the trailer, 52 seconds</a>
         </div>
         <svg class="flower" viewBox="0 0 400 400" aria-hidden="true">
           <g class="petals" fill="#fff6e2"></g>
@@ -395,23 +481,59 @@
     </div>
   </header>
   <main>
-    <section id="difference">
+    <section>
+      <div class="wrap">
+        <h2>You write a brief.</h2>
+        <q class="brief">Make a landing page for Hush, a quiet desk fan. Let people try the three speeds. Make it look premium.</q>
+        <h2>Your agent builds this.</h2>
+        <div class="stage result only-wide">
+          <iframe src="benchmark/fan/with.html" title="The Hush page, working" loading="lazy"></iframe>
+        </div>
+        <a class="stage result only-narrow" href="benchmark/fan/with.html">
+          <img src="benchmark/fan/with-390.png" width="390" height="844" alt="The Hush page on a phone. Open it to try the speeds." />
+        </a>
+        <p>One fresh session, one brief, nothing edited. Two more came out like this.</p>
+        <div class="pair">
+          <a href="benchmark/bakery/with.html">
+            <img src="benchmark/bakery/with-1280.png" width="1280" height="720" alt="" loading="lazy" />
+            <span>“Make a dashboard for my small bakery’s morning orders.”</span>
+          </a>
+          <a href="benchmark/tide/with.html">
+            <img src="benchmark/tide/with-1280.png" width="1280" height="720" alt="" loading="lazy" />
+            <span>“Make a tide app for my phone.”</span>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section class="difference" id="difference">
       <div class="wrap">
         <h2>Same model. Same brief.</h2>
-        <q class="brief">Make a landing page for Hush, a quiet desk fan. Let people try the three speeds. Make it look premium.</q>
+        <p>
+          Drag across two fresh attempts at the fan. Two AI reviewers compared three such pairs without knowing which
+          was which. Both picked the skill’s page every time. Four of those six picks were close.
+        </p>
         <div class="compare">
-          <img src="benchmark/fan/without-1280.png" width="1280" height="720" alt="The page made without the skill" />
-          <img src="benchmark/fan/with-1280.png" width="1280" height="720" alt="The page made with the skill" />
+          <img src="benchmark/fan/without-1280.png" width="1280" height="720" alt="The fan page made without the skill" loading="lazy" />
+          <img src="benchmark/fan/with-1280.png" width="1280" height="720" alt="The fan page made with the skill" loading="lazy" />
           <i></i>
           <input type="range" min="2" max="98" value="50" aria-label="Move between the two pages" />
         </div>
         <div class="ends"><span>Without</span><span>With the skill</span></div>
-        <p>Two fresh sessions got this brief once. We changed nothing in either page.</p>
-        <div class="bar">
-          <a class="link" href="benchmark/fan/without.html">Open without</a>
-          <a class="link" href="benchmark/fan/with.html">Open with</a>
-          <a class="link" href="https://github.com/vibecodooor/ui-ux-master/tree/main/benchmark">All three comparisons</a>
+        <div class="pair drawn">
+          <figure><img src="media/gaps-without.png" width="1280" height="720" alt="The bakery page made without the skill, with many gaps drawn in coral" loading="lazy" /><figcaption>Without: 18 different gap sizes</figcaption></figure>
+          <figure><img src="media/gaps-with.png" width="1280" height="720" alt="The bakery page made with the skill, with every gap drawn in blue" loading="lazy" /><figcaption>With the skill: 8</figcaption></figure>
         </div>
+        <p>Blue gaps follow the scale. Coral gaps miss it.</p>
+        <table>
+          <caption>Different gap sizes on each page at 1280 px</caption>
+          <thead><tr><th scope="col">Page</th><th scope="col">Without</th><th scope="col">With</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Fan</th><td>32</td><td>21</td></tr>
+            <tr><th scope="row">Bakery</th><td>18</td><td>8</td></tr>
+            <tr><th scope="row">Tide</th><td>14</td><td>7</td></tr>
+          </tbody>
+        </table>
+        <a class="link" href="https://github.com/vibecodooor/ui-ux-master/tree/main/benchmark">All six pages and what two reviewers said</a>
       </div>
     </section>
     <section class="looks">
@@ -445,7 +567,8 @@
     <section class="fold">
       <div class="wrap">
         <h2>Fold the screen. Keep typing.</h2>
-        <p>Write a note, then fold. Your text, cursor and place in the list stay where you left them.</p>
+        <p class="only-wide">Write a note, then fold. Your text, cursor and place in the list stay where you left them.</p>
+        <p class="only-narrow">Write a note, then turn your phone sideways. Your text and place in the list stay where you left them.</p>
         <div class="bar only-wide"><button type="button" class="action" id="fold" aria-pressed="false">Fold</button></div>
         <div class="device"><iframe src="ui-ux-master/assets/duo.html" title="Field notes on a folding screen" loading="lazy"></iframe></div>
       </div>

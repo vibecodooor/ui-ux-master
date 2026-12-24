@@ -1,7 +1,10 @@
 """Exercise the skill's local examples with Python Playwright, without network access."""
 import argparse
 import re
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright, expect
 
@@ -303,8 +306,63 @@ def check_gallery(page, path):
     assert not page.evaluate(PROBE)["findings"]
 
 
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def check_links():
+    """Every relative link, and every link to our own site, points at a file in this repository."""
+    site = "https://vibecodooor.github.io/ui-ux-master/"
+    for path in [*ROOT.parent.glob("*.md"), *ROOT.parent.glob("*/README.md")]:
+        for target in re.findall(r'\]\(([^)\s]+)\)|(?:src|srcset|href)="([^"]+)"', path.read_text()):
+            target = "".join(target).split("#")[0]
+            base = ROOT.parent if target.startswith(site) else path.parent
+            target = target.removeprefix(site)
+            assert target.startswith("https://") or (base / target).exists(), (path.name, target)
+
+
+def check_site(browser):
+    """Read the front page over HTTP, the way a visitor gets it."""
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=ROOT.parent))
+    server.handle_error = lambda *args: None  # A browser may drop a request when it moves on.
+    Thread(target=server.serve_forever, daemon=True).start()
+    page = browser.new_page(reduced_motion="reduce")
+    page.set_default_timeout(5000)
+    problems = []
+    # WebKit reports this notice for the published fan page, which we keep as it was delivered.
+    notice = "ResizeObserver loop completed"
+    page.on("pageerror", lambda exc: None if str(exc).startswith(notice) else problems.append(str(exc)))
+    page.on("response", lambda reply: problems.append(reply.url) if reply.status >= 400 else None)
+    for width in (320, 390, 768, 1280):
+        page.set_viewport_size(dict(width=width, height=800))
+        page.goto(f"http://127.0.0.1:{server.server_port}/")
+        page.evaluate("document.fonts.ready")
+        for picture in page.locator("img").all():
+            if picture.is_visible():
+                picture.scroll_into_view_if_needed()
+                expect(picture).not_to_have_js_property("naturalWidth", 0)
+        findings = page.evaluate(PROBE)["findings"]
+        assert not findings, (width, findings)
+    page.get_by_label("Move between").fill("80")
+    expect(page.locator(".compare")).to_have_attribute("style", re.compile("80%"))
+    layer = page.frame_locator("#proof").locator("[data-spacing-view]")
+    expect(layer.locator("b").first).to_be_attached()
+    page.locator("#spacing").click()
+    expect(layer).to_have_count(0)
+    page.get_by_role("button", name="Fold", exact=True).click()
+    expect(page.locator("#fold")).to_have_text("Unfold")
+    page.goto(f"http://127.0.0.1:{server.server_port}/#duo")
+    page.reload()
+    page.wait_for_url("**/Gallery.html#duo")
+    page.close()
+    server.shutdown()
+    assert not problems, problems
+
+
 def run(folder, webkit):
     check_bundle(folder)
+    check_links()
     errors = []
     with sync_playwright() as pw:
         browser = pw.webkit.launch(executable_path=webkit) if webkit else pw.chromium.launch()
@@ -332,8 +390,9 @@ def run(folder, webkit):
         page.wait_for_function("document.getAnimations().every(a => a.playState === 'finished')", timeout=6500)
         expect(page.locator(".plane")).to_have_css("opacity","1")
         assert not errors, errors
+        check_site(browser)
         print(browser.browser_type.name, browser.version, "passed",len(PAGES)*len(SCREEN),
-              "layout cases, interaction checks and both galleries")
+              "layout cases, interaction checks, both galleries and the front page")
         browser.close()
 
 

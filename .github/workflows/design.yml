@@ -18,6 +18,7 @@ jobs:
       - run: python bundle.py build
       - run: python verify.py build
       - run: python audit/sky.py
+      - run: python benchmark/replay.py build/replay
       - run: python ui-ux-master/scripts/export.py build/images
       - run: |
           python ui-ux-master/scripts/audit.py audit/after.html --widths 390 --out build/first

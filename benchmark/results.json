@@ -1,64 +1,92 @@
 {
-  "plain-glow-390": {
-    "flow": "pass",
-    "flags": {
-      "small target": 3,
-      "overlapping controls": 3
-    }
+ "fan without": {
+  "390": {
+   "task": "done",
+   "gaps": 30,
+   "text sizes": 9,
+   "flags": {
+    "small target": 2
+   }
   },
-  "plain-glow-1280": {
-    "flow": "pass",
-    "flags": {
-      "small target": 3,
-      "overlapping controls": 3
-    }
-  },
-  "plain-studio-390": {
-    "flow": "pass",
-    "flags": {
-      "low contrast": 4
-    }
-  },
-  "plain-studio-1280": {
-    "flow": "pass",
-    "flags": {
-      "low contrast": 4
-    }
-  },
-  "plain-pantry-390": {
-    "flow": "pass",
-    "flags": {
-      "low contrast": 2
-    }
-  },
-  "plain-pantry-1280": {
-    "flow": "pass",
-    "flags": {
-      "low contrast": 2
-    }
-  },
-  "guided-glow-390": {
-    "flow": "pass",
-    "flags": {}
-  },
-  "guided-glow-1280": {
-    "flow": "pass",
-    "flags": {}
-  },
-  "guided-studio-390": {
-    "flow": "pass",
-    "flags": {}
-  },
-  "guided-studio-1280": {
-    "flow": "pass",
-    "flags": {}
-  },
-  "guided-pantry-390": {
-    "flow": "pass",
-    "flags": {}
-  },
-  "guided-pantry-1280": {
-    "flow": "pass",
-    "flags": {}
+  "1280": {
+   "task": "done",
+   "gaps": 32,
+   "text sizes": 9,
+   "flags": {
+    "small target": 3
+   }
   }
+ },
+ "fan with": {
+  "390": {
+   "task": "done",
+   "gaps": 19,
+   "text sizes": 11,
+   "flags": {}
+  },
+  "1280": {
+   "task": "done",
+   "gaps": 21,
+   "text sizes": 13,
+   "flags": {}
+  }
+ },
+ "bakery without": {
+  "390": {
+   "task": "done",
+   "gaps": 17,
+   "text sizes": 9,
+   "flags": {
+    "overlapping controls": 2
+   }
+  },
+  "1280": {
+   "task": "done",
+   "gaps": 18,
+   "text sizes": 10,
+   "flags": {}
+  }
+ },
+ "bakery with": {
+  "390": {
+   "task": "done",
+   "gaps": 5,
+   "text sizes": 6,
+   "flags": {}
+  },
+  "1280": {
+   "task": "done",
+   "gaps": 8,
+   "text sizes": 6,
+   "flags": {}
+  }
+ },
+ "tide without": {
+  "390": {
+   "task": "done",
+   "gaps": 13,
+   "text sizes": 9,
+   "flags": {}
+  },
+  "1280": {
+   "task": "done",
+   "gaps": 14,
+   "text sizes": 10,
+   "flags": {}
+  }
+ },
+ "tide with": {
+  "390": {
+   "task": "done",
+   "gaps": 6,
+   "text sizes": 4,
+   "flags": {}
+  },
+  "1280": {
+   "task": "done",
+   "gaps": 7,
+   "text sizes": 4,
+   "flags": {}
+  }
+ }
 }

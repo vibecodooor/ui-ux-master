@@ -1,116 +1,136 @@
 # UI/UX Master
 
-One skill for agents that design websites, apps, foldable interfaces, posters and graphics. Give it a brief. It picks a visual direction, builds the interaction and checks the rendered result.
+**The design skill for your coding agent.** Describe the app, site or graphic you want. Your agent finds a look that fits the product, builds it on one spacing scale, then opens it in a browser and fixes what is off.
 
-<p align="center">
-  <strong><a href="https://vibecodooor.github.io/ui-ux-master/">Try all ten designs</a></strong> &nbsp; · &nbsp;
-  <a href="https://github.com/vibecodooor/ui-ux-master/releases/download/v2.0.0/ui-ux-master.zip">Get the skill</a> &nbsp; · &nbsp;
-  <a href="https://vibecodooor.github.io/ui-ux-master/watch.html">Watch Bloom · 80s</a> &nbsp; · &nbsp;
-  <a href="https://github.com/vibecodooor/ui-ux-master/releases/download/v2.0.0/Design-studies.html">Offline gallery</a>
-</p>
+```sh
+npx skills add vibecodooor/ui-ux-master
+```
 
 <a href="https://vibecodooor.github.io/ui-ux-master/watch.html">
   <picture>
-    <source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="media/preview.webp">
-    <img src="media/cover.png" width="100%" alt="UI/UX Master. Watch a camera lens close, drag a can of soda and pull two colors of ink.">
+    <source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="media/loop.webp">
+    <img src="media/cover.png" width="100%" alt="A typed brief for a desk fan, the working page an agent built from it, and an audit that finds and clears six kinds of layout mistake.">
   </picture>
 </a>
 
-*15 seconds of the actual pages.* [Watch the full film](https://vibecodooor.github.io/ui-ux-master/watch.html) · [Download 1080p](https://github.com/vibecodooor/ui-ux-master/releases/download/v2.0.0/UI-UX-Master.mp4) · [How we filmed it](film/)
+*Three briefs and the pages that came back, unedited.* [Watch the trailer](https://vibecodooor.github.io/ui-ux-master/watch.html) (52 seconds, with music) · Try the [fan](https://vibecodooor.github.io/ui-ux-master/benchmark/fan/with.html), the [bakery](https://vibecodooor.github.io/ui-ux-master/benchmark/bakery/with.html) and the [tide app](https://vibecodooor.github.io/ui-ux-master/benchmark/tide/with.html)
 
-## Give it a brief
+## Use it
 
-Download the [skill ZIP](https://github.com/vibecodooor/ui-ux-master/releases/download/v2.0.0/ui-ux-master.zip). Extract the entire `ui-ux-master` folder into your agent’s skills directory. Keep [SKILL.md](ui-ux-master/SKILL.md), the references, assets and scripts together. Start a new session.
-
-| Agent | Install location | Invoke |
-| --- | --- | --- |
-| Codex | `~/.agents/skills/ui-ux-master/` | `$ui-ux-master` |
-| Claude Code | `~/.claude/skills/ui-ux-master/` | `/ui-ux-master` |
+Start a new session after installing and ask for what you want. The skill loads when the task is design work.
 
 ```text
-$ui-ux-master Design a folding phone recipe editor.
-Keep the ingredients visible while I write a step.
-Fold the screen mid-sentence and check that I can keep typing.
+Make a landing page for Hush, a quiet desk fan.
+Let people try the three speeds. Make it look premium.
 ```
 
-## Five websites you can play with
-
-[![Pocket 35 in ember with an illustrated film camera and finish controls](media/pocket-35.png)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/camera.html)
-
-**[Pocket 35](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/camera.html)** · Switch finishes, scroll to the lens and change aperture while the blades are still moving. [HTML](https://github.com/vibecodooor/ui-ux-master/releases/download/v2.0.0/Pocket-35.html)
-
-| [Rind](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/rind.html) | [Overprint](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/print.html) |
-| --- | --- |
-| [![Sparkling citrus with hand-drawn fruit and an orange can](media/rind.png)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/rind.html) | [![A flower screen print on butter yellow](media/overprint.png)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/print.html) |
-| Drag the can or use the arrows. The tasting notes follow your choice. [HTML](https://github.com/vibecodooor/ui-ux-master/releases/download/v2.0.0/Rind.html) | Change the poster ink, then scrub a second color across a print. [HTML](https://github.com/vibecodooor/ui-ux-master/releases/download/v2.0.0/Overprint.html) |
-| **[Pinefall](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/pinefall.html)** | **[Airletter](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/sky.html)** |
-| [![Cabin beside a mountain lake at dusk](media/pinefall.png)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/pinefall.html) | [![A paper plane crossing an illustrated sky](media/airletter.png)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/sky.html) |
-| See the same cabin at dawn, dusk and night. [HTML](https://github.com/vibecodooor/ui-ux-master/releases/download/v2.0.0/Pinefall.html) | Start a postcard, dismiss it with Escape and reopen your draft. |
+It also works on a screen you already have.
 
 ```text
-$ui-ux-master Build a landing page for a pocket film camera.
-Let me compare finishes and see what the aperture does.
-Keep the controls still when the explanation wraps. Test reduced motion.
+Audit the settings page at phone and desktop width.
+Keep our design. Fix the spacing and anything that is hard to tap.
 ```
 
-## Apps, posts and graphics
+To call it by name, type `/ui-ux-master` in Claude Code or `$ui-ux-master` in Codex.
 
-| [Field notes · Duo](https://vibecodooor.github.io/ui-ux-master/#duo) | [Proof · Desktop](https://vibecodooor.github.io/ui-ux-master/#queue) |
-| --- | --- |
-| [![Two panes with a poppy and its field notes](media/duo.png)](https://vibecodooor.github.io/ui-ux-master/#duo) | [![Print jobs with quantities, formats and review actions](media/queue.png)](https://vibecodooor.github.io/ui-ux-master/#queue) |
-| Write a note at 900 px, switch to 390 px and keep typing. | Filter to jobs in review, approve one and undo it in Approved. |
+## What happens to your brief
 
-[![A hiking app and its elevation chart, a print queue and a vinyl poster](media/examples.jpg)](https://vibecodooor.github.io/ui-ux-master/#app)
+1. **It finds a look for this product.** Two different compositions, then the one that suits the subject. Your existing design system comes first when there is one.
+2. **It declares one scale.** “Premium” and “clean” become a short list of gaps and text sizes that a script can check.
+3. **It builds the behavior.** Undo, drafts that survive a fold, animation you can interrupt, and a still version for people who turn motion off.
+4. **It checks the rendered page.** The audit measures contrast, clipped text, tap targets, crooked edges and stray gaps, then your agent fixes them and checks again.
 
-Save a hike in [Westward](https://vibecodooor.github.io/ui-ux-master/#app). Open the same trail as a [1600 × 900 chart](https://vibecodooor.github.io/ui-ux-master/#chart) or inspect the type over the records on the [After Hours poster](https://vibecodooor.github.io/ui-ux-master/#post). The studies use fictional data. Edits last until you change studies or reload.
-
-## What changes with the skill?
-
-Two fresh agent sessions got the same three briefs. Both versions completed the main task at both widths. A blind model reviewer preferred the guided design for each brief. Both phone notebooks hid recipe choices beyond the first view.
+## Same model, same brief
 
 | Without the skill | With the skill |
 | --- | --- |
-| [![Plain workshop reservation form](benchmark/plain/studio-1280.png)](benchmark/plain/studio-1280.png) | [![The workshop panel uses overlapping ink circles and a four-seat counter](benchmark/guided/studio-1280.png)](benchmark/guided/studio-1280.png) |
+| ![A bakery dashboard with its gaps drawn, many of them coral](media/gaps-without.png) | ![A bakery dashboard with every gap drawn in blue](media/gaps-with.png) |
+| 18 different gap sizes | 8 different gap sizes |
 
-[See the six unedited first drafts, prompts, failures and limitations](benchmark/). This small comparison has one run per condition.
+Blue gaps follow the scale. Coral gaps miss it. We gave three briefs to six fresh sessions of Claude Opus 5.6, half of them with the skill, and published every page unedited.
 
-## A pixel audit you can repeat
+- Two AI reviewers compared the pairs without knowing which was which. Both picked the skill’s page all three times. Four of those six wins were slight.
+- Pages made with the skill used fewer gap sizes every time: 21 instead of 32, 8 instead of 18, 7 instead of 14.
+- The audit found small or overlapping controls on two pages made without the skill and on none made with it.
 
-| Before | After | Pixel difference |
+The model designs well on its own, and three briefs are a small sample. [Open all six pages, the reviews and the limits](benchmark/).
+
+## Ten designs to take apart
+
+[Open the gallery](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/Gallery.html). Every example is one small HTML file you can read and reuse. We refined these over many rounds.
+
+| | | |
 | --- | --- | --- |
-| ![Print review card with five defects](audit/before.png) | ![Aligned card with separate buttons](audit/after.png) | ![Changed pixels highlighted in pink](audit/diff.png) |
+| [![Pocket 35, a film camera in orange](media/pocket-35.png)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/camera.html) | [![Rind, a can of blood orange soda](media/rind.png)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/rind.html) | [![Pinefall, a lake cabin at dusk](media/pinefall.png)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/pinefall.html) |
+| **Pocket 35** · Close the aperture | **Rind** · Drag the can | **Pinefall** · Go from dawn to night |
+| [![Overprint, a flower screen print](media/overprint.png)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/print.html) | [![Airletter, a paper plane in the clouds](media/airletter.png)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/sky.html) | [![Field notes, a plant journal in two panes](media/duo.png)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/Gallery.html#duo) |
+| **Overprint** · Pull a second ink | **Airletter** · Start a postcard | **Field notes** · Fold it while you type |
 
-The [worked audit](audit/) catches a 9 px alignment error, faint text, a clipped status, a small target and two overlapping buttons. The [audit command](ui-ux-master/scripts/audit.py) also compares screenshots against your own approved baseline. The [finish guide](ui-ux-master/references/finish.md) covers the checks that need an eye, including optical balance and text over moving artwork.
+[![A hiking app, a vinyl night poster and an elevation chart](media/examples.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/Gallery.html#app)
 
-## One entry point, ten guides
+Also in the gallery: [Westward](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/Gallery.html#app), a hiking app. [Proof](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/Gallery.html#queue), a print queue with undo. [After Hours](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/Gallery.html#post), a poster. [The Lake Loop](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/Gallery.html#chart), a chart.
 
-[UI/UX Master](ui-ux-master/SKILL.md) loads the guides that fit the job. The examples, typeface and [shared CSS](ui-ux-master/assets/system.css) work offline.
+## One scale, drawn on the page
 
-| Design decision | Working guides |
-| --- | --- |
-| Give the product a distinct silhouette and hierarchy | [Direction](ui-ux-master/references/system.md) · [Warm neobrutalism](ui-ux-master/references/print.md) |
-| Keep the task usable across layouts | [CSS](ui-ux-master/references/css.md) · [Product UX](ui-ux-master/references/interaction.md) · [Mobile and foldables](ui-ux-master/references/mobile.md) |
-| Animate a decision or demonstrate a process | [Motion](ui-ux-master/references/motion.md) · [Interactive storytelling](ui-ux-master/references/story.md) |
-| Compose the export and check the result | [Graphics](ui-ux-master/references/graphics.md) · [Pixel audit](ui-ux-master/references/finish.md) · [Critique](ui-ux-master/references/critique.md) |
+![Every gap in the Overprint workshop section drawn in blue with its size](media/spacing.png)
 
-[Practice briefs](ui-ux-master/references/briefs.md) · [Editable studies](ui-ux-master/assets/) · [Local gallery](ui-ux-master/Gallery.html)
+Press **Show spacing** in the gallery, or add `--spacing` to the audit, and every gap appears with its size. Blue is on the scale. Coral falls between two steps.
 
-## Build and verify
+The scale starts from six public design systems. Carbon, Atlassian and Fluent publish different steps, and nine of them appear in all three: 2, 4, 8, 12, 16, 24, 32, 40 and 48. Apple publishes no general spacing scale. Five of the six publish breakpoints, and no two sets match. So the [layout standards guide](ui-ux-master/references/standards.md) helps your agent pick one system for the project and stay with it.
 
-Open the local gallery directly or build the portable files with Python in a new directory. Browser checks and PNG exports use Playwright.
+We checked our own examples first. Ten careful designs used 24 spacing values and 20 text sizes between them. They now use 10 and 5.
+
+## An audit you can repeat
+
+| Before | After | What changed |
+| --- | --- | --- |
+| ![Review card with five mistakes](audit/before.png) | ![The corrected card](audit/after.png) | ![Changed pixels in pink](audit/diff.png) |
+
+We planted five mistakes in this card and the [audit](audit/) found all five. It can also compare a page with a screenshot you approved earlier. Composition, balance and taste still need an eye, and the [finish guide](ui-ux-master/references/finish.md) says where to look.
 
 ```sh
-python3 bundle.py build
-python3 -m pip install playwright "Pillow>=13"
-python3 -m playwright install chromium
-python3 verify.py build
-python3 audit/sky.py
-python3 ui-ux-master/scripts/export.py build/images
-python3 ui-ux-master/scripts/audit.py ui-ux-master/assets/camera.html --out build/check
+python3 ui-ux-master/scripts/audit.py http://localhost:3000 --out checks/first --spacing
 ```
 
-The suite checks 29 viewport sizes per study, large text, keyboard actions, motion and interruption, draft continuity, the release archive and both galleries. Foldable checks simulate viewport changes. Hardware hinges and software keyboards need separate device tests.
+## What is inside
 
-## License and credits
+[SKILL.md](ui-ux-master/SKILL.md) is the entry point. Your agent opens only the guides a task needs.
 
-The work draws on [Taste](https://github.com/Leonxlnx/taste-skill), the illustrated motion of [Gem](https://usegem.io/) and warm neobrutalism. The examples and music are original. Code and studies use the [MIT License](LICENSE). DM Sans ships under the [SIL Open Font License](ui-ux-master/assets/OFL.txt).
+| | |
+| --- | --- |
+| Look | [Direction](ui-ux-master/references/system.md) · [Warm neobrutalism](ui-ux-master/references/print.md) · [Graphics](ui-ux-master/references/graphics.md) |
+| Layout | [Standards](ui-ux-master/references/standards.md) · [CSS](ui-ux-master/references/css.md) · [Mobile and foldables](ui-ux-master/references/mobile.md) |
+| Behavior | [Product UX](ui-ux-master/references/interaction.md) · [Motion](ui-ux-master/references/motion.md) · [Interactive storytelling](ui-ux-master/references/story.md) |
+| Finish | [Pixel audit](ui-ux-master/references/finish.md) · [Critique](ui-ux-master/references/critique.md) · [Practice briefs](ui-ux-master/references/briefs.md) |
+
+Everything works offline, typeface included. The browser audit needs Python and Playwright.
+
+<details>
+<summary><strong>Install by hand, or download the files</strong></summary>
+
+Extract the [skill ZIP](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/ui-ux-master.zip) and move the whole `ui-ux-master` folder to `~/.claude/skills/` for Claude Code or `~/.agents/skills/` for Codex. Keep SKILL.md, references, assets and scripts together.
+
+Single files that open without a server: [gallery](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Design-studies.html) · [Pocket 35](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Pocket-35.html) · [Rind](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Rind.html) · [Pinefall](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Pinefall.html) · [Overprint](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Overprint.html) · [trailer in 1080p](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/UI-UX-Master.mp4)
+
+</details>
+
+<details>
+<summary><strong>Build and test this repository</strong></summary>
+
+```sh
+python3 -m pip install playwright "Pillow>=13"
+python3 -m playwright install chromium
+python3 bundle.py build
+python3 verify.py build
+python3 audit/sky.py
+python3 benchmark/replay.py build/replay
+python3 ui-ux-master/scripts/export.py build/images
+```
+
+The suite opens every example at 29 window sizes and checks large text, keyboard use, interrupted motion, drafts, the scale, the front page and the release files. Folding is simulated by changing the window. Real hinges and software keyboards need a device. [How the trailer is made](film/).
+
+</details>
+
+## License
+
+Code and examples are [MIT](LICENSE). DM Sans ships under the [SIL Open Font License](ui-ux-master/assets/OFL.txt). The skill draws on [Taste](https://github.com/Leonxlnx/taste-skill), the illustrated motion of [Gem](https://usegem.io/) and warm neobrutalism. Products, people and figures in the examples are invented. Apple, Google, Microsoft, IBM, Atlassian and Ant Group have no part in this project.
