@@ -4,14 +4,7 @@
   <title>Vesper · A lamp for the last chapter</title
   ><link rel="stylesheet" href="system.css" />
   <style>
-    :root {
-      --paper: #0b1b2c;
-      --ink: #fbf1e0;
-      --action: #fbf1e0;
-      --on-action: #10202f;
-      --focus: #ffb35c;
-      color-scheme: dark;
-    }
+    :root { --paper: #0b1b2c; --ink: #fbf1e0; --action: #fbf1e0; --on-action: #10202f; --focus: #ffb35c; color-scheme: dark; }
     .hero {
       position: relative;
       display: grid;
@@ -21,25 +14,10 @@
       overflow: clip;
       isolation: isolate;
     }
-    canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -1;
-      touch-action: pan-y;
-      cursor: grab;
-    }
-    canvas:active {
-      cursor: grabbing;
-    }
-    canvas:focus-visible {
-      outline-offset: -8px;
-    }
-    header {
-      padding: 16px 0;
-      pointer-events: none;
-    }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; touch-action: pan-y; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    canvas:focus-visible { outline-offset: -8px; }
+    header { padding: 16px 0; pointer-events: none; }
     header a {
       display: grid;
       place-items: center;
@@ -48,11 +26,7 @@
       text-underline-offset: 4px;
       pointer-events: auto;
     }
-    b {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: -0.05em;
-    }
+    b { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.05em; }
     h1 {
       place-self: end center;
       padding: 0 9vw 10svh 0;
@@ -62,14 +36,9 @@
       letter-spacing: -0.062em;
       font-weight: 860;
       pointer-events: none;
-      
     }
-    .flat h1 {
-      color: #15161c;
-    }
-    .lit h1 {
-      color: transparent;
-    }
+    .flat h1 { color: #15161c; }
+    .lit h1 { color: transparent; }
     .panel {
       display: grid;
       grid-template-columns: 1fr minmax(240px, 360px) 1fr;
@@ -77,39 +46,13 @@
       gap: 24px 40px;
       padding: 24px 0 32px;
     }
-    .panel p {
-      max-width: 30ch;
-      font-size: 1.25rem;
-    }
-    .dial {
-      display: grid;
-      gap: 0;
-    }
-    output {
-      font-weight: 750;
-    }
-    .buy {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: end;
-      gap: 8px 16px;
-    }
-    .said {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-    .shades {
-      display: flex;
-    }
-    .shades button {
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-    }
+    .panel p { max-width: 30ch; font-size: 1.25rem; }
+    .dial { display: grid; gap: 0; }
+    output { font-weight: 750; }
+    .buy { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 8px 16px; }
+    .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .shades { display: flex; }
+    .shades button { display: grid; place-items: center; border-radius: 50%; }
     .shades button::before {
       content: '';
       width: 24px;
@@ -120,18 +63,8 @@
         inset 0 0 0 1px #fff6,
         inset -4px -4px 8px #0006;
     }
-    .shades [aria-pressed='true']::before {
-      outline: 2px solid var(--ink);
-      outline-offset: 4px;
-    }
-    input[type='range'] {
-      appearance: none;
-      width: 100%;
-      height: 44px;
-      margin: 0;
-      background: transparent;
-      cursor: grab;
-    }
+    .shades [aria-pressed='true']::before { outline: 2px solid var(--ink); outline-offset: 4px; }
+    input[type='range'] { appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: grab; }
     input::-webkit-slider-runnable-track {
       height: 8px;
       border-radius: 8px;
@@ -152,73 +85,25 @@
       background: #fff6e8;
       box-shadow: 0 2px 8px #0009;
     }
-    input::-moz-range-thumb {
-      width: 24px;
-      height: 24px;
-      border: 0;
-      border-radius: 50%;
-      background: #fff6e8;
-    }
-    .facts {
-      padding: var(--section) var(--gutter);
-      background: #efe5d6;
-      color: #221a15;
-      --focus: #8c2a14;
-    }
-    .facts > * {
-      max-width: 1312px;
-      margin-inline: auto;
-    }
-    h2 {
-      font-size: clamp(2.5rem, 7vw, 6rem);
-      line-height: 0.94;
-      letter-spacing: -0.055em;
-      font-weight: 820;
-      text-wrap: balance;
-    }
-    dl {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 32px 24px;
-      margin-top: var(--section);
-    }
-    dl div {
-      padding-top: 16px;
-      border-top: 1px solid #221a1566;
-    }
-    dt {
-      font-weight: 750;
-    }
-    dd {
-      margin-top: 4px;
-      max-width: 34ch;
-    }
+    input::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #fff6e8; }
+    .facts { padding: var(--section) var(--gutter); background: #efe5d6; color: #221a15; --focus: #8c2a14; }
+    .facts > * { max-width: 1312px; margin-inline: auto; }
+    h2 { font-size: clamp(2.5rem, 7vw, 6rem); line-height: 0.94; letter-spacing: -0.055em; font-weight: 820; text-wrap: balance; }
+    dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px 24px; margin-top: var(--section); }
+    dl div { padding-top: 16px; border-top: 1px solid #221a1566; }
+    dt { font-weight: 750; }
+    dd { margin-top: 4px; max-width: 34ch; }
     @media (min-width: 600px) {
-      .narrow {
-        display: none;
-      }
+      .narrow { display: none; }
     }
     @media (max-width: 599px) {
-      h1 {
-        font-size: min(22vw, 10svh);
-        padding: 0 0 6svh;
-      }
-      .buy .action {
-        flex: 1 1 150px;
-      }
+      h1 { font-size: min(22vw, 10svh); padding: 0 0 6svh; }
+      .buy .action { flex: 1 1 150px; }
     }
     @media (max-width: 839px) {
-      .panel {
-        grid-template-columns: 1fr;
-        gap: 16px;
-        padding-bottom: 24px;
-      }
-      .buy {
-        justify-content: space-between;
-      }
-      .shades {
-        margin-left: -4px;
-      }
+      .panel { grid-template-columns: 1fr; gap: 16px; padding-bottom: 24px; }
+      .buy { justify-content: space-between; }
+      .shades { margin-left: -4px; }
     }
   </style>
   <section class="hero">
@@ -257,8 +142,9 @@ uniform vec4 lens;                    // focal length and optical centre in CSS 
 uniform vec3 eye, lamp, hook, light, shade, GLASS;
 uniform vec3 lx, ly, lz;              // the lamp's own axes
 uniform vec2 glow;                    // the bulb on screen
-uniform float seed, dawn, power, sheet, tail, inked;
-uniform vec3 spot;                  // where the caustic picture lies on the desk
+uniform float seed, dawn, power, sheet, tail, inked, weight, live;
+uniform vec3 trail;                   // where the shade was a frame ago, and its reach on screen
+uniform vec3 spot;                    // where the caustic picture lies on the desk
 uniform sampler2D page, caustic;
 const float R = 5.1, SKIRT = .5, HALF = 15., DEEP = 8.8, WALL = -26.;
 const float GR = 2.15, TALL = 6.4, WATER = 4.5;
@@ -322,7 +208,7 @@ vec3 bulbAt() { return lamp + ly * 1.0; }
 float cone(vec3 l) { return smoothstep(.38, .55, dot(l, ly)); }
 // Light that falls on a surface: the bulb, the window and the room.
 vec3 lit(vec3 p, vec3 n, float open, bool own) {
-  vec2 r = roll(3.); float z = r.x * 2. - 1., k = sqrt(1. - z * z); vec3 b = bulbAt() + 1.3 * vec3(k * cos(6.28318 * r.y), z, k * sin(6.28318 * r.y));
+  vec2 r = roll(3.); float z = r.x * 2. - 1., k = sqrt(1. - z * z); vec3 b = bulbAt() + (live > 0. ? .8 : 1.3) * vec3(k * cos(6.28318 * r.y), z, k * sin(6.28318 * r.y));
   vec3 to = b - p; float d2 = dot(to, to), d = sqrt(d2); vec3 l = to / d;
   float e = max(dot(n, l), 0.) * cone(l) / (d2 + 26.) * power;
   if (e > .001) e *= blocked(p + n * .02, l, d, own);
@@ -473,13 +359,18 @@ vec3 trace(vec3 p, vec3 d) {
 
 void main() {
   dice = fract(hash2(gl_FragCoord.xy) + seed * vec2(.7549, .5698));
-  vec2 at = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) + jitter; at /= lens.w;
-  vec3 forward = vec3(0, -pitch.y, -pitch.x), up = vec3(0, pitch.x, -pitch.y);
-  vec3 ray = normalize(forward * lens.x + vec3(at.x - lens.y, 0, 0) + up * (lens.z - at.y));
-  vec3 c = trace(eye, ray);
-  float g = length((at - glow) * vec2(1, 1.25)) / (R * lens.x / 56.);
-  c += light * power * .00007 / (g * g + .06);
-  o = vec4(film(c), 1);
+  vec3 forward = vec3(0, -pitch.y, -pitch.x), up = vec3(0, pitch.x, -pitch.y), sum = vec3(0);
+  vec2 here = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / lens.w, way = glow - trail.xy;
+  // Everything but the lamp may borrow from the last frames. Around the shade each frame starts afresh, with more samples.
+  float fresh = live * step(length(here - trail.xy - way * clamp(dot(here - trail.xy, way) / max(dot(way, way), .01), 0., 1.)), trail.z);
+  int n = fresh > 0. ? 4 : 1;
+  for (int i = 0; i < n; i++) {
+    vec2 at = here + (n > 1 ? vec2(float(i) * .25 - .375, float(i * 2 % 4 + i / 2) * .25 - .375) : jitter) / lens.w;
+    vec3 c = trace(eye, normalize(forward * lens.x + vec3(at.x - lens.y, 0, 0) + up * (lens.z - at.y)));
+    float g = length((at - glow) * vec2(1, 1.25)) / (R * lens.x / 56.);
+    sum += film(c + light * power * .00007 / (g * g + .06));
+  }
+  o = vec4(sum / float(n), max(weight, fresh));
 }</script>
   <script type="x-shader" id="photon">#version 300 es
 precision highp float;
@@ -551,7 +442,7 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
         const cut = [...line].map((_, i) => i).slice(1).sort((a, b) => cost(a) - cost(b))[0] ?? line.length
         return [plain(line.slice(0, cut)), plain(line.slice(cut))]
       })
-      const fold = spread ? 0.55 : 1.15, em = (spread ? 13.9 : 12.9) / Math.max(...parts.flat().map(wide))
+      const fold = spread ? 0.55 : 1.15, em = Math.min((spread ? 13.9 : 12.9) / Math.max(...parts.flat().map(wide)), 11.8 / lines.length)
       const box = title.getBoundingClientRect(), home = hero.getBoundingClientRect(), padTop = parseFloat(style.paddingTop), padEnd = parseFloat(style.paddingBottom)
       const middle = [(box.left + box.right - parseFloat(style.paddingRight)) / 2 - home.left, (box.top + padTop + box.bottom - padEnd) / 2 - home.top]
       const far = 70, up = 0.36, x = spread ? 0 : 7.5, z = spread ? 0 : 1.5, centre = onPage(x, z)
@@ -611,7 +502,7 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
     }
     const lean = () => Math.atan2(lamp.x - lamp.hook, TOP - lamp.y) + lamp.tilt
     function step(dt) {
-      const goal = lamp.held || lamp.rest, stiff = lamp.held ? 220 : 17, drag = lamp.held ? 26 : 0.95
+      const goal = lamp.held || lamp.rest, stiff = lamp.held ? 220 : 17, drag = lamp.held ? 26 : 1.6
       lamp.hook += (goal[0] - lamp.hook) * (1 - Math.exp(-dt * (lamp.held ? 2.2 : 3.4)))
       lamp.vx += (((lamp.held ? goal[0] : lamp.hook) - lamp.x) * stiff - lamp.vx * drag) * dt
       lamp.vy += ((goal[1] - lamp.y) * (lamp.held ? 220 : 60) - lamp.vy * (lamp.held ? 26 : 9)) * dt
@@ -620,7 +511,7 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
       lamp.turning += ((-lamp.vx * 0.011 - lamp.tilt) * 80 - lamp.turning * 5) * dt
       lamp.tilt += lamp.turning * dt
     }
-    const moving = () => lamp.held || Math.abs(lamp.vx) + Math.abs(lamp.vy) + Math.abs(lamp.hook - lamp.rest[0]) + Math.abs(lamp.x - lamp.hook) + Math.abs(lamp.y - lamp.rest[1]) > 0.02 || Math.abs(lamp.tilt) + Math.abs(lamp.turning) > 0.002
+    const moving = () => lamp.held || Math.abs(lamp.vx) + Math.abs(lamp.vy) + Math.abs(lamp.hook - lamp.rest[0]) + Math.abs(lamp.x - lamp.hook) + Math.abs(lamp.y - lamp.rest[1]) > 0.06 || Math.abs(lamp.tilt) + Math.abs(lamp.turning) > 0.004
     function arrive() {
       Object.assign(lamp, { x: lamp.rest[0], y: lamp.rest[1], hook: lamp.rest[0], vx: 0, vy: 0, tilt: 0, turning: 0 })
     }
@@ -679,7 +570,8 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
       gl.bindFramebuffer(gl.FRAMEBUFFER, sum.f)
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sum.t, 0)
     }
-    let seed = 0, inked = 1
+    let seed = 0, inked = 1, trail
+    const give = (at, values) => Object.entries(values).forEach(([name, v]) => gl[`uniform${v.length}fv`](at[name], v))
     const POWER = 290, SPOT = 256
     function sparkle(bulb, up, toss) {
       const u = beam.at, GLASS = view.glass, dx = GLASS[0] - bulb[0], dz = GLASS[2] - bulb[2], far = Math.hypot(dx, dz) || 1, spot = [GLASS[0] + (dx / far) * 5.5, GLASS[2] + (dz / far) * 5.5, 9], n = cost > 120 ? 70 : 150
@@ -688,13 +580,7 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.useProgram(beam.p)
-      gl.uniform3f(u.bulb, ...bulb)
-      gl.uniform3f(u.axis, ...up)
-      gl.uniform3f(u.GLASS, ...GLASS)
-      gl.uniform3f(u.spot, ...spot)
-      gl.uniform2f(u.toss, ...toss)
-      gl.uniform2f(u.grid, n, n)
-      gl.uniform1f(u.power, POWER / (18 / SPOT) ** 2)
+      give(u, { bulb, axis: up, GLASS, spot, toss, grid: [n, n], power: [POWER / (18 / SPOT) ** 2] })
       gl.enable(gl.BLEND)
       gl.blendFunc(gl.ONE, gl.ONE)
       gl.drawArrays(gl.POINTS, 0, n * n * 3)
@@ -705,24 +591,13 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
       const up = [-s * a, c * a, -b], side = [c, s, 0], out = [-s * b, c * b, a]
       const at = [lamp.x, lamp.y, LAMP_Z], bulb = project(at.map((v, i) => v - 0.3 * up[i]))
       gl.useProgram(main.p)
+      give(u, {
+        size: [sum.w, sum.h], pitch, lens: [view.f, view.x, view.y, sum.w / W], eye: view.eye, GLASS: view.glass, tail: [view.tail],
+        lamp: at, hook: [lamp.hook, TOP, LAMP_Z], lx: side, ly: up, lz: out, glow: bulb.slice(0, 2), trail: [...(trail || bulb).slice(0, 2), R * bulb[2] * 1.6],
+        light, shade: paint, dawn: [dawn], power: [POWER], inked: [inked], live: [+!!live],
+      })
+      trail = bulb
       gl.uniform1i(u.page, 0)
-      gl.uniform2f(u.size, sum.w, sum.h)
-      gl.uniform2f(u.pitch, ...pitch)
-      gl.uniform4f(u.lens, view.f, view.x, view.y, sum.w / W)
-      gl.uniform3f(u.eye, ...view.eye)
-      gl.uniform3f(u.lamp, ...at)
-      gl.uniform3f(u.hook, lamp.hook, TOP, LAMP_Z)
-      gl.uniform3f(u.lx, ...side)
-      gl.uniform3f(u.ly, ...up)
-      gl.uniform3f(u.lz, ...out)
-      gl.uniform2f(u.glow, bulb[0], bulb[1])
-      gl.uniform3f(u.light, ...light)
-      gl.uniform3f(u.shade, ...paint)
-      gl.uniform1f(u.dawn, dawn)
-      gl.uniform1f(u.power, POWER)
-      gl.uniform1f(u.tail, view.tail)
-      gl.uniform1f(u.inked, inked)
-      gl.uniform3f(u.GLASS, ...view.glass)
       gl.uniform1i(u.caustic, 2)
       gl.uniform1f(u.sheet, Math.max(0, Math.log2(view.unit / (view.density * (sum.w / W)))))
       for (let i = 0; i < samples; i++, seed++, count++) {
@@ -732,9 +607,9 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
         gl.useProgram(main.p)
         gl.uniform3f(u.spot, ...spot)
         gl.enable(gl.BLEND)
-        gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA)
-        if (live) count = Math.min(count, 2)
-        gl.blendColor(0, 0, 0, 1 / (count + 1))
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+        if (live) count = Math.min(count, live)
+        gl.uniform1f(u.weight, 1 / (count + 1))
         gl.uniform1f(u.seed, seed % 512)
         gl.uniform2f(u.jitter, ((seed * 0.7549 + 0.5) % 1) - 0.5, ((seed * 0.5698 + 0.5) % 1) - 0.5)
         gl.drawArrays(gl.TRIANGLES, 0, 3)
@@ -747,17 +622,18 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
     const finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
-    function measure() {
-      add(1)
-      finish()
-      const start = performance.now()
-      add(1)
-      finish()
-      cost = Math.max(0.1, performance.now() - start)
-      sharp = Math.min(1, Math.max(0.4, Math.sqrt(16 / cost)))
+    function measure() { // the first frames still warm up the shader, so the best of several counts
+      cost = 1e3
+      for (let i = 0; i < 6 && (i < 3 || cost < 60); i++) {
+        const start = performance.now()
+        add(1)
+        finish()
+        cost = Math.min(cost, Math.max(0.1, performance.now() - start))
+      }
+      sharp = Math.min(1, Math.max(0.5, Math.sqrt(13 / cost)))
       count = 0
     }
-    const goal = () => (cost > 120 ? clamp(Math.round(900 / cost), 2, 6) : cost > 12 ? 24 : 64)
+    const goal = () => (cost > 120 ? clamp(Math.round(900 / cost), 2, 6) : cost > 12 ? 24 : cost > 6 ? 64 : 144)
     const density = () => Math.min(cost > 120 ? 1 : 2, Math.max(1, devicePixelRatio))
     function refine() {
       frame = 0
@@ -780,10 +656,10 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
       fit(density())
       if (!cost) measure()
       count = 0
-      add(still.matches ? goal() : 1)
+      add(still.matches ? Math.min(goal(), 8) : 1)
       hero.classList.add('lit')
       hero.dataset.scene = 'ready'
-      if (!still.matches) wake()
+      still.matches ? refine() : wake()
     }
     function tick(now) {
       frame = 0
@@ -791,6 +667,7 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
       last = now
       if (!moving()) {
         last = 0
+        sharp = Math.min(1, sharp * 1.2)
         arrive()
         if (canvas !== gl?.canvas) return paintFlat()
         fit(density())
@@ -798,14 +675,14 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
       }
       if (passed < 100) pace += 0.2 * (passed - pace)
       if (pace > 21) {
-        sharp = Math.max(0.4, sharp * 0.85)
+        sharp = Math.max(0.5, sharp * 0.85)
         pace = 14
       }
       for (let i = 0; i < 4; i++) step(dt / 4)
       tell()
       if (canvas === gl?.canvas) {
         fit(density() * sharp)
-        add(1, true)
+        add(1, clamp(Math.round(9 / (0.5 + Math.hypot(lamp.vx, lamp.vy))), 2, 12)) // the slower it swings, the more frames it may borrow
       } else paintFlat()
       frame = requestAnimationFrame(tick)
     }
@@ -896,7 +773,6 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
       hero.classList.add('flat')
       hero.dataset.scene = 'ready'
     }
-
 
     const moods = [[1950, 'Candle'], [2450, 'Late evening'], [2950, 'Evening'], [3600, 'Afternoon'], [4001, 'Morning']]
     // Linear light at equal brightness. A little yellower than the physics, the way an eye settles into the evening.
@@ -990,7 +866,7 @@ void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 
     window.time = (n = 30) => { // milliseconds per moving frame, timed to the last pixel
       finish()
       const start = performance.now()
-      for (let i = 0; i < n; i++) add(1, true)
+      for (let i = 0; i < n; i++) add(1, 2)
       finish()
       return +((performance.now() - start) / n).toFixed(2)
     }
