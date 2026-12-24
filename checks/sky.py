@@ -2,7 +2,7 @@
 from io import BytesIO
 from PIL import Image
 from playwright.sync_api import expect
-from . import contrast_over_art, luminance, visit
+from . import luminance, readable, visit
 
 LANDMARK = "#open"
 NOTE = "The light is blue"
@@ -68,7 +68,7 @@ def scene(page):
     for size in [(390, 700), (900, 600), (1200, 760)]:
         page.set_viewport_size(dict(width=size[0], height=size[1]))
         page.wait_for_timeout(700)
-        contrast_over_art(page)
+        readable(page, whole=False)
         written = shot(page)
         page.evaluate("said = 0; draw()")
         empty, ratios = shot(page), []
@@ -86,7 +86,7 @@ def scene(page):
     page.evaluate("begin('fold', 1)")
     expect(page.locator("#news")).to_contain_text("in the clouds")
     page.wait_for_timeout(300)
-    contrast_over_art(page)
+    readable(page, whole=False)
     page.evaluate("letter.value = ''; pose('glide', 1); wake()")
 
 

@@ -2,7 +2,7 @@
 from io import BytesIO
 from PIL import Image
 from playwright.sync_api import expect
-from . import contrast_over_art, visit
+from . import readable, visit
 
 LANDMARK = "#times"
 HOUR = "Number(document.querySelector('#land').dataset.hour)"
@@ -66,7 +66,7 @@ def scene(page):
     for hour in [4, 5.25, 6, 9, 13, 18, 20, 21, 23, 25.5]:
         slider.fill(str(round(hour * 12) / 12))
         page.wait_for_timeout(120)
-        contrast_over_art(page)
+        readable(page, whole=False)
         pictures[hour] = Image.open(BytesIO(page.locator("canvas").first.screenshot())).convert("RGB")
     lamp, lake = average(pictures[25.5], .77, .76), average(pictures[25.5], .2, .76)
     assert lamp[0] - lamp[2] > lake[0] - lake[2] + 12, ("no light on the water", lamp, lake)
