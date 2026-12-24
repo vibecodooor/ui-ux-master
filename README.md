@@ -93,7 +93,7 @@ We measured our own examples in a browser at two window sizes. The ten in versio
 | --- | --- | --- |
 | ![Review card with five mistakes](audit/before.png) | ![The corrected card](audit/after.png) | ![Changed pixels in pink](audit/diff.png) |
 
-We planted five mistakes in this card. The [audit](audit/) found all five and reports them as seven findings. It reads text over a picture from the rendered pixels, at the scroll position where that text is strongest. It can also compare a page with a screenshot you approved earlier. Composition, balance and taste still need an eye, and the [finish guide](ui-ux-master/references/finish.md) says where to look.
+We planted five mistakes in this card. The [audit](audit/) found all five and reports them as seven findings. It reads text over a picture from the rendered pixels, at the scroll position where that text is strongest. With `--states` it also operates every choice and slider, and reports text that changes its size or weight and controls that move. It can compare a page with a screenshot you approved earlier. Composition, balance and taste still need an eye, and the [finish guide](ui-ux-master/references/finish.md) says where to look.
 
 Your agent runs the audit for you. To run it by hand, you need Python 3.11 or newer. Open a terminal in the installed skill folder, for example `~/.claude/skills/ui-ux-master`.
 
@@ -102,7 +102,7 @@ python3 -m venv ~/.ui-audit
 source ~/.ui-audit/bin/activate
 python3 -m pip install playwright "Pillow>=13"
 python3 -m playwright install chromium
-python3 scripts/audit.py http://localhost:3000 --out ~/ui-checks/first --spacing
+python3 scripts/audit.py http://localhost:3000 --out ~/ui-checks/first --spacing --states
 ```
 
 ## What is inside
@@ -144,7 +144,7 @@ python3 benchmark/replay.py build/replay
 python3 ui-ux-master/scripts/export.py build/images
 ```
 
-The suite opens every example at 29 window sizes and checks large text, keyboard use, interrupted motion, drafts, the scale, text over pictures, the front page and the release files. To run one part, add `--only` and its name, such as `--only lamp` or `--only front`. Folding is simulated by changing the window. Real hinges and software keyboards need a device. [How the trailer is made](film/).
+The suite opens every example at 29 window sizes and checks large text, keyboard use, every choice, interrupted motion, drafts, the scale, text over pictures, the front page and the release files. To run one part, add `--only` and its name, such as `--only lamp` or `--only front`. Folding is simulated by changing the window. Real hinges and software keyboards need a device. [How the trailer is made](film/).
 
 </details>
 
