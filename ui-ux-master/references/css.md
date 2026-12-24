@@ -32,7 +32,7 @@ Take padding, margins and gaps from the declared [spacing scale](standards.md). 
 
 ## Type, density and theme
 
-- Load the intended weights. Wait for document.fonts.ready and check actual glyph coverage. Match ascent, descent and x-height when swapping fonts. Start with clamp(2.5rem, 1.8rem + 4vw, 6rem) for display type. Check a short line, a long word and text scaling before setting final tracking.
+- Load the intended weights. Wait for document.fonts.ready and check actual glyph coverage. Match ascent, descent and x-height when swapping fonts. A heavier weight is also wider, so a selected label that turns bold pushes its neighbors. Mark the choice with a fill, a ring or a color, and keep the weight. Start with clamp(2.5rem, 1.8rem + 4vw, 6rem) for display type. Check a short line, a long word and text scaling before setting final tracking.
 - Use logical padding and a shared content width. Use svh when a hero must fit with browser bars visible, dvh when a sheet must resize. Use min-height for content that can wrap. Set aspect-ratio or intrinsic dimensions on media before it loads.
 - Put reset, tokens, component rules and overrides in a declared layer order if the project uses layers. Unlayered author CSS outranks normal layered rules. Inspect the cascade before adding specificity. Keep shadows, backdrop effects and transforms out of ancestors of fixed overlays. Use a native dialog for modal behavior.
 - Map foreground, surface, border and focus in pairs per theme. Reserve width for a spinner. Hover only on hover-capable pointers. Press should move ink without moving the hit box. Give disabled controls a distinguishable appearance and expose why a task is unavailable in context. Label invalid fields and connect errors with aria-describedby.

@@ -2,6 +2,8 @@
 
 Write one sentence per change. A click on a smaller aperture closes the blades, stops at the selected radius and leaves the caption and buttons in place. If removing a movement improves comprehension, remove it.
 
+Move the object. Hold the words. A headline that grows bolder with the speed of a fan is wider at every step, so it looks like a mistake and pulls the eye away from the fan. Show the change in the thing itself, and put its value in a number with tabular figures. Type may change with a control only when type is the product, such as in a font tester.
+
 | Trigger | Initial timing | Exit or interruption |
 | --- | --- | --- |
 | Touch or key press | 80–140 ms, ease-out | Release follows the finger. Keep focus still. |

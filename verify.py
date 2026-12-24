@@ -11,7 +11,7 @@ from zipfile import ZipFile
 from PIL import Image
 from playwright.sync_api import sync_playwright, expect
 from bundle import NAMES
-from checks import PROBE, ROOT, contrast_over_art, readable, visit
+from checks import PROBE, ROOT, contrast_over_art, readable, try_states, visit
 
 PAGES = list(NAMES)
 CHECKS = {name: import_module(f"checks.{name}") for name in PAGES}
@@ -89,6 +89,20 @@ def check_probe(page):
         div{position:fixed;inset:0;z-index:-1;background:#112}</style><div></div><p data-over-art>First</p><p data-over-art>Last</p>
         <script>onscroll = () => document.querySelector('div').style.background = scrollY > 900 ? '#fff' : '#112'</script>""")
     assert {t["text"]: t["ratio"] >= t["min"] for t in contrast_over_art(page)} == {"First": True, "Last": False}
+    # Every choice is tried. Words keep their type and a control stays under the pointer. A plain button is never pressed.
+    for style, mark, expected in [
+            ("h1{font-weight:calc(300 + var(--on) * 200)}", "", ["type changes with a choice"]),
+            ("h1{width:max-content;scale:calc(1 + var(--on) * .2)}", "", ["type changes with a choice"]),
+            ("h1{font-weight:calc(300 + var(--on) * 200)}", "data-live-type", []),
+            ("h1{margin-bottom:calc(var(--on) * 40px)}", "", ["control moves when used"]),
+            ("p{color:rgb(calc(var(--on) * 230) calc(var(--on) * 230) calc(var(--on) * 230))}", "", ["low contrast"]),
+            ("fieldset{accent-color:red}", "", [])]:
+        page.set_content(f'''<style>:root{{--on:0}} label,button,input{{display:inline-block;min-width:60px;height:60px}} {style}</style>
+            <h1 {mark}>Held</h1><fieldset><label>Low<input type="radio" name="s" checked></label><label>High<input type="radio" name="s"></label></fieldset>
+            <p>Words</p><button onclick="document.body.remove()">Delete</button>
+            <script>document.querySelectorAll('input').forEach((el, i) => el.onchange = () => document.documentElement.style.setProperty('--on', i))</script>''')
+        tried = try_states(page)
+        assert (tried["tried"], [item["issue"] for item in tried["findings"]]) == (2, expected), (style, tried)
     page.set_content("<p>Shared rules")
     page.add_style_tag(path=ROOT / "assets/system.css")
     assert not page.evaluate(PROBE)["findings"]
@@ -110,6 +124,11 @@ def check_layouts(page, names):
             findings = page.evaluate(PROBE)["findings"]
             if findings:
                 failures.append((name,width,findings))
+        for width, height in [(390, 844), (1280, 720)]:
+            page.set_viewport_size(dict(width=width, height=height))
+            if findings := try_states(page)["findings"]:
+                failures.append((name, width, findings))
+            visit(page, name)
         if name in ["post","chart"]:
             assert page.evaluate("""() => [...document.querySelectorAll('svg text')].every(el=>{
               const rect=el.getBoundingClientRect(), box=el.ownerSVGElement.getBoundingClientRect()
@@ -264,6 +283,8 @@ def check_front(browser):
                 expect(picture).not_to_have_js_property("naturalWidth", 0)
         findings = page.evaluate(PROBE)["findings"]
         assert not findings, (width, findings)
+        if width == 390:
+            assert not (findings := try_states(page)["findings"]), (width, findings)
         page.add_init_script(NO_WEBGL)  # After the widest size. The layout is the same without the pictures, and much faster.
     page.set_viewport_size(dict(width=1280, height=800))
     page.get_by_label("Move between").fill("80")

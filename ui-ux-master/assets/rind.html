@@ -130,17 +130,17 @@
       overflow: hidden;
     }
     .shelf button {
+      position: relative;
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
       gap: 8px 40px;
       width: 100%;
-      padding: 40px var(--gutter);
+      padding: 64px var(--gutter);
       text-align: left;
       color: var(--ink);
       background: var(--set);
-      transition: padding 0.3s var(--curve);
       --focus: var(--ink);
     }
     .shelf button:focus-visible {
@@ -155,13 +155,26 @@
     .shelf span {
       font-size: 1.25rem;
     }
-    .shelf [aria-pressed='true'] {
-      padding-block: 96px;
+    .shelf [aria-pressed='true']::before,
+    .shelf [aria-pressed='true']::after {
+      content: '';
+      position: absolute;
+      top: 16px;
+      right: var(--gutter);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--ink);
     }
-    @media (max-width: 700px) {
-      .shelf [aria-pressed='true'] {
-        padding-block: 64px;
-      }
+    .shelf [aria-pressed='true']::after {
+      width: 8px;
+      height: 16px;
+      border: solid var(--set);
+      border-width: 0 3px 3px 0;
+      border-radius: 0;
+      translate: -15px 9px;
+      rotate: 40deg;
+      background: none;
     }
     dialog {
       width: min(90%, 420px);

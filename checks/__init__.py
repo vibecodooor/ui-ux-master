@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1] / "ui-ux-master"
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.dont_write_bytecode = True  # Keeps the skill folder clean for the bundle.
-from audit import contrast_over_art, luminance  # noqa: E402, F401
+from audit import contrast_over_art, luminance, try_states  # noqa: E402, F401
 PROBE = (ROOT / "scripts/inspect.js").read_text()
 
 

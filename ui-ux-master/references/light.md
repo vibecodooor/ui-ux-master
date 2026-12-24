@@ -7,7 +7,7 @@ Use a live scene when the person is judging light, material, movement or space. 
 1. Pick the one thing the visitor can move and what it changes. In [Vesper](../assets/lamp.html) you pull the lamp and the shadows of the headline follow. If nothing changes, use a still image.
 2. Place one main light and make everything obey it. The object, the wall, the headline and the edge glow share its direction and color. Two light directions read as a collage.
 3. Look at photographs of the real object. List three things they show that yours lacks. Fix the largest one, render and list again. Usual candidates are contact shadows, color bouncing off the nearest surface, brighter reflections at grazing angles, and soft shadows that sharpen near the object.
-4. Let the type take part once. Press it into the wall, print it on the can or let the light cross it. Keep every other word plain.
+4. Let the headline sit in the scene once. Press it into the wall, print it on the can or let the light cross it. The scene moves around it. Its letters keep their size, weight and place, and every other word stays plain.
 
 | Looks dated | Do this |
 | --- | --- |
@@ -18,6 +18,8 @@ Use a live scene when the person is judging light, material, movement or space. 
 | Particles drift because something should move | Move what the visitor touches, then let it settle |
 
 ## Build it
+
+The scene is one picture on the page. Get it right at a small size early, then build every other section before you return to its details.
 
 One object fits in one canvas with a hand-written shader and no library. Use the project's 3D library when the scene needs many models. Calculate in linear color, compress highlights with a film curve, convert for the screen last and add noise of about one step in 255 so dark gradients do not band.
 

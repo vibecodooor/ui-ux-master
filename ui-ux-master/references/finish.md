@@ -13,13 +13,15 @@
 From the skill folder, use Python 3 with Playwright, Chromium and Pillow installed. Run on a trusted local page or an authorized URL. The audit opens a clean browser context and saves local screenshots and JSON. Keep sensitive screens private.
 
 ```sh
-python3 scripts/audit.py assets/camera.html --out checks/first --widths 390,800,1280
+python3 scripts/audit.py assets/camera.html --out checks/first --widths 390,800,1280 --states
 python3 scripts/audit.py assets/camera.html --out checks/next --widths 390,800,1280 --baseline checks/first
 ```
 
 Inspect the images before approving a baseline. Use the same engine, OS, fonts, scale, data and animation phase. A default run uses reduced motion. Run again with --motion for the real entrance and separately interact with the hardest state. Compare only settled or explicitly synchronized scenes. Use --scale 2 for high density. A pixel delta is a regression signal against your own approved design. Never require a reference image for original work.
 
 Declare `--spacing-scale` and `--type-scale` on :root and the audit reports every authored length that misses them, with the selector and the value. It reads rules from the page, its media and container queries, and style attributes. Fluid functions, em and calc results are outside the check. Serve the page over HTTP when it links a stylesheet. The report always lists the lengths in use under `authored`, which shows where an older screen drifted. Add --spacing to save each view with its padding, gaps and margins drawn on top. Blue values are on the scale. Coral values fall between steps, usually from a percentage or a fluid function. Decide whether each one is deliberate.
+
+--states operates every radio, tab, switch, checkbox, pressed button and slider, then measures again. It reports words whose size, weight or tracking changes, a control that moves away from the pointer, and every new finding in that state. It never presses a plain button or a link. Run it where a choice can do no harm, such as a local page with sample data. When a change of type is deliberate, add `data-live-type` to that text and say why.
 
 Treat nonzero deltas as review items. Look at the highlighted regions and distinguish an intentional change from a broken layout. Never overwrite the accepted baseline to silence a finding. Review visual weight and optical centering manually. Computed contrast covers opaque solid backgrounds. For text over a photo, gradient or canvas, add `data-over-art` and the audit compares each text with the pixels behind it. It lists every reading under `overArt`. Repeat at the brightest and darkest moment of a moving scene. Scroll to both ends of a page with a fixed bar and confirm that every control comes clear of it. Verify focus visibility by tabbing in both directions. Check equal spacing and baselines only where the design declares them.
 
@@ -36,6 +38,6 @@ Use [inspect.js](../scripts/inspect.js) as a read-only browser expression in an 
 
 Use `data-rail-end` for right edges. Use `data-baseline` on untransformed single lines with explicit line height for an approximate font-metric comparison. Add `data-gap` to an unwrapped row or column of at least three items with intended equal spacing. Add `data-boundary` to buttons whose solid border or fill must distinguish them from the surrounding surface. It samples the top edge against the parent background at 3:1. Add `data-over-art` where text crosses a canvas, SVG or photo. A headline that the artwork draws itself stays transparent in CSS and is left out, so check that one by eye.
 
-The probe covers the current document at the current state. Inspect frame contents separately. Check overlays, painted bounds, contrast, native semantics, focus, motion, and perceived weight directly. A scrollbar, a missing resource, or a control obscured by a sticky footer needs a real fix. Avoid hiding overflow to silence a check.
+Without --states the probe covers the current document at the current state. Inspect frame contents separately. Check overlays, painted bounds, contrast, native semantics, focus, motion, and perceived weight directly. A scrollbar, a missing resource, or a control obscured by a sticky footer needs a real fix. Avoid hiding overflow to silence a check.
 
 Record the tested size, state, observation, correction, and outcome. For example, “At 320 px, the footer covered the last input. Added space for the dock and confirmed the input stays visible on focus.” Identify any untouched runtime or device. Keep private captures local.

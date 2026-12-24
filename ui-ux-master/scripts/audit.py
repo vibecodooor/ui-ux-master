@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 
 PROBE = Path(__file__).with_name("inspect.js").read_text()
 SPACING = Path(__file__).with_name("spacing.js").read_text()
+STATES = Path(__file__).with_name("states.js").read_text()
 GLYPHS = """async ({ choose, at }) => {
   const brush = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
   const texts = () => {
@@ -119,6 +120,20 @@ def contrast_over_art(page, whole=True):
     return [readings[i] for i in sorted(readings)]
 
 
+def try_states(page, limit=40):
+    """Operate each choice and slider. Report type that changes with it, controls that move, and new layout findings."""
+    def key(item):
+        return item["issue"], item.get("selector") or item.get("index"), item.get("text")
+    seen, found = {key(item) for item in page.evaluate(PROBE)["findings"]}, []
+    count = page.evaluate(f"() => {{ {STATES}; window.pageStates = pageStates(); return window.pageStates.count }}")
+    for i in range(min(count, limit)):
+        result = page.evaluate("i => window.pageStates.enter(i)", i)
+        fresh = result["findings"] + [{**item, "state": result["state"]} for item in page.evaluate(PROBE)["findings"]]
+        found += [item for item in fresh if key(item) not in seen]
+        seen |= {key(item) for item in fresh}
+    return {"tried": min(count, limit), "of": count, "findings": found}
+
+
 def compare(path, baseline, tolerance):
     reference = baseline / path.name
     if not reference.is_file():
@@ -171,6 +186,10 @@ def audit(args):
                 delta = compare(path, args.baseline, args.tolerance)
                 if delta:
                     failures.append(delta)
+            if args.states:
+                tried = try_states(page)
+                failures += tried.pop("findings")
+                row["states"] = tried
             row["findings"].extend(failures)
             report.append(row)
             page.close()
@@ -191,6 +210,7 @@ if __name__ == "__main__":
     parser.add_argument("--motion", action="store_true")
     parser.add_argument("--settle", type=int, default=300, help="Wait after load or click in milliseconds")
     parser.add_argument("--spacing", action="store_true", help="Also save each view with its spacing drawn on top")
+    parser.add_argument("--states", action="store_true", help="Try every radio, tab, switch and slider and check each state")
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--tolerance", type=int, default=0, help="Allowed difference per 8-bit RGB channel")
     options = parser.parse_args()

@@ -12,6 +12,9 @@ Look at the rendered work before reading your design rationale. In a brief glanc
 | A recovery path gets lost | Preserve the draft, explain what failed and place retry beside it. | Provoke the failure and recover by keyboard. |
 | An introduction and its control drift apart on a wide window | Keep them one group with one gap. Spend the extra room around the group. | At the widest size the eye goes from the promise to the control without crossing empty space. |
 | Every row offers the same action, ready or not | Give the strong button to rows that can be finished now. Quiet the rest and say what they wait for. | Squinting at the list shows what to do next. |
+| A headline or label changes size or weight when someone uses a control | Hold the type. Show the change in the object and in one number. | `--states` reports nothing, and two screenshots laid over each other differ only where the choice acts. |
+| A row or button jumps when it is pressed | Give every choice the same height, or open the details below the list. | The pointer still rests on the control it pressed. |
+| The opening picture is the weakest one | Put it beside the strongest picture of the set, at the same size. Open with the winner. | A stranger who sees all of them picks the opener among the best. |
 | The product is gone after the first screen | Show it again from another side, opened up or in use. Let a table support that picture. | At thumbnail size the product is the largest thing in most sections. |
 | The state of every row reads the same grey | Give each state its own mark and color, and keep the words. | From two steps away you can count what is done, running and waiting. |
 | A picture says three and its label says two | Draw the real number, or draw one and write the number beside it. | At the narrowest width every picture still agrees with its label. |
