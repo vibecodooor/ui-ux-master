@@ -5,101 +5,264 @@
   ><link rel="stylesheet" href="system.css" />
   <style>
     :root {
-      --ink: #191439;
-      --paper: #ff754c;
-      --light: #ffe4eb;
+      --ink: #f4ece6;
+      --paper: #070607;
       --type-scale: initial;
+      color-scheme: dark;
     }
+    body {
+      display: grid;
+      place-items: center;
+      align-content: center;
+      min-height: 100svh;
+    }
+    canvas,
     svg {
+      grid-area: 1 / 1;
       display: block;
       width: 100%;
-      max-width: 1080px;
-      margin: auto;
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      fill: var(--ink);
+      max-width: clamp(320px, 80svh, 1080px); /* the whole poster in one look */
+      aspect-ratio: 4 / 5;
+    }
+    svg {
+      position: relative;
+      fill: currentColor;
+      font-size: 50px;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      user-select: none;
     }
     .title {
-      font-size: 202px;
-      font-weight: 950;
-      letter-spacing: -11px;
-    }
-    #disc {
-      animation: spin 1.6s var(--curve);
-    }
-    @keyframes spin {
-      from {
-        transform: rotate(-140deg);
-      }
+      fill: transparent;
+      font-weight: 900;
+      letter-spacing: -0.07em;
     }
   </style>
+  <canvas id="disc" aria-hidden="true"></canvas>
   <svg viewBox="0 0 1080 1350" role="img" aria-labelledby="name">
-    <title id="name">
-      After Hours. A vinyl night at The Courtyard. Friday, June 12 at 8 PM. Free entry.
-    </title>
-    <defs>
-      <g id="disc">
-        <circle r="309" fill="var(--ink)" />
-        <circle
-          r="234"
-          fill="none"
-          stroke="#766594"
-          stroke-width="136"
-          stroke-dasharray="2.1 11"
-          pathLength="13.1"
-          opacity=".14"
-        />
-        <g fill="none" stroke="#655383" stroke-width="2">
-          <circle r="296" />
-          <circle r="286" />
-          <circle r="276" />
-          <circle r="266" />
-          <circle r="256" />
-          <circle r="246" />
-          <circle r="236" />
-          <circle r="226" />
-          <circle r="216" />
-          <circle r="206" />
-          <circle r="196" />
-          <circle r="186" />
-          <circle r="176" />
-          <circle r="166" />
-          <circle r="156" />
-          <circle r="146" />
-          <circle r="136" />
-        </g>
-        <circle r="124" fill="var(--light)" />
-        <circle r="18" fill="var(--ink)" />
-      </g>
-      <path id="star" d="M0-110Q4 0 104 0Q0 5 0 110Q-6 0-104 0Q0-7 0-110Z" />
-    </defs>
-    <path fill="var(--paper)" d="M0 0h1080v1350H0z" />
-    <g font-size="44">
-      <text data-rail="poster" x="66" y="98">The Courtyard</text>
-      <text x="1012" text-anchor="end" y="98">Vinyl night</text>
-    </g>
-    <path d="M68 131H1012M68 1165H1012" stroke="var(--ink)" stroke-width="5" />
-    <text x="56" y="354" class="title">After</text>
-    <use href="#disc" transform="translate(719 594) rotate(25)" />
-    <use href="#disc" transform="translate(350 777) rotate(45)" />
-    <use href="#star" transform="translate(202 484) scale(.86)" />
-    <use href="#star" transform="translate(831 493) scale(.82)" fill="var(--paper)" />
-    <use href="#star" transform="translate(238 880) scale(.54)" fill="var(--paper)" />
-    <text
-      class="title"
-      x="1013"
-      text-anchor="end"
-      stroke="var(--paper)"
-      stroke-width="24"
-      paint-order="stroke"
-      y="1110"
-      fill="var(--ink)"
-    >
-      Hours
-    </text>
-    <g font-size="52">
-      <text data-rail="poster" x="66" y="1267">Fri, June 12 · 8 PM</text>
-      <text x="1012" text-anchor="end" y="1267">Free entry</text>
-    </g>
+    <title id="name">After Hours. A vinyl night at The Courtyard. Friday, June 12 at 8 PM. Free entry.</title>
+    <text data-over-art data-rail="poster" x="60" y="98">The Courtyard</text>
+    <text data-over-art x="1020" y="98" text-anchor="end">Vinyl night</text>
+    <text data-over-art data-drawn class="title" font-size="428" x="46" y="482">After</text>
+    <text data-over-art data-drawn class="title" font-size="373" x="1026" y="1162" text-anchor="end">Hours</text>
+    <text data-over-art data-rail="poster" x="60" y="1286">Fri, June 12 · 8 PM</text>
+    <text data-over-art x="1020" y="1286" text-anchor="end">Free entry</text>
   </svg>
+  <script type="x-shader" id="frag">#version 300 es
+precision highp float;
+out vec4 o;
+uniform float px;
+uniform vec3 lamp;             // poster units, y down, z towards the viewer
+uniform sampler2D words;       // distance to the edge of each word
+uniform sampler2D print;       // label and run-out lettering
+const vec3 EYE = vec3(540, 675, 2700), C = vec3(556, 640, 0);
+const float R = 560., TILT = .80, ROLL = .20, BACK = -470., FRONT = 440.;
+const vec3 N = vec3(sin(ROLL) * sin(TILT), -cos(ROLL) * sin(TILT), cos(TILT));
+const vec3 HUE = vec3(1., .06, .03);
+
+float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float line(float x) { float i = floor(x), f = x - i; return mix(hash(i), hash(i + 1.), f * f * (3. - 2. * f)); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
+vec2 word(vec2 p) { return texture(words, p / vec2(1080, 1350)).rg; }
+vec2 screen(vec3 q) { return (EYE + (q - EYE) * EYE.z / (EYE.z - q.z)).xy; }
+float reach(vec3 q) { vec3 d = lamp - q; return 6.4e5 / (dot(d, d) + 5e4); }
+
+// How much of the lamp a point sees past the record and past the front word.
+float past(vec3 q, bool disc) {
+  vec3 d = lamp - q; float lit = 1.;
+  if (disc) { float t = dot(C - q, N) / dot(d, N);
+    if (t > .001 && t < 1.) lit = smoothstep(-1., 1., (length(q + d * t - C) - R) / (6. + 70. * t)); }
+  float t = (FRONT - q.z) / d.z;
+  if (t > .02 && t < 1.) lit *= 1. - smoothstep(-1., 1., word(screen(q + d * t)).g / (2. + 46. * t));
+  return lit;
+}
+vec3 letter(vec2 p, vec3 q, float d, int which) {
+  vec2 e = vec2(1.5, 0);
+  vec2 g = vec2(word(p + e.xy)[which] - word(p - e.xy)[which], word(p + e.yx)[which] - word(p - e.yx)[which]) / 3.;
+  float edge = 1. - smoothstep(1.2, 3.4, d);
+  vec3 n = normalize(vec3(-g * edge * .75, 1)), l = normalize(lamp - q), v = normalize(EYE - q), h = normalize(l + v);
+  float diff = max(dot(n, l), 0.), lit = past(q, which == 0);
+  float grain = noise(p * .9) * .5 + noise(p * 2.3) * .5;
+  return HUE * reach(q) * lit * (which == 0 ? 1. : 1.9) * (diff * (1.5 + .3 * grain) + .9 * pow(max(dot(n, h), 0.), 60.) + .012);
+}
+vec3 film(vec3 x) { // highlights lose their hue on the way to white
+  x = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * x;
+  x = (x * (x + .0245786) - .000090537) / (x * (.983729 * x + .432951) + .238081);
+  return clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * x, 0., 1.);
+}
+vec3 vinyl(vec3 q, vec3 ray, float w) {
+  vec3 d = q - C; float r = length(d), s = r / R; vec3 radial = d / r, T = cross(N, radial);
+  vec3 l = normalize(lamp - q), v = -ray, h = normalize(l + v);
+  float soft = clamp(1.6 / w, 0., 1.);
+  // Tracks, the bands between them, the lead-in and the dead wax
+  float groove = smoothstep(.418, .422, s) * (1. - smoothstep(.972, .976, s)), gap = 0.;
+  for (int i = 0; i < 4; i++) { float at = .53 + .107 * float(i) + .012 * sin(float(i) * 9.); gap = max(gap, 1. - smoothstep(.0022, .0036, abs(s - at))); }
+  groove *= 1. - gap * .93;
+  float loud = .55 + .45 * line(s * 34.) , fine = mix(.5, line(r * .9), soft), wide = line(r * .21);
+  float a = dot(h, T) + (line(r * .33) - .5) * .02 + (fine - .5) * .02, b = dot(h, radial) / dot(h, N);
+  float width = .045 + .05 * wide * loud;
+  float flash = exp(-a * a / (2. * width * width)) * exp(-b * b * .8) * (.35 + 1.1 * fine * fine + .5 * wide) * loud;
+  float quiet = exp(-a * a / .0004) * exp(-b * b * 9.) * .5;
+  float lit = past(q, false) , power = reach(q) * lit;
+  vec3 col = HUE * power * (flash * groove * 7. + quiet * (1. - groove) + .012);
+  // Little of the room reaches the vinyl. What does shows the grooves and the rim.
+  vec3 m = reflect(ray, normalize(N + radial * (fine - .5) * .3 * groove));
+  col += vec3(.0050, .0045, .0058) * (.25 + smoothstep(.1, .9, -m.y) * (.5 + fine));
+  // Bead on the rim
+  float bead = smoothstep(.976, .99, s); vec3 bn = normalize(N + radial * (s - .985) * 90.);
+  col = mix(col, HUE * power * pow(max(dot(bn, h), 0.), 40.) * 1.4 + .002, bead);
+  // Dust, a few fibres
+  vec2 at = vec2(dot(d, vec3(1, 0, 0)), dot(d, cross(N, vec3(1, 0, 0)))), cell = floor(at / 17.), in_ = at - cell * 17.;
+  float speck = hash(cell + 3.), size = .3 + 1.2 * pow(hash(cell + 9.), 6.);
+  col += HUE * power * step(.86, speck) * (1. - smoothstep(size * .5, size + .5 * w, length(in_ - 3. - 11. * vec2(hash(cell + 1.), hash(cell + 5.))))) * .5;
+  return col;
+}
+
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, 1350. * px - gl_FragCoord.y) / px;
+  vec3 ray = normalize(vec3(p, 0) - EYE); vec2 d = word(p); float aa = .6 / px;
+  // Back wall
+  vec3 wall = EYE + ray * ((BACK - EYE.z) / ray.z), l = normalize(lamp - wall);
+  vec3 col = HUE * reach(wall) * past(wall, true) * max(l.z, 0.) * .035 + vec3(.0012, .0011, .0014);
+  col = mix(col, letter(p, wall, d.r, 0), smoothstep(-aa, aa, d.r));
+  // Record
+  vec3 q = EYE + ray * dot(C - EYE, N) / dot(ray, N), under = EYE + ray * dot(C - N * 9. - EYE, N) / dot(ray, N);
+  float r = length(q - C), w = fwidth(r), low = length(under - C + N * 9.);
+  col = mix(col, HUE * reach(q) * .05 + .001, 1. - smoothstep(-w, w, low - R));
+  vec3 face = vinyl(q, ray, w);
+  // Label
+  vec3 X = normalize(cross(vec3(0, 1, 0), N)), Y = cross(N, X); vec2 uv = vec2(dot(q - C, X), dot(q - C, Y)) / R;
+  vec4 ink = texture(print, uv * .9 / .42 * .5 + .5);
+  float s = r / R, aw = w / R;
+  vec3 lv = normalize(lamp - q); float power = reach(q) * past(q, false);
+  float paper = .8 + .2 * noise(uv * 420.) ; float ring = smoothstep(.005, .0, abs(s - .098));
+  vec3 label = HUE * power * max(dot(N, lv), 0.) * paper * mix(1.25, .05, ink.r) * (1. - .3 * ring);
+  face = mix(label, face, smoothstep(.335 - aw, .335 + aw, s));
+  face = mix(vec3(.001), face, smoothstep(.024 - aw, .024 + aw, s));
+  col = mix(col, face, 1. - smoothstep(-w, w, r - R));
+  // Front word
+  vec3 f = EYE + ray * ((FRONT - EYE.z) / ray.z);
+  col = mix(col, letter(p, f, d.g, 1), smoothstep(-aa, aa, d.g));
+  col = pow(film(col), vec3(1. / 2.2));
+  o = vec4(col + (hash(gl_FragCoord.xy) + hash(gl_FragCoord.yx + 17.) - 1.) * .012, 1);
+}</script>
+  <script>
+    const $ = (s) => document.querySelector(s)
+    const still = matchMedia('(prefers-reduced-motion: reduce)')
+    const [W, H] = [1080, 1350], home = [120, 40, 800]
+    let canvas = $('canvas'), gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' }), at = {}
+    // Distance to the nearest edge, exact in two passes (Felzenszwalb and Huttenlocher).
+    function transform(grid, w, h) {
+      const f = new Float64Array(Math.max(w, h)), v = new Uint16Array(f.length), z = new Float64Array(f.length + 1)
+      const line = (offset, stride, length) => {
+        v[0] = 0; z[0] = -1e20; z[1] = 1e20; f[0] = grid[offset]
+        for (let q = 1, k = 0, s = 0; q < length; q++) {
+          f[q] = grid[offset + q * stride]
+          do { const r = v[k]; s = (f[q] - f[r] + q * q - r * r) / (q - r) / 2 } while (s <= z[k] && --k > -1)
+          k++; v[k] = q; z[k] = s; z[k + 1] = 1e20
+        }
+        for (let q = 0, k = 0; q < length; q++) { while (z[k + 1] < q) k++; const r = v[k], d = q - r; grid[offset + q * stride] = f[r] + d * d }
+      }
+      for (let x = 0; x < w; x++) line(x, w, h)
+      for (let y = 0; y < h; y++) line(y * w, 1, w)
+    }
+    function set(text, color = '#fff') { // the letters, exactly where the SVG has them
+      const g = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true }); g.fillStyle = color
+      const style = getComputedStyle(text); g.font = `${style.fontWeight} ${style.fontSize} DM`
+      ;[...text.textContent].forEach((letter, i) => { const p = text.getStartPositionOfChar(i); g.fillText(letter, p.x, p.y) })
+      return g
+    }
+    function words() {
+      const w = W, h = H, data = new Float32Array(w * h * 2).fill(-64)
+      document.querySelectorAll('.title').forEach((text, channel) => {
+        const a = set(text).getImageData(0, 0, w, h).data, n = w * h, out = new Float64Array(n), inn = new Float64Array(n)
+        for (let i = 0; i < n; i++) { const c = a[i * 4 + 3] / 255, d = .5 - c; out[i] = c === 1 ? 0 : c === 0 ? 1e20 : Math.max(0, d) ** 2; inn[i] = c === 1 ? 1e20 : c === 0 ? 0 : Math.max(0, -d) ** 2 }
+        transform(out, w, h); transform(inn, w, h)
+        let d = Float32Array.from(inn, (v, i) => Math.max(-64, Math.min(64, Math.sqrt(v) - Math.sqrt(out[i]))))
+        for (let pass = 0; pass < 2; pass++) for (const step of [1, w]) d = d.map((v, i) => i < step || i >= n - step ? v : (d[i - step] + 2 * v + d[i + step]) / 4)
+        d.forEach((v, i) => (data[i * 2 + channel] = v))
+      })
+      return data
+    }
+    function label() {
+      const c = new OffscreenCanvas(1024, 1024), g = c.getContext('2d')
+      g.fillStyle = '#fff'; g.textAlign = 'center'
+      g.font = '900 330px DM'; g.fillText('A', 290, 628)
+      g.textAlign = 'left'; g.font = '800 36px DM'; ['After Hours', 'Vinyl night', '33⅓ rpm'].forEach((line, i) => g.fillText(line, 664, 474 + i * 52))
+      return c
+    }
+    function compile() {
+      const make = (type, source) => { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s)
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s }
+      const program = gl.createProgram()
+      gl.attachShader(program, make(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1,gl_VertexID==2)*4.-1.;gl_Position=vec4(p,0,1);}'))
+      gl.attachShader(program, make(gl.FRAGMENT_SHADER, $('#frag').textContent))
+      gl.linkProgram(program); gl.useProgram(program)
+      for (const name of ['px', 'lamp', 'words', 'print']) at[name] = gl.getUniformLocation(program, name)
+      const texture = (unit, filter) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+        for (const [k, v] of [['MIN_FILTER', filter], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl[v]) }
+      texture(0, 'LINEAR'); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, W, H, 0, gl.RG, gl.FLOAT, words())
+      texture(1, 'LINEAR_MIPMAP_LINEAR'); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, label()); gl.generateMipmap(gl.TEXTURE_2D)
+      gl.uniform1i(at.words, 0); gl.uniform1i(at.print, 1)
+    }
+    const lamp = [...home], speed = [0, 0, 0], goal = [...home]
+    let last = 0, frame = 0, seen = true, sharp = 2, pace = 14 // two samples per pixel keep the grooves clean
+    function draw() {
+      if (gl.isContextLost()) return
+      const w = Math.round(canvas.clientWidth * sharp); if (!w) return
+      if (canvas.width !== w) { canvas.width = w; canvas.height = Math.round(w * 1.25) }
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      gl.uniform1f(at.px, canvas.width / W); gl.uniform3f(at.lamp, ...lamp); gl.drawArrays(gl.TRIANGLES, 0, 3)
+      document.body.dataset.scene = 'ready'
+    }
+    // The lamp hangs on a heavy, critically damped arm.
+    function tick(now) {
+      frame = 0
+      const dt = Math.min(.05, (now - last) / 1000), pull = 2.6; last = now
+      pace += (dt * 1000 - pace) * .2; if (pace > 21) { sharp = Math.max(1, sharp * .8); pace = 14 }
+      for (let i = 0; i < 3; i++) { speed[i] += (pull * pull * (goal[i] - lamp[i]) - 2 * pull * speed[i]) * dt; lamp[i] += speed[i] * dt }
+      draw()
+      if (Math.max(...goal.map((g, i) => Math.abs(g - lamp[i]) + Math.abs(speed[i]))) > .5) wake()
+    }
+    function wake() { if (frame || !gl || !seen || document.hidden) return
+      if (still.matches) { lamp.splice(0, 3, ...goal); return draw() }
+      if (performance.now() - last > 100) last = performance.now(); frame = requestAnimationFrame(tick) }
+    function aim(x, y) { goal[0] = x; goal[1] = y; wake() }
+    const poster = $('svg')
+    poster.onpointermove = (e) => { const r = poster.getBoundingClientRect()
+      aim((e.clientX - r.left) / r.width * W, -80 + (e.clientY - r.top) / r.height * 900) }
+    poster.onpointerleave = () => aim(...home)
+    // Without WebGL the same picture is painted once, flat but complete.
+    function paint(canvas) {
+      canvas.width = W; canvas.height = H
+      const g = canvas.getContext('2d'), [after, hours] = document.querySelectorAll('.title')
+      const glow = (x, y, r, ...stops) => { const f = g.createRadialGradient(x, y, 0, x, y, r); stops.forEach((c, i) => f.addColorStop(i / (stops.length - 1), c)); return f }
+      g.fillStyle = '#070303'; g.fillRect(0, 0, W, H)
+      g.drawImage(set(after, glow(120, 40, 1100, '#ea3a28', '#a50d18', '#6d0612')).canvas, 0, 0)
+      g.save(); g.transform(.98, .195, -.137, .69, 548, 696)
+      const disc = (r, fill) => { g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = fill; g.fill() }
+      disc(560, '#1a0506'); g.translate(3, -10); disc(556, '#0b090a')
+      const flash = g.createConicGradient(-1.45, 0, 0)
+      for (const [t, c] of [[0, '#c5262000'], [.055, '#a81a1a90'], [.085, '#e8402c'], [.115, '#a81a1a90'], [.17, '#c5262000'], [.52, '#c5262000'], [.57, '#c42a20a0'], [.605, '#ff9a72'], [.64, '#c42a20a0'], [.7, '#c5262000']]) flash.addColorStop(t, c)
+      disc(545, flash)
+      for (let r = 240; r < 546; r += 2.5) { g.beginPath(); g.arc(0, 0, r, 0, 7); g.lineWidth = 1 + 1.5 * Math.abs(Math.sin(r * r)); g.strokeStyle = `rgb(6 4 5 / ${.25 + .5 * Math.abs(Math.sin(r * 7.3))})`; g.stroke() }
+      for (const r of [297, 357, 417, 477]) { g.beginPath(); g.arc(0, 0, r, 0, 7); g.lineWidth = 4; g.strokeStyle = '#0a0607'; g.stroke() }
+      disc(232, '#0a0607'); disc(188, glow(-90, -160, 420, '#c81f20', '#8c0b16')); g.rotate(-.2); g.drawImage(tint(label(), '#1a0407'), -262, -262, 524, 524); disc(13, '#050303'); g.restore()
+      g.drawImage(set(hours, glow(120, 500, 1100, '#e0352a', '#a80f1b', '#860a17')).canvas, 0, 0)
+      document.body.dataset.scene = 'ready'
+    }
+    function tint(c, color) { const g = c.getContext('2d'); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height); return c }
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); const flat = canvas.cloneNode(); canvas.replaceWith(flat); paint(flat)
+      canvas.addEventListener('webglcontextrestored', () => { flat.replaceWith(canvas); compile(); draw() }, { once: true }) })
+    document.fonts.load('900 100px DM').then(() => {
+      if (!gl) return paint(canvas)
+      compile(); draw(); new ResizeObserver(draw).observe(canvas)
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake() }).observe(canvas)
+      document.addEventListener('visibilitychange', wake)
+      window.pose = (x, y, z = home[2]) => { for (const at of [lamp, goal]) at.splice(0, 3, x, y, z); speed.fill(0); draw() }
+      if (!still.matches) { lamp[0] = 1300; lamp[1] = 700; draw(); wake() }
+    })
+  </script>
 </html>
