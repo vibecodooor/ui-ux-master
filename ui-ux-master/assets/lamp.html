@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vesper · A lamp for the last chapter</title
+  ><link rel="stylesheet" href="system.css" />
+  <style>
+    :root {
+      --paper: #17120f;
+      --ink: #f8eddd;
+      --action: #f8eddd;
+      --on-action: #1c1613;
+      --focus: #ffb35c;
+      color-scheme: dark;
+    }
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: max(100svh, 600px);
+      padding: 0 var(--gutter);
+      overflow: clip;
+      isolation: isolate;
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      touch-action: pan-y;
+      cursor: grab;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+    canvas:focus-visible {
+      outline-offset: -8px;
+    }
+    header {
+      padding: 16px 0;
+      pointer-events: none;
+    }
+    header a {
+      display: grid;
+      place-items: center;
+      min-height: 44px;
+      color: inherit;
+      text-underline-offset: 4px;
+      pointer-events: auto;
+    }
+    b {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+    }
+    h1 {
+      place-self: center;
+      padding: 12svh 0 0;
+      text-align: center;
+      font-size: clamp(4.25rem, 15.6vw, 15.5rem);
+      line-height: 0.84;
+      letter-spacing: -0.062em;
+      font-weight: 860;
+      pointer-events: none;
+      text-shadow: 0 0.03em 0.05em #0009;
+    }
+    .lit h1 {
+      color: transparent;
+      text-shadow: none;
+    }
+    .panel {
+      display: grid;
+      grid-template-columns: 1fr minmax(240px, 360px) 1fr;
+      align-items: end;
+      gap: 24px 40px;
+      padding: 24px 0 32px;
+    }
+    .panel p {
+      max-width: 30ch;
+      font-size: 1.25rem;
+    }
+    .dial {
+      display: grid;
+      gap: 0;
+    }
+    output {
+      font-weight: 750;
+    }
+    .buy {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: end;
+      gap: 8px 16px;
+    }
+    .said {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .shades {
+      display: flex;
+    }
+    .shades button {
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+    }
+    .shades button::before {
+      content: '';
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--shade);
+      box-shadow:
+        inset 0 0 0 1px #fff6,
+        inset -4px -4px 8px #0006;
+    }
+    .shades [aria-pressed='true']::before {
+      outline: 2px solid var(--ink);
+      outline-offset: 4px;
+    }
+    input[type='range'] {
+      appearance: none;
+      width: 100%;
+      height: 44px;
+      margin: 0;
+      background: transparent;
+      cursor: grab;
+    }
+    input::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #ff8a2b, #ffc58a 45%, #ffe9d2 75%, #f4f1ff);
+    }
+    input::-moz-range-track {
+      height: 8px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #ff8a2b, #ffc58a 45%, #ffe9d2 75%, #f4f1ff);
+    }
+    input::-webkit-slider-thumb {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      margin-top: -8px;
+      border: 0;
+      border-radius: 50%;
+      background: #fff6e8;
+      box-shadow: 0 2px 8px #0009;
+    }
+    input::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 50%;
+      background: #fff6e8;
+    }
+    .facts {
+      padding: var(--section) var(--gutter);
+      background: #efe5d6;
+      color: #221a15;
+      --focus: #8c2a14;
+    }
+    .facts > * {
+      max-width: 1312px;
+      margin-inline: auto;
+    }
+    h2 {
+      font-size: clamp(2.5rem, 7vw, 6rem);
+      line-height: 0.94;
+      letter-spacing: -0.055em;
+      font-weight: 820;
+      text-wrap: balance;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 32px 24px;
+      margin-top: var(--section);
+    }
+    dl div {
+      padding-top: 16px;
+      border-top: 1px solid #221a1566;
+    }
+    dt {
+      font-weight: 750;
+    }
+    dd {
+      margin-top: 4px;
+      max-width: 34ch;
+    }
+    @media (min-width: 600px) {
+      .narrow {
+        display: none;
+      }
+    }
+    @media (max-width: 599px) {
+      h1 {
+        font-size: min(24vw, 15svh);
+        padding-top: 20svh;
+      }
+      .buy .action {
+        flex: 1 1 150px;
+      }
+    }
+    @media (max-width: 839px) {
+      .panel {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding-bottom: 24px;
+      }
+      .buy {
+        justify-content: space-between;
+      }
+      .shades {
+        margin-left: -4px;
+      }
+    }
+  </style>
+  <section class="hero">
+    <canvas tabindex="0" role="slider" aria-label="Lamp position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></canvas>
+    <header class="row"><b data-rail="page">vesper</b><a href="#light" data-rail-end="page">The light</a></header>
+    <h1 data-over-art data-drawn>One <br class="narrow" />more<br />chapter.</h1>
+    <div class="panel">
+      <p data-over-art data-rail="page">Pull the lamp closer. It warms as the evening goes.</p>
+      <label class="dial"><span class="row"><span data-over-art>Warmth</span><output id="warmth" data-over-art></output></span><input type="range" id="dial" min="1800" max="4000" step="50" value="2200" /></label>
+      <div class="buy">
+        <div class="shades" role="group" aria-label="Shade">
+          <button type="button" aria-label="Oxblood" aria-pressed="true" style="--shade: #a3170f" data-paint=".52 .035 .018"></button>
+          <button type="button" aria-label="Bone" aria-pressed="false" style="--shade: #e6dccb" data-paint=".74 .66 .55"></button>
+          <button type="button" aria-label="Ink" aria-pressed="false" style="--shade: #20262e" data-paint=".020 .028 .042"></button>
+        </div>
+        <button type="button" class="action" data-rail-end="page">Order for €240</button>
+        <p role="status" class="said"></p>
+      </div>
+    </div>
+  </section>
+  <section class="facts" id="light">
+    <h2 data-rail="page">Bright to begin. Amber to finish.</h2>
+    <dl>
+      <div><dt>1800 to 4000 K</dt><dd>One dial goes from candle to morning. The brightness stays where you left it.</dd></div>
+      <div><dt>Ra 97</dt><dd>Ink looks black and paper looks like paper, even at the warm end.</dd></div>
+      <div><dt>28 cm shade</dt><dd>Spun steel, enamelled inside and out. White inside, so the light lands on the page.</dd></div>
+      <div><dt>2.4 m cord</dt><dd>Woven cotton on a counterweight. Pull the lamp down and it stays.</dd></div>
+    </dl>
+  </section>
+  <script type="x-shader" id="frag">#version 300 es
+precision highp float;
+out vec4 o;
+uniform vec2 size, axis;
+uniform vec3 lamp, light, shade;   // lamp: centre of the rim in CSS px, z in front of the wall
+uniform vec4 box;           // where the letters sit
+uniform vec2 anchor;
+uniform float px, power, R, em;
+uniform sampler2D letters;
+
+float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
+float plaster(vec2 p) { float a = 0., k = .5; mat2 m = mat2(.8, .6, -.6, .8);
+  for (int i = 0; i < 5; i++) { a += k * noise(p); p = m * p * 2.03; k *= .5; } return a; }
+
+float edge(vec2 p) { vec2 u = (p - box.xy) / box.zw; if (any(lessThan(u, vec2(0))) || any(greaterThan(u, vec2(1)))) return -32.; return texture(letters, u).r; }
+float rise(vec2 p) { float t = clamp(edge(p) / (em * .034) + .05, 0., 1.); return em * .09 * sqrt(1. - (1. - t) * (1. - t)); }
+
+float shadow(vec3 p, vec3 to, float jitter) {
+  float top = clamp((em * .09 - p.z) / (to.z - p.z), 0., 1.), lit = 1.;
+  vec2 d = to.xy - p.xy; float len = length(d);
+  for (int i = 0; i < 40; i++) {
+    float t = top * (float(i) + jitter) / 40.; t *= t / max(top, .0001) * .35 + .65;
+    vec2 q = p.xy + d * t; float h = p.z + (to.z - p.z) * t;
+    float over = rise(q) - h;
+    lit = min(lit, 1. - clamp((over + .4) / (.5 + t * len * .075), 0., 1.));
+    if (lit < .01) break;
+  }
+  return lit;
+}
+// The lamp points down its own axis.
+vec3 local(vec3 p) { p -= lamp; return vec3(p.x * axis.y - p.y * axis.x, p.x * axis.x + p.y * axis.y, p.z); }
+float cone(vec3 p) { vec3 q = local(p); q.y += R * .36; return smoothstep(.20, .42, q.y / length(q)); }
+
+vec2 scene(vec3 w) {
+  vec3 p = local(w); p.y /= 1.12;
+  float r = R, h = .02 * R, k = sqrt(r * r - h * h);
+  vec2 q = vec2(length(p.xz), p.y);
+  float shell = ((h * q.x < k * q.y) ? length(q - vec2(k, h)) : abs(length(q) - r)) - R * .022;
+  vec2 n = abs(vec2(q.x, p.y + R * 1.08)) - vec2(R * .13, R * .15);
+  float neck = min(max(n.x, n.y), 0.) + length(max(n, 0.)) - R * .03;
+  shell = min(shell, neck);
+  float bulb = length(p - vec3(0, -R * .16, 0)) - R * .3;
+  vec2 hit = vec2(shell, 1); if (bulb < hit.x) hit = vec2(bulb, 2);
+  vec2 a = anchor, b = lamp.xy - axis * R * 1.25; vec2 ba = b - a; float t = clamp(dot(w.xy - a, ba) / dot(ba, ba), 0., 1.);
+  float cord = length(vec3(w.xy - a - ba * t, w.z - lamp.z)) - 2.2; if (cord < hit.x) hit = vec2(cord, 3);
+  return hit;
+}
+vec3 normal(vec3 p) { vec2 e = vec2(.25, -.25);
+  return normalize(e.xyy * scene(p + e.xyy).x + e.yyx * scene(p + e.yyx).x + e.yxy * scene(p + e.yxy).x + e.xxx * scene(p + e.xxx).x); }
+vec3 film(vec3 x) {
+  x = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * x * 1.3;
+  x = (x * (x + .0245786) - .000090537) / (x * (.983729 * x + .432951) + .238081);
+  return clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * x, 0., 1.);
+}
+
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, size.y * px - gl_FragCoord.y) / px;
+  float dither = hash(gl_FragCoord.xy);
+  vec3 bulb = vec3(lamp.xy - axis * R * .16, lamp.z);
+  vec3 eye = vec3(size * .5, max(size.x, size.y) * 1.25), ray = normalize(vec3(p, 0) - eye);
+  // Wall and letters
+  float d = edge(p), z = rise(p), ink = smoothstep(-.5, .5, d * px) ;
+  vec2 e = vec2(.7, 0);
+  vec2 slope = vec2(rise(p + e.xy) - rise(p - e.xy), rise(p + e.yx) - rise(p - e.yx)) / 1.4;
+  float grain = plaster(p * .045), wash = plaster(p * .0042 + 7.);
+  vec2 rough = vec2(plaster((p + e.xy) * .045) - grain, plaster((p + e.yx) * .045) - grain) * 4.2;
+  vec3 n = normalize(vec3(-slope - rough * mix(1., .12, ink), 1));
+  vec3 at = vec3(p, z), to = bulb - at; float dist = length(to); vec3 l = to / dist;
+  float reach = R * 3.3, fall = reach * reach / (dist * dist + reach * reach * .12);
+  float direct = max(dot(n, l), 0.) * fall * cone(at) * shadow(at, bulb, dither);
+  vec3 paint = mix(vec3(.150, .143, .137) * (.62 + .5 * wash + .18 * grain), vec3(1.12, 1.09, 1.03), ink);
+  // Light that has bounced off the wall fills the shadows softly.
+  vec2 pool = (p - lamp.xy - axis * R * 1.9) / (R * 5.5);
+  float bounce = .10 + .2 * power * exp(-dot(pool, pool));
+  float behind = 1. - .55 * exp(-pow(length((p - lamp.xy + axis * R * .4) * vec2(1, .9)) / (R * 1.25), 2.) * 1.2);
+  vec3 col = paint * (light * direct * power * 2.7 + (light * .75 + .25) * bounce * (.6 + .4 * n.z) * behind + vec3(.018, .022, .034));
+  // Haze inside the beam
+  float haze = 0.; float far = length(vec3(p, 0) - eye);
+  for (int i = 0; i < 16; i++) { float s = mix(far - R * 3.2, far, (float(i) + dither) / 16.); vec3 q = eye + ray * s; vec3 v = q - bulb;
+      haze += cone(q) / (dot(v, v) / (R * R) + .25); }
+  col += light * haze * power * .0053;
+  // Lamp
+  vec3 mid = lamp - vec3(axis * R * .4, 0); float along = dot(mid - eye, ray);
+  bool near = length(eye + ray * along - mid) < R * 1.6 || (p.y < lamp.y && abs(p.x - lamp.x) < R * 6.);
+  vec3 wall = col, sum = vec3(0);
+  for (int k = 0; near && k < 2; k++) {
+    ray = normalize(vec3(p + (k == 0 ? vec2(.25, .125) : vec2(-.25, -.125)) * 1.6 / px, 0) - eye); col = wall;
+    float s = along - R * 1.7; vec2 h; bool hit = false;
+    for (int i = 0; i < 84; i++) { h = scene(eye + ray * s); if (h.x < .08) { hit = true; break; } s += h.x * .86; if (s > along + R * 1.7) break; }
+    if (hit) {
+      vec3 q = eye + ray * s, m = normal(q), c, v = -ray; vec3 lp = local(q);
+      float fres = pow(1. - max(dot(m, v), 0.), 5.);
+      if (h.y > 2.5) c = vec3(.30, .035, .02) * (.35 + .5 * max(-m.x, 0.));
+      else if (h.y > 1.5) c = light * power * (3.4 + 3. * max(dot(m, v), 0.)) + .04;
+      else {
+        bool inside = dot(m, vec3((q.xy - lamp.xy + axis * R * .1), q.z - lamp.z)) < 0. && lp.y > -R * 1.05;
+        if (inside) { vec3 k = bulb - q; c = vec3(.95, .9, .82) * light * power * (.35 + 1.9 * max(dot(m, normalize(k)), 0.) * R * R / (dot(k, k) + R * R * .2)); }
+        else {
+          vec3 rf = reflect(ray, m), base = shade;
+          float key = smoothstep(.1, .95, dot(m, normalize(vec3(-.55, -.62, .58))));
+          float card = smoothstep(.70, .78, dot(rf, normalize(vec3(-.62, -.5, .6)))) * smoothstep(.02, .10, abs(rf.x + .62));
+          float strip = smoothstep(.93, .97, dot(rf, normalize(vec3(.86, -.1, .5))));
+          c = base * (.10 + .62 * key) + (card * .42 + strip * .22) * vec3(.86, .92, 1) * (.10 + .9 * fres + .12);
+          // The lit wall behind glows along the edge.
+          c += base * light * power * (.55 * max(-m.z * .6 + .45, 0.) * smoothstep(-R * 1.3, R * .1, lp.y)) + light * power * fres * .5;
+        }
+      }
+      col = c;
+    }
+    sum += film(col) * .5;
+  }
+  col = near ? sum : film(col);
+  // Glare
+  float g = length(p - (eye + (bulb - eye) * (eye.z / (eye.z - bulb.z))).xy) / R;
+  vec3 veil = film(light * power * .05 / (g * g * 2. + .3));
+  col = pow(col + veil * (1. - col), vec3(1. / 2.2));
+  col += (dither - .5) / 160. + (hash(gl_FragCoord.xy + power) - .5) * .012;
+  o = vec4(col, 1);
+}</script>
+  <script>
+    const $ = (s) => document.querySelector(s)
+    const hero = $('.hero'), title = $('h1'), dial = $('#dial')
+    let canvas = $('canvas')
+    const still = matchMedia('(prefers-reduced-motion: reduce)')
+    const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' })
+    // Distance to the nearest letter edge, exact in two passes (Felzenszwalb and Huttenlocher).
+    function transform(grid, w, h) {
+      const f = new Float64Array(Math.max(w, h)), v = new Uint16Array(f.length), z = new Float64Array(f.length + 1)
+      const line = (offset, stride, length) => {
+        v[0] = 0; z[0] = -1e20; z[1] = 1e20; f[0] = grid[offset]
+        for (let q = 1, k = 0, s = 0; q < length; q++) {
+          f[q] = grid[offset + q * stride]
+          do { const r = v[k]; s = (f[q] - f[r] + q * q - r * r) / (q - r) / 2 } while (s <= z[k] && --k > -1)
+          k++; v[k] = q; z[k] = s; z[k + 1] = 1e20
+        }
+        for (let q = 0, k = 0; q < length; q++) { while (z[k + 1] < q) k++; const r = v[k], d = q - r; grid[offset + q * stride] = f[r] + d * d }
+      }
+      for (let x = 0; x < w; x++) line(x, w, h)
+      for (let y = 0; y < h; y++) line(y * w, 1, w)
+    }
+    const at = {}
+    let box, W, H, R, quality = 1, seen = true, last = 0, frame = 0, slow = 0
+    let paint = [0.52, 0.035, 0.018], light, power = 1
+
+    function compile() {
+      const make = (type, source) => {
+        const shader = gl.createShader(type)
+        gl.shaderSource(shader, source)
+        gl.compileShader(shader)
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(shader))
+        return shader
+      }
+      const program = gl.createProgram()
+      gl.attachShader(program, make(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1,gl_VertexID==2)*4.-1.;gl_Position=vec4(p,0,1);}'))
+      gl.attachShader(program, make(gl.FRAGMENT_SHADER, $('#frag').textContent))
+      gl.linkProgram(program)
+      gl.useProgram(program)
+      for (const name of ['size', 'axis', 'lamp', 'light', 'shade', 'box', 'anchor', 'px', 'power', 'R', 'em'])
+        at[name] = gl.getUniformLocation(program, name)
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+      for (const [key, value] of [['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']])
+        gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + key], gl[value])
+    }
+
+    // The relief stands exactly where the browser set the headline.
+    function press() {
+      const home = hero.getBoundingClientRect(), r = title.getBoundingClientRect(), style = getComputedStyle(title), pad = 36
+      box = [r.left - home.left - pad, r.top - home.top - pad, r.width + 2 * pad, r.height + 2 * pad].map(Math.round)
+      const [, , w, h] = box, n = w * h
+      const page = document.createElement('canvas')
+      page.width = w
+      page.height = h
+      const g = page.getContext('2d', { willReadFrequently: true })
+      g.font = `${style.fontWeight} ${style.fontSize} DM`
+      const track = parseFloat(style.letterSpacing), range = document.createRange()
+      for (const node of title.childNodes) {
+        if (node.nodeType !== 3) continue
+        for (let i = 0; i < node.data.length; i++) {
+          range.setStart(node, i)
+          range.setEnd(node, i + 1)
+          const b = range.getBoundingClientRect(), m = g.measureText(node.data)
+          g.fillText(node.data[i], b.left - home.left - box[0], b.top - home.top - box[1] + (b.height + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2)
+        }
+      }
+      const alpha = g.getImageData(0, 0, w, h).data
+      const outside = new Float64Array(n), inside = new Float64Array(n), data = new Float32Array(n)
+      for (let i = 0; i < n; i++) {
+        const c = alpha[i * 4 + 3] / 255
+        outside[i] = c === 1 ? 0 : c === 0 ? 1e20 : Math.max(0, 0.5 - c) ** 2
+        inside[i] = c === 1 ? 1e20 : c === 0 ? 0 : Math.max(0, c - 0.5) ** 2
+      }
+      transform(outside, w, h)
+      transform(inside, w, h)
+      for (let i = 0; i < n; i++) data[i] = Math.max(-32, Math.min(32, Math.sqrt(inside[i]) - Math.sqrt(outside[i])))
+      for (let pass = 0; pass < 2; pass++)
+        for (const stride of [1, w]) {
+          const from = data.slice()
+          for (let i = stride; i < n - stride; i++) data[i] = (from[i - stride] + 2 * from[i] + from[i + stride]) / 4
+        }
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, data)
+    }
+
+    // One pendulum on a cord that gives while you hold it. The shade lags a little behind the cord.
+    const lamp = { angle: 0, spin: 0, cord: 0, pull: 0, tilt: 0, tilting: 0, held: null }
+    const hook = () => [W * 0.55, -H * 0.25]
+    const rest = () => H * (W < 840 ? 0.46 : 0.5)
+    function place() {
+      const [x, y] = hook()
+      return [x + Math.sin(lamp.angle) * lamp.cord, y + Math.cos(lamp.angle) * lamp.cord]
+    }
+    function step(dt) {
+      if (lamp.held) {
+        const [x, y] = hook(), dx = lamp.held[0] - x, dy = Math.max(60, lamp.held[1] - y)
+        lamp.spin += ((Math.atan2(dx, dy) - lamp.angle) * 160 - lamp.spin * 22) * dt
+        lamp.pull += ((Math.hypot(dx, dy) - lamp.cord) * 160 - lamp.pull * 22) * dt
+      } else {
+        lamp.spin += (-(2600 / lamp.cord) * Math.sin(lamp.angle) - lamp.spin * 0.5) * dt
+        lamp.pull += ((rest() - lamp.cord) * 40 - lamp.pull * 5) * dt
+      }
+      lamp.angle += lamp.spin * dt
+      lamp.cord += lamp.pull * dt
+      lamp.tilting += ((lamp.spin * -0.22 - lamp.tilt) * 90 - lamp.tilting * 7) * dt
+      lamp.tilt += lamp.tilting * dt
+    }
+    const moving = () => lamp.held || Math.abs(lamp.spin) + Math.abs(lamp.angle) + Math.abs(lamp.tilt) > 0.002 || Math.abs(rest() - lamp.cord) > 0.3
+
+    function draw() {
+      const [x, y] = place(), tilt = lamp.angle + lamp.tilt
+      canvas.setAttribute('aria-valuenow', Math.round(Math.max(0, Math.min(1, x / W)) * 100))
+      if (!gl) return sketch(x, y)
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      gl.uniform2f(at.size, W, H)
+      gl.uniform1f(at.px, canvas.width / W)
+      gl.uniform1f(at.R, R)
+      gl.uniform1f(at.em, parseFloat(getComputedStyle(title).fontSize))
+      gl.uniform1f(at.power, power)
+      gl.uniform3f(at.lamp, x, y, R * 1.6)
+      gl.uniform2f(at.axis, Math.sin(tilt), Math.cos(tilt))
+      gl.uniform2f(at.anchor, ...hook())
+      gl.uniform3f(at.light, ...light)
+      gl.uniform3f(at.shade, ...paint)
+      gl.uniform4f(at.box, ...box)
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
+      hero.dataset.scene = 'ready'
+    }
+
+    // Without WebGL the wall, the pool of light and the lamp are painted once per change.
+    function sketch(x, y) {
+      const g = canvas.getContext('2d'), rgb = (c, a) => `rgb(${c.map((v) => Math.round(255 * Math.min(1, v) ** (1 / 2.2))).join(' ')} / ${a})`
+      g.setTransform(canvas.width / W, 0, 0, canvas.width / W, 0, 0)
+      g.fillStyle = '#17120f'
+      g.fillRect(0, 0, W, H)
+      const pool = g.createRadialGradient(x, y + R, 0, x, y + R * 2.4, R * 5.5)
+      pool.addColorStop(0, rgb(light, 0.5))
+      pool.addColorStop(0.35, rgb(light, 0.2))
+      pool.addColorStop(1, rgb(light, 0))
+      g.fillStyle = pool
+      g.fillRect(0, y, W, H - y)
+      g.strokeStyle = g.fillStyle = rgb(paint, 1)
+      g.lineWidth = 4
+      g.beginPath()
+      g.moveTo(...hook())
+      g.lineTo(x, y - R)
+      g.stroke()
+      const enamel = g.createRadialGradient(x - R * 0.4, y - R * 0.6, 0, x, y, R * 1.3)
+      enamel.addColorStop(0, rgb(paint.map((v) => v * 1.6 + 0.08), 1))
+      enamel.addColorStop(1, rgb(paint.map((v) => v * 0.4), 1))
+      g.fillStyle = enamel
+      g.beginPath()
+      g.arc(x, y, R, Math.PI, 0)
+      g.fill()
+      g.fillStyle = rgb(light.map((v) => v * 1.2), 1)
+      g.beginPath()
+      g.ellipse(x, y, R, R * 0.12, 0, 0, 7)
+      g.fill()
+    }
+
+    function tick(now) {
+      frame = 0
+      const passed = now - last, dt = last ? Math.min(0.05, passed / 1000) : 1 / 60
+      last = now
+      slow = passed > 21 && passed < 200 ? slow + 1 : Math.max(0, slow - 1)
+      if (slow > 12 && quality > 0.5) {
+        quality *= 0.8
+        slow = 0
+        fit()
+      }
+      for (let i = 0; i < 4; i++) step(dt / 4)
+      draw()
+      if (moving()) wake()
+      else last = 0
+    }
+    function wake() {
+      if (!W) return
+      if (still.matches && !lamp.held) {
+        Object.assign(lamp, { angle: 0, spin: 0, tilt: 0, tilting: 0, pull: 0, cord: rest() })
+        return draw()
+      }
+      if (seen && !document.hidden) frame ||= requestAnimationFrame(tick)
+    }
+    function fit() {
+      const density = Math.min(Math.max(devicePixelRatio, gl ? 1.5 : 1), 2) * quality
+      canvas.width = Math.round(W * density)
+      canvas.height = Math.round(H * density)
+    }
+    function resize() {
+      W = hero.clientWidth
+      H = hero.clientHeight
+      R = Math.max(72, Math.min(118, W * 0.15))
+      fit()
+      if (gl) press()
+      if (!moving() || !lamp.cord || still.matches) lamp.cord = rest()
+      draw()
+    }
+
+    const moods = [[1950, 'Candle'], [2450, 'Late evening'], [2950, 'Evening'], [3600, 'Afternoon'], [4001, 'Morning']]
+    function warm() {
+      const kelvin = +dial.value, t = kelvin / 100
+      const rgb = [255, 99.47 * Math.log(t) - 161.12, t <= 19 ? 0 : 138.52 * Math.log(t - 10) - 305.04].map((c) => (Math.min(255, Math.max(0, c)) / 255) ** 2.2)
+      const gray = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+      light = rgb.map((c) => (c * 0.72 + gray * 0.28) / (gray * 0.6 + 0.4))
+      const mood = moods.find(([top]) => kelvin < top)[1]
+      $('#warmth').value = `${kelvin} K · ${mood}`
+      dial.setAttribute('aria-valuetext', $('#warmth').value)
+      if (W) draw()
+    }
+    dial.oninput = warm
+
+    for (const swatch of document.querySelectorAll('.shades button'))
+      swatch.onclick = () => {
+        for (const other of swatch.parentElement.children) other.setAttribute('aria-pressed', other === swatch)
+        paint = swatch.dataset.paint.split(' ').map(Number)
+        draw()
+      }
+    $('.action').onclick = () => {
+      const shade = $('.shades [aria-pressed=true]').ariaLabel
+      $('[role=status]').textContent = `One Vesper in ${shade.toLowerCase()} is in your bag.`
+      $('.action').textContent = 'In your bag'
+    }
+
+    canvas.onpointerdown = (e) => {
+      const [x, y] = place()
+      if (Math.hypot(e.offsetX - x, e.offsetY - y + R * 0.4) > R * 1.5) return
+      canvas.setPointerCapture(e.pointerId)
+      const from = [x - e.offsetX, y - e.offsetY]
+      lamp.held = [x, y]
+      canvas.onpointermove = (m) => {
+        lamp.held = [m.offsetX + from[0], m.offsetY + from[1]]
+        wake()
+      }
+    }
+    canvas.onpointerup = canvas.onpointercancel = () => {
+      canvas.onpointermove = lamp.held = null
+      wake()
+    }
+    canvas.onkeydown = (e) => {
+      const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key]
+      if (!way) return
+      e.preventDefault()
+      lamp.spin += way * 0.7
+      wake()
+    }
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault()
+      hero.classList.remove('lit')
+    })
+    canvas.addEventListener('webglcontextrestored', start)
+    new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting
+      if (seen && moving()) wake()
+    }).observe(hero)
+    document.addEventListener('visibilitychange', () => moving() && wake())
+
+    function start() {
+      if (gl) {
+        compile()
+        hero.classList.add('lit')
+      }
+      resize()
+    }
+    window.pose = (angle, cord = 0.5, kelvin) => {
+      Object.assign(lamp, { angle, spin: 0, tilt: 0, tilting: 0, pull: 0, cord: cord * H })
+      if (kelvin) dial.value = kelvin
+      warm()
+    }
+    warm()
+    document.fonts.load('860 100px DM').then(() => {
+      start()
+      new ResizeObserver(() => (hero.clientWidth !== W || hero.clientHeight !== H) && resize()).observe(hero)
+      if (still.matches) return
+      lamp.spin = 0.6
+      wake()
+    })
+  </script>
+</html>

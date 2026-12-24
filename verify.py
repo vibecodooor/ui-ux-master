@@ -12,7 +12,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright, expect
 from checks import PROBE, ROOT, contrast_over_art, visit
 
-PAGES = ["camera", "pinefall", "rind", "sky", "print", "app", "queue", "duo", "post", "chart"]
+PAGES = ["lamp", "camera", "pinefall", "rind", "sky", "print", "app", "queue", "duo", "post", "chart"]
 CHECKS = {name: import_module(f"checks.{name}") for name in PAGES}
 SCREEN = [(320,640), (390,844), (679,760), (680,760), (681,760),
           (740,680), (741,680), (768,1012), (800,360), (820,640), (821,640), (1440,900)]
@@ -25,7 +25,7 @@ SCREEN = list(dict.fromkeys(SCREEN))
 
 def check_bundle(folder):
     mit = (ROOT.parent / "LICENSE").read_text()
-    for name in ["Design-studies.html", "Pocket-35.html", "Pinefall.html", "Rind.html", "Overprint.html"]:
+    for name in ["Design-studies.html", "Vesper.html", "Pocket-35.html", "Pinefall.html", "Rind.html", "Overprint.html"]:
         html = (folder / name).read_text()
         assert mit in html and (ROOT / "assets/OFL.txt").read_text() in html
     with ZipFile(folder / "ui-ux-master.zip") as archive:

@@ -164,7 +164,7 @@
   </header>
   <nav aria-label="Design studies"></nav>
   <section aria-live="polite">
-    <select id="picker" aria-label="Choose from ten studies"></select>
+    <select id="picker" aria-label="Choose a study"></select>
     <h2></h2>
     <p></p>
     <a hidden>Full page ↗</a>
@@ -173,6 +173,7 @@
   <script src="scripts/spacing.js"></script>
   <script>
     const studies = [
+      ['lamp', 'Product site', 'Vesper', 'Pull the lamp, let go, then change its warmth.'],
       [
         'camera',
         'Product site',
@@ -209,7 +210,7 @@
     for (const [id, label, title, description] of studies) {
       const button = document.createElement('button')
       $('#picker').add(
-        new Option(title + ' · ' + (studies.findIndex((study) => study[0] === id) + 1) + '/10', id),
+        new Option(title + ' · ' + (studies.findIndex((study) => study[0] === id) + 1) + '/' + studies.length, id),
       )
       button.textContent = title
       button.title = label
