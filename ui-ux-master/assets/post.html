@@ -12,14 +12,16 @@
     }
     body {
       display: grid;
-      justify-items: center;
+      place-items: center;
+      align-content: center;
+      min-height: 100svh;
     }
     canvas,
     svg {
       grid-area: 1 / 1;
       display: block;
       width: 100%;
-      max-width: 1080px;
+      max-width: clamp(320px, 80svh, 1080px); /* the whole poster in one look */
       aspect-ratio: 4 / 5;
     }
     svg {
