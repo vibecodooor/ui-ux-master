@@ -6,6 +6,7 @@ from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 PROBE = Path(__file__).with_name("inspect.js").read_text()
+SPACING = Path(__file__).with_name("spacing.js").read_text()
 
 
 def compare(path, baseline, tolerance):
@@ -49,6 +50,10 @@ def audit(args):
             row.update(browser=browser.version, motion=args.motion, tolerance=args.tolerance)
             path = args.out / f"{width}x{args.height}@{args.scale}.png"
             page.screenshot(path=path, full_page=True)
+            if args.spacing:
+                page.evaluate(f"() => {{ {SPACING}; spacingView() }}")
+                page.wait_for_timeout(900 if args.motion else 0)
+                page.screenshot(path=path.with_suffix(".spacing.png"), full_page=True)
             if args.baseline:
                 delta = compare(path, args.baseline, args.tolerance)
                 if delta:
@@ -72,6 +77,7 @@ if __name__ == "__main__":
     parser.add_argument("--click", help="Unique CSS selector for a safe local interaction")
     parser.add_argument("--motion", action="store_true")
     parser.add_argument("--settle", type=int, default=300, help="Wait after load or click in milliseconds")
+    parser.add_argument("--spacing", action="store_true", help="Also save each view with its spacing drawn on top")
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--tolerance", type=int, default=0, help="Allowed difference per 8-bit RGB channel")
     options = parser.parse_args()

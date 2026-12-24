@@ -51,15 +51,15 @@
     }
     header,
     footer {
-      margin: 0 4.5%;
+      margin: 0 var(--gutter);
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 12px;
     }
     header {
-      padding-top: clamp(16px, 3.8svh, 55px);
+      padding-top: 24px;
     }
     .brand {
       font-size: clamp(2.45rem, 4vw, 5rem);
@@ -79,7 +79,7 @@
       border-radius: 100px;
       border: 2px solid;
       font-weight: 750;
-      padding: 10px 20px;
+      padding: 12px 24px;
       letter-spacing: -0.02em;
     }
     #facts:hover,
@@ -117,7 +117,7 @@
       filter: drop-shadow(11px 20px 14px #60230050);
     }
     footer {
-      padding-bottom: clamp(24px, 5svh, 72px);
+      padding-bottom: 32px;
       align-items: end;
     }
     h1 {
@@ -182,22 +182,15 @@
     }
     dialog p {
       line-height: 1.55;
-      margin: 20px 0;
+      margin: 24px 0;
     }
     .close {
       margin-top: 8px;
     }
     @media (max-width: 700px) {
-      header {
-        padding-top: 22px;
-      }
-      header,
-      footer {
-        margin-inline: 6%;
-      }
       #facts {
-        padding: 9px 14px;
-        font-size: 0.92rem;
+        padding: 8px 16px;
+        font-size: 0.875rem;
       }
       main {
         min-height: clamp(340px, 56svh, 115vw);
@@ -207,11 +200,11 @@
         align-items: center;
         text-align: center;
         padding-bottom: 24px;
-        gap: 22px;
+        gap: 24px;
       }
       .arrows output {
         order: 1;
-        margin: 0 7px;
+        margin: 0 8px;
       }
       #next {
         order: 2;
@@ -257,7 +250,7 @@
     .tasting {
       background: var(--ink);
       color: var(--light);
-      padding: clamp(48px, 8vw, 130px) 6%;
+      padding: var(--section) var(--gutter);
       --focus: var(--light);
     }
     .tasting h2 {
@@ -273,8 +266,8 @@
       text-align: left;
       width: 100%;
       border-top: 2px solid;
-      gap: 3vw;
-      padding: 20px 0;
+      gap: 24px;
+      padding: 24px 0;
       font-size: clamp(1.25rem, 3vw, 3rem);
       font-weight: 850;
       letter-spacing: -0.045em;
@@ -300,7 +293,7 @@
       font-size: clamp(1.25rem, 2.1vw, 2.5rem);
       max-width: 38ch;
       min-height: 3lh;
-      margin-top: 1.75em;
+      margin-top: 40px;
     }
     .tasting a {
       display: inline-flex;

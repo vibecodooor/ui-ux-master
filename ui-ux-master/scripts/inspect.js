@@ -21,6 +21,50 @@
     }
     return 1
   }
+  // Authored lengths, read from CSS rules. Tokens resolve on :root. Fluid functions and em stay out.
+  const authored = { spacing: {}, type: {} }
+  const steps = {}
+  for (const kind in authored) {
+    const list = getComputedStyle(root).getPropertyValue(`--${kind}-scale`).trim()
+    if (list) steps[kind] = list.split(/\s+/).map(Number)
+  }
+  function readLengths(style, selector) {
+    for (const [, property, raw] of style.cssText.matchAll(
+      /(?:^|;)\s*((?:margin|padding|gap|row-gap|column-gap|font-size|font)(?:-(?:block|inline|top|right|bottom|left|start|end))*):\s*([^;]+)/g,
+    )) {
+      const kind = property.startsWith('font') ? 'type' : 'spacing'
+      let value = raw
+      for (let depth = 0; depth < 4; depth++)
+        value = value.replace(/var\((--[\w-]+)[^()]*\)/g, (_, token) =>
+          getComputedStyle(root).getPropertyValue(token),
+        )
+      while (/[\w-]*\([^()]*\)/.test(value)) value = value.replace(/[\w-]*\([^()]*\)/g, '')
+      let lengths = [...value.matchAll(/(\d*\.?\d+)(px|rem)\b/g)]
+      if (property === 'font') lengths = lengths.slice(0, 1)
+      for (const [, amount, unit] of lengths) {
+        const px = +(amount * (unit === 'rem' ? 16 : 1)).toFixed(2)
+        if (px <= 1) continue
+        authored[kind][px] = (authored[kind][px] || 0) + 1
+        if (steps[kind] && !steps[kind].includes(px))
+          findings.push({ issue: `off-scale ${kind}`, selector, declaration: `${property}: ${raw.trim()}`, px })
+      }
+    }
+  }
+  function readRules(rules, context) {
+    for (const rule of rules) {
+      const selector = rule.selectorText || context
+      if (rule.style && !(rule instanceof CSSFontFaceRule)) readLengths(rule.style, selector)
+      if (rule.cssRules) readRules(rule.cssRules, selector)
+    }
+  }
+  for (const sheet of document.styleSheets) {
+    try {
+      readRules(sheet.cssRules, '')
+    } catch {
+      manual.add('Serve linked stylesheets from the same origin to check their spacing')
+    }
+  }
+  for (const node of document.querySelectorAll('[style]')) readLengths(node.style, node.localName + '[style]')
   const width = root.clientWidth
   if (root.scrollWidth > width + 1)
     findings.push({ issue: 'page overflow', pixels: root.scrollWidth - width })
@@ -151,5 +195,5 @@
       if (gaps.length > 1 && Math.max(...gaps) - Math.min(...gaps) > 1) flag('uneven spacing', { gaps })
     }
   }
-  return { width, height: root.clientHeight, scale: devicePixelRatio, findings, manual: [...manual] }
+  return { width, height: root.clientHeight, scale: devicePixelRatio, authored, findings, manual: [...manual] }
 })()

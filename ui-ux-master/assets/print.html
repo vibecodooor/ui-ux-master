@@ -24,7 +24,7 @@
       border-bottom: var(--stroke);
     }
     b {
-      font-size: 1.7rem;
+      font-size: 1.5rem;
       font-weight: 870;
       letter-spacing: -0.047em;
     }
@@ -32,8 +32,8 @@
       display: grid;
       grid-template-columns: 1.04fr 1fr;
       align-items: center;
-      gap: clamp(32px, 6vw, 104px);
-      padding: clamp(32px, 6vw, 88px) 0;
+      gap: var(--section);
+      padding: var(--section) 0;
     }
     h1 {
       font-size: clamp(3rem, 6.75vw, 7.1rem);
@@ -42,7 +42,7 @@
       font-weight: 870;
     }
     p {
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       margin: 24px 0 32px;
       max-width: 32ch;
     }
@@ -58,12 +58,12 @@
       box-shadow: 1px 1px var(--ink);
     }
     figure {
-      margin: 0 6px 6px 0;
+      margin: 0 8px 8px 0;
       border: var(--stroke);
       border-radius: 20px;
-      box-shadow: 6px 6px var(--ink);
+      box-shadow: 8px 8px var(--ink);
       background: #f8d5c4;
-      padding: clamp(32px, 4vw, 64px);
+      padding: 32px;
     }
     svg {
       display: block;
@@ -93,8 +93,8 @@
         padding: 16px 0;
       }
       p {
-        margin: 16px 0 20px;
-        font-size: 1.05rem;
+        margin: 16px 0 24px;
+        font-size: 1rem;
       }
     }
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -104,14 +104,14 @@
       }
     }
     section {
-      padding-block: clamp(48px, 7vw, 104px);
+      padding-block: var(--section);
       border-top: var(--stroke);
       background: #c9e6d6;
     }
     .press {
       display: grid;
       align-items: center;
-      gap: clamp(32px, 7vw, 128px);
+      gap: var(--section);
       grid-template-columns: 1fr 1fr;
     }
     h2 {
@@ -124,25 +124,25 @@
     output,
     time {
       font:
-        700 0.95rem/1.5 ui-monospace,
+        700 0.875rem/1.5 ui-monospace,
         monospace;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
     small {
       display: block;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     .press svg {
       width: 90%;
       transform: none;
       border: var(--stroke);
-      box-shadow: 6px 6px var(--ink);
+      box-shadow: 8px 8px var(--ink);
       background: #fff5da;
     }
     input {
       width: 100%;
-      margin: 12px 0 20px;
+      margin: 12px 0 24px;
       min-height: 44px;
       accent-color: var(--ink);
       cursor: ew-resize;

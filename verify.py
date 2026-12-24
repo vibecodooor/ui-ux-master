@@ -30,7 +30,7 @@ def check_bundle(folder):
                 assert archive.read(str(path.relative_to(ROOT.parent))) == path.read_bytes()
     for path in ROOT.rglob("*.md"):
         for target in re.findall(r'\]\(([^)]+)\)', path.read_text()):
-            assert (path.parent / target).is_file(), (path, target)
+            assert target.startswith("https://") or (path.parent / target).is_file(), (path, target)
 
 
 def visit(page, name, size=(1024, 750)):
@@ -51,12 +51,26 @@ def check_geometry(page):
        <div data-gap style="display:flex"><i>A</i><i style="margin-right:20px">B</i><i>C</i></div>""")
     issues = {item["issue"] for item in page.evaluate(PROBE)["findings"]}
     assert {"low boundary contrast","uneven spacing"} <= issues
+    # The authored value decides, wherever it hides. Fluid values, em and undeclared scales stay out.
+    page.set_content("""<style>:root{--spacing-scale:0 4 8 16;--type-scale:16 24;--pad:15px}
+        .a{padding:14px 8px} .b{gap:var(--pad)} @media(min-width:1px){.c{margin-top:-.5625rem}} .d{font:700 15px/2 serif}
+        .fine{padding:clamp(7px,2vw,9px) 1rem;margin:0 auto 1.3em;font-size:1.5rem;scroll-margin:7px}</style>
+        <p style="gap:5px">Text</p>""")
+    found = [(f["issue"], f["px"]) for f in page.evaluate(PROBE)["findings"]]
+    assert found == [("off-scale spacing",14),("off-scale spacing",15),("off-scale spacing",9),
+                     ("off-scale type",15),("off-scale spacing",5)], found
+    page.set_content("<style>p{padding:13px;font-size:15px}</style><p>Text")
+    result = page.evaluate(PROBE)
+    assert not result["findings"] and result["authored"] == {"spacing":{"13":1},"type":{"15":1}}, result
+    page.set_content("<p>Shared rules")
+    page.add_style_tag(path=ROOT / "assets/system.css")
+    assert not page.evaluate(PROBE)["findings"]
     for name in ['before','after']:
         page.set_viewport_size(dict(width=390,height=560))
         page.goto((ROOT.parent / 'audit' / f'{name}.html').as_uri())
         flags = {item["issue"] for item in page.evaluate(PROBE)["findings"]}
         assert flags == ({"low contrast","ancestor clips text box","misaligned rail","small target",
-                          "overlapping controls"} if name=='before' else set()), flags
+                          "overlapping controls","off-scale spacing"} if name=='before' else set()), flags
     failures = []
     for name in PAGES:
         visit(page,name)
@@ -271,6 +285,18 @@ def check_gallery(page, path):
             page.get_by_label("Preview width").select_option("900")
             expect(frame.locator("nav")).to_be_visible()
             expect(note).to_have_value("Draft")
+    page.locator("nav button").nth(6).click()
+    button = page.locator("#spacing")
+    layer = frame.locator("[data-spacing-view]")
+    if path.name == "Gallery.html":
+        expect(button).to_be_hidden()
+    else:
+        button.click()
+        expect(layer.locator("b").first).to_have_text("16")
+        frame.get_by_role("button",name="In review",exact=True).click()
+        expect(layer).to_have_count(1)
+        button.click()
+        expect(layer).to_have_count(0)
     page.set_viewport_size({"width":320,"height":720})
     page.locator("#picker").select_option("rind")
     expect(frame.locator("#product")).to_be_attached()

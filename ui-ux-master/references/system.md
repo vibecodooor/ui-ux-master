@@ -24,14 +24,14 @@ Use the [shared CSS](../assets/system.css) as an editable specimen. Load its lic
 | --- | --- | --- |
 | Paper, ink, muted ink, line | Neutral ground, strong type, secondary ink, low emphasis rule | Readability of small labels and boundaries that carry meaning |
 | Action, on-action, focus | A complete foreground and surface pair plus a distinct outline | Rest, hover, pressed, disabled, selected, and surrounding colors |
-| Spacing | 4 px unit, 8 px near, 12 to 16 px inside a group, 24 to 40 px between groups | Optical gaps between actual glyphs, icons, and adjacent groups |
-| Type | 16/24 reading, 14/20 secondary, 20/26 section, fluid display | Final font metrics, text scaling, line breaks, and language |
+| Spacing | One declared scale. 4 to 8 px near, 8 to 16 px inside a group, 24 to 32 px between groups, 40 to 96 px between sections. See [layout standards](standards.md) | Optical gaps between actual glyphs, icons, and adjacent groups |
+| Type | 16/24 reading, 14/20 secondary, 20/26 section, fluid display. Declare the fixed sizes too | Final font metrics, text scaling, line breaks, and language |
 | Edges | One content rail per pane, one trailing rail for numerical decisions | Header, list, chart ticks, inputs, and footer |
 | Depth | One raised level plus an overlay where needed | Separate navigation, actions, and content with the least chrome that works |
 
 Choose type by testing the longest title, a short label, a price, and two lines of prose together. Set display tracking by eye at the final size. Check pairs such as “ff”, “ri”, and “Wa”. Relax tracking before reducing weight. Keep numerals tabular for changing or comparable numbers. Align mixed sizes on the baseline. Verify the font has the glyphs and weights the content requires.
 
-For a warm print treatment, try paper #FAF6F0, ink #23150E, blush #F8D5C4, butter #FFD166, and pine #1B4332. Set outlines to 2 px. Give a preview a 6 px hard offset and the main button 3 px. On press, move 2 px and reduce its shadow to 1 px, keeping the outer edge stable. Keep lists flat. Replace these tokens together when the brand changes.
+For a warm print treatment, try paper #FAF6F0, ink #23150E, blush #F8D5C4, butter #FFD166, and pine #1B4332. Set outlines to 2 px. Give a preview an 8 px hard offset and the main button 3 px. On press, move 2 px and reduce its shadow to 1 px, keeping the outer edge stable. Keep lists flat. Replace these tokens together when the brand changes.
 
 For illustrated storytelling, reserve clear space behind the words at every width. Anchor the trail to the moving object. Keep the text independent. Choose one meaningful entrance, make it interruptible, and render the final pose under reduced motion. Reserve gestures for objects with a meaningful change. Provide a button equivalent for drag.
 

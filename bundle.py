@@ -32,9 +32,11 @@ def build(dest):
         with (dest / f"{filename}.html").open("x") as file:
             file.write(pages[study].replace("</html>", notices + "</html>"))
     gallery = gallery.replace('<link rel="stylesheet" href="assets/system.css" />', f"<style>{css}</style>")
+    spacing = (ROOT / "scripts/spacing.js").read_text()
+    gallery = gallery.replace('<script src="scripts/spacing.js"></script>', f"<script>{spacing}</script>")
     embedded = json.dumps(pages, ensure_ascii=False).replace("<", r"\u003c")
     gallery = gallery.replace("const sources = {}", "const sources = " + embedded)
-    assert 'href="assets/system.css"' not in gallery and "const sources = {}" not in gallery
+    assert "scripts/spacing.js" not in gallery and 'href="assets/system.css"' not in gallery and "const sources = {}" not in gallery
     with (dest / "Design-studies.html").open("x") as file:
         file.write(gallery)
     with ZipFile(dest / "ui-ux-master.zip", "x", ZIP_DEFLATED) as archive:

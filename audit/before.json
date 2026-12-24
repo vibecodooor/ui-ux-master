@@ -3,7 +3,36 @@
     "width": 390,
     "height": 560,
     "scale": 1,
+    "authored": {
+      "spacing": {
+        "4": 2,
+        "8": 1,
+        "9": 1,
+        "12": 2,
+        "16": 1,
+        "20": 1,
+        "24": 3,
+        "32": 1
+      },
+      "type": {
+        "16": 1,
+        "20": 1,
+        "32": 1
+      }
+    },
     "findings": [
+      {
+        "issue": "off-scale spacing",
+        "selector": "h1",
+        "declaration": "margin-left: 9px",
+        "px": 9
+      },
+      {
+        "issue": "off-scale spacing",
+        "selector": "button:first-child",
+        "declaration": "margin-right: -20px",
+        "px": 20
+      },
       {
         "issue": "misaligned rail",
         "rail": "data-rail:copy",
@@ -12,7 +41,7 @@
         "tag": "h1",
         "box": [
           48.6,
-          305.3,
+          299,
           301.8,
           46.4
         ]
@@ -25,7 +54,7 @@
         "tag": "p",
         "box": [
           39.6,
-          355.7,
+          349.4,
           310.8,
           23.2
         ]
@@ -36,9 +65,9 @@
         "tag": "strong",
         "box": [
           39.6,
-          400.9,
+          396.6,
           310.8,
-          24.3
+          23.2
         ]
       },
       {
@@ -47,7 +76,7 @@
         "tag": "button",
         "box": [
           39.6,
-          446.9,
+          442.6,
           145.4,
           33.2
         ]
@@ -59,13 +88,15 @@
         "tag": "button",
         "box": [
           165,
-          436.9,
+          434.6,
           185.4,
-          53.2
+          49.2
         ]
       }
     ],
-    "manual": [],
+    "manual": [
+      "Serve linked stylesheets from the same origin to check their spacing"
+    ],
     "browser": "159.0.8154.6",
     "motion": false,
     "tolerance": 0

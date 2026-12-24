@@ -12,33 +12,54 @@
     body {
       margin: auto;
       max-width: 1424px;
-      padding: 24px clamp(16px, 4vw, 48px) 40px;
+      padding: 16px var(--gutter) 40px;
+    }
+    header,
+    section,
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
     }
     h1 {
-      font-size: 1.55rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-right: auto;
+      font-size: 1.5rem;
       letter-spacing: -0.055em;
       font-weight: 850;
+    }
+    h1::before {
+      content: '';
+      width: 32px;
+      height: 32px;
+      background:
+        repeating-conic-gradient(#fa5833 0deg 18deg, transparent 18deg 36deg),
+        radial-gradient(circle, #fa5833 38%, transparent 39%);
+      border-radius: 50%;
     }
     nav {
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
-      margin: 18px 0;
+      margin: 16px 0;
     }
-    nav button,
+    button,
     select {
       font:
-        650 0.9375rem DM,
+        650 1rem DM,
         sans-serif;
-      padding: 0 15px;
-      border-radius: 8px;
+      padding: 0 12px;
+      border-radius: 32px;
       min-height: 44px;
     }
     nav button:hover {
-      background: #e6e6e4;
+      background: #e9e5dc;
     }
     nav button[aria-pressed='true'] {
-      color: #fff;
+      color: #fff4d6;
       background: var(--ink);
     }
     select {
@@ -47,7 +68,7 @@
       border: 1px solid #878787;
       appearance: none;
       height: 46px;
-      padding-right: 34px;
+      padding-right: 32px;
       background-image:
         linear-gradient(45deg, transparent 50%, currentColor 50%),
         linear-gradient(135deg, currentColor 50%, transparent 50%);
@@ -58,13 +79,29 @@
       background-repeat: no-repeat;
       max-width: 100%;
     }
-    section {
-      padding: 20px 0;
-      border-top: 1px solid var(--line);
+    #spacing {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px 24px;
-      align-items: baseline;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #878787;
+      background: white;
+      padding: 0 16px;
+    }
+    #spacing::before {
+      content: '';
+      width: 16px;
+      height: 16px;
+      border: 2px solid currentColor;
+      border-width: 2px 5px;
+    }
+    #spacing[aria-pressed='true'] {
+      color: #fff;
+      background: #2f54ff;
+      border-color: #2f54ff;
+    }
+    section {
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
     }
     h2 {
       font-size: 1.25rem;
@@ -72,7 +109,6 @@
     }
     p {
       color: #50505b;
-      font-size: 0.9625rem;
     }
     iframe {
       display: block;
@@ -86,39 +122,6 @@
         0 0 0 1px #0001,
         0 6px 26px #0000000a;
     }
-    @media (max-width: 600px) {
-      nav button {
-        padding: 0 10px;
-      }
-      body {
-        padding-top: 16px;
-      }
-    }
-    h1 {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    h1::before {
-      content: '';
-      width: 34px;
-      height: 34px;
-      background:
-        repeating-conic-gradient(#fa5833 0deg 18deg, transparent 18deg 36deg),
-        radial-gradient(circle, #fa5833 38%, transparent 39%);
-      border-radius: 50%;
-    }
-    nav button,
-    select {
-      border-radius: 32px;
-    }
-    nav button {
-      padding-inline: 13px;
-    }
-    nav button[aria-pressed='true'] {
-      background: #15203c;
-      color: #fff4d6;
-    }
     a {
       display: inline-flex;
       align-items: center;
@@ -127,44 +130,37 @@
       font-weight: 700;
       margin-left: auto;
     }
-    section {
-      padding: 10px 0;
-    }
     #picker {
       display: none;
     }
     @media (max-width: 600px) {
       nav,
       h2,
-      header select {
+      .tools select,
+      p {
         display: none;
       }
       #picker {
         display: block;
         background-color: var(--ink);
         color: var(--paper);
-        max-width: 100%;
       }
       header {
-        margin-bottom: 14px;
-      }
-      section {
-        align-items: center;
-        gap: 8px;
-      }
-      p {
-        display: none;
+        margin-bottom: 12px;
       }
     }
   </style>
-  <header class="row">
+  <header>
     <h1>UI/UX Master</h1>
-    <select aria-label="Preview width">
-      <option value="auto">Fit window</option>
-      <option value="390">Phone · 390</option>
-      <option value="680">Split · 680</option>
-      <option value="900">Wide · 900</option>
-    </select>
+    <div class="tools">
+      <button id="spacing" aria-pressed="false">Show spacing</button>
+      <select aria-label="Preview width">
+        <option value="auto">Fit window</option>
+        <option value="390">Phone · 390</option>
+        <option value="680">Split · 680</option>
+        <option value="900">Wide · 900</option>
+      </select>
+    </div>
   </header>
   <nav aria-label="Design studies"></nav>
   <section aria-live="polite">
@@ -174,6 +170,7 @@
     <a hidden>Full page ↗</a>
   </section>
   <iframe title="Design preview"></iframe>
+  <script src="scripts/spacing.js"></script>
   <script>
     const studies = [
       [
@@ -187,14 +184,15 @@
       ['sky', 'Illustrated site', 'Airletter', 'Open the postcard, type a line, then close and reopen it.'],
       ['print', 'Print site', 'Overprint', 'Change inks, then scrub through a second pass.'],
       ['app', 'Mobile app', 'Westward', 'Save the hike, then tap again to undo.'],
-      ['queue', 'Desktop app', 'Proof', 'Filter the queue, approve a job, then undo it in Approved.'],
+      ['queue', 'Desktop app', 'Proof', 'Approve a job, undo it, then show its spacing.'],
       ['duo', 'Duo', 'Field notes', 'Edit a note and switch widths. Each plant keeps its own draft.'],
       ['post', 'Social post', 'After Hours', '1080 × 1350 px · Portrait poster'],
       ['chart', 'Data graphic', 'The Lake Loop', '1600 × 900 px · Elevation profile'],
     ]
     const $ = (selector) => document.querySelector(selector)
     const frame = $('iframe'),
-      size = $('select')
+      size = $('.tools select'),
+      spacing = $('#spacing')
     const sources = {}
     let current
     function resize() {
@@ -241,6 +239,24 @@
     }
     $('#picker').onchange = () =>
       document.querySelectorAll('nav button')[$('#picker').selectedIndex].click()
+    // Separate files opened from disk cannot reach into each other. The website and the single-file gallery can.
+    const reachable = () => location.protocol !== 'file:' || current in sources
+    function drawSpacing() {
+      spacing.hidden = !reachable() || ['post', 'chart'].includes(current)
+      if (!spacing.hidden) spacingView(frame.contentDocument, spacing.getAttribute('aria-pressed') === 'true')
+    }
+    spacing.onclick = () => {
+      spacing.setAttribute('aria-pressed', String(spacing.getAttribute('aria-pressed') !== 'true'))
+      drawSpacing()
+    }
+    frame.onload = () => {
+      drawSpacing()
+      if (!reachable()) return
+      frame.contentWindow.addEventListener('resize', drawSpacing)
+      frame.contentDocument.addEventListener('click', () => {
+        if (spacing.getAttribute('aria-pressed') === 'true') setTimeout(drawSpacing, 60)
+      })
+    }
     size.onchange = resize
     window.addEventListener('resize', resize)
     function openStudy() {

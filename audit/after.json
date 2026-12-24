@@ -3,8 +3,25 @@
     "width": 390,
     "height": 560,
     "scale": 1,
+    "authored": {
+      "spacing": {
+        "4": 1,
+        "8": 1,
+        "12": 2,
+        "16": 1,
+        "24": 3,
+        "32": 1
+      },
+      "type": {
+        "16": 1,
+        "20": 1,
+        "32": 1
+      }
+    },
     "findings": [],
-    "manual": [],
+    "manual": [
+      "Serve linked stylesheets from the same origin to check their spacing"
+    ],
     "browser": "159.0.8154.6",
     "motion": false,
     "tolerance": 0

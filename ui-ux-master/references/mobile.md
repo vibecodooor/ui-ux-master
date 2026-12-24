@@ -13,6 +13,6 @@ Derive the split from two minimum useful pane widths and clearance. Prefer platf
 
 If a short tab list hides whole choices on a phone, use a compact picker with the current position and total, or expose a clear scroll cue. Verify that every choice can be found before swiping.
 
-On collapse, show the pane containing the user's current work. Return focus to the selected item on Back. Avoid duplicate controls in the accessibility tree. Restore the insertion range only when the field was active. Preserve scroll per pane. Test a long translation and text enlargement. Keep controls at least 44 CSS px for touch by default, 44 pt on iOS and 48 dp on Android.
+On collapse, show the pane containing the user's current work. Return focus to the selected item on Back. Avoid duplicate controls in the accessibility tree. Restore the insertion range only when the field was active. Preserve scroll per pane. Test a long translation and text enlargement. Keep controls at least 44 CSS px for touch by default, 44 pt on iOS and 48 dp on Android. The [layout standards](standards.md) list pane counts per window width and the clearance between targets.
 
 Exercise closed → open → closed while entering a sentence. Check the same field, selection, text, next action, pending request and error. Verify compact landscape, split view and keyboard dismissal. Report viewport simulation separately from hardware evidence.

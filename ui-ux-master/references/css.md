@@ -28,6 +28,8 @@ A row can have a flexible label, a price and a trailing action. The component kn
 
 Derive that threshold by shrinking the component with real content. Reserve one shared trailing column across rows using subgrid where available. Let secondary data wrap before it pushes a control outside the window. Keep intentional wide tables in their own labeled scroll region. Check both text directions. Avoid using body overflow clipping to hide sizing errors.
 
+Take padding, margins and gaps from the declared [spacing scale](standards.md). Step them down at a breakpoint. Reserve clamp() for display type and full-screen scenes.
+
 ## Type, density and theme
 
 - Load the intended weights. Wait for document.fonts.ready and check actual glyph coverage. Match ascent, descent and x-height when swapping fonts. Start with clamp(2.5rem, 1.8rem + 4vw, 6rem) for display type. Check a short line, a long word and text scaling before setting final tracking.
