@@ -29,15 +29,15 @@ def actions(page):
     expect(chart).to_have_attribute("aria-valuetext", "High pass, 5.2 km, 1,400 m")
     chart.focus()
     page.keyboard.press("Home")
-    expect(page.locator("#value")).to_have_text("980 m")
+    expect(page.locator("#now")).to_have_text("0.0 km · 980 m")
     page.keyboard.press("PageUp")
     page.keyboard.press("PageUp")
-    expect(page.locator("#place")).to_have_text("2.0 km")
+    expect(page.locator("#now")).to_have_text("2.0 km · 1,123 m")
     page.mouse.move(*point(page, 7, 1175))
-    expect(page.locator("#place")).to_have_text("7.0 km")
-    expect(page.locator("#value")).to_have_text("1,175 m")
+    expect(page.locator("#now")).to_have_text("7.0 km · 1,175 m")
     page.mouse.move(*point(page, 5.2, 1400))
-    expect(page.locator("#place")).to_have_text("High pass")
+    expect(page.locator("#tag")).to_be_hidden()
+    expect(chart).to_have_attribute("aria-valuetext", "High pass, 5.2 km, 1,400 m")
 
     # The stated exaggeration is the one that is drawn, on a wide sheet and on a phone.
     for width, height in [(1600, 900), (390, 844)]:
@@ -46,6 +46,14 @@ def actions(page):
         expect(page.locator("#note")).to_contain_text(f"Heights drawn {stated} times")
         across, up = page.evaluate("[(X(8.4) - X(0)) / 8400, (Y(980) - Y(1400)) / 420]")
         assert abs(up / across - stated) < .001
+        # Wherever the reading goes, it covers no other word and stays inside the rock.
+        crossed = page.evaluate("""() => { const found = [], box = (el) => el.getBoundingClientRect(), tag = document.querySelector('#tag')
+          for (let i = 0; i <= 84; i++) { pose(i / 10); if (tag.getAttribute('visibility') === 'hidden') continue; const a = box(tag)
+            for (const el of document.querySelectorAll('svg text:not(#now)')) { const b = box(el); if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) found.push([i / 10, el.textContent]) }
+            const p = new DOMPoint(X(8.4), foot()).matrixTransform(document.querySelector('svg').getScreenCTM()); if (a.right > p.x || a.bottom > p.y) found.push([i / 10, 'edge']) }
+          pose(5.2); return found }""")
+        assert not crossed, (width, crossed)
+        assert page.locator("#place").text_content() == "High pass"
 
 
 def point(page, km, metres):
@@ -57,7 +65,9 @@ def scene(page):
     for width, height in [(1600, 900), (390, 844)]:
         page.set_viewport_size(dict(width=width, height=height))
         page.wait_for_timeout(200)
-        contrast_over_art(page)
+        for km in [0, 2.4, 6.6, 8.4, 5.2]:
+            page.evaluate("km => pose(km)", km)
+            contrast_over_art(page)
         page.evaluate("() => { document.querySelector('svg').style.visibility = 'hidden'; pose(5.2, 1) }")
         picture = Image.open(BytesIO(page.screenshot())).convert("L")
         scale = picture.width / width

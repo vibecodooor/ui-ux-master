@@ -65,6 +65,12 @@
     #value {
       font-weight: 600;
     }
+    #now {
+      font-weight: 700;
+    }
+    #tag rect {
+      fill: #14201f;
+    }
     #note {
       font-size: 26px;
       font-weight: 500;
@@ -110,10 +116,11 @@
     <path id="profile" />
     <g id="levels"></g>
     <g id="distances"></g>
-    <g id="reading" text-anchor="middle">
+    <g text-anchor="middle">
       <text data-over-art id="place">High pass</text>
       <text data-over-art id="value">1,400 m</text>
     </g>
+    <g id="tag" text-anchor="middle" visibility="hidden"><rect height="46" rx="6" /><text data-over-art id="now"></text></g>
     <text data-over-art id="note"></text>
   </svg>
   <script type="x-shader" id="lens">
@@ -398,7 +405,7 @@ vec3 cover(vec3 p, vec2 slope, float flow, float forest, out vec2 bump) {
     const svg = $('svg'), canvas = $('#scene'), plain = $('#plain'), DEEP = .52, FAR = 2, BASE = 850
     const WIDE = { size: [1600, 900], left: 176, km: 150, stretch: 4, ground: 700, eyes: [800, -300, 1080], name: [84, 150], lead: ['Up for 5.2 km, then down all the way.'], brand: [1516, 104], note: [84, 876], notes: ['420 m of ascent. Heights drawn 4 times. Illustrative route.'], labels: 32 }
     const TALL = { size: [780, 1500], left: 48, km: 81.4, stretch: 8, ground: 1150, eyes: [390, -300, 900], name: [48, 190], lead: ['Up for 5.2 km,', 'then down all the way.'], brand: [732, 80], note: [48, 1424], notes: ['420 m of ascent. Heights drawn 8 times.', 'Illustrative route.'], labels: 36 }
-    let form, unit, at = 5.2, draw = () => {}
+    let form, unit, at = 5.2, scale = 1, draw = () => {}
     const foot = () => form.ground + (980 - BASE) * unit[1], X = (s) => form.left + s * form.km, Y = (m) => form.ground - (m - 980) * unit[1]
     LAND.build()
 
@@ -439,7 +446,7 @@ vec3 cover(vec3 p, vec2 slope, float flow, float forest, out vec2 bump) {
       }
       draw = (mask = 0) => {
         if (gl.isContextLost()) return
-        const box = svg.getBoundingClientRect(), dpr = clamp(devicePixelRatio, 1.5, 2), room = [LENGTH * form.km, DEEP * FAR * form.km], mesh = [1200, 170]
+        const box = svg.getBoundingClientRect(), dpr = clamp(devicePixelRatio, 1.5, 2) * scale, room = [LENGTH * form.km, DEEP * FAR * form.km], mesh = [1200, 170]
         const w = Math.round(box.width * dpr), h = Math.round(box.height * dpr); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
         if (made !== form) prepare(room)
         const all = { ...units, frame: [...form.size, form.left, foot()], eyes: [...form.eyes, 0], unit, room, mesh, toSun, sun: [3.5, 3.05, 2.45], air: [.36, .41, .48], STRETCH: form.stretch, mask }
@@ -462,12 +469,12 @@ vec3 cover(vec3 p, vec2 slope, float flow, float forest, out vec2 bump) {
       const lens = (s, m, d) => { const far = 1 + d * FAR * form.km / form.eyes[2]; return [form.eyes[0] + (X(s) - form.eyes[0]) / far, form.eyes[1] + (Y(m) - form.eyes[1]) / far] }
       draw = () => {
         plain.width = form.size[0]; plain.height = form.size[1]
-        for (let j = D - 7; j >= 0; j -= 6) for (let i = 0; i < W - 9; i += 8) {
-          const q = [[i, j], [i + 9, j], [i + 9, j + 6], [i, j + 6]].map(([a, b]) => lens(a / (W - 1) * LENGTH, Math.max(land[(b * W + a) * 4] * 500 + 1200, LAND.LAKE), b / (D - 1) * DEEP))
+        for (let j = D - 5; j >= 0; j -= 4) for (let i = 0; i < W - 6; i += 5) {
+          const q = [[i, j], [i + 5, j], [i + 5, j + 4], [i, j + 4]].map(([a, b]) => lens(a / (W - 1) * LENGTH, Math.max(land[(b * W + a) * 4] * 500 + 1200, LAND.LAKE), b / (D - 1) * DEEP))
           const k = (j * W + i) * 4, h = land[k] * 500 + 1200, sx = land[k + 1] * form.stretch, sy = land[k + 2] * form.stretch / 2, rock = ease(.5, .9, Math.hypot(skin[k], skin[k + 1]))
           const lit = clamp(.42 + .68 * (.78 * sx + .6 + .46 * sy) / Math.hypot(sx, sy, 1), .3, 1.15)
           pen.fillStyle = h < LAND.LAKE ? '#4d7883' : `rgb(${[126, 128, 82].map((v, c) => mix(v, [204, 196, 180][c], rock) * lit | 0)})`
-          pen.beginPath(); for (const p of q) pen.lineTo(...p); pen.fill() }
+          pen.strokeStyle = pen.fillStyle; pen.beginPath(); for (const p of q) pen.lineTo(...p); pen.closePath(); pen.fill(); pen.stroke() }
         pen.save(); pen.beginPath(); pen.moveTo(X(0), foot()); for (let s = 0; s <= LENGTH; s += .02) pen.lineTo(X(s), Y(LAND.height(s))); pen.lineTo(X(LENGTH), foot()); pen.clip()
         for (let b = 0; b < 12; b++) { pen.fillStyle = bands[b % 8]; pen.beginPath(); pen.moveTo(X(0), foot()); for (let s = 0; s <= 8.5; s += .1) pen.lineTo(X(s), Y(1420 - b * 48 + 22 * Math.sin(s * 1.4) - 10 * s)); pen.lineTo(X(8.5), foot()); pen.fill() }
         pen.restore(); pen.fillStyle = '#1b1c1b'; pen.fillRect(X(0), foot(), LENGTH * form.km, 14)
@@ -478,17 +485,23 @@ vec3 cover(vec3 p, vec2 slope, float flow, float forest, out vec2 bump) {
     canvas.addEventListener('webglcontextrestored', () => { scene(); draw() })
     const metres = (m) => Math.round(m).toLocaleString('en') + ' m'
     const put = (id, [x, y]) => { const el = $(id); el.setAttribute('x', x); el.setAttribute('y', y); return el }
+    // The pass keeps its label. The reading rides in the rock below the edge, where nothing else is written.
     function read() {
-      const top = Math.abs(at - 5.2) < .026, m = LAND.height(at), y = form.reading, x = clamp(X(at), form.left + 40, form.size[0] - 120)
-      put('#place', [x, y]).textContent = top ? 'High pass' : at.toFixed(1) + ' km'; put('#value', [x, y + form.labels + 8]).textContent = metres(m)
+      const top = Math.abs(at - 5.2) < .026, m = LAND.height(at), tag = $('#tag'), box = $('#tag rect'), words = `${at.toFixed(1)} km · ${metres(m)}`
+      $('#now').textContent = words
+      const w = $('#now').getComputedTextLength() + 32, x = clamp(X(at), X(0) + w / 2 + 8, X(LENGTH) - w / 2 - 8)
+      let y = 0; for (let k = -4; k <= 4; k++) y = Math.max(y, Y(LAND.height((x + w * k / 8 - form.left) / form.km)))
+      y = Math.min(Math.max(y + 14, Y(m) + 26), foot() - 50)
+      for (const [k, v] of [['x', x - w / 2], ['y', y], ['width', w]]) box.setAttribute(k, v)
+      put('#now', [x, y + 33]); tag.setAttribute('visibility', top ? 'hidden' : 'visible')
       const levels = [[1400, 5.2], [1200, 2.55]].map(([h, s]) => `M${form === TALL ? form.left : form.left - 12} ${Y(h)}H${X(s)}`)
-      $('#lines').setAttribute('d', `M${X(at)} ${y + form.labels + 24}V${foot() + 14}` + levels.join(''))
+      $('#lines').setAttribute('d', `M${X(5.2)} ${form.reading + form.labels + 24}V${foot() + 14}` + (top ? '' : `M${X(at)} ${Y(m)}V${y}`) + levels.join(''))
       svg.setAttribute('aria-valuenow', at); svg.setAttribute('aria-valuetext', `${top ? 'High pass, ' : ''}${at.toFixed(1)} km, ${metres(m)}`)
     }
     function layout() {
       form = innerWidth < 700 ? TALL : WIDE; unit = [form.km, form.km * form.stretch / 1000]; svg.classList.toggle('tall', form === TALL)
       svg.setAttribute('viewBox', `0 0 ${form.size.join(' ')}`); form.reading = form === TALL ? 480 : 166
-      put('#name', form.name); put('#brand', form.brand); $('#note').innerHTML = form.notes.map((t, i) => `<tspan x="${form.note[0]}" y="${form.note[1] + i * 38}">${t}</tspan>`).join('')
+      put('#name', form.name); put('#place', [X(5.2), form.reading]); put('#value', [X(5.2), form.reading + form.labels + 8]); put('#brand', form.brand); $('#note').innerHTML = form.notes.map((t, i) => `<tspan x="${form.note[0]}" y="${form.note[1] + i * 38}">${t}</tspan>`).join('')
       $('#lead').innerHTML = form.lead.map((t, i) => `<tspan x="${form.name[0]}" y="${form.name[1] + 62 + i * 50}">${t}</tspan>`).join('')
       const base = foot() + 14
       const tall = form === TALL, text = (words, x, y, anchor) => `<text data-over-art x="${x}" y="${y}" text-anchor="${anchor}">${words}</text>`
@@ -501,8 +514,13 @@ vec3 cover(vec3 p, vec2 slope, float flow, float forest, out vec2 bump) {
     let wide = innerWidth
     scene(); layout()
     new ResizeObserver(() => { if (wide !== innerWidth) { wide = innerWidth; requestAnimationFrame(layout) } }).observe(svg)
-    let frame = 0
-    const go = (s) => { at = Math.round(clamp(s, 0, LENGTH) * 20) / 20; read(); frame ||= requestAnimationFrame(() => { frame = 0; draw() }) }
+    // The frame after each drawing tells how long it took. Slow devices get fewer pixels.
+    let frame = 0, last = 0, slow = 0, due = false
+    function tick(now) {
+      frame = 0; if (last) { slow = now - last > 20 ? slow + 1 : 0; if (slow > 4 && scale > .55) { scale *= .8; slow = 0 } }
+      last = 0; if (due) { due = false; draw(); last = now; frame = requestAnimationFrame(tick) }
+    }
+    const go = (s) => { at = Math.round(clamp(s, 0, LENGTH) * 20) / 20; read(); due = true; frame ||= requestAnimationFrame(tick) }
     const point = (e) => { const b = svg.getBoundingClientRect(); go(((e.clientX - b.left) / b.width * form.size[0] - form.left) / form.km) }
     svg.onpointerdown = (e) => { svg.setPointerCapture(e.pointerId); point(e) }
     svg.onpointermove = (e) => { if (svg.hasPointerCapture(e.pointerId) || e.pointerType === 'mouse') point(e) }

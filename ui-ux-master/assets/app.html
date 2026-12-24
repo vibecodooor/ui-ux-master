@@ -656,7 +656,7 @@ vec3 cover(vec3 p, vec2 slope, float flow, float forest, out vec2 bump) {
     canvas.addEventListener('webglcontextrestored', () => { start(); draw() })
 
     function facing() { const a = Math.round(compass()) % 360; stage.setAttribute('aria-valuenow', a); stage.setAttribute('aria-valuetext', 'Facing ' + ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round(a / 45) % 8]) }
-    let frame = 0, last = 0, shown = true, scale = 1, slow = 0, opening = 0
+    let frame = 0, last = 0, shown = true, scale = 1, slow = 0, opening = 0, going = false
     function tick(now) {
       frame = 0; const gap = now - last, dt = Math.min(.05, gap / 1000 || .016), k = (rate) => still.matches ? 1 : 1 - Math.exp(-dt * rate); last = now
       if (opening) { opening = Math.min(1, opening + dt / 3.2); seen = walk * ease(0, 1, opening); if (opening === 1) opening = 0; read(Math.round(seen * 20) / 20) }
@@ -664,7 +664,8 @@ vec3 cover(vec3 p, vec2 slope, float flow, float forest, out vec2 bump) {
       yaw += (turn - yaw) * k(12); if (Math.abs(turn - yaw) < .0005) yaw = turn
       near += (zoom - near) * k(3.2); if (Math.abs(zoom - near) < .001) near = zoom
       cursor(); draw(); facing()
-      if (opening || seen !== walk || yaw !== turn || near !== zoom) { slow = gap > 20 && gap < 200 ? slow + 1 : 0; if (slow > 12 && scale > .55) { scale *= .8; slow = 0; size() } wake() }
+      if (opening || seen !== walk || yaw !== turn || near !== zoom) { slow = going && gap > 20 ? slow + 1 : 0; going = true; if (slow > 12 && scale > .55) { scale *= .8; slow = 0; size() } wake() }
+      else going = false
     }
     const wake = () => { if (shown && !document.hidden) frame ||= requestAnimationFrame(tick) }
     document.onvisibilitychange = wake
@@ -681,9 +682,9 @@ vec3 cover(vec3 p, vec2 slope, float flow, float forest, out vec2 bump) {
     figure.onpointermove = (e) => { if (!figure.hasPointerCapture(e.pointerId)) return; const b = figure.getBoundingClientRect(); go((e.clientX - b.left) / b.width * LENGTH) }
     let from = null
     stage.onpointerdown = (e) => { stage.setPointerCapture(e.pointerId); from = [e.clientX, turn] }
-    stage.onpointermove = (e) => { if (!from) return; turn = from[1] - (e.clientX - from[0]) * .009; wake() }
+    stage.onpointermove = (e) => { if (!from) return; turn = from[1] - (e.clientX - from[0]) * .009; zoom = 0; wake() }
     stage.onpointerup = stage.onpointercancel = () => { from = null }
-    stage.onkeydown = (e) => { const d = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1 }[e.key]; if (d) { turn += d * .2; e.preventDefault(); wake() } }
+    stage.onkeydown = (e) => { const d = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1 }[e.key]; if (d) { turn += d * .2; zoom = 0; e.preventDefault(); wake() } }
     read(); cursor()
     document.fonts.load('700 58px DM').then(() => setTimeout(() => {
       LAND.build(); edge = Array.from({ length: 72 }, (_, i) => { const a = i / 36 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return i < 36 ? [c * RING, s * RING, 0] : [c * R, s * R, lift(c * R, s * R)] }).concat([[-.02, .3, lift(-.02, .3)]])
