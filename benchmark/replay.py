@@ -2,6 +2,7 @@
 import json
 import re
 import sys
+import time
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -23,6 +24,7 @@ RENDERED = """() => {
   return { gaps: gaps.size, 'text sizes': type.size }
 }"""
 SIZES = {390: 844, 1280: 720}
+PATIENCE = 30  # Seconds. A machine without a graphics chip needs several to draw one picture.
 CLOCK = "2027-04-17T08:30:00"  # One tide app reads the clock. At this time both say it is safe to walk.
 
 
@@ -33,14 +35,21 @@ def press(page, name):
     page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
 
 
+def wait_for(page, true, problem):
+    end = time.monotonic() + PATIENCE
+    while not true():
+        assert time.monotonic() < end, problem
+        page.wait_for_timeout(100)
+
+
 def fan(page):
     """Each speed must change what the page says about the fan."""
-    seen = set()
+    text, seen = page.locator("body").inner_text, set()
     for speed in "123":
         press(page, re.compile(rf"(^|\D){speed}(\D|$)"))
         page.wait_for_timeout(900)
-        seen.add(page.locator("body").inner_text())
-    assert len(seen) == 3, "the three speeds read alike"
+        wait_for(page, lambda: text() not in seen, "the three speeds read alike")
+        seen.add(text())
 
 
 def bakery(page):
@@ -66,17 +75,17 @@ def tide(page):
     before = leave()
     for _ in range(3):
         page.get_by_role("button", name=re.compile("5 minutes more|More walking time")).click()
-    page.wait_for_timeout(500)
-    assert leave() < before, f"still {before} after a slower walk"
+    wait_for(page, lambda: leave() < before, f"still {before} after a slower walk")
 
 
 def visit(task, side, out):
     row = {}
+    expect.set_options(timeout=PATIENCE * 1000)
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         for width, height in SIZES.items():
             page = browser.new_page(viewport=dict(width=width, height=height), offline=True, reduced_motion="reduce")
-            page.set_default_timeout(3000)
+            page.set_default_timeout(PATIENCE * 1000)
             page.clock.install(time=CLOCK)
             page.goto((HERE / task.__name__ / f"{side}.html").as_uri())
             page.evaluate("document.fonts.ready")

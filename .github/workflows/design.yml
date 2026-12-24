@@ -21,7 +21,7 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python bundle.py build
       - run: python verify.py build --only ${{ matrix.part }}
-      - if: matrix.part == 'gallery'
+      - if: matrix.part == 'pinefall'
         run: python audit/sky.py
       - if: matrix.part == 'gallery'
         run: python benchmark/replay.py build/replay
