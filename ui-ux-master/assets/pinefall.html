@@ -1,572 +1,794 @@
 <!doctype html>
 <html lang="en">
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Pinefall · Lake cabins</title>
+  <title>Pinefall · A cabin on a lake</title>
   <link rel="stylesheet" href="system.css" />
   <style>
     :root {
-      --ink: #16312e;
-      --focus: #bc4319;
-      --paper: #ffeace;
+      --paper: #0d1a22;
+      --ink: #fff6e6;
+      --action: #fff6e6;
+      --on-action: #14212a;
+      --focus: #ffc27a;
+      color-scheme: dark;
     }
-    body {
-      isolation: isolate;
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
+    .stage {
       position: relative;
-    }
-    body.night {
-      color: #fff3dc;
-      --focus: #fac680;
+      isolation: isolate;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      min-height: 100svh;
     }
     #land {
       position: absolute;
       inset: 0;
       overflow: hidden;
       z-index: -1;
-      background: #ffd49f;
+      touch-action: pan-y;
+      cursor: ew-resize;
     }
-    canvas {
+    #land canvas {
       position: absolute;
       width: 100%;
       height: 100%;
-      inset: 0;
-      opacity: 0;
-      transition: opacity 0.85s ease;
     }
-    canvas:first-child,
-    canvas.active {
-      opacity: 1;
+    #land canvas:first-child {
+      z-index: 1;
+      visibility: hidden;
     }
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 24px var(--gutter) 0;
-    }
-    .brand {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      font:
-        bold clamp(1.35rem, 2.25vw, 2.4rem) Georgia,
-        serif;
-      letter-spacing: -0.06em;
-    }
-    .brand svg {
-      width: 1.55em;
-    }
-    #inside {
-      border-bottom: 1px solid;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-weight: 650;
-    }
-    h1 {
-      text-align: center;
-      font:
-        normal clamp(3rem, 7.65vw, 9rem) / 0.97 Georgia,
-        'Times New Roman',
-        serif;
-      letter-spacing: -0.048em;
-      margin: clamp(28px, 6svh, 78px) auto 0;
-      width: 92%;
-      text-wrap: balance;
-    }
-    em {
-      font-weight: 400;
-    }
-    main p {
-      text-align: center;
-      font-size: clamp(1rem, 1.35vw, 1.5rem);
-      margin: 16px 4% 0;
-      letter-spacing: -0.025em;
-    }
-    footer {
-      padding: clamp(250px, 40svh, 680px) var(--gutter) 32px;
-      margin-top: auto;
-      display: flex;
-      justify-content: center;
-    }
-    #times {
-      display: flex;
-      align-items: center;
-      background: #112722e8;
-      color: #fff4db;
-      box-shadow: 0 6px 26px #14222333;
-      border: 1px solid #fff4db66;
-      border-radius: 32px;
-      gap: 4px;
-      padding: 4px;
-      flex-wrap: wrap;
-      justify-content: center;
-      --focus: #fff;
-    }
-    #times button {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      align-items: center;
-      padding: 0 24px;
-      border-radius: 26px;
-      font-size: 1rem;
-      font-weight: 600;
-      min-height: 48px;
-    }
-    #times svg {
-      width: 21px;
-      height: 21px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.55;
-      stroke-linecap: round;
-    }
-    #times button:hover {
-      background: #fff2;
-    }
-    #times button[aria-pressed='true'] {
-      background: #fff3d9;
-      color: #142a27;
-    }
-    dialog {
-      width: min(92%, 520px);
-      border: 0;
-      background: #fff2d6;
-      color: #16312e;
-      border-radius: 4px;
-      padding: 32px;
-    }
-    dialog::backdrop {
-      background: #061f2599;
-    }
-    dialog h2 {
-      font:
-        normal clamp(2rem, 4vw, 3rem) / 1 Georgia,
-        serif;
-      letter-spacing: -0.055em;
-      margin: 0;
-    }
-    dialog p {
-      font-size: 1rem;
-      line-height: 1.55;
-      margin: 24px 0;
-    }
-    dialog button {
-      background: #15302d;
-      color: #fff3d9;
-      padding: 12px 24px;
-      border-radius: 32px;
-    }
-    @media (max-width: 680px) {
-      h1 {
-        font-size: clamp(3.2rem, 13.7vw, 5.1rem);
-        max-width: 9ch;
-        margin-top: 5svh;
-      }
-      main p {
-        max-width: 25ch;
-        margin-inline: auto;
-      }
-      #times button {
-        gap: 4px;
-        font-size: 0.875rem;
-        padding: 0 12px;
-      }
-      #times svg {
-        width: 17px;
-      }
-      #inside {
-        font-size: 0.875rem;
-        gap: 4px;
-      }
-      footer {
-        padding-top: 45svh;
-      }
-    }
-    @media (max-width: 360px) {
-      #times svg {
-        display: none;
-      }
+    #land[data-scene] canvas:first-child {
+      visibility: visible;
     }
     header,
-    main {
-      position: relative;
-    }
-    body.night #land::after,
-    body.leaving #land::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(#0b2037bd 0 var(--sky), transparent calc(var(--sky) + 18%));
+    main,
+    footer {
       pointer-events: none;
     }
-    body.leaving #land::after {
-      background: linear-gradient(#ffeacecc 0 var(--sky), transparent calc(var(--sky) + 18%));
+    button,
+    input {
+      pointer-events: auto;
     }
-    body.leaving #land::after {
-      animation: veil 0.87s ease forwards;
+    header {
+      padding: 24px var(--gutter) 0;
     }
-    @keyframes veil {
-      0%,
-      12% {
-        opacity: 1;
+    header b {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.045em;
+    }
+    #inside {
+      font-weight: 650;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+    main {
+      padding: 0 var(--gutter);
+      text-align: center;
+    }
+    h1 {
+      margin: clamp(16px, 5svh, 64px) auto 0;
+      font-size: clamp(3rem, 9.6vw, 10.5rem);
+      font-weight: 380;
+      line-height: 0.92;
+      letter-spacing: -0.07em;
+      text-wrap: balance;
+    }
+    main p {
+      margin: 16px auto 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.015em;
+    }
+    @media (max-width: 600px) {
+      h1 {
+        max-width: 7ch;
+        font-size: 17.5vw;
+        line-height: 0.88;
       }
-      100% {
-        opacity: 0;
+      main p {
+        max-width: 26ch;
+        text-wrap: balance;
       }
     }
-    @media (prefers-reduced-motion: reduce) {
-      body.leaving #land::after {
-        display: none;
+    footer {
+      grid-row: 4;
+      padding: 45svh var(--gutter) 24px;
+    }
+    footer .row {
+      font-weight: 650;
+    }
+    #hour {
+      appearance: none;
+      display: block;
+      width: 100%;
+      height: 44px;
+      margin: 0;
+      background: none;
+      cursor: grab;
+    }
+    #hour::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 4px;
+      background: var(--day);
+    }
+    #hour::-moz-range-track {
+      height: 4px;
+      border-radius: 4px;
+      background: var(--day);
+    }
+    #hour::-webkit-slider-thumb {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      margin-top: -12px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--sun, #ffd9a0);
+      box-shadow: 0 0 0 5px #0d1a2280;
+    }
+    #hour::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--sun, #ffd9a0);
+      box-shadow: 0 0 0 5px #0d1a2280;
+    }
+    #times {
+      position: relative;
+      height: 44px;
+    }
+    #times button {
+      position: absolute;
+      left: var(--at);
+      translate: -50% 0;
+      min-width: 64px;
+      font-weight: 650;
+      border-radius: 32px;
+    }
+    #times button:first-child {
+      translate: -16px 0;
+    }
+    #times button[aria-pressed='true'] {
+      background: var(--action);
+      color: var(--on-action);
+    }
+    dialog {
+      width: min(1040px, 100% - 2 * var(--gutter));
+      max-height: calc(100svh - 32px);
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: #1b1512;
+      color: #fff1dc;
+      box-shadow: 0 32px 96px #000a;
+    }
+    #room {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: calc(100svh - 200px);
+      background: linear-gradient(#5c3a20, #2a1a10);
+    }
+    dialog .row {
+      gap: 16px 32px;
+      padding: 24px;
+    }
+    dialog h2 {
+      font-size: 1.5rem;
+      line-height: 1.2;
+      letter-spacing: -0.035em;
+    }
+    dialog p {
+      margin: 4px 0 0;
+    }
+    @media (max-width: 600px) {
+      #room {
+        aspect-ratio: 4 / 5;
       }
+      dialog .row {
+        padding: 16px;
+      }
+    }
+    dialog::backdrop {
+      background: #060d13b8;
     }
   </style>
   <body>
-    <div id="land" aria-hidden="true"></div>
-    <header data-over-art data-rail="stage">
-      <div class="brand">
-        <svg viewBox="0 0 56 40" fill="none" stroke="currentColor" stroke-width="3">
-          <path d="M2 32 19 8l9 13L40 4l14 22H16l7-10M10 33h38M18 39h21" />
-          <circle cx="27" cy="6" r="4" fill="currentColor" stroke="none" /></svg
-        >Pinefall
-      </div>
-      <button id="inside" aria-haspopup="dialog">The cabin <span aria-hidden="true">↗</span></button>
-    </header>
+    <section class="stage">
+    <div id="land"><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas></div>
+    <header class="row" data-over-art data-rail="stage"><b>Pinefall</b><button id="inside" aria-haspopup="dialog">Look inside</button></header>
     <main data-over-art data-rail="stage">
-      <h1>Stay a little <em>longer.</em></h1>
+      <h1>Stay a little longer.</h1>
       <p>One cabin, two guests and a lake to yourselves.</p>
     </main>
     <footer>
-      <div role="group" id="times" aria-label="View of the lake">
-        <button aria-pressed="false" id="dawn">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M2 16h20M6 20h12M6 16a6 6 0 0 1 12 0M12 3v3M3 8l2 2M21 8l-2 2" /></svg
-          >Dawn
-        </button>
-        <button aria-pressed="true" id="dusk">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="5" />
-            <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" /></svg
-          >Dusk
-        </button>
-        <button aria-pressed="false" id="night">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z" /></svg
-          >Night
-        </button>
+      <label data-over-art><span class="row"><span>Time at the lake</span><output class="num">20:00</output></span><input id="hour" type="range" min="4" max="28" step="0.0833333" /></label>
+      <div role="group" id="times" aria-label="View of the lake" data-over-art>
+        <button id="dawn">Dawn</button><button id="dusk">Dusk</button><button id="night">Night</button>
       </div>
     </footer>
+    </section>
     <dialog aria-labelledby="title">
-      <h2 id="title">The lake cabin</h2>
-      <p>
-        Wake up in a loft above the trees. Downstairs, a wood stove warms the reading nook. Step off the
-        porch and follow the boards to your private dock.
-      </p>
-      <p>One queen bed · Kitchenette · Outdoor shower</p>
-      <form method="dialog"><button>Back to the lake</button></form>
+      <canvas id="room" role="img" aria-label="The living room: a wood stove, an armchair and a daybed in front of a tall window with the lake behind it"></canvas>
+      <div class="row">
+        <div>
+          <h2 id="title">The lake cabin</h2>
+          <p>A queen bed in the loft, a kitchenette and an outdoor shower.</p>
+        </div>
+        <form method="dialog"><button class="action">Back to the lake</button></form>
+      </div>
     </dialog>
-    <script>
-      // Each palette follows the same depth order, from sky to shore.
-      const colors = [
-        [
-          '#93c4d2',
-          '#faeed1',
-          '#fff7cc',
-          '#b0c1b1',
-          '#849f98',
-          '#4e7e78',
-          '#255753',
-          '#103a39',
-          '#092b2d',
-          '#9ecbcb',
-          '#306a72',
-        ],
-        [
-          '#ef976b',
-          '#ffddaa',
-          '#fff4ba',
-          '#e69670',
-          '#bb6452',
-          '#844a49',
-          '#513c43',
-          '#26353b',
-          '#10282d',
-          '#fda471',
-          '#643e48',
-        ],
-        [
-          '#0b183d',
-          '#586a99',
-          '#fff6cf',
-          '#4e5e88',
-          '#324976',
-          '#243963',
-          '#172b51',
-          '#102240',
-          '#08152b',
-          '#48678e',
-          '#0f203f',
-        ],
-      ]
-      const land = document.querySelector('#land')
-      const layers = colors.map(() => land.appendChild(document.createElement('canvas')))
-      const times = [...document.querySelectorAll('#times button')]
-      function positionSky() {
-        const bottom = document.querySelector('main').getBoundingClientRect().bottom
-        land.style.setProperty('--sky', bottom - land.getBoundingClientRect().top + 8 + 'px')
-      }
-      function select(i) {
-        const dark = document.body.classList.contains('night')
-        if (dark !== (i === 2)) {
-          positionSky()
-          document.body.classList.toggle('leaving', dark)
-          document.body.classList.toggle('night', i === 2)
-        }
-        times.forEach((b, n) => {
-          b.setAttribute('aria-pressed', String(n === i))
-          layers[n].classList.toggle('active', n === i)
-        })
-      }
-      times.forEach((b, i) => (b.onclick = () => select(i)))
-      select(1)
-      document.querySelector('#inside').onclick = () => document.querySelector('dialog').showModal()
-      function paint(canvas, p, index) {
-        const { width: w, height: h } = land.getBoundingClientRect()
-        if (!w || !h) return
-        const d = Math.min(2, devicePixelRatio, 2400 / w)
-        canvas.width = Math.round(w * d)
-        canvas.height = Math.round(h * d)
-        const c = canvas.getContext('2d')
-        c.scale(d, d)
-        let seed = 217
-        const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-        const u = Math.min(w / 1330, h / 740),
-          compact = w < 700
-        const line = h * (compact ? 0.73 : 0.697),
-          sun = w * (compact ? 0.31 : 0.37),
-          sy = line - h * (compact ? 0.147 : 0.179)
-        function gradient(y, end, a, b) {
-          let g = c.createLinearGradient(0, y, 0, end)
-          g.addColorStop(0, a)
-          g.addColorStop(1, b)
-          return g
-        }
-        function box(x, y, a, b, color) {
-          c.fillStyle = color
-          c.fillRect(x, y, a, b)
-        }
-        function disk(x, y, r, color) {
-          c.fillStyle = color
-          c.beginPath()
-          c.arc(x, y, r, 0, Math.PI * 2)
-          c.fill()
-        }
-        function poly(color, ...points) {
-          c.fillStyle = color
-          c.beginPath()
-          for (let i = 0; i < points.length; i += 2) c.lineTo(points[i], points[i + 1])
-          c.closePath()
-          c.fill()
-        }
-        box(0, 0, w, h, gradient(0, line, p[0], p[1]))
-        const radius = Math.min(w * 0.09, h * 0.097)
-        const glow = c.createRadialGradient(sun, sy, 0, sun, sy, radius * 3.4)
-        glow.addColorStop(0, index === 2 ? '#f8eaca45' : '#fff4afbd')
-        glow.addColorStop(1, '#ffecac00')
-        disk(sun, sy, 3.4 * radius, glow)
-        disk(sun, sy, radius * (index === 2 ? 0.55 : 1), p[2])
-        for (let i = 0; i < 290; i++) {
-          const x = rand() * w,
-            y = rand() * line,
-            r = rand()
-          if (index === 2) disk(x, y, 0.35 + r * 0.95, '#fff8d8b8')
-        }
-        for (let i = 0; i < 46; i++) {
-          let x = rand() * w,
-            y = (0.32 + rand() * 0.32) * h,
-            len = rand() * w * 0.18
-          poly(
-            index === 2 ? '#b4caff0c' : '#fff4c42c',
-            x,
-            y,
-            x + len,
-            y,
-            x + 0.83 * len,
-            y - 1,
-            x + 0.61 * len,
-            y - 3 - rand() * 5,
-            x + 0.4 * len,
-            y - 2,
-          )
-        }
-        for (let i = 0; i < 6; i++) {
-          let x = w * 0.55 + rand() * w * 0.13,
-            y = sy - h * 0.05 + rand() * h * 0.068,
-            r = (0.56 + rand()) * Math.max(4, u * 6)
-          poly(index === 2 ? '#0000' : p[7], x - r, y - r * 0.35, x, y, x + r, y - r * 0.65, x, y + r * 0.3)
-        }
-        function pine(x, y, height, fill) {
-          let a = height * (0.085 + rand() * 0.075)
-          box(x - height * 0.006, y - height * 0.93, 0.012 * height, height * 0.93, fill)
-          if (height > 80) {
-            for (let side of [-1, 1]) {
-              const points = [x, y - height]
-              for (let j = 1; j <= 56; j++) {
-                const v = j / 60,
-                  reach = a * Math.pow(v, 0.85) * (0.52 + rand() * 0.63)
-                const edge = x + side * reach,
-                  at = y - height * (1 - v)
-                points.push(
-                  edge,
-                  at,
-                  edge - side * reach * 0.19,
-                  at - height * 0.004,
-                  x + side * reach * 0.42,
-                  at - height * 0.045,
-                )
-              }
-              poly(fill, ...points, x, y)
-            }
-            return
-          }
-          for (let i = 1; i <= 9; i++) {
-            let f = i / 10,
-              b = y - height + height * f
-            poly(
-              fill,
-              x,
-              b - height * (0.12 + f * 0.23),
-              x - a * f * (0.7 + rand() * 0.45),
-              b,
-              x,
-              b - 0.045 * height,
-              x + a * f * (0.7 + rand() * 0.45),
-              b + height * 0.018,
-            )
-          }
-        }
-        for (let k = 0; k < 5; k++) {
-          const ridge = [-2, line + 2]
-          let jitter = 0
-          for (let x = 0; x <= w + 3; x += 2) {
-            let t = x / w
-            jitter = 0.9 * jitter + (rand() - 0.5) * 3
-            const valley = Math.abs(t - 0.43)
-            const slope =
-              0.115 -
-              0.023 * k +
-              valley * (0.41 - 0.053 * k) +
-              0.036 * Math.sin(16 * t + 2 * k) +
-              0.016 * Math.sin(35 * t + k) +
-              0.01 * Math.sin(54 * t)
-            const y = line - Math.max(0.008, slope) * (compact ? 0.58 : 1) * h + jitter
-            ridge.push(x, y)
-            if (k >= 2) pine(x, y + 3, (4 + rand() * k * k * 1.65) * Math.max(0.63, u), p[3 + k])
-          }
-          ridge.push(w + 2, line + 2)
-          poly(p[3 + k], ...ridge)
-          if (k < 4)
-            box(0, line - 0.16 * h, w, 0.16 * h, gradient(line - 0.16 * h, line, '#ffffff00', p[1] + '55'))
-        }
-        box(0, line, w, h - line, gradient(line, h, p[9], p[10]))
-        c.save()
-        c.translate(0, line * 1.78)
-        c.scale(1, -0.78)
-        c.globalAlpha = 0.43
-        c.drawImage(canvas, 0, 0, canvas.width, line * d, 0, 0, w, line)
-        c.restore()
-        for (let i = 0; i < 1450; i++) {
-          const y = rand(),
-            x = rand() * w
-          box(
-            x,
-            line + y * (h - line),
-            w * (0.003 + rand() * 0.043),
-            0.5 + rand() * 1.5,
-            i % 3 ? p[9] + '55' : p[7] + '34',
-          )
-          if (i < 195)
-            box(
-              sun + (rand() - 0.6) * radius * (0.75 + y * 2.7),
-              line + y * (h - line),
-              rand() * radius * 0.63,
-              rand() * 2.2,
-              p[2] + 'a1',
-            )
-        }
-        const base = line + h * 0.085
-        const house = w * (compact ? 0.715 : 0.765),
-          size = Math.max(u, Math.min(w / 680, 0.72))
-        poly(
-          p[8],
-          w * 0.51,
-          base,
-          w * 0.71,
-          base - h * 0.037,
-          w,
-          base - h * 0.14,
-          w,
-          h,
-          w * 0.85,
-          h,
-          w * 0.8,
-          h * 0.91,
-          w * 0.845,
-          h * 0.905,
-          w * 0.756,
-          h * 0.87,
-          w * 0.81,
-          h * 0.867,
-          w * 0.77,
-          h * 0.833,
-          w * 0.69,
-          base + 12,
-        )
-        for (let i = 0; i < 52; i++) {
-          const x = 0.81 + rand() * 0.22
-          pine(x * w, base, (0.08 + rand() * 0.46) * (x - 0.68) * h * 2.8, p[8])
-        }
-        c.save()
-        c.translate(house, base)
-        c.scale(size, size)
-        for (let i = 0; i < 4; i++) pine(-110 + i * 21, 0, 114 + rand() * 121, p[8])
-        const light = ['#fdde97', '#ffba61', '#ffbf57'][index]
-        poly('#632f22', -76, 0, -12, -127, 56, 0)
-        poly(light, -60, -8, -12, -103, 38, -8)
-        box(-17, -104, 7, 100, '#3b2420')
-        box(-46, -47, 68, 6, '#48291f')
-        for (let x of [-41, 10]) box(x, -43, 4, 36, '#49291f')
-        poly('#201f21', -90, 0, -12, -144, 66, 0, 49, 0, -12, -118, -75, 0)
-        poly('#1d2329', -12, -144, 65, -128, 134, -13, 64, 0)
-        for (let a = 1; a < 15; a++) {
-          let x = a * 4.85
-          poly('#ffffff19', -12 + x, -143 + x * 0.2, -10 + x, -143 + x * 0.2, 64 + x, -1 - x * 0.19)
-        }
-        box(47, -142, 13, 44, '#1d2329')
-        box(-105, -7, 188, 12, p[8])
-        for (let x = -110; x < 71; x += 18) box(x, -20, 2, 17, '#171c1d')
-        box(-111, -21, 184, 3, '#171c1d')
-        for (let x = -232; x < 0; x += 39) box(x, 5, 5, 22, p[8])
-        box(-239, 2, 271, 6, p[8])
-        for (let i = 0; i < 43; i++) box(-35 + rand() * 51, 11 + rand() * 55, rand() * 27, 1.5, '#ffbc5f80')
-        c.restore()
-        for (let i = 0; i < 38; i++) {
-          let x = rand() * 0.24
-          pine(x * w, h, (0.19 + rand() * 0.49) * (1 - x * 3) * h, p[8])
-        }
-        poly(p[8], 0, h * 0.799, w * 0.14, h * 0.92, w * 0.32, h, 0, h)
-        pine(-0.01 * w, h, h * (compact ? 0.65 : 0.86), p[8])
-        pine(w * 0.072, h, h * (compact ? 0.49 : 0.59), p[8])
-        pine(w * 0.974, h, h * (compact ? 0.58 : 0.76), p[8])
-      }
-      new ResizeObserver(() => {
-        positionSky()
-        layers.forEach((canvas, i) => paint(canvas, colors[i], i))
-      }).observe(land)
-    </script>
   </body>
+  <script type="x-shader" id="common">#version 300 es
+precision highp float;
+uniform sampler2D high;           // terrain height, coarse + fine metres
+uniform vec3 eye;                 // metres, z runs away from the shore
+uniform vec4 lens;                // view width and height at 1 m, position of the vanishing point
+uniform float flip;               // -1 draws what the lake sees
+float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+vec2 hash2(vec2 p) { vec3 q = fract(p.xyx * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
+float fbm(vec2 p) { float a = 0., k = .5; for (int i = 0; i < 5; i++) { a += k * noise(p); p = mat2(.8, .6, -.6, .8) * p * 2.03; k *= .5; } return a; }
+float ground(vec2 p) {
+  vec2 h = textureLod(high, (p + vec2(3600, 200)) / 7200., 0.).xy; float g = h.x + h.y;
+  if (p.y < 160.) { vec2 q = (p - vec2(50, 64)) / vec2(43, 19); float r = 1. - dot(q, q) + (noise(p * .16) - .5) * .5;
+    g = max(g, clamp(r * 5., -6., 1.5) + (r > 0. ? noise(p * .21) * .8 + noise(p * .9) * .3 : 0.)); }
+  return g;
+}
+vec3 aim(vec2 uv) { return vec3((uv - lens.zw) * lens.xy * vec2(1, flip), 1); }
+vec2 seen(vec3 d) { return vec2(d.x, d.y * flip) / d.z / lens.xy + lens.zw; }
+float deep(float z) { return (9002. - 36000. / z) / 8998.; }
+vec3 film(vec3 c) {
+  c = mat3(.8425, .0423, .0424, .0784, .8785, .0784, .0792, .0792, .8791) * c; c = clamp((log2(max(c, 1e-6)) + 10.2) / 14.4, 0., 1.);
+  vec3 a = c * c, b = a * a; c = 15.5 * b * a - 40.14 * b * c + 31.96 * b - 6.868 * a * c + .4298 * a + .1191 * c - .00232;
+  c = pow(max(c, 0.), vec3(1.08)); float y = dot(c, vec3(.2126, .7152, .0722)); c = max(y + (c - y) * 1.22, 0.);
+  return clamp(mat3(1.1969, -.0529, -.053, -.098, 1.1519, -.098, -.099, -.099, 1.1511) * c, 0., 1.);
+}
+float grain(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
+</script>
+  <script type="x-shader" id="bake">
+// Mountains: a few placed summits, broken into ridges, then cut by gullies that follow the slope.
+out vec4 o;
+vec3 gully(vec2 p, vec2 across) { vec2 i = floor(p), f = fract(p); vec3 a = vec3(0); float w = 0.;
+  for (int x = -1; x < 3; x++) for (int y = -1; y < 3; y++) { vec2 c = vec2(x, y), d = f - c - hash2(i + c) * .5; float k = exp(-dot(d, d) * 2.), m = dot(d, across) * 6.2832;
+    a += vec3(cos(m), -sin(m) * across) * k; w += k; } return a / w; }
+float peak(vec2 p, vec2 at, float tall, float wide) { return tall * exp(-pow(length((p - at) * vec2(1, .8)) / wide, 1.15)); }
+float base(vec2 p) {
+  p += 190. * (vec2(noise(p / 620.), noise(p / 620. + 9.)) - .5);
+  float shore = (length((p - vec2(-20, 330)) / vec2(250, 560)) - 1.) * 240.;
+  float tall = peak(p, vec2(-1090, 3300), 760., 800.) + peak(p, vec2(-1500, 2300), 330., 640.) + peak(p, vec2(-700, 5200), 330., 520.)
+    + peak(p, vec2(1080, 3000), 400., 620.) + peak(p, vec2(1450, 1900), 230., 560.) + peak(p, vec2(1100, 6200), 330., 800.) + peak(p, vec2(-900, 1100), 150., 420.) + peak(p, vec2(2500, 4300), 600., 1000.) + peak(p, vec2(-2700, 4000), 600., 1000.);
+  float ridge = 0., k = .5; vec2 q = p / 1050.;
+  for (int i = 0; i < 5; i++) { float n = 1. - abs(2. * noise(q) - 1.); ridge += k * n * n; q = mat2(.8, .6, -.6, .8) * q * 2.1; k *= .5; }
+  return (shore < 0. ? max(shore * .12, -9.) : shore * .07) + tall * (.42 + .95 * ridge) * smoothstep(0., 700., shore);
+}
+void main() {
+  vec2 p = gl_FragCoord.xy / SIZE * 7200. - vec2(3600, 200), e = vec2(5, 0);
+  float h = base(p); vec2 s = vec2(base(p + e.xy) - h, base(p + e.yx) - h) / 5.;
+  float f = 1. / 460., k = 34.;
+  for (int i = 0; i < 6; i++) { float steep = length(s); vec2 across = vec2(-s.y, s.x) / max(steep, .02) * smoothstep(.0, .5, steep);
+    vec3 g = gully(p * f, across); float bite = k * smoothstep(.12, .7, steep); h += g.x * bite; s += g.yz * bite * f; f *= 2.03; k *= .47; }
+  float c = floor(h / 8.) * 8.; o = vec4(c, h - c, 0, 1);
+}</script>
+  <script type="x-shader" id="terrain">
+in vec2 uv; layout(location = 0) out vec4 g0; layout(location = 1) out vec4 g1;
+void main() {
+  vec3 d = aim(uv); float t = flip < 0. ? max(4., -eye.y / max(d.y, 1e-4)) : 5., last = t; bool hit = false;
+  if (!(flip < 0. && d.y <= 0.)) for (int i = 0; i < STEPS; i++) {
+    vec3 p = eye + d * t; float h = p.y - ground(p.xz); if (h < 0.) { hit = true; break; }
+    if (t > 6900. || (d.y > 0. && p.y > 1500.)) break;
+    last = t; t += max(h * .45, t * GRIP + .02); }
+  if (!hit) { g0 = vec4(0, 1, 9e3, 0); g1 = vec4(0); gl_FragDepth = 1.; return; }
+  for (int i = 0; i < 9; i++) { float m = (last + t) * .5; vec3 p = eye + d * m; if (p.y < ground(p.xz)) t = m; else last = m; }
+  vec3 p = eye + d * t; float e = max(.07, t * .0011);
+  vec2 s = vec2(ground(p.xz + vec2(e, 0)) - ground(p.xz - vec2(e, 0)), ground(p.xz + vec2(0, e)) - ground(p.xz - vec2(0, e))) / (2. * e);
+  if (t > 250.) { vec2 a = vec2(p.x + p.y * .7, p.z - p.y * .5); float k = 1.; for (int i = 0; i < 4; i++) { float w = 46. / k; vec2 q = a / w, d_ = vec2(.18, 0); float r = abs(noise(q) - .5);
+    s += vec2(abs(noise(q + d_) - .5) - r, abs(noise(q + d_.yx) - .5) - r) / .18 * (.5 + min(length(s), 1.)) * .62 * smoothstep(w, w * .3, t * .0011); k *= 2.3; } }
+  vec3 n = normalize(vec3(-s.x, 1, -s.y));
+  float big = fbm(p.xz * .011), fine = fbm(p.xz * (t < 200. ? 1.7 : .09)), band = fbm(vec2(p.y * .06 + big * 3., dot(p.xz, vec2(.01))));
+  vec3 rock = mix(vec3(.135, .13, .128), vec3(.27, .255, .24), band) * (.7 + .6 * fine), moss = mix(vec3(.045, .065, .022), vec3(.115, .11, .045), fine * big * 2.2);
+  float slope = n.y + (fine - .5) * .22, wood = smoothstep(330., 190., p.y + (big - .5) * 260.);
+  vec3 c = mix(rock, moss, smoothstep(.62, .80, slope) * smoothstep(620., 300., p.y + big * 160.));
+  c = mix(c, vec3(.018, .032, .016) * (.6 + .8 * fine), wood * smoothstep(.45, .6, slope) * smoothstep(3., 9., p.y));
+  float snow = smoothstep(.60, .74, slope + smoothstep(250., 700., p.y) * .26 - .1) * smoothstep(270., 400., p.y + (big - .5) * 260. + n.z * 60.);
+  c = mix(c, vec3(.84, .87, .92), snow);
+  if (p.y < 2.6 && t < 1500.) c = mix(c, mix(vec3(.09, .085, .078), vec3(.21, .2, .185), fine), smoothstep(1.1, .3, p.y - fine * .5)) * mix(.45, 1., smoothstep(-.05, .22, p.y));
+  g0 = vec4(n.xz, t, 0); g1 = vec4(sqrt(c), .55 + .45 * smoothstep(.2, .7, band + fine * .4)); gl_FragDepth = deep(t) * .5 + .5;
+}</script>
+  <script type="x-shader" id="treeV">
+in vec3 at; in vec4 leaf; in vec4 spot;   // spot: x, z, height, seed
+out vec4 k; out vec3 world; out vec3 face;
+void main() {
+  float g = ground(spot.xy), a = spot.w * 6.283, tall = spot.z, far = step(150., spot.y);
+  float slope = far * abs(ground(spot.xy + vec2(6, 0)) - g + ground(spot.xy + vec2(0, 6)) - g) / 6.;
+  bool bare = g < .7 || g > 280. - 190. * noise(spot.xy * .011) + 60. * spot.w || slope > 1.5;
+  vec3 p = at; p.xz *= mat2(cos(a), sin(a), -sin(a), cos(a)) * (.85 + .4 * fract(spot.w * 7.)); face = vec3(p.x, .12, p.z);
+  world = vec3(spot.x, g - .15, spot.y) + p * tall; k = vec4(leaf.xyz, spot.w); vec3 v = world - eye;
+  gl_Position = bare || v.z < 3. ? vec4(2, 2, 2, 1) : vec4((seen(v) * 2. - 1.) * v.z, deep(v.z) * v.z, v.z);
+}</script>
+  <script type="x-shader" id="treeF">
+in vec4 k; in vec3 world; in vec3 face; layout(location = 0) out vec4 g0; layout(location = 1) out vec4 g1;
+void main() {
+  if (flip < 0. && world.y < 0.) discard;
+  float t = world.z - eye.z, v = abs(k.y); vec3 c = vec3(.022, .042, .02) * (.65 + .8 * k.w); float shade = k.z;
+  if (k.x < 0.) c = vec3(.07, .05, .037) * (.6 + .5 * noise(world.xz * 30. + world.y * 4.));
+  else {
+    float reach = pow(1. - k.x, .55) * smoothstep(-.05, .16, k.x);
+    if (t < 170.) { float twig = abs(fract(k.x * 13. - v * 2.6 + k.w * 9.) - .5) * 2., fuzz = noise(vec2(k.x * 90., k.y * 26.) + k.w * 99.);
+      if (v > .07 && (v > reach * (.62 + .55 * fuzz) || twig > 1.02 - v * .62 + fuzz * .25)) discard; }
+    else if (v > reach) discard;
+    c = mix(c, vec3(.062, .088, .030), pow(k.x, 2.5) * .75); shade *= .45 + .55 * k.x;
+  }
+  vec3 n = normalize(vec3(normalize(face.xz + 1e-4) * .85, .5)).xzy;
+  g0 = vec4(n.xz, t, 1); g1 = vec4(sqrt(c), shade);
+}</script>
+  <script type="x-shader" id="houseV">
+in vec3 at; in vec4 face;   // face: normal, material
+uniform vec4 site; uniform float turn;
+out vec3 p, world; flat out vec4 side; flat out vec3 looker;
+void main() {
+  mat2 r = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)); p = at; side = face; world = site.xyz; world.y += at.y; world.xz += r * at.xz;
+  vec3 v = world - eye; looker = eye - site.xyz; looker.xz = transpose(r) * looker.xz; gl_Position = vec4((seen(v) * 2. - 1.) * v.z, deep(v.z) * v.z, v.z);
+}</script>
+  <script type="x-shader" id="houseF">
+in vec3 p, world; flat in vec4 side; flat in vec3 looker; uniform float turn;
+layout(location = 0) out vec4 g0; layout(location = 1) out vec4 g1;
+// The room behind the glass, found by following the view into a box.
+vec3 room(vec3 o, vec3 d) {
+  vec3 q = vec3(0); float t = 1e3; vec3 c = vec3(.5, .29, .14);
+  float a = ((d.x > 0. ? 3.3 : -3.3) - o.x) / d.x; if (a > 0. && a < t) { t = a; }
+  a = -o.y / d.y; if (a > 0. && a < t) { t = a; c = vec3(.32, .17, .08); }
+  a = (4.2 - o.z) / d.z; if (a > 0. && a < t) { t = a; c = vec3(.56, .34, .17); }
+  for (float s = -1.; s < 2.; s += 2.) { float m = d.y + s * d.x * 1.28; a = (6.7 - o.y - s * o.x * 1.28) / m; if (a > 0. && a < t) { t = a; c = vec3(.5, .3, .15); } }
+  q = o + d * t; vec3 lamp = vec3(.5, 3.1, .3); float w = length(q - lamp);
+  float seam = smoothstep(.0, .03, abs(fract((abs(q.z - 4.2) < .01 ? q.x : q.z) * 3.1) - .5));
+  c *= (.55 + .45 * seam) * (5.5 / (1.5 + w * w)) + .05;
+  // Loft, bed, chair and stove read as dark shapes, the lamp as a bright one.
+  float b = (2. - o.z) / d.z; vec3 s = o + d * b; if (b > 0. && b < t && s.y > 2.75 && s.y < 3.0) c = vec3(.18, .08, .03);
+  b = (1.6 - o.z) / d.z; s = o + d * b; if (b > 0. && b < t && ((abs(s.x + 2.1) < .42 && s.y < 1.15) || (abs(s.x + 2.1) < .07 && s.y < 5.))) c = vec3(.012);
+  if (b > 0. && b < t && length((s.xy - vec2(-2.1, .62)) / vec2(.24, .17)) < 1.) c = vec3(3.2, 1.1, .2);
+  b = (.6 - o.z) / d.z; s = o + d * b; if (b > 0. && ((abs(s.x - 1.75) < .55 && s.y < .55) || (abs(s.x - 2.2) < .14 && s.y < 1.15))) c = vec3(.10, .045, .025);
+  vec3 l = lamp - o; float n = dot(l, d); if (n > 0. && length(l - d * n) < .22) c = vec3(9, 5.6, 2.6);
+  if (abs(s.x - .5) < .015 && s.y > 3.3 && b > 0.) c *= .3;
+  return c;
+}
+void main() {
+  if (flip < 0. && world.y < 0.) discard;
+  vec3 n = side.xyz, c; float m = side.w, ao = 1., kind = 2.;
+  if (m < .5) { float x = abs(n.x) > .5 ? p.z : p.x, s = fract(x * 5.2); c = vec3(.066, .045, .033) * (.6 + .9 * hash(vec2(floor(x * 5.2), 3))) * (.7 + .5 * noise(vec2(x * 40., p.y * 2.5))) * smoothstep(0., .09, s) * smoothstep(1., .91, s); ao = smoothstep(-.6, 2.4, p.y) * .5 + .5 * smoothstep(3.1, 1.6, p.y); }
+  else if (m < 1.5) { float s = fract(p.z * 1.9); c = vec3(.060, .058, .058) * (.9 + .2 * noise(p.zy * vec2(9., 2.))) * (1. + 1.6 * smoothstep(.10, .02, s) - .65 * smoothstep(.86, .97, s)); }
+  else if (m < 2.5) { vec3 d = normalize(p - looker); c = room(p - vec3(0, .0, 0), d); kind = 3.; }
+  else if (m < 3.5) c = vec3(.05, .036, .028);
+  else if (m < 4.5) { float x = abs(n.y) > .5 ? p.z : p.y, s = fract(x * 6.); c = vec3(.20, .155, .115) * (.7 + .6 * hash(vec2(floor(x * 6.), 7))) * (.8 + .4 * noise(vec2(p.x * 3., x * 60.))) * smoothstep(0., .12, s); }
+  else if (m < 5.5) c = vec3(.17, .16, .15) * (.5 + noise(p.xy * vec2(3., 6.) + p.z * 3.));
+  else c = vec3(.42, .30, .19);
+  if (dot(n, p - looker) > 0.) n = -n; n.xz = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * n.xz;
+  g0 = vec4(n.xz, world.z - eye.z, kind + (n.y < 0. ? .25 : 0.)); g1 = vec4(sqrt(kind > 2.5 ? c / 10. : c), ao);
+}</script>
+  <script type="x-shader" id="shade">
+// For every spot on the map: how high you must climb to see the sun.
+uniform vec3 key; out vec4 o;
+void main() {
+  vec2 p = gl_FragCoord.xy / 512. * 7200. - vec2(3600, 200); float across = length(key.xz), up = key.y / across, top = -99., s = 9.; vec2 d = key.xz / across;
+  for (int i = 0; i < 90; i++) { vec2 q = p + d * s; if (abs(q.x) > 3600. || abs(q.y - 3400.) > 3600.) break; vec2 h = textureLod(high, (q + vec2(3600, 200)) / 7200., 0.).xy; top = max(top, h.x + h.y - s * up); s *= 1.075; }
+  float out_ = (-2600. - p.y) / min(d.y, -1e-3); if (d.y < -.1) top = max(top, 420. + 160. * noise(p * .0012) - out_ * up);   // the range behind you
+  o = vec4(top, 0, 0, 1);
+}</script>
+  <script type="x-shader" id="light">
+in vec2 uv; out vec4 o;
+uniform sampler2D g0, g1, shade; uniform vec3 key, sun, keyColor, zenith, middle, low, haze; uniform vec4 air;   // air: haze, stars, windows, cloud
+uniform vec3 warm;
+float lit(vec3 p) { float top = textureLod(shade, (p.xz + vec2(3600, 200)) / 7200., 0.).r, soft = 3. + p.z * .006; return smoothstep(top - soft, top + soft, p.y); }
+float cirrus(vec2 q) { float a = fbm(q * vec2(.55, 1.5) + 3.), b = fbm(q * vec2(1.6, 4.6) + a * 2.4); return smoothstep(.50, .86, a * .62 + b * .52 + air.w * .2 - .1); }
+vec3 sky(vec3 d) {
+  float e = max(d.y, 0.), mu = max(dot(d, sun), 0.);
+  vec3 c = mix(low, middle, smoothstep(0., .19, e)); c = mix(c, zenith, smoothstep(.08, .46, e));
+  float near = smoothstep(-.12, .02, sun.y); c += keyColor * near * (.012 * pow(mu, 5.) + .12 * pow(mu, 40.) + .30 * pow(mu, 260.) + 1.6 * pow(mu, 2600.)) * smoothstep(-.02, .05, d.y + .03);
+  float a = air.y; if (a > 0.) { vec2 q = d.xy / d.z * 210., i = floor(q); vec2 r = hash2(i + 5.); float m = hash(i + 71.), w = fwidth(q.x), rare = pow(smoothstep(.90, 1., m), 7.);
+    float s = smoothstep(max(w * 1.3, .05 + .07 * rare), 0., length(fract(q) - .15 - r * .7)) * step(.86, m) * (.16 + 3.2 * rare);
+    float band = exp(-pow((d.x * .75 + d.y * .66 - .16 + .06 * fbm(d.xy * 7.)) * 6., 2.)) * (.35 + fbm(d.xy * vec2(9., 11.)));
+    c += a * (s * mix(vec3(.62, .75, 1), vec3(1, .86, .7), r.x) + vec3(.030, .036, .055) * band) * smoothstep(.02, .22, e); }
+  vec2 q = d.xz / (e + .09); float n = cirrus(q); vec2 to = normalize(sun.xz) * .22; float thick = cirrus(q + to);
+  vec3 cloud = mix(middle * .8 + low * .12, keyColor * vec3(.15, .125, .17) * near + low * .42 + middle * .3, exp(-thick * 1.5)) + keyColor * near * .32 * pow(mu, 9.) * (1. - n * .6);
+  return mix(c, cloud, n * .72 * smoothstep(.015, .16, e));
+}
+void main() {
+  vec4 a = texelFetch(g0, ivec2(gl_FragCoord.xy), 0), b = texelFetch(g1, ivec2(gl_FragCoord.xy), 0); b.rgb *= b.rgb; vec3 d = aim(uv), v = normalize(d); float t = a.z, dust = grain(gl_FragCoord.xy); vec3 c;
+  bool open = t > 8e3; if (open) t = 7000.;
+  vec3 p = eye + d * t;
+  if (open) { c = sky(v); if (sun.y > -.03) { float s = acos(clamp(dot(v, sun), -1., 1.)); c += keyColor * 7. * smoothstep(.0135, .0095, s); } }
+  else {
+    vec3 n = vec3(a.x, sqrt(max(0., 1. - dot(a.xy, a.xy))), a.y); if (fract(a.w) > .1) n.y = -n.y; float kind = floor(a.w), sh = lit(p + vec3(0, .3, 0));
+    float up = .5 + .5 * n.y; vec3 dome = zenith * .5 + middle * .7; dome = mix(vec3(dot(dome, vec3(.25, .6, .15))), dome, .38); vec3 ambient = mix(low * .30 + haze * .12, dome, up) * b.a;
+    float nl = dot(n, key), diff = max(nl, 0.);
+    if (kind == 1.) diff = (max(nl * .7 + .3, 0.)) * mix(.35, 1., b.a) + .7 * pow(max(dot(v, key), 0.), 5.) * b.a;
+    vec3 k = warm - p; float r2 = dot(k, k); vec3 lamp = vec3(1, .56, .22) * air.z * 3.2 / (1. + r2 * .16) * max(dot(n, normalize(k)) * .7 + .3, 0.);
+    c = b.rgb * (keyColor * diff * sh + ambient + lamp);
+    if (kind == 2.) { float f = pow(1. - max(dot(n, -v), 0.), 5.); c += (f * .25 + .015) * middle; }
+    if (kind == 3.) { vec3 r = reflect(v, n); float f = .05 + .95 * pow(1. - max(dot(n, -v), 0.), 5.); c = b.rgb * 10. * vec3(1.15, .92, .72) * (air.z * 1.9 + .03) * (1. - f) + f * mix(low, middle, .5) * .8; }
+  }
+  // Air: sunlight reaches into it only where no mountain stands in the way.
+  float far = length(d) * t, inside = 0.; for (int i = 0; i < 9; i++) { float s = (float(i) + dust) / 9.; inside += lit(eye + d * t * s * s); } inside /= 9.;
+  float thick = air.x * (open ? 1.7e-4 * exp(-max(v.y, 0.) * 16.) * 7000. : far * 1.7e-4 * exp(-max(p.y, 0.) * .0011)); float fade = exp(-thick), mu = max(dot(v, key), 0.);
+  vec3 glow = haze + keyColor * (inside * (.045 + .10 * pow(mu, 5.) + .22 * pow(mu, 40.)));
+  c = mix(glow, c, vec3(fade, pow(fade, 1.12), pow(fade, 1.3)));
+  o = vec4(min(c, 60.), a.z);
+}</script>
+  <script type="x-shader" id="view">
+in vec2 uv; out vec4 o;
+uniform sampler2D scene, mirror, shade; uniform vec3 key, keyColor, zenith, middle, low, haze, warm, pipe; uniform vec4 air; uniform vec2 px; uniform vec4 veil; uniform float now, mist, ev;
+vec2 wave(vec2 p, float size, float seed) { vec2 q = p / size + vec2(now * .22, -now * .13) / sqrt(size) + seed, e = vec2(.12, 0); float n = noise(q); return vec2(noise(q + e) - n, noise(q + e.yx) - n) / .12; }
+float lit(vec3 p) { float top = textureLod(shade, (p.xz + vec2(3600, 200)) / 7200., 0.).r; return smoothstep(top - 4., top + 4., p.y); }
+
+void main() {
+  vec3 d = aim(uv), v = normalize(d); float base = smoothstep(veil.w + .09, veil.w + .015, uv.y), dust = grain(gl_FragCoord.xy), wet = d.y < 0. ? eye.y / -d.y : 1e5, cover = 0., t = 0.;
+  ivec2 at = ivec2(uv * vec2(textureSize(scene, 0)) - .5); for (int i = 0; i < 4; i++) { float s = texelFetch(scene, at + ivec2(i & 1, i >> 1), 0).a; cover += .25 * step(wet, s); t = max(t, s); }
+  vec3 c = textureLod(scene, uv, 0.).rgb;
+  if (cover > 0.) {
+    vec3 p = eye + d * wet; float foot = wet * px.y * lens.y / max(-d.y, .01) * .35, gust = smoothstep(.36, .68, fbm(p.xz * vec2(.011, .024) + now * .006)); vec2 s = vec2(0); float rough = .0007, big = mix(.010, .030, gust) * mix(.5, 1., smoothstep(8., 40., wet));
+    for (int i = 0; i < 5; i++) { float size = 5.2 / pow(2.15, float(i)), seen_ = smoothstep(size, size * .25, foot); s += wave(p.xz * vec2(.62, 1), size, float(i) * 17.) * big * seen_ * (i > 2 ? .6 : 1.); rough += big * big * .33 * (1. - seen_); big *= .84; }
+    float cosv = -v.y, fres = .02 + .98 * pow(1. - max(cosv + s.y * .5, 0.), 5.); vec3 r = reflect(v, normalize(vec3(-s.x, 1, -s.y)));
+    float behind = textureLod(mirror, uv, 0.).a, move = clamp(1. - wet / behind, .06, 1.); vec2 home = uv, go = seen(vec3(r.x, -max(r.y, .001), r.z)) - uv;
+    vec3 image = vec3(0); float spread = sqrt(rough) * 1.5 / lens.y * move;
+    for (int i = 0; i < 6; i++) { float k = (float(i) - 2.5 + dust - .5) / 2.5; vec2 q = home + go * move + vec2(0, k * spread); q.y = min(q.y, lens.w - .002 - abs(k) * .002); image += min(textureLod(mirror, q, 0.).rgb, 24.); }
+    image /= 6.;
+    vec3 h = normalize(key - v); vec2 want = -h.xz / h.y - s; float var = rough + .00035;
+    float spark = exp(-dot(want, want) / (2. * var)) / (6.2832 * var) / (4. * max(cosv, .06)) * fres;     float glint = noise(vec2(p.x * 9. / max(wet * .05, 1.), gl_FragCoord.y * .55 / max(px.y * 900., .4)) + vec2(now * .7, now * 1.9)); glint = mix(1., .08 + 3.4 * smoothstep(.45, .85, glint), smoothstep(15., 60., wet));
+    image += keyColor * min(spark * glint, 60.) * lit(vec3(p.x, 1, p.z)) / max(fres, .05) * .075 * (1. - .93 * base);
+    vec3 body = (zenith * .5 + low * .5) * vec3(.012, .034, .036) + keyColor * lit(p) * max(key.y, 0.) * vec3(.004, .012, .012); float under = (t - wet) * cosv;
+    vec3 water = mix(mix(body, c * vec3(.55, .7, .62), exp(-max(under, 0.) * 1.5)), image, fres); c = mix(c, water, cover); t = min(t, wet);
+  }
+  // Mist lies on the water and thins with height.
+  if (mist > .001) { float far = min(t, 1500.), last = 8., clear = 1.; vec3 add = vec3(0); float phase = .05 + .16 * pow(max(dot(v, key), 0.), 4.);
+    for (int i = 1; i < 18; i++) { float z = 8. * pow(190., float(i) / 17.), step_ = z - last; if (z > far) step_ = max(far - last, 0.); vec3 p = eye + d * min(z, far); float from = eye.y + d.y * last, to = p.y; last = z;
+      float n = fbm(p.xz * vec2(.010, .016) + vec2(now * .012, p.y * .05)), tall = 2.2 + 13. * smoothstep(120., 800., p.z) * n; from = max(from, 0.) / tall; to = max(to, 0.) / tall; float dense = mist * (abs(to - from) < .01 ? exp(-to) : (exp(-from) - exp(-to)) / (to - from)) * smoothstep(.34, .72, n) * .021 * mix(.55, 1., smoothstep(20., 140., p.z));
+      float a = 1. - exp(-dense * step_); vec3 k = warm - p; add += clear * a * (haze * 1.25 + zenith * .25 + keyColor * phase * lit(p) + vec3(1, .5, .18) * air.z * 1.3 / (1. + dot(k, k) * .03)); clear *= 1. - a; if (last > far) break; }
+    c = c * clear + add; }
+  { vec3 k = warm - eye; vec2 g = (uv - seen(k)) * lens.xy * k.z; c += vec3(1, .42, .12) * air.z * .055 / (1. + dot(g, g) * .09); }
+  // Smoke leaves the chimney and leans with the air.
+  if (t > pipe.z - eye.z) { vec3 p = eye + d * (pipe.z - eye.z) - pipe; float h = max(p.y, 0.), x = p.x - h * h * .035 - .5 * sin(h * .35 - now * .3) * smoothstep(0., 9., h), w = .15 + h * .10;
+    float a = step(0., p.y) * exp(-x * x / (w * w)) * smoothstep(17., 2., h) * (.25 + .9 * fbm(vec2(x * 1.1 / w, h * .55 - now * .55))) * .42; c = mix(c, haze * 1.1 + middle * .25 + keyColor * .05 * lit(pipe), a); }
+  // At night the eye loses color except where the lamps are.
+  c = mix(c, vec3(.82, .98, 1.22) * dot(c, vec3(.2, .7, .1)), air.y * .42 * smoothstep(1.25, .7, c.r / max(c.b, 1e-4)));
+  // A graduated filter, as a photographer would use it, keeps the sky dark enough for the type.
+  float hold = smoothstep(veil.x - veil.y, veil.x, uv.y); vec2 w = uv - .5; c = film(c * ev * mix(1., veil.z, hold) * mix(1., .5, base) * (1. - dot(w, w) * .42));
+  float y = dot(pow(c, vec3(2.2)), vec3(.2126, .7152, .0722)); c *= pow(mix(1., pow(1. + pow(y / .15, 4.), -1. / 4.), hold), .4545);
+  c *= mix(1., pow(pow(1. + pow(y / .14, 4.), -1. / 4.), .4545), base);
+  o = vec4(c + (dust - .5) / 128. + (hash(gl_FragCoord.xy + 3.) - .5) * .014, 1);
+}</script>
+  <script type="x-shader" id="indoors">
+// Inside: light is followed from the eye back to the lamp, the stove, the sun and the lake.
+in vec2 uv; out vec4 o;
+uniform sampler2D past, outside; uniform float count, lamps, day, wide; uniform vec3 key, keyColor; uniform vec4 parts[126];   // three rows each: centre + material, half size + rounding, turn and tilt
+uint seed; float rnd() { seed = seed * 747796405u + 2891336453u; uint w = ((seed >> ((seed >> 28u) + 4u)) ^ seed) * 277803737u; return float((w >> 22u) ^ w) / 4294967295.; }
+const vec3 LAMP = vec3(.75, 2.75, 1.1), FIRE = vec3(-2.2, .72, 2.07);
+float trace(vec3 a, vec3 d, float far, out vec3 n, out float m) {
+  float best = far; m = -1.; n = vec3(0);
+  for (int i = 0; i < 42; i++) {
+    vec4 A = parts[i * 3], B = parts[i * 3 + 1], C = parts[i * 3 + 2]; vec3 q = a - A.xyz, e = d; mat2 y = mat2(C.x, -C.y, C.y, C.x), x = mat2(C.z, C.w, -C.w, C.z);
+    q.xz = y * q.xz; e.xz = y * e.xz; q.yz = x * q.yz; e.yz = x * e.yz;
+    vec3 k = 1. / e, u = -q * k, v = abs(k) * B.xyz; float t = max(max(u.x - v.x, u.y - v.y), max(u.z - v.z, 0.)), end = min(min(u.x + v.x, u.y + v.y), u.z + v.z);
+    if (t > end || t > best || end < .0) continue;
+    bool tube = fract(A.w) > .4, hit = false; vec3 p, f;
+    for (int j = 0; j < 24; j++) { p = q + e * t; f = abs(p) - B.xyz + B.w; float h = tube ? max(length(p.xz) - B.x, abs(p.y) - B.y) : length(max(f, 0.)) + min(max(f.x, max(f.y, f.z)), 0.) - B.w; if (h < .0004) { hit = true; break; } t += h; if (t > end) break; }
+    if (!hit || t > best || t < .0008) continue;
+    vec3 g = tube ? (length(p.xz) - B.x > abs(p.y) - B.y ? vec3(p.x, 0, p.z) : vec3(0, p.y, 0)) : max(f.x, max(f.y, f.z)) > 0. ? max(f, 0.) * sign(p) : step(f.yzx, f.xyz) * step(f.zxy, f.xyz) * sign(p);
+    g.yz = g.yz * x; g.xz = g.xz * y; best = t; n = normalize(g); m = floor(A.w);
+  }
+  return best;
+}
+bool pane(vec3 p) { vec2 q = p.xy; return q.y > .1 && abs(q.y - 2.62) > .06 && abs(abs(q.x) - 1.12) > .045 && abs(q.x) < 3.2 && q.y < 6.54 - abs(q.x) * 1.28; }
+float walls(vec3 a, vec3 d, out vec3 n) { float t = 1e4, s; n = vec3(0, 1, 0); if (d.y < 0.) t = -a.y / d.y;
+  s = ((d.x > 0. ? 3.3 : -3.3) - a.x) / d.x; if (s > 0. && s < t) { t = s; n = vec3(-sign(d.x), 0, 0); } s = ((d.z > 0. ? 4.2 : -4.2) - a.z) / d.z; if (s > 0. && s < t) { t = s; n = vec3(0, 0, -sign(d.z)); }
+  float m = d.y + d.x * 1.28; s = (6.7 - a.y - a.x * 1.28) / m; if (m > 0. && s < t) { t = s; n = vec3(-.788, -.616, 0); } m = d.y - d.x * 1.28; s = (6.7 - a.y + a.x * 1.28) / m; if (m > 0. && s < t) { t = s; n = vec3(.788, -.616, 0); } return t; }
+vec3 view(vec3 d) { vec2 q = d.xy / max(d.z, .05) / vec2(2., 1.25) + vec2(.5, .42); return pow(textureLod(outside, clamp(q, .004, .996), 0.).rgb, vec3(2.2)); }
+vec3 hemi(vec3 n) { float u = rnd() * 2. - 1., a = rnd() * 6.2832; return normalize(n * 1.001 + vec3(sqrt(1. - u * u) * vec2(cos(a), sin(a)), u)); }
+vec3 boards(float across, float along, vec3 c) { float i = floor(across), f = across - i, h = hash(vec2(i, 4.)); return c * (.72 + .5 * h) * (.8 + .4 * noise(vec2(across * 16., along * 1.1 + h * 40.))) * smoothstep(0., .025, f) * smoothstep(1., .975, f); }
+vec3 paint(float m, vec3 p, inout vec3 n, out float gloss) { gloss = 0.; float weave = noise(p.xy * 210. + p.z * 170.);
+  if (m == 1.) { gloss = .5; return vec3(.025); }
+  if (m == 2.) return vec3(.74, .69, .61) * (.9 + .15 * weave);
+  if (m == 3.) return vec3(.42, .15, .075) * (.75 + .5 * weave);
+  if (m == 4.) { gloss = .6; return vec3(.42, .27, .15) * (.75 + .5 * noise(vec2(p.x * 60., p.z * 6.))); }
+  if (m == 5.) { gloss = 1.; return vec3(.78, .74, .67); }
+  if (m == 6.) return vec3(.14) * (.8 + .4 * noise(p.xz * 20.));
+  if (m == 7.) return abs(n.z) > .7 ? vec3(.55, .36, .19) * (.8 + .3 * noise(p.xy * 60.)) : vec3(.12, .08, .05);
+  if (m == 8.) { n = normalize(n + .5 * vec3(noise(p.xz * vec2(9., 5.)) - .5, 0, noise(p.zx * vec2(7., 4.) + 9.) - .5)); return mix(vec3(.10, .155, .15), vec3(.66, .60, .49), step(.80, fract(p.z * 4.6))) * (.8 + .4 * weave); }
+  if (m == 0.) return n.z < -.5 ? vec3(.085, .055, .038) : abs(n.x) > .9 || abs(n.z) > .5 ? boards((abs(n.x) > .9 ? p.z : p.x) * 6.5, p.y, vec3(.66, .52, .37)) : boards(p.z * 6.5, p.x, vec3(.68, .545, .40));
+  vec2 r = abs(p.xz - vec2(.35, .75)) - vec2(1.35, 1.55); float edge = max(r.x, r.y);
+  if (edge < 0.) return (edge > -.1 ? vec3(.12, .085, .06) : mix(vec3(.50, .43, .34), vec3(.36, .28, .21), step(.5, fract((abs(p.x - .35) + abs(p.z - .75)) * 2.2)))) * (.72 + .56 * noise(p.xz * 130.));
+  gloss = 1.; return boards(p.x * 4.4, p.z, vec3(.46, .32, .205)); }
+void main() {
+  seed = uint(gl_FragCoord.x) * 1973u + uint(gl_FragCoord.y) * 9277u + uint(count) * 26699u; seed ^= seed >> 13; rnd();
+  vec2 q = (gl_FragCoord.xy + vec2(rnd(), rnd()) - .5) / vec2(textureSize(past, 0)) - .5; vec3 a = vec3(-.55, 1.5, -3.5), d = normalize(vec3(q.x * wide + .06, q.y * .98 + .06, 1)), sum = vec3(0), pass = vec3(1), n, g; bool clear = true;
+  for (int b = 0; b < 5; b++) {
+    float m, gloss, t = walls(a, d, n), far = trace(a, d, t, g, m); vec3 p = a + d * far;
+    if (m < 0.) { m = n.y > .9 ? 10. : 0.; if (n.z < -.5 && pane(p)) { if (clear) sum += pass * view(d) * (b == 0 ? mix(.8, 1.7, min(day * .3, 1.)) : day); break; } } else n = g;
+    if (m == 9.) { if (clear) sum += pass * vec3(1, .68, .38) * lamps * 13.; break; }
+    if (m == 1. && clear && n.z < -.9 && abs(p.x - FIRE.x) < .24 && abs(p.y - .74) < .19) sum += pass * vec3(1, .32, .06) * (1.2 + 13. * smoothstep(.35, .8, noise(p.xy * vec2(17., 9.)) + .5 - (p.y - .5) * 1.4));
+    vec3 c = paint(m, p, n, gloss); float f = gloss * (.04 + .96 * pow(1. - max(dot(n, -d), 0.), 5.)); a = p + n * .003;
+    if (rnd() < f) { d = reflect(d, normalize(n + .05 * (hemi(n) - n))); clear = true; continue; }
+    pass *= c; clear = false;
+    // Ask one light at a time: lamp, fire, sun, or a random spot on the window.
+    float which = rnd(), r = 9.; vec3 to, glow = vec3(0);
+    if (which < .3) { to = LAMP + .17 * hemi(normalize(a - LAMP)) - a; r = length(to); glow = vec3(1, .68, .40) * lamps * 4.4 / (r * r); r -= .02; }
+    else if (which < .45) { to = FIRE + vec3(rnd() * .36 - .18, rnd() * .22 - .11, -.02) - a; r = length(to); glow = vec3(1, .32, .07) * 3.7 * max(to.z, 0.) / (r * r * r); r -= .03; }
+    else if (which < .65) { to = normalize(key + (vec3(rnd(), rnd(), rnd()) - .5) * .02); if (to.z > 0. && day > .3 && pane(a + to * (4.2 - a.z) / to.z)) glow = mix(keyColor, vec3(keyColor.g), .35) * 4.5; }
+    else { vec3 w = vec3(rnd() * 6.4 - 3.2, rnd() * 6.6, 4.2); to = w - a; r = length(to); if (pane(w)) glow = min(view(to) * day * max(to.z, 0.) * 38.4 / (r * r * r), 16.); }
+    to = normalize(to); glow *= max(dot(n, to), 0.); float block; if (glow.r + glow.b > 0. && trace(a, to, r, g, block) >= r) sum += pass * glow;
+    if (b > 1) { float k = max(pass.r, max(pass.g, pass.b)); if (rnd() > k) break; pass /= k; } d = hemi(n);
+  }
+  o = vec4(mix(texelFetch(past, ivec2(gl_FragCoord.xy), 0).rgb, min(sum, 30.), 1. / (count + 1.)), 1);
+}</script>
+  <script type="x-shader" id="print">
+in vec2 uv; out vec4 o; uniform sampler2D past; uniform float ev;
+void main() { vec2 w = uv - .5; o = vec4(film(textureLod(past, uv, 0.).rgb * ev * (1. - dot(w, w) * .5)) + (hash(gl_FragCoord.xy) - .5) * .012, 1); }</script>
+  <script>
+    const $ = (s) => document.querySelector(s)
+    const land = $('#land'), [canvas, still] = land.children, slider = $('#hour'), clockText = $('output')
+    const calm = matchMedia('(prefers-reduced-motion: reduce)')
+    const marks = { dawn: 5.9, dusk: 20, night: 25.5 }
+    // One row per hour: zenith, middle sky, low sky, sun or moon with its strength, haze, then haze amount, stars, windows, cloud, mist, exposure.
+    const day = [
+      [4, '#15223a', '#22314a', '#3c4a66', '#b4c8f5', 0.6, '#253247', 0.8, 0.9, 0.55, 0.2, 0.7, 1.75],
+      [5.1, '#1c2f5c', '#47568c', '#a9788a', '#ff9d80', 0.3, '#414b73', 1.0, 0.12, 0.9, 0.5, 1.0, 1.35],
+      [5.9, '#385681', '#7f93b4', '#efc0aa', '#ff9a6b', 3.8, '#7a8aa9', 1.1, 0, 0.8, 0.45, 1.0, 1.05],
+      [7.5, '#3c6a9c', '#83abd0', '#d6dfe0', '#ffdcb0', 6.6, '#8fa9c0', 0.9, 0, 0.15, 0.2, 0.6, 1.05],
+      [13, '#2f669b', '#6aa0d0', '#c0d8e8', '#fff3e0', 8.4, '#86a9ca', 0.6, 0, 0.05, 0.0, 0.02, 1.1],
+      [17.5, '#39659a', '#7da5cc', '#d6d9d2', '#ffe2b4', 7.4, '#93a9bd', 0.8, 0, 0.15, 0.2, 0.05, 1.05],
+      [19.2, '#34507a', '#8797ae', '#f0c69a', '#ffbe78', 5.2, '#8f8d99', 1.0, 0, 0.6, 0.5, 0.2, 0.95],
+      [20, '#243f6b', '#6b7093', '#ffab6c', '#ff9449', 4.8, '#6f6a80', 1.0, 0.02, 1.0, 0.32, 0.4, 1.05],
+      [20.9, '#182a4e', '#46507c', '#d07a72', '#ff6a4a', 0.25, '#3f4264', 1.1, 0.15, 1.1, 0.5, 0.6, 1.3],
+      [22.2, '#15233d', '#253550', '#475672', '#a9c0f0', 0.3, '#2a374c', 0.9, 0.7, 1.0, 0.25, 0.55, 1.65],
+      [25.5, '#131f31', '#1f2d43', '#394a62', '#c0d2f5', 1.0, '#223043', 0.8, 1, 0.9, 0.1, 0.5, 1.9],
+      [28, '#15223a', '#22314a', '#3c4a66', '#b4c8f5', 0.6, '#253247', 0.8, 0.9, 0.55, 0.2, 0.7, 1.75],
+    ].map((row) => row.flatMap((v) => (typeof v === 'string' ? [1, 3, 5].map((i) => (parseInt(v.slice(i, i + 2), 16) / 255) ** 2.2) : v)))
+    const mix = (a, b, k) => a + (b - a) * k
+    function light(hour) {
+      let i = 0
+      while (i < day.length - 2 && hour > day[i + 1][0]) i++
+      const k = (hour - day[i][0]) / (day[i + 1][0] - day[i][0]), r = day[i].map((v, n) => mix(v, day[i + 1][n], k))
+      // The sun comes up behind you, crosses on the left and sets over the far shore.
+      const u = (hour - 5.35) / 15.4, high = Math.sin(Math.PI * u) * 0.92, turn = mix(-2.75, camera.dusk, u), dir = (el, az) => [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)]
+      const sun = dir(high, turn), dark = high < -0.055, el = Math.max(high, 0.012)
+      return { zenith: r.slice(1, 4), middle: r.slice(4, 7), low: r.slice(7, 10), keyColor: r.slice(10, 13).map((c) => c * r[13]), haze: r.slice(14, 17), air: [r[17], r[18], r[19], r[20]], mist: r[21], ev: r[22], sun, key: dark ? dir(0.62, -0.95) : dir(el, turn) }
+    }
+    const camera = { eye: [0, 4.2, 7], lens: [1, 1, 0.5, 0.5], dusk: 0.2 }
+    let W = 0, H = 0, scale = 1, hour = marks.dusk, goal = null, now = 40, last = 0, pace = 14, frame = 0, seen = true
+    function frameUp() {
+      W = land.clientWidth; H = land.clientHeight
+      const text = $('main p').getBoundingClientRect().bottom - land.getBoundingClientRect().top, tall = W / H < 0.9
+      const view = tall ? 1.16 : 0.8, horizon = tall ? 0.35 : 0.37
+      camera.lens = [(view * W) / H, view, tall ? 0.08 : 0.5, horizon]
+      camera.veil = [1 - text / H, 0.16]; camera.foot = 1 - ($('footer label').getBoundingClientRect().top - land.getBoundingClientRect().top) / H
+    }
+    // Meshes: spruces from branch strips, the cabin from planks and panes.
+    function spruce(rings, arms, fringe) {
+      const at = [], leaf = []
+      const strip = (points) => { for (const i of [0, 1, 2, 2, 1, 3]) { at.push(...points[i][0]); leaf.push(...points[i][1], 0) } }
+      let seed = 7
+      const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+      for (const a of [0, 1.57]) strip([-1, 1].flatMap((s) => [[[s * Math.cos(a) * 0.011, 0, s * Math.sin(a) * 0.011], [-1, s, 0.6]], [[0, 1, 0], [-1, s, 1]]]))
+      for (let r = 0; r < rings; r++) for (let i = 0; i < arms; i++) {
+        const h = 0.07 + 0.92 * ((r + rand() * 0.9) / rings), a = ((i + rand() * 0.8) / arms) * 6.283 + r * 2.4, long = 0.185 * (1 - h) ** 0.8 * (0.7 + 0.5 * rand()) + 0.008, c = Math.cos(a), s = Math.sin(a), wide = long * 0.42 + 0.004
+        const place = (u, side, hang) => { const out = long * u, y = h + long * (0.30 * u - 0.75 * u * u) - hang * wide * (1.1 - 0.6 * u); return [c * out - s * side * wide, y - Math.abs(side) * wide * 0.35, s * out + c * side * wide] }
+        const shade = 0.35 + 0.65 * h
+        for (let n = 0; n < fringe; n++) { const u0 = n / fringe, u1 = (n + 1) / fringe
+          strip([[place(u0, -1, 0), [u0, -1, shade]], [place(u0, 1, 0), [u0, 1, shade]], [place(u1, -1, 0), [u1, -1, shade]], [place(u1, 1, 0), [u1, 1, shade]]])
+          strip([[place(u0, 0, 0), [u0, 0, shade]], [place(u0, 0, 1), [u0, 1, shade * 0.8]], [place(u1, 0, 0), [u1, 0, shade]], [place(u1, 0, 1), [u1, 1, shade * 0.8]]]) }
+      }
+      return { at, leaf }
+    }
+    function house() {
+      const at = [], face = []
+      const quad = (a, b, c, d, m) => { const u = b.map((v, i) => v - a[i]), w = c.map((v, i) => v - a[i]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...n)
+        for (const p of [a, b, c, a, c, d]) { at.push(...p); face.push(...n.map((v) => v / l), m) } }
+      const slab = (a, b, c, d, e, m) => { const [f, g, h, i] = [a, b, c, d].map((p) => p.map((v, n) => v + e[n])); quad(d, c, b, a, m); quad(f, g, h, i, m); quad(a, b, g, f, m); quad(b, c, h, g, m); quad(c, d, i, h, m); quad(d, a, f, i, m) }
+      const box = (x, y, z, X, Y, Z, m) => slab([x, y, z], [X, y, z], [X, y, Z], [x, y, Z], [0, Y - y, 0], m)
+      const roof = (x) => 7 - Math.abs(x) * 1.28, bar = (x, X, z, w, m) => slab([x, roof(x) - w, z], [X, roof(X) - w, z], [X, roof(X) - w, z + 0.16], [x, roof(x) - w, z + 0.16], [0, w, 0], m)
+      for (const s of [-1, 1]) {
+        box(s * 3.4 - 0.1, 0, -4.2, s * 3.4 + 0.1, 2.7, 4.2, 0)
+        const e = [s * 0.17, 0.14, 0]; slab([0, 7, -5.5], [s * 4.15, roof(4.15), -5.5], [s * 4.15, roof(4.15), 4.7], [0, 7, 4.7], e, 1)
+        slab([0, 6.98, -5.52], [s * 4.15, roof(4.15) - 0.02, -5.52], [s * 4.15, roof(4.15) - 0.02, -5.4], [0, 6.98, -5.4], [0, -0.26, 0], 6)
+        bar(0, s * 3.4, -4.3, 0.22, 3); box(s * 3.35 - 0.09, 0, -4.3, s * 3.35 + 0.09, 2.7, -4.12, 3); box(s * 1.12 - 0.055, 0, -4.3, s * 1.12 + 0.055, roof(1.12) - 0.1, -4.14, 3)
+        box(s * 3.9 - 0.08, 0, -5.4, s * 3.9 + 0.08, roof(3.9) + 0.02, -5.24, 6)
+        box(s * 1.0 - 0.32, 0.38, -6.9, s * 1.0 + 0.32, 0.46, -6.3, 6); slab([s - 0.32, 0.42, -6.32], [s + 0.32, 0.42, -6.32], [s + 0.32, 1.2, -6.0], [s - 0.32, 1.2, -6.0], [0, 0.04, 0.05], 6)
+        for (const q of [-0.3, 0.26]) box(s + q, 0, -6.86, s + q + 0.05, 0.4, -6.8, 6)
+      }
+      quad([-3.4, 0, -4.2], [-3.4, 2.65, -4.2], [3.4, 2.65, -4.2], [3.4, 0, -4.2], 2); quad([-3.4, 2.65, -4.2], [0, 7, -4.2], [3.4, 2.65, -4.2], [3.4, 2.65, -4.2], 2)
+      box(-3.4, 2.58, -4.3, 3.4, 2.74, -4.12, 3); quad([3.4, 0, 4.2], [3.4, 2.65, 4.2], [-3.4, 2.65, 4.2], [-3.4, 0, 4.2], 0)
+      box(1.5, 4.6, 1.2, 2.2, 7.7, 1.9, 5); box(1.42, 7.7, 1.12, 2.28, 7.82, 1.98, 3)
+      box(-4.4, -0.2, -8, 4.4, 0, 4.4, 4); for (const x of [-4.2, -1.4, 1.4, 4.1]) for (const z of [-7.8, -5, -1]) box(x, -4, z, x + 0.2, -0.2, z + 0.2, 3)
+      box(-3.4, -1.3, -21, -1.7, -1.16, -8.6, 4); box(-3.4, -0.75, -8.6, -1.7, -0.6, -8, 4); for (let z = -20.8; z < -9; z += 5.8) for (const x of [-3.52, -1.74]) box(x, -5, z, x + 0.17, -0.75, z + 0.17, 3)
+      return { at, face }
+    }
+    // Furniture as rounded blocks: material, centre, half size, rounding, turn, tilt. A half in the material makes it a tube.
+    function furniture() {
+      const rows = [], add = (m, x, y, z, a, b, c, r = 0, turn = 0, tilt = 0) => rows.push([x, y, z, m, a, b, c, r, Math.cos(turn), Math.sin(turn), Math.cos(tilt), Math.sin(tilt)])
+      add(9, 0.75, 2.75, 1.1, 0.17, 0.17, 0.17, 0.17); add(1.5, 0.75, 4.9, 1.1, 0.008, 2, 0.008)
+      add(1, -2.2, 0.74, 2.4, 0.37, 0.4, 0.3, 0.04); add(1.5, -2.2, 4, 2.48, 0.075, 3, 0.075); add(6, -2.2, 0.03, 2.3, 0.75, 0.03, 0.75, 0.01)
+      for (const s of [-1, 1]) add(1.5, -2.2 + s * 0.28, 0.2, 2.4, 0.025, 0.18, 0.025)
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - i; j++) add(7, -1.2 + j * 0.18 + i * 0.09, 0.15 + i * 0.155, 2.78, 0.088, 0.088, 0.24, 0.08)
+      const chair = (m, x, y, z, a, b, c, r, tilt) => add(m, 1.35 + 0.72 * x + 0.694 * z, y, 1.75 - 0.694 * x + 0.72 * z, a, b, c, r, 0.767, tilt)
+      chair(3, 0, 0.4, -0.02, 0.37, 0.1, 0.38, 0.09); chair(3, 0, 0.8, -0.38, 0.37, 0.42, 0.1, 0.09, -0.24)
+      for (const s of [-0.42, 0.42]) { chair(4, s, 0.58, 0.02, 0.035, 0.02, 0.38, 0.018); chair(4, s, 0.29, 0.32, 0.022, 0.29, 0.022, 0.02); chair(4, s, 0.29, -0.36, 0.022, 0.29, 0.022, 0.02) }
+      add(4.5, 0.1, 0.46, 1.15, 0.34, 0.018, 0.34); for (const [x, z] of [[0.2, 0], [-0.1, 0.17], [-0.1, -0.17]]) add(4, 0.1 + x, 0.22, 1.15 + z, 0.016, 0.22, 0.016, 0.015)
+      add(5.5, -0.03, 0.525, 1.0, 0.045, 0.048, 0.045); add(5.5, 0.16, 0.525, 1.24, 0.045, 0.048, 0.045); add(3, 0.25, 0.494, 1.05, 0.09, 0.015, 0.12, 0.004, 0.4)
+      add(4, 2.6, 0.2, -0.4, 0.64, 0.09, 1.3, 0.02); add(2, 2.6, 0.41, -0.4, 0.6, 0.14, 1.25, 0.08); add(8, 2.55, 0.48, -1, 0.625, 0.13, 0.6, 0.07); add(2, 2.62, 0.68, 0.55, 0.42, 0.13, 0.27, 0.12, 0, -0.45)
+      add(4, 0, 2.9, 0.1, 3.4, 0.09, 0.07, 0.01); add(4, 0, 2.9, 2.6, 3.4, 0.09, 0.07, 0.01)
+      while (rows.length < 42) add(1, 0, -9, 0, 0.01, 0.01, 0.01)
+      return rows.flat()
+    }
+    const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' })
+    let gpu = null
+    function start() {
+      if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw Error('no float targets')
+      const info = gl.getExtension('WEBGL_debug_renderer_info'), slow = /swiftshader|llvmpipe|software/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '')
+      const size = slow ? 768 : 2048, common = $('#common').textContent.trimStart(), flat = 'out vec2 uv;void main(){uv=vec2(gl_VertexID==1,gl_VertexID==2)*2.;gl_Position=vec4(uv*2.-1.,0,1);}'
+      const make = (vertex, fragment) => {
+        const p = gl.createProgram()
+        for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) { const s = gl.createShader(type); gl.shaderSource(s, common + source.replace('SIZE', size + '.').replace('STEPS', slow ? 260 : 900).replace('GRIP', slow ? '.009' : '.0022')); gl.compileShader(s)
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(s) + source.slice(0, 90)); gl.attachShader(p, s) }
+        gl.bindAttribLocation(p, 0, 'at'); gl.linkProgram(p); const at = {}
+        for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--; ) { const u = gl.getActiveUniform(p, i); at[u.name.replace('[0]', '')] = [gl.getUniformLocation(p, u.name), u.type] }
+        return { p, at }
+      }
+      const text = (id) => $('#' + id).textContent
+      gpu = { slow, size, programs: { bake: make(flat, text('bake')), terrain: make(flat, text('terrain')), tree: make(text('treeV'), text('treeF')), house: make(text('houseV'), text('houseF')), shade: make(flat, text('shade')), light: make(flat, text('light')), view: make(flat, text('view')) } }
+      gpu.late = () => { gpu.programs.room ||= make(flat, text('indoors')); gpu.programs.print ||= make(flat, text('print')) }
+      gpu.high = target(size, size, [gl.RG16F]); gpu.shade = target(512, 512, [gl.R16F])
+      const mesh = (program, parts, count, spots) => { const vao = gl.createVertexArray(); gl.bindVertexArray(vao)
+        for (const [name, [data, n, each]] of Object.entries(parts)) { const at = gl.getAttribLocation(program.p, name); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, n, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(at, each || 0) }
+        gl.bindVertexArray(null); return { vao, count, spots } }
+      let seed = 41
+      const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647, far = [], near = []
+      for (let i = slow ? 14000 : 60000; i--; ) { const z = 170 * (2600 / 170) ** Math.sqrt(rand()); far.push((rand() * 1.7 - 0.85) * z + 60, z, 11 + rand() * 11 + z * 0.003, rand()) }
+      for (let i = 0; i < 64; i++) near.push(27 + rand() * 60, 58 + rand() * 24, 9 + rand() * 13, rand())
+      near.push(6.5, 66, 11, 0.2, 10, 69, 15, 0.62, 13, 72, 18, 0.4, 25.5, 52, 13, 0.1, 29, 49, 9, 0.7, 32, 46, 6, 0.33, 4, 64, 5, 0.81)
+      const a = spruce(9, 6, 1), b = spruce(30, 8, 2), c = house(), { tree, house: cabin } = gpu.programs
+      gpu.trees = [mesh(tree, { at: [a.at, 3], leaf: [a.leaf, 4], spot: [far, 4, 1] }, a.at.length / 3, far.length / 4), mesh(tree, { at: [b.at, 3], leaf: [b.leaf, 4], spot: [near, 4, 1] }, b.at.length / 3, near.length / 4)]
+      gpu.house = mesh(cabin, { at: [c.at, 3], face: [c.face, 4] }, c.at.length / 3)
+      run('bake', gpu.high, {})
+    }
+    function target(w, h, formats, depth) {
+      const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb)
+      const kinds = { [gl.RGBA16F]: [gl.RGBA, gl.HALF_FLOAT], [gl.RG16F]: [gl.RG, gl.HALF_FLOAT], [gl.R16F]: [gl.RED, gl.HALF_FLOAT], [gl.RGBA8]: [gl.RGBA, gl.UNSIGNED_BYTE] }
+      const tex = formats.map((f, i) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, f, w, h, 0, ...kinds[f], null)
+        for (const [k, v] of [['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl[v])
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0); return t })
+      let rb
+      if (depth) { rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb) }
+      gl.drawBuffers(formats.map((_, i) => gl.COLOR_ATTACHMENT0 + i))
+      return { fb, tex, w, h, free() { tex.forEach((t) => gl.deleteTexture(t)); gl.deleteFramebuffer(fb); if (rb) gl.deleteRenderbuffer(rb) } }
+    }
+    function run(name, into, values, mesh, [w, h] = into ? [into.w, into.h] : [canvas.width, canvas.height]) {
+      const { p, at } = gpu.programs[name]; gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, into ? into.fb : null); gl.viewport(0, 0, w, h)
+      let unit = 0
+      for (const key in values) { if (!at[key]) continue
+        const [where, type] = at[key], v = values[key]
+        if (type === gl.SAMPLER_2D) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(where, unit++) } else if (type === gl.FLOAT) gl.uniform1f(where, v); else if (v.length > 4) gl.uniform4fv(where, v); else gl[`uniform${v.length}f`](where, ...v) }
+      if (mesh) { gl.bindVertexArray(mesh.vao); mesh.spots ? gl.drawArraysInstanced(gl.TRIANGLES, 0, mesh.count, mesh.spots) : gl.drawArrays(gl.TRIANGLES, 0, mesh.count); gl.bindVertexArray(null) } else gl.drawArrays(gl.TRIANGLES, 0, 3)
+    }
+    const site = [16.5, 1.75, 49, 0], turn = -0.72, warm = [12.4, 3.6, 43], pipe = [16.5 + 1.85 * Math.cos(turn) - 1.55 * Math.sin(turn), 9.5, 49 + 1.85 * Math.sin(turn) + 1.55 * Math.cos(turn)]
+    const sides = (camera) => [{ flip: 1, eye: camera.eye }, { flip: -1, eye: [camera.eye[0], -camera.eye[1], camera.eye[2]] }].map((v) => ({ ...v, lens: camera.lens, high: gpu.high.tex[0], site, turn, warm, pipe }))
+    // The shapes are drawn once per size. Only their light follows the clock.
+    function shape(wide, tall, camera, cabin) {
+      const over = gpu.slow ? 1 : Math.min(2, Math.max(1, Math.sqrt(5.4e6 / (wide * tall))))
+      return sides(camera).map((values, i) => {
+        const w = Math.round(wide * (i ? over * 0.6 : over)), h = Math.round(tall * (i ? over * 0.6 : over)), shape = target(w, h, [gl.RGBA16F, gl.RGBA8], true)
+        gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.bindFramebuffer(gl.FRAMEBUFFER, shape.fb); gl.clear(gl.DEPTH_BUFFER_BIT)
+        run('terrain', shape, values); run('tree', shape, values, gpu.trees[0]); if (cabin) { run('tree', shape, values, gpu.trees[1]); run('house', shape, values, gpu.house) } gl.disable(gl.DEPTH_TEST)
+        return { values, shape, lit: target(w, h, [gl.RGBA16F]) }
+      })
+    }
+    const free = (views) => views?.forEach((v) => { v.shape.free(); v.lit.free() })
+    function relight(views, l) {
+      run('shade', gpu.shade, { key: l.key, high: gpu.high.tex[0] })
+      for (const v of views) run('light', v.lit, { ...v.values, ...l, shade: gpu.shade.tex[0], g0: v.shape.tex[0], g1: v.shape.tex[1] })
+    }
+    function develop([a, b], l, into, w, h, veil) { run('view', into, { ...a.values, ...l, scene: a.lit.tex[0], mirror: b.lit.tex[0], shade: gpu.shade.tex[0], now, px: [1 / w, 1 / h], veil }) }
+    let shown = null, room = null
+    function draw() {
+      if (!gpu || !gpu.views) return
+      const l = light(hour)
+      if (shown !== hour) { relight(gpu.views, l); shown = hour }
+      develop(gpu.views, l, null, canvas.width, canvas.height, [...camera.veil, Math.min(1, 0.21 / (l.middle[1] * l.ev)), camera.foot])
+    }
+    // The room is drawn again for the hour you chose, with the lake in its window.
+    function enter() {
+      const c = $('#room'), d = gpu?.slow ? 0.5 : Math.min(devicePixelRatio, 2, canvas.width / c.clientWidth), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); c.width = w; c.height = h
+      if (!gpu) return sketch()
+      gpu.late(); const l = light(hour), views = shape(1000, 625, { eye: [-24, 5, 16], lens: [2, 1.25, 0.5, 0.42] }, false), outside = target(1000, 625, [gl.RGBA8])
+      relight(views, { ...l, air: [l.air[0], l.air[1], 0, l.air[3]] }); shown = null; develop(views, { ...l, air: [l.air[0], l.air[1], 0, l.air[3]] }, outside, 1000, 625, [2, 0.1, 1, -1]); free(views)
+      room = { l, outside, parts: furniture(), pages: [target(w, h, [gl.RGBA16F]), target(w, h, [gl.RGBA16F])], n: 0, most: gpu.slow ? 16 : 400, w, h }; expose(gpu.slow ? 6 : 12)
+    }
+    function expose(times) {
+      const { l, outside, pages, parts, w, h } = room
+      while (times--) { run('room', pages[1], { parts, past: pages[0].tex[0], outside: outside.tex[0], count: room.n++, lamps: 0.25 + l.air[2], day: mix(9, 0.35, Math.min(1, l.air[1] * 1.1)), wide: (0.98 * w) / h, key: l.key, keyColor: l.keyColor }); pages.reverse() }
+      run('print', null, { past: pages[0].tex[0], ev: mix(0.95, 1.15, l.air[1]) }, null, [w, h]); $('#room').getContext('2d').drawImage(canvas, 0, canvas.height - h, w, h, 0, 0, w, h); draw(); $('#room').dataset.scene = 'ready'
+    }
+    function leave() { if (room) { room.outside.free(); room.pages.forEach((p) => p.free()); room = null } wake() }
+    const wake = () => { frame ||= requestAnimationFrame(tick) }
+    function tick(time) {
+      frame = 0; const gap = time - last, dt = Math.min(0.05, gap / 1000 || 0.016); last = time
+      if (gpu && gap < 150) pace = mix(pace, gap, 0.08); if (pace > 21 && scale > 0.6) { scale *= 0.8; pace = 14; return resize() }
+      if (goal) { goal.u = Math.min(1, goal.u + dt / goal.time); const e = goal.u < 0.5 ? 4 * goal.u ** 3 : 1 - (2 - 2 * goal.u) ** 3 / 2; hour = mix(goal.from, goal.to, e); if (goal.u === 1) goal = null; label() }
+      if (room) { if (room.n < room.most) { expose(gpu.slow ? 1 : 4); wake() } return }
+      if (!calm.matches) now += dt
+      if (!gpu) paint()
+      else if (seen) draw()
+      if (seen && !document.hidden && (goal || (gpu && !calm.matches))) wake()
+    }
+    function label() {
+      const m = Math.round(hour * 12) * 5, h = Math.floor(m / 60) % 24, words = [[5, 'night'], [6.8, 'dawn'], [11, 'morning'], [14, 'midday'], [18.6, 'afternoon'], [21, 'dusk'], [22.5, 'blue hour'], [29, 'night']].find(([n]) => hour < n)[1]
+      clockText.value = `${String(h).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; slider.value = hour; slider.setAttribute('aria-valuetext', `${clockText.value}, ${words}`)
+      const at = goal ? goal.to : hour; for (const id in marks) $('#' + id).setAttribute('aria-pressed', String(Math.abs(marks[id] - at) < 0.05)); land.dataset.hour = hour.toFixed(2)
+    }
+    function go(to) {
+      if (calm.matches) { hour = to; goal = null } else goal = { from: hour, to, u: 0, time: 1.1 + Math.sqrt(Math.abs(to - hour)) * 0.36 }
+      label(); wake()
+    }
+    function set(to) { goal = null; hour = Math.min(28, Math.max(4, to)); label(); wake() }
+    for (const id in marks) { const b = $('#' + id); b.style.setProperty('--at', ((marks[id] - 4) / 24) * 100 + '%'); b.onclick = () => go(marks[id]) }
+    slider.oninput = () => set(+slider.value)
+    let grip = null
+    land.onpointerdown = (e) => { grip = { x: e.clientX, hour }; goal = null; land.setPointerCapture(e.pointerId) }
+    land.onpointermove = (e) => { if (grip) set(grip.hour + ((e.clientX - grip.x) / W) * 12) }
+    land.onpointerup = land.onpointercancel = () => (grip = null)
+    slider.style.setProperty('--day', `linear-gradient(90deg, ${day.map((r) => `rgb(${[0, 1, 2].map((i) => Math.round(255 * mix(r[4 + i], r[7 + i], 0.6) ** 0.4545)).join(' ')}) ${((r[0] - 4) / 24) * 100}%`).join(', ')})`)
+    // Without WebGL the same clock paints a quieter lake by hand.
+    function paint() {
+      const l = light(hour), d = Math.min(devicePixelRatio, 2), g = still.getContext('2d'), shore = H * (1 - camera.lens[3]), night = l.air[1]
+      const ink = (c, k = 1, a = 1) => `rgb(${c.map((v) => Math.round(255 * (1 - Math.exp(-v * l.ev * k * 1.5)) ** 0.4545)).join(' ')} / ${a})`, blend = (a, b, k) => a.map((v, i) => mix(v, b[i], k))
+      const wash = (y, Y, ...stops) => { const w = g.createLinearGradient(0, y, 0, Y); stops.forEach((s, i) => w.addColorStop(i / (stops.length - 1), s)); g.fillStyle = w }
+      const wave = (x, n) => Math.sin(x * 5 + n * 2.1) * 0.5 + Math.sin(x * 13 + n) * 0.22 + Math.sin(x * 31 + n * 3) * 0.1 + Math.sin(x * 83 + n * 5) * 0.035
+      const pine = (x, y, tall, color) => { g.fillStyle = color; g.beginPath(); g.moveTo(x, y - tall); for (const s of [1, -1]) { for (let i = 1; i < 12; i++) { const k = s > 0 ? i / 12 : 1 - i / 12; g.lineTo(x + s * tall * 0.19 * k ** 0.8, y - tall * (1 - k)); g.lineTo(x + s * tall * 0.11 * k ** 0.8, y - tall * (1 - k) - tall * 0.012) } if (s > 0) g.lineTo(x, y) } g.fill() }
+      still.width = W * d; still.height = H * d; g.scale(d, d)
+      wash(0, shore, ink(l.zenith, 0.35), ink(l.middle, 0.42), ink(l.low, 0.95)); g.fillRect(0, 0, W, shore)
+      const sun = l.sun[1] > -0.03 && l.sun[2] > 0 ? [W * 0.53, shore - H * l.sun[1] * 0.9] : null
+      if (sun) { const r = g.createRadialGradient(...sun, 0, ...sun, H * 0.5); r.addColorStop(0, ink(l.keyColor, 0.5, 0.9)); r.addColorStop(0.05, ink(l.keyColor, 0.3, 0.35)); r.addColorStop(1, ink(l.keyColor, 0.3, 0)); g.fillStyle = r; g.fillRect(0, 0, W, shore) }
+      for (let i = 0; i < 260 * night; i++) { g.fillStyle = `rgb(255 246 230 / ${0.2 + 0.6 * ((i * 0.618) % 1)})`; g.fillRect(((i * 0.7549) % 1) * W, ((i * 0.5698) % 1) * shore, 1.3, 1.3) }
+      for (let n = 0; n < 4; n++) { const top = shore - H * [0.13, 0.17, 0.09, 0.035][n], lift = H * [0.05, 0.1, 0.06, 0.015][n]; g.beginPath(); g.moveTo(0, shore)
+        for (let x = 0; x <= W + 3; x += 3) { const u = x / W, open = Math.min(1, Math.abs(u - 0.53) * (n < 3 ? 2.6 : 9) + 0.25); g.lineTo(x, shore - (shore - top + wave(u + n, n) * lift) * open) }
+        g.lineTo(W, shore); wash(top - lift, shore, ink(blend(l.zenith, l.haze, 0.8 - n * 0.2), 0.42 - n * 0.09), ink(blend(l.haze, l.low, 0.3), 0.55 - n * 0.1)); g.fill() }
+      wash(shore - H * 0.07, shore, ink(l.haze, 1, 0), ink(l.haze, 0.8, Math.min(0.8, l.mist))); g.fillRect(0, shore - H * 0.07, W, H * 0.07)
+      const mirror = (at, from, wide, k) => { g.save(); g.globalAlpha = k; g.beginPath(); g.rect(from, at, wide, H); g.clip(); g.translate(0, 2 * at); g.scale(1, -1); g.drawImage(still, 0, 0, W * d, at * d, 0, 0, W, at); g.restore() }
+      mirror(shore, 0, W, 1); wash(shore, H, ink(l.zenith, 0.1, 0.2), ink(l.zenith, 0.05, 0.85)); g.fillRect(0, shore, W, H)
+      const size = Math.min(H * 0.2, W * 0.28), x = W * (W < H ? 0.68 : 0.76), y = shore + H * 0.055, dark = ink(l.zenith, 0.09)
+      for (let i = 0; i < 9; i++) pine(x + size * [-1, -0.8, 0.7, 0.95, 1.2, 1.45, 1.7, 1.95, 2.2][i], y, size * (1 + ((i * 0.618) % 1) * 0.9), dark)
+      g.fillStyle = dark; g.beginPath(); g.moveTo(x - size * 1.25, y); g.lineTo(W, y - size * 0.12); g.lineTo(W, y + 4); g.lineTo(x - size * 1.7, y + 4); g.fill()
+      const gable = (s, color) => { g.fillStyle = color; g.beginPath(); g.moveTo(x, y - size * 0.88 * s - size * 0.06); g.lineTo(x + size * 0.5 * s, y - size * 0.34 * s); g.lineTo(x + size * 0.44 * s, y - size * 0.05); g.lineTo(x - size * 0.44 * s, y - size * 0.05); g.lineTo(x - size * 0.5 * s, y - size * 0.34 * s); g.fill() }
+      gable(1.08, dark); gable(0.93, ink([1, 0.5, 0.17], 0.1 + 0.5 * l.air[2])); g.fillStyle = dark; for (const u of [-0.14, 0.13]) g.fillRect(x + size * u, y - size * 0.78, size * 0.016, size * 0.76); g.fillRect(x - size * 0.44, y - size * 0.34, size * 0.88, size * 0.018)
+      mirror(y + 3, x - size * 1.2, W, 0.5); const foot = H * (1 - camera.foot); wash(foot - H * 0.12, H, ink(l.zenith, 0.05, 0), ink(l.zenith, 0.05, 0.9), ink(l.zenith, 0.05, 1)); g.fillRect(0, foot - H * 0.12, W, H)
+      wash(0, shore * 0.8, 'rgb(6 16 26 / 0.42)', 'rgb(6 16 26 / 0.34)', 'rgb(6 16 26 / 0)'); g.fillRect(0, 0, W, shore * 0.8)
+    }
+    function sketch() {
+      const c = $('#room'), g = c.getContext('2d'), w = (c.width = c.clientWidth), h = (c.height = c.clientHeight), warm = g.createRadialGradient(w * 0.62, h * 0.28, 0, w * 0.62, h * 0.28, w * 0.7)
+      warm.addColorStop(0, '#d99a5c'); warm.addColorStop(0.4, '#7d4a28'); warm.addColorStop(1, '#2b1710'); g.fillStyle = warm; g.fillRect(0, 0, w, h)
+      g.save(); g.beginPath(); g.moveTo(w * 0.5, h * -0.2); g.lineTo(w * 0.75, h * 0.42); g.lineTo(w * 0.75, h * 0.76); g.lineTo(w * 0.25, h * 0.76); g.lineTo(w * 0.25, h * 0.42); g.clip(); g.drawImage(still, 0, still.height * 0.3, still.width * 0.55, still.height * 0.45, w * 0.25, 0, w * 0.5, h * 0.76); g.restore()
+      g.fillStyle = '#1d110b'; for (const u of [0.25, 0.41, 0.58, 0.745]) g.fillRect(w * u, h * 0.2, w * 0.008, h * 0.56); g.fillRect(w * 0.25, h * 0.42, w * 0.5, h * 0.014); g.fillRect(w * 0.25, h * 0.75, w * 0.5, h * 0.014)
+      g.fillStyle = '#fff0d2'; g.beginPath(); g.arc(w * 0.62, h * 0.28, h * 0.04, 0, 7); g.fill()
+    }
+    function resize() {
+      frameUp(); if (!W || !H) return
+      const d = Math.min(devicePixelRatio, 2) * scale
+      if (gpu) { canvas.width = Math.round(W * d); canvas.height = Math.round(H * d); free(gpu.views); gpu.views = shape(canvas.width, canvas.height, camera, true); shown = null; draw(); land.dataset.scene = 'ready' } else paint()
+      wake()
+    }
+    const inside = $('dialog')
+    $('#inside').onclick = () => { inside.showModal(); enter(); wake() }
+    inside.onclose = leave
+    label()
+    const begin = () => { if (gl) try { start() } catch (e) { console.warn(e.message); gpu = null } }
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gpu = room = null; delete land.dataset.scene; resize() })
+    canvas.addEventListener('webglcontextrestored', () => { begin(); resize() })
+    document.fonts.load('400 20px DM').then(() => {
+      begin()
+      new ResizeObserver(resize).observe(land)
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake() }).observe(land)
+      document.addEventListener('visibilitychange', wake); calm.addEventListener('change', wake)
+      window.pose = (h, t) => { goal = null; hour = h; if (t !== undefined) now = t; label(); draw(); return light(h).sun.map((v) => +v.toFixed(2)).join() }
+    })
+  </script>
 </html>

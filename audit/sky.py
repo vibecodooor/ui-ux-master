@@ -1,7 +1,8 @@
-"""Measure the background beneath Pinefall's description during real crossfades."""
+"""Measure the background beneath Pinefall's description while the clock really runs. Name a width to check only that one."""
 from io import BytesIO
 from pathlib import Path
 import re
+import sys
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
@@ -17,6 +18,7 @@ def luminance(rgb):
 def check(page):
     page.goto((Path(__file__).resolve().parents[1] / 'ui-ux-master/assets/pinefall.html').as_uri())
     page.evaluate('document.fonts.ready')
+    page.wait_for_function("document.querySelector('[data-scene=ready]') || !document.createElement('canvas').getContext('webgl2')")
     page.add_style_tag(content='header,main{visibility:hidden}')
     boxes = page.locator('main p').evaluate("""el=>{
         const r=document.createRange()
@@ -28,7 +30,7 @@ def check(page):
         color = page.locator('main p').evaluate('el=>getComputedStyle(el).color')
         ink = luminance(map(int,re.findall('[0-9]+',color)))
         results = []
-        for delay in [50,120,130,220,350]:
+        for delay in [50,120,130,220,350,450,600,900]:
             page.wait_for_timeout(delay)
             image = Image.open(BytesIO(page.screenshot(full_page=True)))
             def ratio(rgb):
@@ -42,6 +44,8 @@ def check(page):
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     for w,h in [(1280,720),(390,844),(320,640)]:
+        if sys.argv[1:] and str(w) not in sys.argv[1:]:
+            continue
         page = browser.new_page(viewport=dict(width=w,height=h),offline=True)
         check(page)
         page.close()
