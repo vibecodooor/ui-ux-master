@@ -496,7 +496,7 @@ void main() {
     }
 
     let canvas = $('.scene')
-    let gl, trace, copy, frame = 0, last = 0, samples = 0, rested = 0, detail = 1, slow = 0, dpr = 1, visible = true, fresh = null
+    let gl, trace, copy, frame = 0, last = 0, samples = 0, rested = 0, detail = 1, shots = 3, slow = 0, dpr = 1, visible = true, fresh = null
     let yaw = 0, speed = 0, held = null
     const TILT = 0.4
     const place = { x: 0, y: 0, s: 0, vx: 0, vy: 0, vs: 0 }, goal = { x: 0, y: 0, s: 100 }
@@ -558,7 +558,7 @@ void main() {
     }
     function measure() {
       const home = main.getBoundingClientRect(), r = stage.getBoundingClientRect(); if (!r.width) return false
-      const tall = r.width < 560; goal.s = tall ? Math.min(r.width / 3.1, (r.height - 48) / 2.6) : Math.min(r.width / 3.3, r.height / 2.95); goal.x = r.left - home.left + r.width * (tall ? 0.5 : 0.54); goal.y = r.top - home.top + (tall ? (r.height - 64) / 2 : r.height / 2)
+      const tall = r.width < 560; goal.s = tall ? Math.min(r.width / 3.1, (r.height - 40) / 2.6) : Math.min(r.width / 3.3, r.height / 2.95); goal.x = r.left - home.left + r.width * (tall ? 0.5 : 0.54); goal.y = r.top - home.top + (tall ? goal.s * 1.36 + (r.height - 40 - goal.s * 2.6) * 0.4 : r.height / 2)
       return true
     }
     function label() {
@@ -578,9 +578,10 @@ void main() {
       if (!held && Math.abs(speed) > 0.02) { yaw += speed * dt; speed *= Math.exp(-dt * 3.2); moving = true; label() } else if (!held) speed = 0
       if (moving) {
         samples = 0; rested = now; slow = wait > 21 && wait < 300 ? slow + 1 : Math.max(0, slow - 1)
-        if (slow > 5) { detail = Math.max(0.4, detail * 0.8); slow = 0 }
+        if (slow > 5) { if (shots > 1) shots--; else detail = Math.max(0.4, detail * 0.8); slow = 0 }
       }
-      draw(moving ? detail : 1); current.yaw = yaw
+      for (let i = 0; i < (moving ? shots : 1); i++) draw(moving ? detail : 1)
+      current.yaw = yaw
       if (moving || (samples < 48 && now - rested < 500)) wake()
       else if (fresh !== yaw) { fresh = yaw; thumb(current); samples = 0; rested = now; wake() }
     }
