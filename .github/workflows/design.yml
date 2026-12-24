@@ -5,7 +5,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25  # Measuring Pinefall's whole day takes 5 to 11 minutes, depending on the machine.
     strategy:
       fail-fast: false
       matrix:
