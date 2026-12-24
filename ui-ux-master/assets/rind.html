@@ -660,7 +660,7 @@
         const view = mul(lens, look(eye, focus)), mid = [0.3, 1.8, -1], S = narrow ? 6.4 : 8.6
         const sunView = mul([1 / S, 0, 0, 0, 0, 1 / S, 0, 0, 0, 0, -1 / 15, 0, 0, 0, 0, 1], look(mid.map((x, i) => x + SUN[i] * 0.001), mid))
         for (const o of list) { o.mesh = o.ledge ? keep(sets, o.ledge, () => meshes.set(o.ledge)) : o.solid === undefined ? meshes[o.mesh] : word(o.solid); if (o.kind === 2) o.pulp = cut(o.i) }
-        const A = printed(before), B = printed(index)
+        const A = printed(before), B = printed(index), flesh = cut(index)
         const each = (prog, filter, extra) => { gl.useProgram(prog.p); for (const o of list) if (filter(o)) { extra?.(o); set(prog, { model: o.m, base: o.solid === undefined ? 0 : o.floor }); gl.bindVertexArray(o.mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, o.mesh.count) } }
         const bind = (unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t) }
         gl.enable(gl.DEPTH_TEST); gl.viewport(0, 0, targets.size, targets.size)
@@ -670,7 +670,7 @@
         each(programs.glow, thin, (o) => { bind(0, o.pulp); set(programs.glow, { flesh: lin(o.f.flesh), blot: lin(o.f.blot) }) })
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT)
         const light = programs.light; gl.useProgram(light.p)
-        for (const [i, t] of [textures.shade, textures.tint, cut(index), textures.peel, textures.dew, A[0], B[0], A[1], B[1]].entries()) bind(i, t)
+        for (const [i, t] of [textures.shade, textures.tint, flesh, textures.peel, textures.dew, A[0], B[0], A[1], B[1]].entries()) bind(i, t)
         const cutFaces = list.filter((o) => o.mesh === meshes.slice || o.mesh === meshes.half), inverse = (o, k) => { const v = [o.m[k], o.m[k + 1], o.m[k + 2]], l = dot(v, v); return v.map((x) => x / l) }
         const discs = { discAt: [0, 1, 2].flatMap((i) => { const o = cutFaces[i]; return o ? [o.m[12], o.m[13], o.m[14]] : [0, -99, 0] }), discX: [0, 1, 2].flatMap((i) => inverse(cutFaces[i % cutFaces.length], 0)), discZ: [0, 1, 2].flatMap((i) => inverse(cutFaces[i % cutFaces.length], 8)) }
         const lit = blend(lin(a.set), lin(b.set), t), dark = blend(lin(a.shade), lin(b.shade), t)
@@ -724,9 +724,12 @@
       new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake() }).observe(hero); document.addEventListener('visibilitychange', wake)
       reduce.onchange = () => { if (reduce.matches) { spin = 0; if (change < 1) angle += (1 - ease(change)) * goal; change = 1; draw(); tell() } }
       canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); flat() }); canvas.addEventListener('webglcontextrestored', () => { build(); resize() })
+      // The other flavors are prepared one by one while nobody waits for them.
+      const prepare = (i) => setTimeout(() => { if (i === fruits.length || gl.isContextLost()) return; printed(i); cut(i); word(i); prepare(i + 1) }, 120)
       show(0)
       document.fonts.load('1000 100px DM').then(() => { if (gl) build(); new ResizeObserver(resize).observe(hero)
-        if (gl && !reduce.matches) { angle = -2.1; spin = 4; wake() } })
+        if (gl && !reduce.matches) { angle = -2.1; spin = 4; wake() }
+        if (gl) prepare(1) })
       window.pose = (i, c = 1, a = -0.2, from = i) => { show(0); spin = 0; index = i; show(0); before = from; change = c; angle = a; resize() }
       window.bench = (n = 60) => { const p = new Uint8Array(4), t = performance.now(); for (let i = 0; i < n; i++) { angle += 0.02; draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p) } return +((performance.now() - t) / n).toFixed(2) }
     </script>
