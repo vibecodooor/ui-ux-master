@@ -47,8 +47,9 @@ def shoot(name):
         page.wait_for_timeout(1500)
         if prepare == "title":
             page.evaluate(TITLE, "UI/UX<br>Master")
-            page.set_viewport_size(dict(width=width, height=height - 1))
-            page.set_viewport_size(dict(width=width, height=height))
+            for across in [width - 2, width]:  # A new width makes the page press its headline again.
+                page.set_viewport_size(dict(width=across, height=height))
+                page.wait_for_timeout(200)
         elif prepare:
             page.evaluate(prepare)
         page.wait_for_timeout(700)
