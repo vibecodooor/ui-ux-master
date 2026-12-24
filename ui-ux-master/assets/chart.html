@@ -96,7 +96,8 @@
     viewBox="0 0 1600 900"
     role="slider"
     tabindex="0"
-    aria-label="The Lake Loop, height along the walk. The 8.4 km loop climbs from 980 m to 1,400 m in 5.2 km, then falls all the way back in 3.2 km. Heights are drawn 4 times. Illustrative route."
+    aria-label="The Lake Loop, height along the walk. The 8.4 km loop climbs from 980 m to 1,400 m in 5.2 km, then falls all the way back in 3.2 km. Illustrative route."
+    aria-describedby="note"
     aria-valuemin="0"
     aria-valuemax="8.4"
     aria-valuenow="5.2"
@@ -348,8 +349,8 @@ void main() {
       }
       const GLSL = `precision highp float; precision highp sampler2D;
 uniform sampler2D grain;
-const float SEED = 5.;
-float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+const float SEED = 7.;
+float hash(float n) { uint k = floatBitsToUint(n + .5) * 747796405u; k = (k >> 15 ^ k) * 2891336453u; return float(k >> 13 ^ k >> 22) / 524288.; } // whole numbers, so every GPU lays the same rock
 vec3 film(vec3 x) {
   x = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * x;
   x = (x * (x + .0245786) - .000090537) / (x * (.983729 * x + .432951) + .238081);
