@@ -4,255 +4,607 @@
     name="viewport"
     content="width=device-width, initial-scale=1, viewport-fit=cover"
   />
-  <title>Herbarium · Field notes</title
+  <title>Mineral cabinet · Field notes</title
   ><link rel="stylesheet" href="system.css" />
   <style>
     :root {
-      --ink: #233828;
-      --paper: #f9f8ef;
-      --action: #264c36;
-      --focus: #99412b;
+      --paper: #0c0f0e;
+      --ink: #eef1ec;
+      --quiet: #a9b2ab;
+      --action: #eef1ec;
+      --on-action: #121614;
+      --focus: #8fd0ff;
+      color-scheme: dark;
     }
     main {
+      position: relative;
       display: grid;
-      grid-template-columns: minmax(270px, 34%) 1fr;
-      max-width: 1100px;
-      margin: auto;
+      grid-template-columns: minmax(264px, 30%) minmax(0, 1fr);
+      min-height: 100svh;
+      isolation: isolate;
     }
-    nav,
-    article {
-      padding: var(--gutter);
-      min-width: 0;
+    .scene {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      width: 100%;
+      height: 100%;
     }
     nav {
-      background: #eeefe2;
-      padding-inline: 16px;
-      min-height: 100svh;
-    }
-    h1,
-    h2 {
-      font:
-        normal clamp(2.4rem, 5vw, 4.2rem) / 1.1 Georgia,
-        serif;
-      letter-spacing: -0.055em;
+      padding: 32px 16px 24px 24px;
+      border-right: 1px solid #ffffff14;
+      background: #0c0f0eb3;
     }
     h1 {
-      margin: 0 12px 24px;
-      font-size: 2rem;
+      margin: 0 0 24px 8px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
     nav button {
-      width: 100%;
       display: flex;
-      text-align: left;
-      gap: 12px;
       align-items: center;
-      padding: 12px;
+      gap: 16px;
+      width: 100%;
+      margin-bottom: 8px;
+      padding: 8px;
       border-radius: 12px;
-      margin: 4px 0;
+      text-align: left;
     }
     nav button[aria-current='true'] {
-      background: #d5ddc8;
+      background: #ffffff12;
+    }
+    nav canvas {
+      flex: none;
+      width: 88px;
+      height: 88px;
+      border-radius: 6px;
+    }
+    nav strong {
+      font-size: 1.25rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
     }
     nav button[aria-current='true'] strong {
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
-    nav svg {
-      width: 48px;
-      height: 64px;
-      flex: none;
+      font-weight: 750;
     }
     small {
       display: block;
-      font-size: 0.875rem;
-      color: #4e5947;
       margin-top: 4px;
+      font-size: 0.875rem;
+      color: var(--quiet);
     }
-    #specimen {
-      height: clamp(192px, 34svh, 352px);
-      width: 100%;
-      margin-block: 12px;
+    article {
+      display: grid;
+      grid-template-rows: auto auto minmax(200px, 1fr) auto;
+      min-width: 0;
+      padding: 24px var(--gutter) 24px;
+    }
+    h2 {
+      text-indent: -0.05em;
+      font-size: clamp(3.5rem, 8.4vw, 8.5rem);
+      font-weight: 300;
+      line-height: 1;
+      letter-spacing: -0.065em;
+      outline: none;
+    }
+    .meta {
+      margin-top: 8px;
+      color: var(--quiet);
     }
     #back {
       display: none;
+      justify-self: start;
     }
-    .meta {
-      color: #52604f;
+    #stage {
+      position: relative;
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
     }
-    label {
-      font-weight: 700;
+    #stage::before {
+      content: '';
+      position: absolute;
+      inset: -64px 0 0;
+    }
+    #stage:active {
+      cursor: grabbing;
+    }
+    #scale {
+      position: absolute;
+      left: 0;
+      bottom: 16px;
+      display: grid;
+      gap: 8px;
+      font-size: 0.875rem;
+    }
+    #scale::before {
+      content: '';
+      height: 8px;
+      border: solid var(--ink);
+      border-width: 0 1px 1px;
+    }
+    .turn {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: min(232px, 60%);
+      font-size: 0.875rem;
+    }
+    .turn .row {
+      flex-wrap: nowrap;
+    }
+    input[type='range'] {
+      appearance: none;
       display: block;
-      margin-bottom: 8px;
+      width: 100%;
+      height: 44px;
+      margin: 0;
+      background:
+        repeating-linear-gradient(90deg, #eef1ec 0 1px, transparent 1px calc((100% - 1px) / 4)) 0 50% / 100% 16px no-repeat,
+        repeating-linear-gradient(90deg, #eef1ec80 0 1px, transparent 1px calc((100% - 1px) / 24)) 0 50% / 100% 8px no-repeat;
+      cursor: ew-resize;
+    }
+    input::-webkit-slider-thumb {
+      appearance: none;
+      width: 4px;
+      height: 32px;
+      border-radius: 4px;
+      background: var(--ink);
+      box-shadow: 0 0 0 4px #0c0f0e;
+    }
+    .note {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px 16px;
+      align-items: end;
+      padding-top: 16px;
+    }
+    label[for] {
+      font-weight: 700;
+    }
+    .note small {
+      margin: 0;
+      min-height: 1.45em;
+      text-align: right;
     }
     textarea {
-      width: 100%;
       display: block;
-      min-height: 96px;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #6c7768;
-      background: transparent;
+      width: 100%;
+      min-height: 80px;
+      padding: 12px 16px;
+      border: 1px solid #7f8a83;
+      border-radius: 12px;
+      background: #121715;
       resize: vertical;
-      margin-bottom: 16px;
     }
     .action:disabled {
-      background: #dce1d4;
-      color: #425441;
+      opacity: 1;
+      background: #2a312e;
+      color: #b5beb8;
     }
     @media (max-width: 679px) {
       main {
         display: block;
       }
       main[data-view='detail'] nav,
-      main[data-view='list'] article {
+      main[data-view='list'] article,
+      main[data-view='list'] .scene {
         display: none;
+      }
+      nav {
+        padding: 32px 16px;
+        border: none;
+      }
+      h1 {
+        font-size: 2.5rem;
+        font-weight: 300;
+        letter-spacing: -0.05em;
+      }
+      nav canvas {
+        width: 128px;
+        height: 128px;
+      }
+      article {
+        min-height: 100svh;
+        grid-template-rows: auto auto auto minmax(224px, 1fr) auto;
+        padding-block: 12px 24px;
       }
       #back {
         display: block;
-        margin-bottom: 16px;
       }
-      nav button::after {
-        content: '›';
-        margin-left: auto;
-        font-size: 1.5rem;
+      textarea {
+        grid-column: 1/-1;
+      }
+      .note small {
+        grid-area: 3/1;
+        text-align: left;
+        align-self: center;
+      }
+      .action {
+        grid-area: 3/2;
       }
     }
   </style>
-  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-    <defs>
-      <g id="leaf">
-        <path fill="#577845" d="M0 0Q-61-65 4-161Q51-89 0 0" />
-        <path fill="#315438" d="M0 0 4-161Q43-84 0 0" />
-        <path fill="none" stroke="#90a65f" stroke-width="1.8" d="M0 0 4-149M1-80l-16-30M1-43l14-31" />
-      </g>
-      <g id="stem">
-        <path fill="none" stroke="#365937" stroke-width="5" d="M164 311Q177 213 148 76" />
-        <use href="#leaf" transform="translate(166 277) rotate(-39)" />
-        <use href="#leaf" transform="translate(164 212) rotate(43) scale(.8)" />
-        <use href="#leaf" transform="translate(166 290) rotate(61) scale(.62)" />
-      </g>
-      <g id="petal">
-        <path d="M0 4C-19-4-55-41-38-65Q-23-85-7-78Q3-89 25-77Q53-70 40-30Q31-3 0 4" fill="currentColor" />
-        <path
-          d="M0 0Q-22-20-25-57M0 0 1-63M0 0 25-63"
-          stroke="#601e17"
-          opacity=".21"
-          stroke-width="2"
-          fill="none"
-        />
-      </g>
-      <g id="poppy">
-        <use href="#stem" />
-        <g transform="translate(146 92) rotate(-15)">
-          <use href="#petal" color="#f95932" />
-          <use href="#petal" color="#d82c16" transform="rotate(84)" />
-          <use href="#petal" color="#ef4b1f" transform="rotate(265)" />
-          <use href="#petal" color="#c92b13" transform="rotate(164) scale(1.13 .8)" />
-          <circle r="22" fill="#362122" />
-          <circle r="17" stroke="#f4b859" stroke-dasharray="2 5" stroke-width="7" fill="none" />
-          <circle r="10" fill="#80904f" />
-        </g>
-      </g>
-      <g id="ray">
-        <use href="#petal" color="#fffcf0" transform="scale(.25 .95)" stroke="#bfa972" stroke-width="2" />
-      </g>
-      <g id="cross">
-        <use href="#ray" />
-        <use href="#ray" transform="rotate(90)" />
-        <use href="#ray" transform="rotate(180)" />
-        <use href="#ray" transform="rotate(270)" />
-      </g>
-      <g id="daisy">
-        <use href="#stem" />
-        <g transform="translate(146 92)">
-          <use href="#cross" />
-          <use href="#cross" transform="rotate(22.5)" />
-          <use href="#cross" transform="rotate(45)" />
-          <use href="#cross" transform="rotate(67.5)" />
-          <circle r="26" fill="#efad24" />
-          <circle r="18" fill="#ffcd48" />
-        </g>
-      </g>
-      <g id="bud">
-        <path fill="#675389" d="M0 0Q-33-4-30-36Q-5-28 0 0" />
-        <path fill="#9481c1" d="M0 0Q-6-29 26-40Q32-16 0 0" />
-      </g>
-      <g id="lavender">
-        <use href="#stem" />
-        <g transform="translate(155 142) rotate(-8)">
-          <use href="#bud" />
-          <use href="#bud" y="-25" />
-          <use href="#bud" y="-50" />
-          <use href="#bud" y="-74" />
-          <use href="#bud" transform="translate(0 -96) scale(.78)" />
-        </g>
-      </g>
-    </defs>
-  </svg>
   <main data-view="detail">
-    <nav aria-label="Plants"><h1>Field notes</h1></nav>
+    <canvas class="scene" aria-hidden="true"></canvas>
+    <nav aria-label="Minerals"><h1 data-over-art>Field notes</h1></nav>
     <article>
-      <button id="back">‹ All plants</button>
-      <h2 data-rail="plant" tabindex="-1"></h2>
-      <p data-rail="plant" class="meta"></p>
-      <svg id="specimen" viewBox="0 0 320 320" aria-hidden="true">
-        <circle cx="160" cy="160" r="152" fill="#eeeada" />
-        <use />
-      </svg>
-      <label for="note">Observation</label>
-      <textarea id="note" rows="3"></textarea>
-      <div class="row"><small role="status"></small><button class="action">Save note</button></div>
+      <button id="back" data-over-art>‹ All minerals</button>
+      <h2 data-rail="mineral" data-over-art tabindex="-1"></h2>
+      <p data-rail="mineral" class="meta" data-over-art></p>
+      <div id="stage" data-rail="mineral">
+        <span id="scale" class="num" data-over-art>10 mm</span>
+        <label class="turn"><span class="row num" data-over-art><span>Turn</span><span id="angle"></span></span><input type="range" min="0" max="359" step="1" /></label>
+      </div>
+      <div class="note">
+        <label for="note" data-over-art>Observation</label><small role="status" data-over-art></small>
+        <textarea id="note" rows="2"></textarea><button class="action">Save note</button>
+      </div>
     </article>
   </main>
+  <script type="x-shader" id="trace">#version 300 es
+precision highp float; precision highp int;
+out vec4 o;
+uniform vec2 mid;        // where the specimen stands, in pixels
+uniform float unit, seed, tilt, blur;
+uniform int count;
+#define kind KIND
+uniform vec4 body[28], form[28];
+uniform mat3 axes[28];
+uniform highp sampler3D dust;
+uniform sampler2D stone; // the agate: light it lets through, and the distance to its rind
+const float FAR = 1e8;
+// Every solid is a set of parallel plane pairs: a cube, a quartz point and a broken rock.
+uniform vec3 PLANE[21];
+const float SPAN = 1.7, THICK = .085;
+
+float grit(vec3 p) { vec3 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return textureLod(dust, (i + f + .5) / 64., 0.).r; }
+float noise(vec2 p) { return grit(vec3(p, 9.)); }
+float cloud(vec3 p) { return grit(p) * .5 + grit(p * 2.1 + 5.) * .3 + grit(p * 4.3 + 9.) * .2; }
+float grain; int draws;
+float roll() { draws++; return fract(grain + float(draws) * .7548777 + seed * fract(.5698403 + float(draws) * .618034)); }
+
+float reach(int i, int k) { vec4 f = form[i];
+  if (f.w < .5) return f[k];
+  if (f.w < 1.5) return k < 3 ? f.x * (k == 0 ? 1. : k == 1 ? .84 : 1.1) : f.y * .618 * (k < 6 ? 1. : f.z);
+  return dot(abs(PLANE[12 + k]), f.xyz) * (.74 + .1 * float((k * 5) % 3)); }
+bool cut(int i, vec3 ro, vec3 rd, out vec2 t, out ivec2 face, out vec2 side) {
+  t = vec2(-FAR, FAR); vec3 p = ro - body[i].xyz; float b = dot(p, rd), c = dot(p, p) - body[i].w * body[i].w;
+  if (b * b < c) return false;
+  p = p * axes[i]; vec3 d = rd * axes[i];
+  int first = form[i].w < .5 ? 0 : form[i].w < 1.5 ? 3 : 12, n = first == 0 ? 3 : 9;
+  for (int k = 0; k < n; k++) { vec3 f = PLANE[first + k]; float v = dot(f, d), inv = 1. / (abs(v) < 1e-6 ? 1e-6 : v), a = -dot(f, p) * inv, s = reach(i, k) * abs(inv);
+    if (a - s > t.x) { t.x = a - s; face.x = first + k; side.x = -sign(v); }
+    if (a + s < t.y) { t.y = a + s; face.y = first + k; side.y = sign(v); }
+    if (t.x > t.y) return false; }
+  if (first == 3) { float a = -p.y / d.y; if (d.y > 0.) t.x = max(t.x, a); else t.y = min(t.y, a); } // points grow out of the rock, never below it
+  return t.x < t.y;
+}
+bool inside(int i, vec3 p) { p -= body[i].xyz; if (dot(p, p) > body[i].w * body[i].w) return false; p = p * axes[i];
+  int first = form[i].w < .5 ? 0 : form[i].w < 1.5 ? 3 : 12, n = first == 0 ? 3 : 9;
+  for (int k = 0; k < n; k++) if (abs(dot(PLANE[first + k], p)) > reach(i, k) - 1e-4) return false; return true; }
+
+float rim(vec2 p) { return (textureLod(stone, p / SPAN * .5 + .5, 0.).a - .5) * .8; }
+bool slab(vec3 ro, vec3 rd, out float t, out vec3 n, out vec2 uv, out bool skin) {
+  vec3 p = (ro - body[1].xyz) * axes[1], d = rd * axes[1]; float inv = 1. / (abs(d.z) < 1e-5 ? 1e-5 : d.z);
+  t = -p.z * inv - THICK * abs(inv); float end = -p.z * inv + THICK * abs(inv); if (end < 0.) return false;
+  t = max(t, 0.); uv = p.xy + d.xy * t; skin = false; n = axes[1] * vec3(0, 0, -sign(d.z));
+  if (rim(uv) > 0.) return true;
+  float run = length(d.xy); if (run < .001) return false;
+  float b = dot(p.xy, d.xy) / (run * run), c = dot(p.xy, p.xy) - SPAN * SPAN, h = b * b - c / (run * run); if (h < 0.) return false;
+  t = max(t, -b - sqrt(h));
+  for (int k = 0; k < 40; k++) { uv = p.xy + d.xy * t; float r = rim(uv); if (r > -.002) { vec2 e = vec2(.012, 0);
+      n = axes[1] * vec3(-normalize(vec2(rim(uv + e.xy) - rim(uv - e.xy), rim(uv + e.yx) - rim(uv - e.yx)) + 1e-5), 0); skin = true; return true; }
+    t += max(-r, .004) / run * .8; if (t > end) return false; }
+  return false;
+}
+
+struct Lamp { vec3 at, u, v, glow; };
+const int LAMPS = 4;
+Lamp lamp(int i) { // A soft box, a strip, a light behind the stone and one pin light.
+  vec3 at = i == 0 ? vec3(-2.9, 4.3, 2.3) : i == 1 ? vec3(4.1, 2.3, 1.7) : i == 2 ? (kind == 1 ? vec3(.5, 2.7, -2.3) : vec3(1.2, 3.1, -3.7)) : vec3(-.7, 5.6, 3.6);
+  vec2 s = i == 0 ? vec2(1.25, .8) : i == 1 ? vec2(.22, 1.5) : i == 2 ? (kind == 1 ? vec2(.35) : vec2(1.1, .55)) : vec2(.09);
+  vec3 glow = i == 0 ? vec3(4.6, 5., 5.4) : i == 1 ? vec3(7.4, 7.6, 7.2) : i == 2 ? (kind == 1 ? vec3(170, 158, 142) : vec3(9.6, 9., 8.2)) : vec3(190, 184, 170);
+  vec3 n = normalize(vec3(0, .8, 0) - at), u = normalize(cross(n, vec3(0, 1, 0)));
+  return Lamp(at, u * s.x, cross(u, n) * s.y, glow); }
+float pool(vec3 p) { return exp(-dot(p.xz - vec2(.1, .1), p.xz - vec2(.1, .1)) * .05); }
+vec3 room(vec3 ro, vec3 rd) { // What a polished face sees
+  vec3 c = vec3(.035, .04, .043) + vec3(.62, .66, .70) * pow(max(dot(rd, vec3(-.66, .30, .69)), 0.), 3.) + vec3(.55, .55, .52) * pow(max(dot(rd, vec3(.80, .30, .52)), 0.), 8.)
+    + vec3(.58, .62, .66) * pow(max(dot(rd, vec3(-.12, .60, -.79)), 0.), kind == 2 ? 2.5 : 5.);
+  if (rd.y < 0.) { vec3 q = ro - rd * ro.y / rd.y; float card = smoothstep(1.1, 3., q.z) * (.62 - .16 * clamp(q.x, -2., 2.)); // a white card just out of frame
+    c = mix(vec3(.06, .064, .06) * pool(q), vec3(.52, .54, .55), clamp(card, 0., 1.)); }
+  for (int i = 0; i < LAMPS; i++) { Lamp l = lamp(i); vec3 n = cross(l.u, l.v); float t = dot(l.at - ro, n) / dot(rd, n); if (t < 0.) continue;
+    vec3 q = ro + rd * t - l.at; vec2 e = abs(vec2(dot(q, l.u) / dot(l.u, l.u), dot(q, l.v) / dot(l.v, l.v)));
+    float m = i == 3 ? smoothstep(1.2, .6, length(e)) : smoothstep(1.06, .9, e.x) * smoothstep(1.06, .9, e.y) * (1.15 - .4 * dot(e, e) * .5);
+    c += l.glow * m; }
+  return c; }
+
+vec3 violet(float h) { return vec3(.50, 1.5, .23) * (.12 + 1.7 * smoothstep(.5, 1.8, h)); } // color sits in the tips
+bool passes(vec3 ro, vec3 rd) { vec3 p = ro - vec3(0, .95, 0); float b = dot(p, rd), c = dot(p, p) - 3.4; return c > 0. && (b > 0. || b * b < c); } // clear of the whole specimen
+vec3 through(vec3 ro, vec3 rd, float far) { // light that reaches a point past the specimen
+  vec3 lit = vec3(1); if (passes(ro, rd)) return lit; vec2 t; ivec2 face; vec2 side;
+  if (kind == 1) { float a; vec3 n; vec2 uv; bool skin; if (slab(ro, rd, a, n, uv, skin) && a < far) { if (skin) return vec3(0); vec3 g = textureLod(stone, uv / SPAN * .5 + .5, 1.).rgb; lit *= g * g * .85; } }
+  for (int i = 0; i < count; i++) { if (form[i].w < -.5) continue; if (cut(i, ro, rd, t, face, side) && t.y > .001 && t.x < far) {
+      if (form[i].w > .5 && form[i].w < 1.5) { vec3 m = ro + rd * (max(t.x, 0.) + t.y) * .5; lit *= exp(-violet(length(m - body[0].xyz)) * (t.y - max(t.x, 0.)) * 1.3) * .62; } else return vec3(0); } }
+  return lit; }
+vec3 light(vec3 p, vec3 n) { // direct light on a matte surface, then one ray for the open room
+  vec3 sum = vec3(0);
+  for (int i = 0; i <= LAMPS; i++) { vec3 d, glow; float far;
+    if (i < LAMPS) { Lamp l = lamp(i); vec3 q = l.at + l.u * (roll() * 2. - 1.) + l.v * (roll() * 2. - 1.) - p, m = cross(l.u, l.v); far = length(q); d = q / far;
+      glow = l.glow * max(dot(n, d), 0.) * abs(dot(m, d)) * 1.28 / (far * far); if (glow.g < .0002) continue; }
+    else { float a = roll() * 6.2832, z = roll(), s = sqrt(1. - z * z); d = normalize(n + vec3(cos(a) * s, z, sin(a) * s) * .98); glow = vec3(.05, .056, .062); far = 2.5; }
+    sum += glow * through(p + n * .003, d, far); }
+  return sum; }
+vec3 broken(vec3 p, vec3 n) { vec3 e = vec3(.02, 0, 0); float a = cloud(p * 5.); vec3 b = vec3(cloud((p + e.xyy) * 5.), cloud((p + e.yxy) * 5.), cloud((p + e.yyx) * 5.)) - a;
+  return normalize(n - b * 9.); }
+
+// The nearest solid: -1 is the ground, -2 is nothing
+int nearest(vec3 ro, vec3 rd, int skip, out float t, out vec3 n, out int plane) {
+  int id = -2; t = FAR; plane = 0; if (rd.y < 0.) { t = -ro.y / rd.y; id = -1; n = vec3(0, 1, 0); }
+  if (passes(ro, rd)) return id;
+  vec2 s; ivec2 face; vec2 side;
+  for (int i = 0; i < count; i++) if (i != skip && form[i].w > -.5 && cut(i, ro, rd, s, face, side) && s.x > .0005 && s.x < t) { t = s.x; id = i; plane = face.x; n = axes[i] * PLANE[face.x] * side.x; }
+  return id; }
+
+// Fine steps on a pyrite face. They turn by a quarter from one face to the next.
+vec3 lines(int i, vec3 p, int plane, vec3 n) {
+  vec3 q = (p - body[i].xyz) * axes[i]; float along = plane == 0 ? q.y : plane == 1 ? q.z : q.x, over = plane == 0 ? q.z : plane == 1 ? q.x : q.y, id = float(i) * 7. + float(plane) * 3.;
+  float a = noise(vec2(over * 34. + id, along * .7 + id)) - .5, b = noise(vec2(over * 110. + id, along * 1.3)) - .5, c = noise(vec2(over * 9. + id, along * .4)) - .5;
+  vec3 dir = axes[i] * (plane == 0 ? vec3(0, 0, 1) : plane == 1 ? vec3(1, 0, 0) : vec3(0, 1, 0));
+  vec3 far = abs(q) / form[i].xyz; far[plane] = 0.; vec3 to = step(far.yzx, far) * step(far.zxy, far) * sign(q); float gap = (1. - max(far.x, max(far.y, far.z))) * form[i].x;
+  float dent = cloud(q * 3. + id) - .5;
+  n = normalize(n + dir * (a * .13 + b * .09 + c * .06) + vec3(dent * .05));
+  return normalize(mix(n, axes[i] * to, .5 * smoothstep(.014, .002, gap))); }
+
+vec3 gem(int id, vec3 p, vec3 rd, vec3 n) {
+  float t; vec3 m; int plane;
+  vec3 e = axes[id] * vec3(0, 1, 0); float ribs = noise(vec2(dot(p, e) * 60., 3.)) - .5; n = normalize(n + e * ribs * .035 * step(abs(dot(n, e)), .3) + (cloud(p * 6.) - .5) * .04);
+  float f = .046 + .954 * pow(1. - max(dot(n, -rd), 0.), 5.); vec3 sum = f * room(p, reflect(rd, n)), left = vec3(1. - f);
+  rd = refract(rd, n, 1. / 1.55); vec2 s; ivec2 face; vec2 side;
+  for (int b = 0; b < 7; b++) {
+    if (!cut(id, p, rd, s, face, side)) break;
+    vec3 out_ = axes[id] * PLANE[face.y] * side.y; vec2 g; ivec2 gf; vec2 gs; bool rock = cut(0, p, rd, g, gf, gs) && g.x < s.y && g.y > 0.; float run = rock ? max(g.x, 0.) : s.y;
+    vec3 mid_ = p + rd * run * .5; float h = length(mid_ - body[0].xyz), milk = smoothstep(1.15, .3, h) * 1.5; vec3 pass = exp(-violet(h) * run);
+    float veil = smoothstep(.62, .8, cloud(mid_ * 3.4 + float(id))) * .5; milk += veil;
+    sum += left * (1. - exp(-milk * run)) * mix(vec3(1), pass, .6) * vec3(.42, .39, .45) * (.25 + .5 * max(mid_.y, 0.));
+    left *= pass * exp(-milk * run); p += rd * run;
+    if (rock) { sum += left * vec3(.34, .31, .35); break; }
+    int j = -1; for (int i = 1; i < count; i++) if (i != id && inside(i, p + rd * .002)) { j = i; break; }
+    if (j > 0) { id = j; p += rd * .002; continue; }
+    vec3 o_ = refract(rd, -out_, 1.55); float c = dot(rd, out_), fr = dot(o_, o_) < .5 ? 1. : .046 + .954 * pow(1. - min(1., dot(o_, out_)), 5.);
+    if (fr < 1.) { int k = nearest(p + out_ * .001, o_, id, t, m, plane); sum += left * (1. - fr) * (k < 0 ? room(p, o_) * (k == -1 ? .7 : 1.) : vec3(.07, .035, .11)); }
+    left *= fr; if (max(left.x, max(left.y, left.z)) < .02) break;
+    rd = reflect(rd, out_); p += rd * .0005; }
+  return sum; }
+
+vec3 agate(vec3 p, vec3 rd, vec3 n, vec2 uv, out vec3 face) { // lit from behind, seen through its own thickness
+  vec3 d = rd * axes[1]; vec2 lean = d.xy / max(abs(d.z), .3) * THICK; vec3 g = vec3(0);
+  for (int k = 0; k < 3; k++) g += textureLod(stone, (uv + lean * (float(k) + .5) * .5) / SPAN * .5 + .5, 0.).rgb * (k == 0 ? .6 : .2);
+  Lamp l = lamp(2); vec3 q = l.at - p + n * THICK * 2.; vec2 spot = uv - vec2(-.12, .30); float behind = (.35 + .65 * max(dot(-n, normalize(q)), 0.)) * .032 * (.16 + 1.5 * exp(-dot(spot, spot) * 1.9));
+  if (dot(-n, q) < 0.) behind *= .12;
+  face = g * .22; float f = .045 + .955 * pow(1. - max(dot(n, -rd), 0.), 5.);
+  return g * g * l.glow * behind * .8 + f * room(p, reflect(rd, n)); }
+
+vec3 film(vec3 x) {
+  x = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * x;
+  x = (x * (x + .0245786) - .000090537) / (x * (.983729 * x + .432951) + .238081);
+  return clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * x, 0., 1.); }
+
+void main() {
+  grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); draws = 0;
+  vec2 p = (gl_FragCoord.xy - mid + (seed > 0. ? vec2(roll(), roll()) - .5 : vec2(0))) / unit;
+  float cs = cos(tilt), sn = sin(tilt); vec3 aim = vec3(0, .82, 0), ahead = vec3(0, -sn, -cs), up = vec3(0, cs, -sn);
+  vec3 ro = aim - ahead * 13., to = aim + vec3(p.x, 0, 0) + up * p.y; float a = roll() * 6.2832, r = sqrt(roll()) * blur;
+  ro += vec3(cos(a) * r, 0, 0) + up * sin(a) * r; vec3 rd = normalize(to - ro);
+  vec3 col = vec3(0), left = vec3(1), n, matte = vec3(0), p3 = ro; int id = -9;
+  for (int b = 0; b < 4; b++) { float t; int plane, from = id; id = nearest(p3, rd, from, t, n, plane); vec3 at = p3 + rd * t;
+    if (b > 0 && id < 0) { col = left * room(p3, rd); break; } // what the metal reflects
+    vec2 uv; bool skin; float a; vec3 m;
+    if (kind == 1 && slab(p3, rd, a, m, uv, skin) && a < t) { p3 += rd * a; n = m;
+      if (skin) { matte = mix(vec3(.16, .10, .07), vec3(.34, .27, .21), cloud(p3 * 9.)); n = broken(p3, n); } else col = agate(p3, rd, n, uv, matte);
+      break; }
+    if (id == -2) break;
+    p3 = at;
+    if (id == -1) { float f = noise(at.xz * 46.) * .6 + noise(at.xz * vec2(19, 73)) * .4; // cabinet felt
+      n = normalize(vec3(noise(at.xz * 60.) - .5, 2.4, noise(at.xz * 60. + 20.) - .5)); matte = vec3(.155, .178, .168) * (.55 + .6 * f + .3 * cloud(vec3(at.xz * 1.3, 3.))) * pool(at); break; }
+    if (kind == 1) { matte = vec3(.042); break; }
+    if (kind == 2) { if (id > 0) { col = gem(id, at, rd, n); break; }
+      float c = cloud(at * 7.); matte = mix(vec3(.10, .092, .088), vec3(.24, .22, .21), c); n = broken(at, n);
+      matte = mix(matte, vec3(.46, .42, .50) * (.6 + .6 * c), smoothstep(1.02, .6, length(at.xz) + (cloud(at * 6.) - .5) * .7) * smoothstep(.1, .26, at.y)); break; }
+    m = lines(id, at, plane, n); left *= mix(vec3(.74, .585, .325), vec3(1), pow(1. - max(dot(m, -rd), .02), 5.)) * mix(vec3(1), vec3(.86, .74, .55), smoothstep(.5, .75, cloud((at - body[id].xyz) * axes[id] * 2.3 + float(id))));
+    float turn = roll() * 6.2832, k = roll(); m = normalize(m + (cos(turn) * axes[id][0] + sin(turn) * axes[id][1]) * k * k * .035);
+    rd = reflect(rd, m); if (dot(rd, n) < 0.) rd = reflect(rd, n); p3 += n * .001; }
+  if (matte.g > 0.) col += matte * light(p3, n);
+  col = pow(film(min(col, 24.) * 1.25), vec3(1. / 2.2));
+  o = vec4(col, 1. / (seed + 1.)); }</script>
+  <script type="x-shader" id="grow">#version 300 es
+precision highp float; out vec4 o; uniform vec2 size;
+float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
+float cloud(vec2 p) { float a = 0., k = .5; for (int i = 0; i < 5; i++) { a += k * noise(p); p = mat2(.8, .6, -.6, .8) * p * 2.03; k *= .5; } return a; }
+float shape(vec2 p, float rough) { float a = atan(p.y, p.x); vec2 c = vec2(cos(a), sin(a));
+  return length(p * vec2(.86, 1.02)) / (1. + .34 * (noise(c * 1.1 + 4.) - .5) + rough * (.22 * (noise(c * 2.6 + 9.) - .5) + .07 * (noise(c * 9.) - .5))); }
+vec3 band(float i, float n) { float h = hash(vec2(i, 3.7)), k = i / n; // from the rind inwards
+  vec3 rust = vec3(.50, .12, .05), honey = vec3(.90, .47, .16), milk = vec3(.90, .84, .74), smoke = vec3(.44, .49, .52), deep = vec3(.16, .20, .25);
+  vec3 c = k < .13 ? mix(rust, honey, h * .7) : k < .30 ? (h > .62 ? milk * .9 : mix(honey, rust, h)) : k < .66 ? (h > .66 ? milk : mix(smoke, deep, h * 1.4)) : k < .8 ? mix(milk, smoke, h * .6) : (h > .5 ? honey : mix(milk, rust, h));
+  return c * (.6 + .5 * hash(vec2(i, 9.1))); }
+void main() {
+  vec2 p = (gl_FragCoord.xy / size * 2. - 1.) * 1.7; p.y += .06;
+  float edge = shape(p, 1.), gap = (1.28 - edge * 1.02) * .95;
+  vec2 w = p + (vec2(cloud(p * 1.6 + 3.), cloud(p * 1.6 + 11.)) - .5) * .32;
+  float inner = shape(w - vec2(.16, -.06), .5), d = mix(edge, inner, smoothstep(1.2, .7, edge)); d += (cloud(p * 7.) - .5) * .018;
+  float x = clamp((1.27 - d) / .98, 0., 1.); x += (noise(vec2(x * 7., 2.)) - .5) * .07;
+  vec3 c = vec3(0); for (int k = 0; k < 2; k++) { float n = k == 0 ? 36. : 118., s = x * n, i = floor(s), f = fract(s), wide = max(fwidth(s), .02);
+    vec3 b = mix(band(i - 1., n), band(i, n), smoothstep(0., wide + .1, f)) * (1. - .2 * f); c = k == 0 ? b : mix(c, b, .34); }
+  c = mix(c, c * vec3(1.15, .72, .42), smoothstep(.46, .66, cloud(p * 1.2 + 31.)) * .8); c *= .8 + .4 * noise(vec2(x * 210., 1.)); c *= .82 + .36 * cloud(p * 2.2 + 20.);
+  float core = smoothstep(.86, .885, x); vec2 g = w * 12., near = vec2(9.); float who = 0.;
+  for (int a = -1; a < 2; a++) for (int b = -1; b < 2; b++) { vec2 cell = floor(g) + vec2(a, b); float e = length(g - cell - vec2(hash(cell), hash(cell + 7.))); if (e < near.x) { near = vec2(e, near.x); who = hash(cell + 3.); } else near.y = min(near.y, e); }
+  vec2 tip = fract(g) - .5; vec3 crystal = mix(vec3(.26, .27, .30), vec3(.95, .91, .84), who * who) * (.72 + .28 * smoothstep(.0, .06, near.y - near.x)) * (.7 + .7 * fract(who * 17. + dot(tip, vec2(sin(who * 40.), cos(who * 40.))) * .5));
+  c = mix(c, crystal, core); c *= smoothstep(-.02, .05, gap) * .75 + .25; c = mix(vec3(.2, .11, .06), c, smoothstep(.0, .05, gap));
+  o = vec4(clamp(c, 0., 1.), clamp(gap / .8 + .5, 0., 1.)); }</script>
   <script>
     const entries = [
-      ['poppy', 'Field poppy', 'Riverbank', '12 June', 'Growing in the tall grass along the gravel path.'],
-      ['daisy', 'Oxeye daisy', 'Woodland edge', '8 June', 'In the meadow at the edge of the woods.'],
-      ['lavender', 'Lavender', 'Garden bed', '3 June', ''],
-    ].map(([id, name, place, date, note]) => ({ id, name, place, date, note, draft: note }))
+      ['Pyrite', 'Old quarry', '12 June', 'Three cubes, grown into one another. The fine lines turn a quarter from face to face.'],
+      ['Agate', 'River gravel', '8 June', 'Held against the lamp. The outer bands stay milky, the middle lets light through.'],
+      ['Amethyst', 'Basalt cavity', '3 June', ''],
+    ].map(([name, place, date, note], kind) => ({ kind, name, place, date, note, draft: note, yaw: [0.5, -0.32, 0.2][kind] }))
     const $ = (selector) => document.querySelector(selector)
-    const main = $('main'),
-      note = $('#note'),
-      save = $('.action'),
-      statusText = $('[role=status]')
-    const compact = matchMedia('(max-width:679px)')
+    const main = $('main'), stage = $('#stage'), note = $('#note'), save = $('.action'), dial = $('input'), statusText = $('[role=status]')
+    const compact = matchMedia('(max-width:679px)'), still = matchMedia('(prefers-reduced-motion:reduce)')
     let current
+
+    // Solids: [x, y, z, turn, lean, tip, ...form]. The last number is 0 cube, 1 quartz point, 2 rock, -1 hidden.
+    const turned = (a, b, c) => { // columns are the solid's own axes
+      const [x, y, z, X, Y, Z] = [Math.sin(a), Math.sin(b), Math.sin(c), Math.cos(a), Math.cos(b), Math.cos(c)]
+      return [X * Z + x * y * z, Y * z, -x * Z + X * y * z, -X * z + x * y * Z, Y * Z, x * z + X * y * Z, x * Y, -y, X * Y]
+    }
+    const planes = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0], [0.5, 0, 0.866], [-0.5, 0, 0.866],
+      [0.786, 0.618, 0], [-0.393, 0.618, 0.681], [-0.393, 0.618, -0.681], [-0.786, 0.618, 0], [0.393, 0.618, -0.681], [0.393, 0.618, 0.681],
+      [0.93, 0.31, 0.2], [-0.35, 0.25, 0.9], [-0.62, 0.33, -0.71], [0.1, 0.98, 0.15], [0.55, 0.72, -0.42], [-0.6, 0.78, 0.18], [0.42, 0.7, 0.58], [0.88, -0.2, -0.43], [0.2, -0.42, 0.88]]
+    const cube = (x, y, z, s, a = 0, b = 0, c = 0) => ({ at: [x, y, z], axes: turned(a, b, c), form: [s, s * 0.97, s * 1.03, 0] })
+    const point = (turn, lean, length, width, z = 1.15, foot = [0, 0]) => {
+      const axes = turned(turn, lean, 0), start = 0.1
+      return { at: [foot[0] + axes[3] * start, 0.3 + axes[4] * start, foot[1] + axes[5] * start], axes, form: [width, length, z, 1] }
+    }
+    const rocks = [
+      [cube(-0.14, 0.82, 0, 0.82, 0.12), cube(0.72, 0.6, 0.44, 0.55, 0.62, 0.12, 0.1), cube(-0.86, 0.42, 0.6, 0.42, 0.46),
+       cube(0.3, 1.34, -0.38, 0.5, 0.5, 0.3, 0.12), cube(-0.92, 1.18, 0.3, 0.24, 0.7, 0.2, 0.1), cube(0.02, 0.17, 0.98, 0.17, 0.95), cube(1.26, 0.23, 0.24, 0.23, 0.3), cube(-0.34, 1.66, 0.36, 0.13, 0.7, 0.1), cube(0.7, 1.2, 0.5, 0.16, 0.2, 0.1, 0.3)],
+      [{ at: [0, 0.09, 0], axes: turned(0, 0, 0), form: [0.62, 0.09, 0.26, 0] }, { at: [0, 1.36, 0], axes: turned(0, -0.06, 0.12), form: [0, 0, 0, -1] }],
+      [{ at: [0, 0.02, 0], axes: turned(0.3, 0, 0), form: [0.84, 0.33, 0.76, 2] },
+       point(0.4, 0.1, 1.95, 0.36), point(1.9, 0.5, 1.45, 0.27, 1.25), point(3.6, 0.42, 1.6, 0.25, 1.1), point(5.1, 0.6, 1.4, 0.24, 1.3), point(0.3, 0.82, 1.3, 0.23, 1.2),
+       point(2.8, 0.9, 1.15, 0.17), point(4.4, 0.95, 1.2, 0.18), point(5.9, 0.98, 1.15, 0.16, 1.3), point(1.2, 1, 1.2, 0.17), point(2.2, 1.15, 1.1, 0.13), point(3.3, 1.2, 1.15, 0.13), point(0.8, 1.2, 1.1, 0.13), point(5.5, 1.22, 1.1, 0.12),
+       point(0, 0.25, 0.72, 0.14, 1.2, [0.42, 0.34]), point(2, 0.3, 0.66, 0.13, 1.2, [-0.45, 0.3]), point(4, 0.3, 0.8, 0.13, 1.2, [-0.3, -0.36]), point(1, 0.3, 0.62, 0.12, 1.2, [0.1, 0.52]), point(1.5, 0.5, 0.6, 0.11, 1.1, [0.66, 0.06])],
+    ]
+    const spin = (yaw, [x, y, z]) => [x * Math.cos(yaw) + z * Math.sin(yaw), y, z * Math.cos(yaw) - x * Math.sin(yaw)]
+    function placed(kind, yaw) {
+      return rocks[kind].map(({ at, axes, form }) => ({ form, at: spin(yaw, at),
+        axes: [0, 3, 6].flatMap((i) => spin(yaw, axes.slice(i, i + 3))), size: form[3] === 1 ? form[1] * 1.03 + form[0] * 0.3 : Math.hypot(form[0], form[1], form[2]) }))
+    }
+
+    let canvas = $('.scene')
+    let gl, trace, copy, frame = 0, last = 0, samples = 0, rested = 0, detail = 1, shots = 3, slow = 0, dpr = 1, visible = false, fresh = null, emulated = false, waiting = []
+    let yaw = 0, speed = 0, held = null
+    const TILT = 0.4
+    const place = { x: 0, y: 0, s: 0, vx: 0, vy: 0, vs: 0 }, goal = { x: 0, y: 0, s: 100 }
+    function build(vertex, fragment) {
+      const program = gl.createProgram()
+      for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+        const shader = gl.createShader(type); gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(program, shader)
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(shader))
+      }
+      gl.linkProgram(program)
+      return { program, at: new Proxy({}, { get: (seen, name) => (seen[name] ??= gl.getUniformLocation(program, name)) }) }
+    }
+    function surface(unit, format, w, h) {
+      const texture = gl.createTexture(), target = gl.createFramebuffer()
+      gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, texture); gl.texStorage2D(gl.TEXTURE_2D, format === gl.RGBA8 ? 11 : 1, format, w, h)
+      for (const side of ['S', 'T']) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_WRAP_' + side], gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, format === gl.RGBA8 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0)
+      return { texture, target, w, h }
+    }
+    let film
+    function start() {
+      const vertex = '#version 300 es\nvoid main(){gl_Position=vec4(vec2(gl_VertexID==1,gl_VertexID==2)*4.-1.,0,1);}'
+      const programs = [] // one per mineral, compiled when it is first shown
+      trace = (kind) => (programs[kind] ??= build(vertex, $('#trace').textContent.replace('kind KIND', 'kind ' + kind)))
+      copy = build(vertex, `#version 300 es
+        precision highp float; out vec4 o; uniform sampler2D film; uniform vec4 map;
+        void main() { float d = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
+          o = vec4(texture(film, (gl_FragCoord.xy - map.zw) * map.xy).rgb + (d - .5) / 200., 1); }`)
+      const grow = build(vertex, $('#grow').textContent), stone = surface(1, gl.RGBA8, 1024, 1024)
+      gl.useProgram(grow.program); gl.uniform2f(grow.at.size, 1024, 1024); gl.viewport(0, 0, 1024, 1024); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.generateMipmap(gl.TEXTURE_2D)
+      const dust = Uint8Array.from({ length: 64 ** 3 }, (_, i) => ((Math.imul(i ^ 0x5bd1e995, 0x9e3779b1) >>> 13) * 2654435761) >>> 24)
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_3D, gl.createTexture()); gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, 64, 64, 64, 0, gl.RED, gl.UNSIGNED_BYTE, dust)
+      for (const name of ['MIN_FILTER', 'MAG_FILTER']) gl.texParameteri(gl.TEXTURE_3D, gl['TEXTURE_' + name], gl.LINEAR)
+      film = null
+    }
+    // Every frame at rest adds one more jittered sample, so shadows and edges settle like a long exposure.
+    function expose(kind, yaw, w, h, x, y, unit, n) {
+      if (!film || film.w < w || film.h < h) { if (film) { gl.deleteTexture(film.texture); gl.deleteFramebuffer(film.target) }
+        film = surface(0, gl.RGB10_A2, Math.max(w, film?.w || 0), Math.max(h, film?.h || 0)) }
+      const solids = placed(kind, yaw), { program, at } = trace(kind), flat = (pick) => solids.flatMap(pick)
+      gl.useProgram(program); gl.bindFramebuffer(gl.FRAMEBUFFER, film.target); gl.viewport(0, 0, w, h)
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+      gl.uniform2f(at.mid, x, h - y); gl.uniform1f(at.unit, unit); gl.uniform1f(at.tilt, TILT); gl.uniform1f(at.seed, n); gl.uniform1f(at.blur, n ? 0.05 : 0)
+      gl.uniform1i(at.count, solids.length); gl.uniform1i(at.stone, 1); gl.uniform1i(at.dust, 2); gl.uniform3fv(at.PLANE, planes.flat())
+      gl.uniform4fv(at.body, flat((s) => [...s.at, s.size])); gl.uniform4fv(at.form, flat((s) => s.form)); gl.uniformMatrix3fv(at.axes, false, flat((s) => s.axes))
+      gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND)
+    }
+    function develop(w, h, W, H) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(copy.program); gl.viewport(0, canvas.height - H, W, H)
+      gl.uniform1i(copy.at.film, 0); gl.uniform4f(copy.at.map, w / W / film.w, h / H / film.h, 0, canvas.height - H); gl.drawArrays(gl.TRIANGLES, 0, 3)
+    }
+    function draw(share = 1) {
+      const w = Math.round(canvas.width * share), h = Math.round(canvas.height * share), k = dpr * share
+      expose(current.kind, yaw, w, h, place.x * k, place.y * k, place.s * k, samples++); develop(w, h, canvas.width, canvas.height)
+    }
+    function thumb(item, count = 12) { // the list shows the same solid, lit by the same lamps
+      if (!gl || emulated) return sketch(item, item.art, 128, 136, 73)
+      const size = 256, limit = performance.now() + 60
+      if (canvas.width < size || canvas.height < size) return
+      for (let i = 0; i < count && (i < 2 || performance.now() < limit); i++) { expose(item.kind, item.yaw, size, size, size * 0.5, size * 0.53, size / 3.5, i); gl.finish() }
+      develop(size, size, size, size); item.art.getContext('2d').drawImage(canvas, 0, 0, size, size, 0, 0, size, size)
+    }
+    function measure() {
+      const home = main.getBoundingClientRect(), r = stage.getBoundingClientRect(); if (!r.width) return false
+      const tall = r.width < 760; goal.s = tall ? Math.min(r.width / 3.1, (r.height - 64) / 2.6) : Math.min(r.width / 3.3, r.height / 2.95); goal.x = r.left - home.left + r.width * (tall ? 0.5 : 0.54); goal.y = r.top - home.top + (tall ? goal.s * 1.36 + (r.height - 64 - goal.s * 2.6) * 0.4 : r.height / 2)
+      return true
+    }
+    function label() {
+      $('#scale').style.width = Math.max(goal.s * 0.5, 32) + 'px'
+      const degrees = Math.round((((yaw * 180) / Math.PI) % 360) + 360) % 360
+      dial.value = degrees; $('#angle').textContent = degrees + '°'; dial.setAttribute('aria-valuetext', degrees + ' degrees')
+    }
+    function settle() { Object.assign(place, goal, { vx: 0, vy: 0, vs: 0 }) }
+    function change() { label(); samples = 0; rested = performance.now(); if (gl) wake(); else if (gl === null && stage.clientWidth) { settle(); sketch(current) } }
+    function tick(now) {
+      frame = 0; if (!visible || !stage.clientWidth || !gl) return
+      const wait = now - last, dt = Math.min(0.04, wait / 1000); last = now
+      let moving = !!held
+      if (still.matches) { settle(); speed = 0 }
+      for (let i = 0; i < 4; i++) for (const k of ['x', 'y', 's']) { const v = 'v' + k; place[v] += ((goal[k] - place[k]) * 260 - place[v] * 30) * (dt / 4); place[k] += place[v] * (dt / 4) }
+      if (Math.abs(goal.x - place.x) + Math.abs(goal.y - place.y) + Math.abs(goal.s - place.s) > 0.4) moving = true; else settle()
+      if (!held && Math.abs(speed) > 0.02) { yaw += speed * dt; speed *= Math.exp(-dt * 3.2); moving = true; label() } else if (!held) speed = 0
+      if (moving) {
+        samples = 0; rested = now; slow = wait > 21 && wait < 300 ? slow + 1 : Math.max(0, slow - 1)
+        if (slow > 5) { if (shots > 1) shots--; else detail = Math.max(0.4, detail * 0.8); slow = 0 }
+      }
+      for (let i = 0; i < (moving ? shots : 1); i++) draw(moving ? detail : 1)
+      current.yaw = yaw
+      if (moving || (samples < 48 && now - rested < 500)) wake()
+      else if (fresh !== yaw) { fresh = yaw; thumb(current); samples = 0; rested = now; wake() }
+      else if (!waiting.length) main.dataset.scene = 'ready'
+    }
+    const wake = () => { if (visible && !document.hidden) frame ||= requestAnimationFrame(tick) }
+
     function feedback(message) {
       save.disabled = current.draft === current.note
       statusText.textContent = save.disabled ? message : 'Unsaved'
     }
     function select(item, focus = true) {
-      if (current !== item && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
-        const art = $('#specimen')
-        art.getAnimations().forEach((a) => a.cancel())
-        art.animate([{ transform: 'translateY(6px) rotate(-5deg)' }, { transform: 'none' }], {
-          duration: 320,
-          easing: 'ease-out',
-        })
-      }
-      current = item
+      const from = item.art.getBoundingClientRect(), home = main.getBoundingClientRect(), changed = current !== item
+      if (current) current.yaw = yaw
+      current = item; yaw = item.yaw; speed = 0
       main.dataset.view = 'detail'
       for (const entry of entries) entry.button.setAttribute('aria-current', String(entry === current))
       $('h2').textContent = item.name
       $('.meta').textContent = item.place + ' · ' + item.date
-      $('#specimen use').setAttribute('href', '#' + item.id)
       note.value = item.draft
       feedback('')
+      if (measure()) { if (changed && from.width) Object.assign(place, { x: from.left - home.left + from.width / 2, y: from.top - home.top + from.height * 0.53, s: from.width / 3.5, vx: 0, vy: 0, vs: 0 }); else settle() }
+      change()
       if (focus && compact.matches) $('h2').focus({ preventScroll: true })
     }
     for (const item of entries) {
       const button = document.createElement('button')
-      button.innerHTML =
-        '<svg aria-hidden="true" viewBox="40 0 232 320"><use href="#' +
-        item.id +
-        '"/></svg><span><strong>' +
-        item.name +
-        '</strong><small>' +
-        item.date +
-        '</small></span>'
+      button.innerHTML = `<canvas width="256" height="256" aria-hidden="true"></canvas><span data-over-art><strong>${item.name}</strong><small>${item.date}</small></span>`
       button.onclick = () => select(item)
       $('nav').append(button)
       item.button = button
+      item.art = button.firstChild
     }
     note.oninput = () => {
       current.draft = note.value
@@ -273,6 +625,88 @@
         else $('h2').focus({ preventScroll: true })
       }
     }
+    dial.oninput = () => { yaw = (dial.value * Math.PI) / 180; speed = 0; change() }
+    stage.onpointerdown = (e) => { if (e.target.closest('label') || e.button) return; stage.setPointerCapture(e.pointerId); held = { x: e.clientX, t: e.timeStamp }; speed = 0 }
+    stage.onpointermove = (e) => {
+      if (!held) return
+      const step = (e.clientX - held.x) / (goal.s * 1.1), dt = Math.max(4, e.timeStamp - held.t) / 1000
+      yaw += step; speed += (step / dt - speed) * 0.4
+      held = { x: e.clientX, t: e.timeStamp }; change()
+    }
+    stage.onpointerup = stage.onpointercancel = (e) => { if (held && e.timeStamp - held.t > 60) speed = 0; if (still.matches) speed = 0; held = null; change() }
+
+    // Without WebGL the same solids are drawn face by face.
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+    function faces({ at, axes, form }) {
+      const type = form[3], first = [0, 3, 12][type], half = type ? (f, k) => type === 1 ? (k < 3 ? form[0] : form[1] * 0.618) : dot(f.map(Math.abs), form) * (0.74 + 0.1 * ((k * 5) % 3)) : (f, k) => form[k]
+      const list = planes.slice(first, first + (type ? 9 : 3)).flatMap((f, k) => [1, -1].map((s) => ({ n: f.map((v) => v * s), h: half(f, k), points: [] })))
+      if (type === 1) list.push({ n: [0, -1, 0], h: 0, points: [] })
+      for (let a = 0; a < list.length; a++) for (let b = a + 1; b < list.length; b++) for (let c = b + 1; c < list.length; c++) {
+        const [A, B, C] = [list[a], list[b], list[c]], u = cross(B.n, C.n), det = dot(A.n, u); if (Math.abs(det) < 1e-4) continue
+        const v = cross(C.n, A.n), w = cross(A.n, B.n), p = [0, 1, 2].map((i) => (A.h * u[i] + B.h * v[i] + C.h * w[i]) / det)
+        if (list.every((f) => dot(f.n, p) < f.h + 1e-4)) for (const f of [A, B, C]) f.points.push(p)
+      }
+      const world = (p) => [0, 1, 2].map((i) => axes[i] * p[0] + axes[3 + i] * p[1] + axes[6 + i] * p[2])
+      return list.filter((f) => f.points.length > 2).map((f) => ({ n: world(f.n), points: f.points.map((p) => world(p).map((v, i) => v + at[i])) }))
+    }
+    const probe = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
+    function stock() { // fill the list, one mineral at a time
+      const item = waiting.shift()
+      if (item) { thumb(item); if (gl && !emulated) setTimeout(stock, 30); else stock() }
+      else { change(); if (!gl) main.dataset.scene = 'ready' }
+    }
+    function sketch(item, target = canvas, x = place.x * dpr, y = place.y * dpr, s = place.s * dpr) {
+      const g = target.getContext('2d'), { width, height } = target, sin = Math.sin(TILT), cos = Math.cos(TILT)
+      const flat = ([a, b, c]) => [x + a * s, y - ((b - 0.82) * cos - c * sin) * s], ground = g.createRadialGradient(0, 0, 0, 0, 0, s * 4)
+      ground.addColorStop(0, '#39423f'); ground.addColorStop(0.45, '#1f2524'); ground.addColorStop(1, '#0c0f0e')
+      g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0c0f0e'; g.fillRect(0, 0, width, height)
+      g.setTransform(1, 0, 0, 0.55, x, y + s * 0.8); g.fillStyle = ground; g.fillRect(-s * 4, -s * 4, s * 8, s * 8)
+      g.filter = `blur(${s * 0.12}px)`; g.fillStyle = '#000a'; g.beginPath(); g.ellipse(s * 0.1, 0, s * 1.35, s * 1.1, 0, 0, 7); g.fill(); g.filter = 'none'; g.setTransform(1, 0, 0, 1, 0, 0)
+      const solids = placed(item.kind, item === current ? yaw : item.yaw).filter((b) => b.form[3] >= 0), all = solids.flatMap((b) => faces(b).map((f) => ({ ...f, b })))
+      const eye = [0, sin, cos], far = (f) => f.points.reduce((sum, p) => sum + dot(p, eye), 0) / f.points.length
+      for (const f of all.filter((f) => dot(f.n, eye) > 0).sort((a, b) => far(a) - far(b))) {
+        const mid = [0, 1, 2].map((i) => f.points.reduce((sum, p) => sum + p[i], 0) / f.points.length), u = f.points[0].map((v, i) => v - mid[i]), v = cross(f.n, u)
+        const turn = (p) => { const q = p.map((v, i) => v - mid[i]); return Math.atan2(dot(q, v), dot(q, u)) }, path = f.points.sort((a, b) => turn(a) - turn(b)).map(flat)
+        const light = Math.max(0, dot(f.n, [-0.5, 0.72, 0.48])) ** 2 * 0.8 + Math.max(0, dot(f.n, [0.8, 0.2, 0.55])) * 0.35, ys = path.map((p) => p[1])
+        const tone = (l, high) => (item.kind === 0 ? `hsl(${42 + l * 4} ${40 - l * 16}% ${7 + l * 82}%)` : f.b.form[3] === 1 ? `hsl(${274 + high * 8} ${62 - high * 34}% ${12 + l * 34 + (1 - high) * 26}%)` : `hsl(160 5% ${6 + l * 18}%)`)
+        const paint = g.createLinearGradient(0, Math.min(...ys), 0, Math.max(...ys)); paint.addColorStop(0, tone(light * 1.3 + 0.03, 1)); paint.addColorStop(1, tone(light * 0.45, 0.3))
+        g.beginPath(); path.forEach((p) => g.lineTo(...p)); g.closePath(); g.fillStyle = g.strokeStyle = paint; g.fill(); g.lineWidth = 1; g.stroke()
+      }
+      if (item.kind === 1) {
+        const turn = item === current ? yaw : item.yaw, colors = ['#3b241a', '#8f3216', '#c9581f', '#e08a3e', '#a5431c', '#eed9b4', '#d98238', '#8b8f90', '#5c6469', '#e9e2d2', '#77828a', '#4a545c', '#efe6d4', '#b9b9b2', '#f0e9da', '#cf8238', '#f4efe4']
+        const [cx, cy] = flat([0, 1.22, 0])
+        g.setTransform(Math.cos(turn), Math.sin(turn) * sin, 0, cos, cx, cy); g.lineJoin = 'round'
+        colors.forEach((color, i) => { const k = 1 - i * 0.052; g.beginPath()
+          for (let a = 0; a < 6.283; a += 0.05) { const w = 1 + 0.07 * Math.sin(a * 2 + 1) + 0.05 * Math.sin(a * 3 + 2 + i * 0.05) + 0.018 * Math.sin(a * 11 + i * 0.2); g.lineTo(Math.cos(a) * w * k * s * 1.4 + i * s * 0.006, Math.sin(a) * w * k * s * 1.17) }
+          g.closePath(); g.fillStyle = color; g.fill() })
+        g.setTransform(1, 0, 0, 1, 0, 0)
+      }
+    }
+    function resize() {
+      const first = !place.s
+      if (!measure()) return
+      dpr = Math.min(Math.max(devicePixelRatio, 1), 2)
+      const w = Math.round(main.clientWidth * dpr), h = Math.round(main.clientHeight * dpr)
+      if (first || still.matches) settle()
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
+      if (gl && fresh === null) { // a second frame tells a graphics chip from an emulated one
+        draw(); probe(); const from = performance.now(); draw(); probe(); emulated = performance.now() - from > 90
+      }
+      if (fresh === null) { fresh = yaw; waiting = [...entries]; if (gl) setTimeout(stock, 30); else stock() }
+      if (gl) { samples = 0; draw(detail) }
+      change()
+    }
     select(entries[0], false)
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible && gl === undefined) {
+        gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' })
+        if (gl) start()
+        for (const node of [main, stage]) new ResizeObserver(resize).observe(node)
+      } else if (visible) change()
+    }).observe(main)
+    canvas.addEventListener('webglcontextlost', () => { const spare = canvas.cloneNode(); canvas.replaceWith(spare); canvas = spare; gl = null; fresh = null; resize() })
+    document.addEventListener('visibilitychange', () => change())
+    window.pose = (kind, degrees, n = 40) => { if (kind !== current.kind) select(entries[kind], false); settle(); yaw = (degrees * Math.PI) / 180; label(); samples = 0; for (let i = 0; i < n; i++) draw() }
   </script>
 </html>

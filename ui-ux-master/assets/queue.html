@@ -5,76 +5,103 @@
   ><link rel="stylesheet" href="system.css" />
   <style>
     :root {
-      --ink: #191a20;
-      --paper: #fdfdfc;
-      --action: #343bd4;
-      --on-action: white;
-      --focus: #854016;
-      --line: #e1e2e8;
-    }
-    body {
-      margin: auto;
-      max-width: 1100px;
-      padding: 0 var(--gutter) 32px;
+      --ink: #17181a;
+      --quiet: #42464a;
+      --paper: #cdcfce;
+      --action: #17181a;
+      --on-action: #fff;
+      --focus: #0b57d0;
+      --line: #aeb1b0;
     }
     header {
-      padding: 16px 0;
-      border-bottom: 1px solid var(--line);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
+      padding: 16px var(--gutter);
       font-size: 1.5rem;
       font-weight: 850;
       letter-spacing: -0.06em;
     }
-    header span {
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .work {
+      container-type: inline-size;
+      min-width: 0;
+      padding: 16px var(--gutter) 32px;
+    }
+    .table {
+      position: relative;
+      order: -1;
+      height: clamp(264px, 40svh, 400px);
+      touch-action: pan-y;
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #loupe {
+      position: absolute;
+      min-width: 44px;
+      aspect-ratio: 1;
+      translate: -50% -50%;
+      border-radius: 50%;
+      cursor: grab;
+      touch-action: none;
+    }
+    #loupe:active {
+      cursor: grabbing;
+    }
+    #finding {
+      position: absolute;
+      left: var(--gutter);
+      right: var(--gutter);
+      bottom: 8px;
       font-size: 0.875rem;
-      font-weight: 500;
-      color: #5c5e70;
-      letter-spacing: 0;
-      border-left: 1px solid #b2b4c0;
-      padding-left: 16px;
-      margin-left: 8px;
+      font-weight: 600;
     }
     h1 {
-      margin: 40px 0 24px;
       font-size: clamp(2rem, 4vw, 3rem);
       line-height: 1.1;
       letter-spacing: -0.055em;
     }
     form {
       display: flex;
-      align-items: center;
-      gap: 12px;
-      justify-content: space-between;
-      margin-block: 24px;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-block: 16px;
     }
     .filters {
       display: flex;
-      gap: 16px;
       flex-wrap: wrap;
+      gap: 0 16px;
       font-size: 0.875rem;
     }
     button {
+      border-radius: 8px;
       font-weight: 680;
-      color: #545665;
     }
     .filters button {
-      border-bottom: 3px solid transparent;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      color: var(--quiet);
     }
-    button[aria-pressed='true'] {
+    .filters button[aria-pressed='true'] {
       border-color: currentColor;
-      color: #3037c1;
+      color: var(--ink);
     }
     input {
-      font-size: 1rem;
-      width: min(100%, 240px);
+      width: min(100%, 208px);
       min-height: 44px;
       padding: 8px 12px;
+      border: 1px solid #6f7376;
       border-radius: 8px;
-      border: 1px solid #90929e;
-      background: var(--paper);
+      background: #e9ebea;
     }
     .unit {
       position: absolute;
@@ -86,62 +113,76 @@
     .head,
     .job {
       display: grid;
-      grid-template-columns: minmax(0, 2fr) 1fr 0.75fr 1fr 104px;
+      grid-template-columns: minmax(0, 1fr) 48px 48px 96px 88px;
       gap: 16px;
       align-items: center;
-      padding: 16px 8px;
-      border-bottom: 1px solid var(--line);
+      padding: 12px;
+      font-size: 0.875rem;
     }
     .head {
-      font-size: 0.875rem;
-      color: #565866;
       padding-block: 8px;
+      color: var(--quiet);
     }
     .job {
-      font-size: 0.875rem;
+      border-top: 1px solid var(--line);
+      cursor: default;
+    }
+    .job[data-on] {
+      border-color: transparent;
+      border-radius: 10px;
+      background: #f6f7f6;
+    }
+    .job[data-on] + .job {
+      border-color: transparent;
     }
     .identity {
       display: flex;
-      gap: 16px;
       align-items: center;
+      gap: 16px;
       min-width: 0;
+      text-align: left;
+      font-weight: 500;
     }
     b {
+      display: block;
       font-size: 1rem;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.02em;
     }
     small {
-      display: block;
       font-size: 0.875rem;
-      color: #585b69;
+      color: var(--quiet);
     }
     .thumb {
-      width: 42px;
-      height: 54px;
       flex: none;
-      background: var(--cover);
-      border-radius: 3px;
+      width: 40px;
+      height: 56px;
+      border-radius: 1px;
+      background: var(--cover) center / 100% 100% #888;
+      box-shadow: 0 1px 2px #0004;
     }
-    .action {
-      border-radius: 8px;
+    .job .action {
       padding: 8px 12px;
+      border-radius: 8px;
       font-size: 0.875rem;
     }
     .state {
       display: flex;
       align-items: center;
       gap: 8px;
+      white-space: nowrap;
     }
     .state::before {
       content: '';
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
       flex: none;
-      background: #b6570b;
+      box-sizing: border-box;
+      width: 10px;
+      height: 10px;
+      border: 2px solid #96500c;
+      border-radius: 50%;
     }
     .done::before {
-      background: #188151;
+      border-color: #12703f;
+      background: #12703f;
     }
     #empty {
       padding: 48px 0;
@@ -150,160 +191,347 @@
     #reset {
       text-decoration: underline;
       text-underline-offset: 4px;
-      color: var(--action);
     }
     output {
       display: block;
+      min-height: 1.45em;
       margin-top: 16px;
-      color: #454758;
+      color: var(--quiet);
     }
-    @media (max-width: 820px) {
+    @container (max-width: 519px) {
       .head {
         display: none;
       }
       .job {
-        grid-template-columns: 1fr auto;
-        gap: 8px 12px;
-        padding: 16px 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 16px;
+        padding: 8px 12px;
+      }
+      .job::before {
+        content: '';
+        flex-basis: 100%;
+        order: 1;
+      }
+      .job > span {
+        order: 2;
       }
       .identity {
-        grid-column: 1/-1;
+        flex: 1 1 10rem;
+        gap: 24px;
       }
-      .spec,
-      .quantity {
-        margin-left: calc(42px + 16px);
-        color: #585b69;
+      .job > button:last-child {
+        min-width: 88px;
+      }
+      .spec {
+        margin-left: 64px;
       }
       .unit {
         position: static;
-        clip-path: none;
         width: auto;
         height: auto;
+        clip-path: none;
       }
-      .state {
-        grid-column: 2;
-        grid-row: 2;
-      }
-      .job button {
-        grid-row: 3;
-        grid-column: 2;
-      }
-      h1 {
-        margin-top: 24px;
-      }
-      form {
-        gap: 16px;
-      }
-    }
-    main {
-      container-type: inline-size;
-    }
-    @container (max-width: 485px) {
-      form input[type='search'] {
+      input {
         width: 100%;
-        flex-basis: 100%;
       }
     }
-    .job:focus-within {
-      box-shadow: inset 3px 0 #343bd4;
-    }
-    .job button {
-      transition: background-color 0.16s;
+    @media (min-width: 840px) {
+      main {
+        grid-template-columns: minmax(384px, 45%) minmax(0, 1fr);
+        min-height: 100svh;
+      }
+      header {
+        position: absolute;
+      }
+      .table {
+        position: sticky;
+        top: 0;
+        order: 0;
+        align-self: start;
+        height: 100svh;
+        min-height: 480px;
+        max-height: 1000px;
+      }
+      .work {
+        padding: 96px 16px 32px var(--gutter);
+      }
+      #finding {
+        left: 24px;
+      }
     }
   </style>
   <header>
-    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-      <path fill="#343bd4" d="M1 1h16v16H1zM15 15h16v16H15z" />
-      <path fill="#959aff" d="M9 9h15v15H9z" />
-      <path fill="#1e2269" d="M15 15h9v9h-9z" /></svg
-    >proof<span>Prepress</span>
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4">
+      <circle cx="14" cy="14" r="8" /><path d="M14 0v28M0 14h28" />
+    </svg>proof
   </header>
   <main>
-    <h1 data-rail="work">Print queue</h1>
-    <form data-rail="work" role="search">
-      <div class="filters" role="group" aria-label="Job status">
-        <button type="button" aria-pressed="true">All jobs</button
-        ><button type="button" aria-pressed="false">In review</button
-        ><button type="button" aria-pressed="false">Approved</button>
+    <section class="work" aria-label="Jobs">
+      <h1 data-rail="work">Print queue</h1>
+      <form data-rail="work" role="search">
+        <div class="filters" role="group" aria-label="Job status">
+          <button type="button" aria-pressed="true">All jobs</button
+          ><button type="button" aria-pressed="false">In review</button
+          ><button type="button" aria-pressed="false">Approved</button>
+        </div>
+        <input type="search" aria-label="Search jobs" placeholder="Search jobs" />
+      </form>
+      <div class="head" aria-hidden="true">
+        <span>Job</span><span>Format</span><span>Copies</span><span>Status</span>
       </div>
-      <input type="search" aria-label="Search jobs" placeholder="Search jobs" />
-    </form>
-    <div class="head" aria-hidden="true">
-      <span>Job</span><span>Format</span><span>Copies</span><span>Status</span>
-    </div>
-    <div data-rail="work" id="jobs"></div>
-    <div id="empty" hidden>
-      <p>No matching jobs</p>
-      <button id="reset">Show all jobs</button>
-    </div>
-    <output></output>
+      <div data-rail="work" id="jobs"></div>
+      <div id="empty" hidden>
+        <p>No matching jobs</p>
+        <button id="reset">Show all jobs</button>
+      </div>
+      <output></output>
+    </section>
+    <section class="table" aria-label="Light table">
+      <canvas aria-hidden="true"></canvas>
+      <button id="loupe" aria-label="Loupe. Arrow keys move it, Enter jumps to the next register mark." aria-describedby="finding"></button>
+      <p id="finding" data-over-art></p>
+    </section>
   </main>
+  <script type="x-shader" id="desk">#version 300 es
+precision highp float; precision highp int; precision highp sampler2DArray;
+out vec4 o;
+uniform vec2 size, middle, panel;    // CSS px, CSS px, millimetres
+uniform float px, unit;              // device pixels per CSS px, CSS px per millimetre
+uniform vec4 pose[4], sheet[4], ink[4]; // x y z turn, width height scale curl, slip x y plate stamp
+uniform vec3 mark[4]; // where the stamp lands, and 1 for pale ink on a dark sheet
+uniform int layer[4];
+uniform vec4 loupe;                  // x y height radius
+uniform vec4 look;                   // millimetres on the sheet, half the field, shown
+uniform sampler2DArray art;
+const float LEAN = .24, FAR = 2400., TRIM = 17., PITCH = .254;
+const vec3 GREY = vec3(.6187, .6321, .6254); // the page itself, in linear light
+
+float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
+mat2 spin(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
+vec2 local(int i, vec2 p) { return (p - pose[i].xy) * spin(pose[i].w) / sheet[i].z; }
+float lift(int i, vec2 q) { vec2 m = clamp(q / sheet[i].xy * 2., -1.1, 1.1); // two corners never lie quite flat
+  float a = max(0., (m.x - m.y) * .5 - .1), b = max(0., (m.y - m.x) * .5 - .25);
+  return pose[i].z + sheet[i].w * (a * a * a + .5 * b * b * b + .025 * sin(m.x * 2.2 + 1.) * (m.y + 1.)); }
+float box(vec2 q, vec2 half_) { vec2 d = abs(q) - half_; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
+
+float line(float d, float w, float foot) { return clamp((w - abs(d)) / foot + .5, 0., 1.) * min(1., 2. * w / foot + .12); }
+float marks(vec2 q, vec2 half_, float foot) { // register marks and crop marks
+  vec2 a = abs(q), edge = half_ - TRIM; float on = 0.;
+  for (int k = 0; k < 2; k++) { vec2 m = k == 0 ? vec2(edge.x + 3.8, 0) : vec2(0, edge.y + 3.8), d = a - m; float r = length(d);
+    on = max(on, line(r - 1.25, .07, foot)); if (max(abs(d.x), abs(d.y)) < 2.2) on = max(on, max(line(d.x, .06, foot), line(d.y, .06, foot))); }
+  vec2 c = a - edge; if (c.x > 3. && c.x < 12.) on = max(on, line(c.y, .06, foot)); if (c.y > 3. && c.y < 12.) on = max(on, line(c.x, .06, foot));
+  return on; }
+vec3 tone(int i, vec2 q, float foot) { // what the job asks for, before it becomes dots
+  vec2 half_ = sheet[i].xy * .5, edge = half_ - TRIM;
+  float d = box(q, edge); vec3 c = vec3(1);
+  if (d < foot) c = textureLod(art, vec3(q.x / edge.x * .5 + .5, .5 - q.y / edge.y * .5, layer[i]), max(0., log2(foot * 1448. / (edge.y * 2.)))).rgb;
+  if (d < foot * .5) return mix(c, vec3(1), clamp(d / foot + .5, 0., 1.));
+  vec2 b = q - vec2(-edge.x + 14., -half_.y + 7.); float n = floor(b.x / 7.);
+  if (abs(b.y) < 3. && n >= 0. && n < 8.) return n < 1. ? vec3(0, .68, .93) : n < 2. ? vec3(.9, .05, .5) : n < 3. ? vec3(1, .9, 0) : n < 4. ? vec3(.1) : n < 5. ? vec3(.5, .84, .96) : n < 6. ? vec3(.96, .5, .74) : n < 7. ? vec3(1, .95, .5) : vec3(.55);
+  return vec3(1); }
+vec4 plates(vec3 c) { float k = 1. - max(c.r, max(c.g, c.b)); float black = k * k * (.35 + .65 * k); return vec4(clamp(1. - c / max(1. - black, .001), 0., 1.), black); }
+vec3 dots(int i, vec2 q, float foot) {
+  vec3 c = vec3(.97, .965, .945) - .03 * noise(q * vec2(26, 7)) - .02 * noise(q * 60.); vec2 half_ = sheet[i].xy * .5;
+  for (int k = 0; k < 4; k++) { vec2 at = q - (int(ink[i].z) == k ? ink[i].xy : vec2(0)); float v = plates(tone(i, at, .2))[k];
+    vec2 g = at * spin(k == 0 ? .262 : k == 1 ? 1.309 : k == 2 ? 0. : .785) / PITCH * 6.2832; float spot = .5 - .25 * (cos(g.x) + cos(g.y));
+    float w = foot / PITCH * 1.3, on = smoothstep(-w, w, v * 1.04 - .02 - spot) * smoothstep(.01, .05, v); on = max(on, marks(at, half_, foot));
+    vec3 pigment = k == 0 ? vec3(.03, .60, .86) : k == 1 ? vec3(.87, .07, .42) : k == 2 ? vec3(1., .87, .06) : vec3(.09, .085, .09);
+    c *= mix(vec3(1), pigment, on * (.94 + .06 * noise(q * 40. + float(k)))); }
+  return c * c; }
+vec3 print(int i, vec2 q, float foot) { vec3 c = tone(i, q, foot); c *= 1. - .85 * marks(q, sheet[i].xy * .5, foot); c *= vec3(.975, .97, .95);
+  c *= c; float s = ink[i].w; if (s > 0.) { vec2 m = (q - sheet[i].xy * mark[i].xy) * spin(-.15) / (sheet[i].x * .56 * (1. + .10 * (1. - s)));
+    if (abs(m.x) < .5 && abs(m.y) < .2) { float wet = textureLod(art, vec3(m.x + .5, .5 - m.y / .4 * .28, 4), max(0., log2(foot * 1024. / (sheet[i].x * .56)))).r; c = mix(c, mix(vec3(.01, .13, .07), vec3(.16, .62, .34), mark[i].z), (1. - wet) * s * .94); } }
+  return c; }
+
+// How much of the lamp above and of the room a sheet takes away from a point below it.
+float cover(vec2 p, float z, int from) { float left = 1.;
+  for (int j = from; j < 4; j++) { vec2 at = local(j, p), half_ = sheet[j].xy * .5; if (box(at, half_) > 150.) continue; float gap = max(lift(j, at) - z, .2);
+    float d = -box(local(j, p + vec2(-.75, .95) * gap), half_) * sheet[j].z, w = 2.5 + gap * .75; left *= 1. - .70 * smoothstep(-w, w, d);
+    float e = -box(at, half_) * sheet[j].z, v = 3. + gap * 1.8; left *= 1. - .30 * smoothstep(-v, v, e); }
+  float g = max(loupe.z - z, 0.); vec2 d = p - loupe.xy; float r = loupe.w;
+  if (look.w > 0.) left *= 1. - look.w * (.5 * smoothstep(r * 1.35, r * .7, length(d - vec2(.42, -.5) * r * .5)) + .25 * smoothstep(r * 1.18, r * .95, length(d)));
+  return left; }
+
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, size.y * px - gl_FragCoord.y) / px; float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
+  float cs = cos(LEAN), sn = sin(LEAN); vec3 eye = vec3(0, -sn, cs) * FAR, up = vec3(0, cs, sn), right = vec3(1, 0, 0);
+  vec2 s = vec2(p.x - middle.x, middle.y - p.y) / unit; vec3 ray = normalize(right * s.x + up * s.y - eye); float foot = 1. / (unit * px);
+  vec2 g = (eye - ray * eye.z / ray.z).xy; vec3 col = GREY;
+
+  // The light table: an aluminium frame around a sheet of opal glass
+  float d = box(g, panel - 14.) - 14., rim = box(g, panel - 26.) - 6.;
+  float under = box(g + vec2(-9, 14), panel - 20.) - 14.; col *= 1. - .42 * smoothstep(34., -10., under) - .25 * smoothstep(7., -4., d);
+  float glow = 0.; vec3 key = vec3(1., .985, .96);
+  if (d < 2.) { float all = cover(g, 0., 0);
+    vec2 e = vec2(.6, 0); vec2 n = normalize(vec2(box(g + e.xy, panel - 14.) - box(g - e.xy, panel - 14.), box(g + e.yx, panel - 14.) - box(g - e.yx, panel - 14.)) + 1e-5);
+    float bevel = smoothstep(-3.5, 0., d) - smoothstep(-2.5, 0., -rim) * step(rim, 3.) ; vec3 metal = vec3(.60, .61, .62) * (.92 + .1 * noise(vec2(dot(g, vec2(-n.y, n.x)) * .15, dot(g, n) * 9.)));
+    metal *= .82 + bevel * dot(n, normalize(vec2(-.5, .8))) * .55; metal *= .45 + .55 * all;
+    glow = smoothstep(.5, -.5, rim * unit * px) ; float fall = 1. - .10 * dot(g / panel, g / panel);
+    vec3 glass = vec3(.985, 1., 1.) * fall * (.60 + .44 * all) * (1. - .22 * smoothstep(-9., 0., rim));
+    col = mix(col, mix(metal, glass, glow), clamp(.5 - d * unit * px, 0., 1.)); }
+  vec3 below = vec3(glow);
+
+  vec2 spot[4]; vec3 hit[4]; float cut[4]; // where the view meets each sheet, and how far inside its edge
+  for (int i = 0; i < 4; i++) { float z = pose[i].z; for (int k = 0; k < 4; k++) { hit[i] = eye + ray * ((z - eye.z) / ray.z); spot[i] = local(i, hit[i].xy); if (k == 0 && box(spot[i], sheet[i].xy * .5) > 70.) break; z = lift(i, spot[i]); }
+    hit[i].z = z; cut[i] = -box(spot[i], sheet[i].xy * .5) * sheet[i].z * unit * px; }
+  for (int i = 0; i < 4; i++) {
+    float edge = cut[i], z = hit[i].z, on = clamp(edge + .5, 0., 1.); vec3 at = hit[i]; vec2 q = spot[i]; if (edge < -9. * unit * px) continue;
+    vec3 soft = tone(i, q, 16.); float full = smoothstep(-9., 9., edge / (unit * px)); bool under = false; for (int j = i + 1; j < 4; j++) under = under || cut[j] > .5;
+    if (under || on == 0.) { below *= mix(vec3(1), (.05 + .95 * soft * soft) * .2, full); continue; }
+    vec2 e = vec2(1.5, 0); vec2 slope = vec2(lift(i, q + e.xy) - lift(i, q - e.xy), lift(i, q + e.yx) - lift(i, q - e.yx)) / 3. / sheet[i].z * spin(-pose[i].w);
+    vec3 n = normalize(vec3(-slope, 1)), c = print(i, q, foot / sheet[i].z);
+    float lamp = max(dot(n, normalize(vec3(-.42, .5, .76))), 0.) / .76, shade = cover(at.xy, z, i + 1);
+    float gloss = pow(max(dot(reflect(ray, n), normalize(vec3(-.30, .62, .74))), 0.), 40.) * .10;
+    vec3 passes = (.02 + .98 * c * (.4 + .6 * c)) * .16; // paper lets some of the table's light through
+    vec3 seen = c * key * (.12 + .74 * lamp * shade) + below * passes * .95 + gloss * shade;
+    seen += .35 * smoothstep(2.2, .4, edge / px) * (1. - c) * .5; // the cut edge of the stock
+    col = mix(col, seen, on); below *= mix(vec3(1), (.05 + .95 * soft * soft) * .2, full); }
+
+  if (look.w > 0.) { float r = loupe.w; vec2 a = ((eye + ray * ((loupe.z - eye.z) / ray.z)).xy - loupe.xy) / r, b = ((eye + ray * ((loupe.z - r * .42 - eye.z) / ray.z)).xy - loupe.xy) / r;
+    float t = length(a), w = length(b), soft = 1. / (r * unit * px); vec3 c = col; float wall = clamp((1. - w) / soft + .5, 0., 1.); vec2 sun = normalize(vec2(-.5, .8));
+    c = mix(c, vec3(.018, .019, .021) + vec3(.16) * pow(max(dot(b / max(w, .01), normalize(vec2(.55, -.6))), 0.), 6.), wall);
+    float top = clamp((1. - t) / soft + .5, 0., 1.);
+    if (top > 0.) { vec2 dir = a / max(t, .001); float ring = (t - .84) / .16, ang = atan(a.y, a.x);
+      float inner = ring < .28 ? -1. : ring > .8 ? 1. : 0., lit = dot(dir, sun) * inner; vec3 metal = vec3(.030, .031, .034) + vec3(.55, .57, .6) * (pow(max(lit, 0.), 5.) * .8 + pow(max(-lit * .7, 0.), 7.) * .35);
+      if (inner == 0.) { metal += vec3(.05) * (.5 + .5 * sin(ang * 2. + .6)) + .06 * pow(abs(sin(ang * 2. - .9)), 24.); float tick = abs(fract(ang / 6.2832 * 60. + .5) - .5); metal = mix(metal, vec3(.55), step(ring, .74) * step(.44, ring) * smoothstep(.055, .03, tick)); }
+      if (ring < 0.) { float u = t / .84; vec2 q = look.xy + a / .84 * look.z * (1. + .05 * u * u * u * u); int i = 3; metal = dots(i, q, look.z / (r * .84 * unit * px));
+        metal *= .98 * (1. - .55 * smoothstep(.80, 1., u)); 
+        vec2 f = a - vec2(-.30, .40); f *= spin(.5); metal += .10 * smoothstep(.02, -.02, box(f, vec2(.20, .09)) - .05) * (.5 + f.x * 2.) + .05 * smoothstep(.86, 1., u) * max(dot(dir, -sun), 0.); }
+      c = mix(c, metal, top); }
+    col = mix(col, c, look.w); }
+  col = pow(clamp(col, 0., 1.), vec3(1. / 2.2)); o = vec4(col + (dither - .5) / 200., 1); }</script>
   <script>
-    const data = [
-      [
-        'After Hours',
-        'Poster',
-        'A2',
-        250,
-        false,
-        'radial-gradient(circle at 65% 35%,#ffd1ed 12%,#191439 13% 36%,transparent 37%),radial-gradient(circle at 40% 62%,#ffd1ed 12%,#191439 13% 36%,#ff754c 37%)',
-      ],
-      ['The Lake Loop', 'Trail map', 'A3', 120, false, 'url(alps.svg) center/cover'],
-      [
-        'Bloom!',
-        'Art print',
-        'A4',
-        80,
-        true,
-        'repeating-radial-gradient(circle at 55% 40%,#1b4332 0 4px,#ffd166 5px 8px)',
-      ],
-      [
-        'Field notes',
-        'Booklet',
-        'A5',
-        340,
-        false,
-        'linear-gradient(125deg,#dce5cc 42%,#305740 42% 60%,#ef5731 60%)',
-      ],
-    ]
     const $ = (selector) => document.querySelector(selector)
-    const filters = [...document.querySelectorAll('.filters button')]
-    const search = $('input')
-    const items = data.map(([name, type, size, quantity, approved, cover]) => {
+    const jobs = [
+      { name: 'After Hours', type: 'Poster', size: 'A2', copies: 250, slip: [0.02, -0.21, 1], mark: [0.165, 0.355, 1], finding: 'Magenta sits 0.2 mm low.', paint: record },
+      { name: 'The Lake Loop', type: 'Trail map', size: 'A3', copies: 120, slip: [0, 0, 0], finding: 'All four plates in register.', paint: relief },
+      { name: 'Blood orange', type: 'Art print', size: 'A3', copies: 80, slip: [0.01, 0, 2], finding: 'All four plates in register.', approved: true, paint: citrus },
+      { name: 'Field notes', type: 'Booklet', size: 'A4', copies: 340, slip: [0.16, 0.03, 0], finding: 'Cyan sits 0.2 mm to the right.', paint: crystal },
+    ]
+    const WIDE = 1024, HIGH = 1448
+    function page(paint) {
+      const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = WIDE; c.height = HIGH; paint(g); return c
+    }
+    let seed = 7
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+    function words(g, text, x, y, size, weight, color, spacing = -0.05) {
+      g.font = `${weight} ${size}px DM`; g.letterSpacing = size * spacing + 'px'; g.fillStyle = color; g.fillText(text, x, y)
+    }
+    function record(g) {
+      g.fillStyle = '#120d12'; g.fillRect(0, 0, WIDE, HIGH)
+      const [x, y, r] = [640, 520, 600]
+      g.fillStyle = '#070508'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill()
+      const shine = g.createConicGradient(-0.5, x, y)
+      for (const [at, color] of [[0, '#0000'], [0.03, '#ff5a3c'], [0.055, '#ffd0b0'], [0.08, '#ff3f5e'], [0.15, '#5a1030'], [0.24, '#0000'], [0.5, '#0000'], [0.545, '#ff4a4a90'], [0.6, '#40102860'], [0.68, '#0000'], [1, '#0000']]) shine.addColorStop(at, color)
+      g.save(); g.beginPath(); g.arc(x, y, r - 8, 0, 7); g.arc(x, y, 196, 0, 7, true); g.clip(); g.fillStyle = shine; g.fillRect(0, 0, WIDE, HIGH)
+      for (let i = 200; i < r; i += 3) { g.strokeStyle = `rgba(4,2,5,${0.25 + 0.5 * random()})`; g.lineWidth = 1.7; g.beginPath(); g.arc(x, y, i, 0, 7); g.stroke() }
+      for (const i of [268, 352, 470]) { g.strokeStyle = '#060406'; g.lineWidth = 8; g.beginPath(); g.arc(x, y, i, 0, 7); g.stroke() }
+      g.restore()
+      const label = g.createLinearGradient(x - 190, y - 190, x + 190, y + 190); label.addColorStop(0, '#ff7a52'); label.addColorStop(1, '#c81f3c')
+      g.fillStyle = label; g.beginPath(); g.arc(x, y, 190, 0, 7); g.fill(); g.fillStyle = '#120d12'; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill()
+      words(g, 'After', 52, 1150, 270, 900, '#ffe9dc', -0.07); words(g, 'Hours', 52, 1360, 270, 900, '#ffe9dc', -0.07)
+      words(g, 'Vinyl night', 64, 104, 44, 600, '#ffe9dc', -0.02); words(g, 'Friday, 8 PM', 64, 158, 44, 600, '#ffe9dc', -0.02)
+    }
+    const lattice = Array.from({ length: 4096 }, random)
+    function value(x, y) {
+      const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v), at = (a, b) => lattice[((a & 63) + (b & 63) * 64)]
+      return (at(i, j) * (1 - s) + at(i + 1, j) * s) * (1 - t) + (at(i, j + 1) * (1 - s) + at(i + 1, j + 1) * s) * t
+    }
+    function relief(g) {
+      const w = 512, h = 724, up = new Float32Array(w * h), c = document.createElement('canvas'), k = c.getContext('2d', { willReadFrequently: true }), image = k.createImageData(w, h); c.width = w; c.height = h
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        let e = 0, a = 0.5, f = 1 / 150; for (let o = 0; o < 6; o++) { const n = value(x * f + o * 9.1, y * f + o * 4.7); e += a * (o ? n : 1 - Math.abs(2 * n - 1)); a *= 0.46; f *= 2.05 }
+        const lake = Math.hypot((x - 285) / 1.05, (y - 420) / 1.5) / 118; up[y * w + x] = e * Math.min(1, 0.25 + lake * 0.62) }
+      const tint = [[0, [74, 120, 92]], [0.4, [126, 160, 104]], [0.58, [205, 188, 128]], [0.72, [178, 122, 84]], [1, [248, 240, 228]]]
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = y * w + x, e = up[i], dx = x % (w - 1) ? up[i + 1] - up[i - 1] : 0, dy = (up[i + w] ?? e) - (up[i - w] ?? e), wet = e < 0.262
+        const sun = Math.max(0.12, Math.min(1.5, 0.92 + (dx + dy) * 22)), n = Math.max(0, Math.min(0.999, (e - 0.26) / 0.52)), j = tint.findIndex(([at]) => at > n), [a, from] = tint[j - 1], [b, to] = tint[j], t = (n - a) / (b - a)
+        const step = (e * 34) % 1, near = Math.hypot(dx, dy) * 17 + 0.001, ring = Math.min(step, 1 - step) < near * 0.55 ? (Math.floor(e * 34 + 0.5) % 5 ? 0.86 : 0.68) : 1
+        for (let p = 0; p < 3; p++) image.data[i * 4 + p] = wet ? [28, 104, 128][p] * (0.8 + (0.262 - e) * 1.6) : (from[p] + (to[p] - from[p]) * t) * sun * ring
+        image.data[i * 4 + 3] = 255 }
+      k.putImageData(image, 0, 0); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, WIDE, HIGH)
+      g.beginPath(); for (let a = 0; a <= 6.4; a += 0.08) { const r = 1 + 0.12 * Math.sin(a * 3 + 1) + 0.06 * Math.sin(a * 7); g.lineTo(570 + Math.cos(a) * 340 * r, 850 + Math.sin(a) * 440 * r) }
+      g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#fff8ea'; g.lineWidth = 17; g.stroke(); g.strokeStyle = '#e2391b'; g.lineWidth = 9; g.stroke()
+      words(g, 'The Lake', 56, 190, 176, 850, '#fffaf0', -0.065); words(g, 'Loop', 56, 346, 176, 850, '#fffaf0', -0.065)
+    }
+    function citrus(g) {
+      const ground = g.createRadialGradient(512, 600, 100, 512, 700, 1000); ground.addColorStop(0, '#ffc23d'); ground.addColorStop(1, '#ff8a1f'); g.fillStyle = ground; g.fillRect(0, 0, WIDE, HIGH)
+      const [x, y, r] = [512, 850, 660], disc = (radius, color) => { g.fillStyle = color; g.beginPath(); g.arc(x, y, radius, 0, 7); g.fill() }
+      g.shadowColor = '#a8300080'; g.shadowBlur = 70; g.shadowOffsetY = 34; disc(r, '#f2590f'); g.shadowColor = 'transparent'
+      const skin = g.createRadialGradient(x, y, r * 0.9, x, y, r); skin.addColorStop(0, '#fff0cf'); skin.addColorStop(0.45, '#ffdca0'); skin.addColorStop(0.6, '#ff8a2a'); skin.addColorStop(1, '#e64a08'); disc(r, skin)
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * 6.2832 + 0.12, wide = 0.292, inner = 46, outer = r * 0.895
+        const wedge = () => { g.beginPath(); g.moveTo(x + Math.cos(a) * inner, y + Math.sin(a) * inner); g.lineTo(x + Math.cos(a - wide) * outer * 0.93, y + Math.sin(a - wide) * outer * 0.93); g.quadraticCurveTo(x + Math.cos(a) * outer * 1.09, y + Math.sin(a) * outer * 1.09, x + Math.cos(a + wide) * outer * 0.93, y + Math.sin(a + wide) * outer * 0.93); g.closePath() }
+        const flesh = g.createRadialGradient(x, y, 40, x, y, outer); flesh.addColorStop(0, '#ff9a3a'); flesh.addColorStop(0.35, i % 3 ? '#f0401c' : '#ff6a20'); flesh.addColorStop(1, i % 2 ? '#8e0f1c' : '#c4201c')
+        g.save(); g.lineJoin = 'round'; wedge(); g.fillStyle = flesh; g.fill(); g.clip()
+        for (let n = 0; n < 420; n++) { const t = a + (random() - 0.5) * wide * 2, d = inner + Math.sqrt(random()) * outer, l = 26 + random() * 74, b = random()
+          g.strokeStyle = b > 0.72 ? `rgba(255,214,150,${random() * 0.5})` : b > 0.35 ? `rgba(255,96,40,${random() * 0.45})` : `rgba(96,4,20,${random() * 0.4})`; g.lineWidth = 2 + random() * 9; g.lineCap = 'round'
+          g.beginPath(); g.moveTo(x + Math.cos(t) * d, y + Math.sin(t) * d); g.lineTo(x + Math.cos(t) * (d + l), y + Math.sin(t) * (d + l)); g.stroke() }
+        g.restore(); g.lineWidth = 7; g.strokeStyle = '#ffe2ad'; wedge(); g.stroke()
+      }
+      words(g, 'Rind', 44, 268, 330, 900, '#fff6e2', -0.075)
+    }
+    function crystal(g) {
+      const back = g.createLinearGradient(0, 0, 0, HIGH); back.addColorStop(0, '#dfe3dc'); back.addColorStop(1, '#b9c2ba'); g.fillStyle = back; g.fillRect(0, 0, WIDE, HIGH)
+      const face = (points, from, to) => { const p = g.createLinearGradient(points[0][0], points[0][1], points[2][0], points[2][1]); p.addColorStop(0, from); p.addColorStop(1, to); g.fillStyle = p; g.beginPath(); points.forEach((q) => g.lineTo(...q)); g.closePath(); g.fill() }
+      const point = (x, y, w, h, lean) => { g.save(); g.translate(x, y); g.rotate(lean)
+        const [a, b, c, d] = [-w, -w * 0.3, w * 0.45, w], [s, t] = [-h * 0.72, -h * 0.64]
+        face([[a, s], [b, t], [b, 0], [a, 0]], '#3a1470', '#cdb4e4'); face([[b, t], [c, t * 1.03], [c, 0], [b, 0]], '#7a3fc4', '#efe2f6'); face([[c, t * 1.03], [d, s], [d, 0], [c, 0]], '#2a0d58', '#a98acb')
+        face([[a, s], [w * 0.08, -h], [b, t]], '#8d5bd6', '#4a1d8c'); face([[b, t], [w * 0.08, -h], [c, t * 1.03]], '#d9b8ff', '#7d45c9'); face([[c, t * 1.03], [w * 0.08, -h], [d, s]], '#5a2a9e', '#250b50')
+        face([[b * 0.5, t * 0.95], [b * 0.1, t * 0.96], [w * 0.1, -h * 0.1], [b * 0.4, -h * 0.05]], '#ffffff70', '#ffffff00'); g.restore() }
+      g.fillStyle = '#3d4a4366'; g.filter = 'blur(26px)'; g.beginPath(); g.ellipse(540, 1290, 440, 60, 0, 0, 7); g.fill(); g.filter = 'none'
+      for (const q of [[400, 1270, 78, 560, -0.52], [700, 1270, 84, 600, 0.5], [610, 1280, 104, 800, 0.2], [430, 1285, 100, 720, -0.22], [520, 1300, 142, 960, -0.02], [330, 1296, 66, 360, -0.72], [740, 1300, 74, 380, 0.7], [440, 1306, 72, 330, -0.3], [630, 1308, 78, 370, 0.26]]) point(...q)
+      words(g, 'Field', 52, 214, 210, 300, '#1d2b24', -0.065); words(g, 'notes', 52, 392, 210, 300, '#1d2b24', -0.065)
+    }
+    function seal(g) {
+      g.fillStyle = '#fff'; g.fillRect(0, 0, WIDE, HIGH); g.strokeStyle = '#000'; g.lineWidth = 20; g.beginPath(); g.roundRect(40, 550, 944, 348, 44); g.stroke()
+      g.textAlign = 'center'; words(g, 'Approved', 512, 786, 200, 850, '#000', -0.05); g.textAlign = 'left'
+      for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(255,255,255,${random() * 0.7})`; g.beginPath(); g.arc(random() * WIDE, 520 + random() * 410, random() * random() * 9, 0, 7); g.fill() }
+    }
+
+    const filters = [...document.querySelectorAll('.filters button')], search = $('input'), table = $('.table'), glass = $('#loupe')
+    const PAPER = { A2: [420, 594], A3: [297, 420], A4: [210, 297] }
+    let mode = 0, current = jobs[0]
+    for (const job of jobs) {
       const row = document.createElement('div')
       row.className = 'job num'
-      row.innerHTML =
-        '<div class="identity"><div class="thumb"></div><div><b>' +
-        name +
-        '</b><small>' +
-        type +
-        '</small></div></div><span class="spec">' +
-        size +
-        '</span><span class="quantity">' +
-        quantity +
-        '<span class="unit"> copies</span></span><span class="state"></span><button></button>'
-      row.style.setProperty('--cover', cover)
+      row.innerHTML = `<button class="identity"><span class="thumb"></span><span><b>${job.name}</b><small>${job.type}</small></span></button><span class="spec">${job.size}</span><span class="quantity">${job.copies}<span class="unit"> copies</span></span><span class="state"></span><button></button>`
       $('#jobs').append(row)
-      const button = row.querySelector('button')
-      const item = { name, type, approved, row, button }
-      button.onclick = () => {
-        item.approved = !item.approved
+      Object.assign(job, { row, pick: row.firstChild, button: row.lastChild, approved: !!job.approved })
+      job.button.onclick = () => {
+        job.approved = !job.approved
         refresh()
-        $('output').textContent = name + (item.approved ? ' approved.' : ' returned to review.')
+        $('output').textContent = job.name + (job.approved ? ' approved.' : ' returned to review.')
         if (row.hidden) {
           const visible = (other) => !other.row.hidden
-          const next = items.slice(items.indexOf(item) + 1).find(visible) || items.findLast(visible)
-          if (next) next.button.focus()
+          const next = jobs.slice(jobs.indexOf(job) + 1).find(visible) || jobs.findLast(visible)
+          if (next) next.button.focus({ preventScroll: true })
           else $('#reset').focus()
         }
       }
-      return item
-    })
-    let mode = 0
+      row.onclick = row.onfocus = () => select(job)
+      row.addEventListener('focusin', () => select(job))
+      row.onkeydown = (event) => { // up and down stay in the same column
+        const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]; if (!step) return
+        const shown = jobs.filter((other) => !other.row.hidden), next = shown[shown.indexOf(job) + step]
+        event.preventDefault(); if (next) (document.activeElement === job.pick ? next.pick : next.button).focus()
+      }
+    }
+    function select(job) {
+      if (job && job.row.hidden) return
+      current = job
+      for (const other of jobs) { other.row.toggleAttribute('data-on', other === job); other.pick.setAttribute('aria-current', String(other === job)) }
+      $('#finding').textContent = job ? job.finding : ''
+      glass.hidden = !job
+      arrange()
+    }
     function refresh() {
       $('output').textContent = ''
       filters.forEach((element, i) => element.setAttribute('aria-pressed', String(i === mode)))
-      for (const { row, button, name, type, approved } of items) {
+      for (const { row, button, name, type, approved } of jobs) {
         row.hidden =
           (mode !== 0 && approved !== (mode === 2)) ||
           !(name + ' ' + type).toLowerCase().includes(search.value.trim().toLowerCase())
@@ -314,16 +542,12 @@
         state.classList.toggle('done', approved)
         state.textContent = approved ? 'Approved' : 'In review'
       }
-      $('#empty').hidden = items.some((item) => !item.row.hidden)
-      $('.head').hidden = !$('#empty').hidden
+      const shown = jobs.filter((job) => !job.row.hidden)
+      $('#empty').hidden = shown.length > 0
+      $('.head').hidden = !shown.length
+      select(shown.includes(current) ? current : shown[0] || null)
     }
-    filters.forEach(
-      (element, index) =>
-        (element.onclick = () => {
-          mode = index
-          refresh()
-        }),
-    )
+    filters.forEach((element, index) => (element.onclick = () => { mode = index; refresh() }))
     $('form').onsubmit = (event) => event.preventDefault()
     search.oninput = refresh
     $('#reset').onclick = () => {
@@ -332,6 +556,133 @@
       refresh()
       search.focus()
     }
+
+    // The table. Every sheet has a place it wants to be; a stiff spring takes it there in about a fifth of a second.
+    const still = matchMedia('(prefers-reduced-motion:reduce)'), LEAN = 0.24, FAR = 2400
+    let canvas = $('canvas'), gl, at, frame = 0, last = 0, W = 0, H = 0, dpr = 1, share = 1, slow = 0, unit = 1, visible = true, ready = false, panel = [500, 400]
+    const lens = { x: 0, y: 0, z: 40, r: 60, on: 1, spot: null, field: 3.7 }
+    const MARK = [0.14, -0.25, 0], KEYS = ['x', 'y', 'z', 'a', 'curl', 'stamp'], TURNS = [-0.05, 0.075, -0.03, 0.06]
+    for (const job of jobs) { const [w, h] = PAPER[job.size]; Object.assign(job, { w, h, scale: (594 / h) ** 0.62, now: null, goal: {}, speed: Object.fromEntries(KEYS.map((k) => [k, 0])) }) }
+    const spots = (job) => [[job.w / 2 - 15.2, 0], [0, 15.2 - job.h / 2], [15.2 - job.w / 2, 0], [0, job.h / 2 - 15.2]]
+    function arrange() {
+      if (!W) return
+      const waiting = jobs.filter((job) => job !== current && !job.approved), done = jobs.filter((job) => job !== current && job.approved), Y = panel[1]
+      const pile = (list, side) => list.forEach((job, i) => { const k = jobs.indexOf(job)
+        job.goal = { x: side * (W / 2 / unit - (job.w / 2) * job.scale * 1.07 - 12 - i * 10), y: Math.min(Y * 0.16 - i * 44 - (side > 0 ? 30 : 0), Y - 24 - (job.h / 2) * job.scale), z: 1 + i * 1.5, a: TURNS[k] + side * 0.05 * i, curl: 22, stamp: +job.approved } })
+      pile(waiting, -1); pile(done, 1)
+      if (current) current.goal = { x: 0, y: 6, z: 16, a: -0.012, curl: 62, stamp: +current.approved }
+      if (current && lens.job !== current) { lens.job = current; lens.spot = spots(current)[0]; lens.mark = 0 }
+      for (const job of jobs) if (!job.now || still.matches) { job.now = { ...job.goal }; for (const k of KEYS) job.speed[k] = 0 }
+      carry()
+      wake()
+    }
+    function carry() { // the lens rests on the sheet
+      if (!current) return
+      const { goal, scale } = current, [x, y] = lens.spot, c = Math.cos(goal.a), s = Math.sin(goal.a)
+      lens.goal = [goal.x + (x * c - y * s) * scale, goal.y + (x * s + y * c) * scale]
+      if (lens.x === null || still.matches || !lens.placed) { [lens.x, lens.y] = lens.goal; lens.placed = true }
+      const [px, py] = project(...lens.goal, lens.z), r = Math.max(22, lens.r * unit)
+      Object.assign(glass.style, { width: (200 * r) / W + '%', left: (100 * px) / W + '%', top: (100 * py) / H + '%' })
+    }
+    function project(x, y, z) {
+      const c = Math.cos(LEAN), s = Math.sin(LEAN), dy = y + s * FAR, dz = z - c * FAR, k = FAR / (dy * s - dz * c)
+      return [W / 2 + x * k * unit, middle() - (dy * c + dz * s) * k * unit]
+    }
+    const middle = () => (H - 36) / 2
+    const order = () => [...jobs].sort((a, b) => (a === current) - (b === current) || a.goal.z - b.goal.z)
+    function draw() {
+      if (!gl) return sketch()
+      const list = order(), w = Math.round(canvas.width * share), h = Math.round(canvas.height * share), flat = (pick) => list.flatMap(pick)
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      gl.uniform2f(at.size, W, H); gl.uniform1f(at.px, canvas.width / W); gl.uniform1f(at.unit, unit); gl.uniform2f(at.middle, W / 2, middle()); gl.uniform2f(at.panel, ...panel)
+      gl.uniform4fv(at.pose, flat(({ now }) => [now.x, now.y, now.z, now.a])); gl.uniform4fv(at.sheet, flat((job) => [job.w, job.h, job.scale, job.now.curl]))
+      gl.uniform4fv(at.ink, flat((job) => [...job.slip, job.now.stamp])); gl.uniform3fv(at.mark, flat((job) => job.mark ?? MARK)); gl.uniform1iv(at.layer, list.map((job) => jobs.indexOf(job)))
+      gl.uniform4f(at.loupe, lens.x, lens.y, lens.z, lens.r); gl.uniform4f(at.look, ...(lens.spot || [0, 0]), lens.field, current ? 1 : 0)
+      gl.drawArrays(gl.TRIANGLES, 0, 3); table.dataset.scene = 'ready'
+    }
+    function tick(now) {
+      frame = 0; if (!visible || !ready) return
+      const wait = now - last, dt = Math.min(0.032, wait / 1000) / 4; last = now; let moving = false
+      if (wait > 24 && wait < 300 && ++slow > 5 && dpr > 1) { dpr = Math.max(1, dpr * 0.75); slow = 0; fit() }
+      for (const job of jobs) for (const k of KEYS) {
+        const lift = k === 'z' ? Math.min(60, Math.hypot(job.speed.x, job.speed.y) * 0.02) : 0
+        for (let i = 0; i < 4; i++) { job.speed[k] += ((job.goal[k] + lift - job.now[k]) * 1900 - job.speed[k] * 84) * dt; job.now[k] += job.speed[k] * dt }
+        if (Math.abs(job.goal[k] - job.now[k]) + Math.abs(job.speed[k]) * 0.02 > (k === 'a' || k === 'stamp' ? 0.006 : 0.5)) moving = true; else { job.now[k] = job.goal[k]; job.speed[k] = 0 }
+      }
+      if (lens.goal) { const pull = 1 - Math.exp(-dt * 4 * 38); lens.x += (lens.goal[0] - lens.x) * pull; lens.y += (lens.goal[1] - lens.y) * pull
+        if (Math.hypot(lens.goal[0] - lens.x, lens.goal[1] - lens.y) > 0.5) moving = true; else [lens.x, lens.y] = lens.goal }
+      draw(); if (moving) wake()
+    }
+    const wake = () => { if (ready && visible) frame ||= requestAnimationFrame(tick) }
+    function fit() { const w = Math.round(W * dpr), h = Math.round(H * dpr); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h } }
+    function resize() {
+      if (!ready || !table.clientWidth) return
+      W = table.clientWidth; H = table.clientHeight; dpr = Math.min(Math.max(devicePixelRatio, 1), 2)
+      unit = Math.min((H - 72) / (H > 560 ? 720 : 670), W / 640); panel = [(W / 2 - 14) / unit / 1.035, (H - 60) / 2 / unit / 0.985]
+      lens.r = Math.min(112, W * 0.16, Math.max(58, H * 0.14)) / unit; lens.z = 16 + lens.r * 0.42; fit(); arrange(); draw()
+    }
+    function start() {
+      const make = (type, source) => { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); gl.attachShader(program, s)
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(s)) }
+      const program = gl.createProgram()
+      make(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){gl_Position=vec4(vec2(gl_VertexID==1,gl_VertexID==2)*4.-1.,0,1);}'); make(gl.FRAGMENT_SHADER, $('#desk').textContent)
+      gl.linkProgram(program); gl.useProgram(program); at = new Proxy({}, { get: (seen, name) => (seen[name] ??= gl.getUniformLocation(program, name)) })
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture()); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 11, gl.RGBA8, WIDE, HIGH, 5)
+      ;[...jobs.map((job) => job.art), page(seal)].forEach((art, i) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, WIDE, HIGH, 1, gl.RGBA, gl.UNSIGNED_BYTE, art))
+      gl.generateMipmap(gl.TEXTURE_2D_ARRAY); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+      for (const side of ['S', 'T']) gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl['TEXTURE_WRAP_' + side], gl.CLAMP_TO_EDGE)
+    }
+    function sketch() { // the same table without WebGL
+      const g = canvas.getContext('2d'), flat = (x, y) => [W / 2 + x * unit, middle() - y * unit], [X, Y] = panel
+      const slab = (inset, radius, color) => { g.fillStyle = color; g.beginPath(); g.roundRect(W / 2 - (X - inset) * unit, middle() - (Y - inset) * unit, 2 * (X - inset) * unit, 2 * (Y - inset) * unit, radius * unit); g.fill() }
+      const shadow = (blur, y, color) => { g.shadowBlur = blur * dpr; g.shadowOffsetY = y * dpr; g.shadowOffsetX = y * 0.6 * dpr; g.shadowColor = color }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#cdcfce'; g.fillRect(0, 0, W, H)
+      shadow(24, 10, '#0005'); slab(4, 24, '#b6b9ba'); shadow(0, 0, '#0000'); slab(20, 10, '#f6f9f9')
+      for (const job of order()) {
+        const { now, w, h, scale } = job, k = unit * scale, place = () => { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.translate(...flat(now.x, now.y)); g.rotate(-now.a); g.scale(k, k) }
+        g.save(); place(); shadow(job === current ? 22 : 9, job === current ? 9 : 3, '#0006'); g.fillStyle = '#f7f5ef'; g.fillRect(-w / 2, -h / 2, w, h); shadow(0, 0, '#0000')
+        g.drawImage(job.art, 17 - w / 2, 17 - h / 2, w - 34, h - 34)
+        if (now.stamp > 0.5) { const [x, y, pale] = job.mark ?? MARK, green = pale ? '#70cf9e' : '#1c7a50'; if (!pale) g.globalCompositeOperation = 'multiply'; g.translate(w * x, -h * y); g.rotate(0.15); g.globalAlpha = 0.8; g.strokeStyle = green; g.lineWidth = w * 0.011; g.beginPath(); g.roundRect(-w * 0.27, -w * 0.095, w * 0.54, w * 0.19, w * 0.024); g.stroke(); g.textAlign = 'center'; words(g, 'Approved', 0, w * 0.034, w * 0.11, 850, green); g.textAlign = 'left' }
+        g.restore()
+      }
+      if (current) {
+        const [x, y] = flat(lens.x, lens.y), radius = lens.r * unit, { w, h, art, slip } = current, zoom = (radius * 0.84) / lens.field, [u, v] = lens.spot
+        shadow(20, 9, '#0007'); g.fillStyle = '#232528'; g.beginPath(); g.arc(x, y, radius, 0, 7); g.fill(); shadow(0, 0, '#0000')
+        g.save(); g.beginPath(); g.arc(x, y, radius * 0.84, 0, 7); g.clip(); g.fillStyle = '#f7f5ef'; g.fillRect(x - radius, y - radius, 2 * radius, 2 * radius)
+        g.translate(x, y); g.scale(zoom, zoom); g.translate(-u, v); g.drawImage(art, 17 - w / 2, 17 - h / 2, w - 34, h - 34)
+        g.globalCompositeOperation = 'multiply'; g.lineWidth = 0.13
+        for (const [plate, color] of ['#0aa0dd', '#e0207a', '#ffdf20', '#17181a'].entries()) for (const [mx, my] of [[w / 2 - 13.2, 0], [0, h / 2 - 13.2], [13.2 - w / 2, 0], [0, 13.2 - h / 2]]) {
+          const [a, b] = [mx + (slip[2] === plate ? slip[0] : 0), my - (slip[2] === plate ? slip[1] : 0)]
+          g.strokeStyle = color; g.beginPath(); g.arc(a, b, 1.25, 0, 7); g.moveTo(a - 2.2, b); g.lineTo(a + 2.2, b); g.moveTo(a, b - 2.2); g.lineTo(a, b + 2.2); g.stroke()
+        }
+        g.restore()
+      }
+      table.dataset.scene = 'ready'
+    }
+
+    function move(dx, dy) { const [x, y] = [current.w / 2, current.h / 2]; lens.spot = [Math.max(-x, Math.min(x, lens.spot[0] + dx)), Math.max(-y, Math.min(y, lens.spot[1] + dy))]; carry(); wake() }
+    let held = null
+    glass.onpointerdown = (event) => { glass.setPointerCapture(event.pointerId); held = { x: event.clientX, y: event.clientY, far: 0 } }
+    glass.onpointermove = (event) => { if (!held) return
+      const [dx, dy] = [event.clientX - held.x, event.clientY - held.y], k = 1 / (unit * current.scale); held = { x: event.clientX, y: event.clientY, far: held.far + Math.hypot(dx, dy) }; move(dx * k, -dy * k) }
+    glass.onpointerup = glass.onpointercancel = () => { glass.dragged = held?.far > 4; held = null }
+    glass.onclick = () => { if (glass.dragged) return (glass.dragged = false); lens.mark = (lens.mark + 1) % 4; lens.spot = spots(current)[lens.mark]; carry(); wake() }
+    glass.onkeydown = (event) => { const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[event.key]
+      if (step) { event.preventDefault(); const k = event.shiftKey ? 20 : 1; move(step[0] * k, step[1] * k) } }
+
     refresh()
+    async function open() {
+      await Promise.allSettled([300, 600, 850, 900].map((weight) => document.fonts.load(`${weight} 100px DM`)))
+      for (const job of jobs) { job.art = page(job.paint)
+        const small = document.createElement('canvas'), g = small.getContext('2d'); small.width = 120; small.height = 168; g.imageSmoothingQuality = 'high'; g.drawImage(job.art, 0, 0, 120, 168); job.row.style.setProperty('--cover', `url(${small.toDataURL()})`) }
+      gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' })
+      if (gl) start()
+      ready = true
+      canvas.addEventListener('webglcontextlost', () => { const spare = canvas.cloneNode(); canvas.replaceWith(spare); canvas = spare; gl = null; resize() })
+      new ResizeObserver(resize).observe(table)
+    }
+    let opened = false
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible && !opened) { opened = true; open() } else wake() }).observe(table)
+    window.pose = (i, spot) => { select(jobs[i]); if (spot) lens.spot = spot; for (const job of jobs) job.now = { ...job.goal }; carry(); [lens.x, lens.y] = lens.goal; draw() }
   </script>
 </html>
