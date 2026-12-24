@@ -137,8 +137,8 @@ class Take:
         self.until(seconds + .15)
         self.session.send("Page.stopScreencast")
         self.browser.close()
-        # A page that rests sends no frames, so a still page has fewer than a scene.
-        assert len(self.frames) > 10 * seconds, (path, len(self.frames))
+        # A page that rests sends no frames, so one that changes once has far fewer than a scene.
+        assert len(self.frames) > 5 * seconds, (path, len(self.frames))
         with encoder(path) as film:
             cursor = 0
             for n in range(round(seconds * 30)):

@@ -29,7 +29,8 @@ def motion(page):
     page.locator('#play').click()
     page.wait_for_function("parseFloat(document.querySelector('#pull').value)<98")
     page.wait_for_function("parseFloat(document.querySelector('#pull').value)>3")
-    page.locator('#play').click()
+    page.locator('#play').click(delay=90)  # As long as a finger rests on it.
+    expect(page.locator('#play')).to_have_text('Finish')
     paused=page.locator('#pull').input_value()
     page.wait_for_timeout(100)
     assert page.locator('#pull').input_value()==paused

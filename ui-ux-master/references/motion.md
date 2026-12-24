@@ -16,7 +16,7 @@ Move the object. Hold the words. A headline that grows bolder with the speed of 
 
 Use CSS for transitions that can reverse, Web Animations for a cancelable sequence, and requestAnimationFrame for a simulation. In a GSAP project create one paused timeline per story, place entrances at named labels, set progress from a single clock and revert the context on unmount. Avoid a dependency for a two-state toggle.
 
-Keep layout on an outer box, pointer tilt on its child and ambient motion on the artwork. Use transform and opacity where they fit. Animate a small SVG attribute when its actual geometry is the subject. Profile full-screen blurs, huge painted canvases and gratuitous compositing layers on the target device.
+Keep layout on an outer box, pointer tilt on its child and ambient motion on the artwork. Use transform and opacity where they fit. Animate a small SVG attribute when its actual geometry is the subject. Write a button's label only when it changes. Safari drops a press when the text under it is replaced in the meantime, so a Pause button that is rewritten in every frame never pauses. Profile full-screen blurs, huge painted canvases and gratuitous compositing layers on the target device.
 
 When interrupting an animation, read the current computed transform, cancel the previous effect, apply the new settled style, then animate from the sampled value to the new one. Guard completion callbacks against stale selections. Time every step from the timestamp that requestAnimationFrame passes in. In an input handler, start from document.timeline.currentTime. performance.now() is already later than the coming frame, so a steady drag keeps restarting the move and the picture falls behind the finger. Never hold a working control hostage to an entrance.
 

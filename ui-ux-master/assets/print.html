@@ -514,7 +514,9 @@
     function tell() {
       if (progress === 1) playing = false
       pull.value = Math.round(progress * 100); $('output').value = `${pull.value}%`
-      play.textContent = playing ? 'Pause' : progress === 1 ? 'Print again' : progress ? 'Finish' : 'Pull'
+      // Safari drops a press when the text under it is replaced, so the label is written only when it changes.
+      const label = playing ? 'Pause' : progress === 1 ? 'Print again' : progress ? 'Finish' : 'Pull'
+      if (play.textContent !== label) play.textContent = label
       if (reduced.matches) rest = away()
     }
     // After the last stroke the squeegee goes back to the far side of the table.
