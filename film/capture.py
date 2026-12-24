@@ -30,6 +30,12 @@ if (top === self) addEventListener('DOMContentLoaded', () => {
 """
 
 
+def open_browser(pw):
+    """The scenes need a real GPU on a Mac. Elsewhere Chromium decides."""
+    metal = ["--use-angle=metal", "--ignore-gpu-blocklist"] if sys.platform == "darwin" else []
+    return pw.chromium.launch(channel="chromium", args=["--mute-audio", *metal])
+
+
 class Take:
     """One page, one clock. Every action names the second it happens."""
 
@@ -239,7 +245,7 @@ if __name__ == "__main__":
     dest = Path(sys.argv[1])
     dest.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = open_browser(pw)
         for name in sys.argv[2:] or SHOTS:
             act, path, width, height, seconds = SHOTS[name]
             take = Take(browser, path.as_uri(), width, height)
