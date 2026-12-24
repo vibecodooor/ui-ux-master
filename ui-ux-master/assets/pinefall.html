@@ -716,8 +716,7 @@ void main() { vec2 w = uv - .5; o = vec4(film(textureLod(past, uv, 0.).rgb * ev 
       if (goal) { goal.u = Math.min(1, goal.u + dt / goal.time); const e = goal.u < 0.5 ? 4 * goal.u ** 3 : 1 - (2 - 2 * goal.u) ** 3 / 2; hour = mix(goal.from, goal.to, e); if (goal.u === 1) goal = null; label() }
       if (room) { if (room.n < room.most) { expose(gpu.slow ? 1 : 4); wake() } return }
       if (!calm.matches) now += dt
-      if (!gpu) paint()
-      else if (seen) draw()
+      if (gpu) { if (seen) draw() } else if (W && H) paint() // a visitor may be faster than the first layout
       if (seen && !document.hidden && (goal || (gpu && !calm.matches))) wake()
     }
     function label() {
