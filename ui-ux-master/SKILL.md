@@ -51,7 +51,7 @@ Open [the interactive collection](Gallery.html) or read the closest source. The 
 | Desktop workflow | [Proof](assets/queue.html) | Keep the table fast and plain. Put the one rich picture beside it, where it helps the decision. |
 | Duo or foldable | [Field notes](assets/duo.html) | Share selection and drafts between list and detail as space changes. |
 | Product with one central action | [Airletter](assets/sky.html) | Turn what the visitor typed into the object that flies away. |
-| Workshop or craft | [Overprint](assets/print.html) | Put the tool in the visitor's hand and let ink and paper show the result. |
+| Workshop or craft | [Overprint](assets/print.html) | Put the tool in the visitor's hand. The picture exists only where both inks meet. |
 | Social post | [After Hours](assets/post.html) | Let one colored light draw the subject and keep the event details readable. |
 | Data graphic | [The Lake Loop](assets/chart.html) | Draw the data line exactly, then build the picture up to it. State units and exaggeration on the graphic. |
 

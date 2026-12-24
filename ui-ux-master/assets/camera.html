@@ -95,7 +95,7 @@
     }
     h1 {
       margin: 0 0 -0.1em -0.06em;
-      font-size: clamp(5rem, min(14.4vw, 34svh), 16rem);
+      font-size: clamp(4rem, min(14.4vw, 34svh, (100vw - 2 * var(--gutter) - 380px) / 4.4), 16rem);
     }
     .finishes {
       display: flex;
@@ -625,7 +625,9 @@ void main() { vec2 p = gl_FragCoord.xy; float d = fract(52.9829189 * fract(dot(p
     function shots() {
       const W = innerWidth, H = innerHeight, tall = W < 800 || W <= H, top = $('.hero').getBoundingClientRect().top, box = (s) => $(s).getBoundingClientRect()
       const floor = Math.max(-1, 1 - (2 * (box(tall ? 'h1' : '.hero p').top - top)) / H), side = (x) => (2 * x - W) / H
-      const zoom = Math.max(1, Math.min((0.84 - floor) / 0.327, tall ? (4.2 * W) / H : 3.8)), base = 1 - (2 * (box('#specs h2').top - box('#specs').top)) / H
+      // Turned, one lower corner comes closer and hangs lower. The picture steps back so it never reaches the words.
+      const yaw = studio.yaw + turn.at, near = 25 - 1.2 * Math.abs(Math.cos(yaw)) - 5.5 * Math.abs(Math.sin(yaw)), low = (225 - 5.6 * near) / (50.4 + 25 * near)
+      const zoom = Math.max(1, Math.min((0.84 - floor) / (tall ? 0.327 : 0.152 + low), tall ? (4.2 * W) / H : 3.8)), base = 1 - (2 * (box('#specs h2').top - box('#specs').top)) / H
       return [
         { ...studio, zoom, shift: tall ? [-0.01, (0.84 + floor) / 2 + 0.0115 * zoom] : [W / H - 0.37 - 0.228 * zoom, 0.84 - 0.152 * zoom] },
         tall ? { ...close, zoom: 2.6, shift: [0, 1.43 - (2 * (box('#lens h2').top - box('#lens').top)) / H] } : { ...close, zoom: 7.7, shift: [side(box('#lens h2').left) - 0.88, 0] },

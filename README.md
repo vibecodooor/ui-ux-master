@@ -70,8 +70,8 @@ The model designs well on its own, and three briefs are a small sample. [Open al
 | **Westward** · Walk the trail | **Airletter** · Write a note and let it fly |
 | [![Field notes, an agate beside a list of minerals](media/field-notes.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/duo.html) | [![Proof, a print queue beside a light table](media/proof.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/queue.html) |
 | **Field notes** · Turn a stone, then fold the phone | **Proof** · Move the loupe |
-| [![Overprint, a squeegee pulling a second ink](media/overprint.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/print.html) | [![The Lake Loop, a mountain cut open along a hike](media/lake-loop.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/chart.html) |
-| **Overprint** · Pull a second ink | **The Lake Loop** · A chart you can read as a mountain |
+| [![Overprint, a pear appearing where wet ink crosses the first color](media/overprint.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/print.html) | [![The Lake Loop, a mountain cut open along a hike](media/lake-loop.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/chart.html) |
+| **Overprint** · Print a pear from two inks | **The Lake Loop** · A chart you can read as a mountain |
 
 The eleventh is [After Hours](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/post.html), a poster lit by one lamp.
 

@@ -85,8 +85,11 @@ def scene(page):
     before = look(page, "#camera", body)
     camera.press("End")
     assert difference(before, look(page, "#camera", body)) > 5
+    readable(page, whole=False)
     camera.press("Home")
-    for _ in range(7):
+    for step in range(7):
+        if step % 2 == 0:
+            readable(page, whole=False)  # The turned body hangs lower and must still clear the words.
         camera.press("ArrowRight")
     expect(camera).to_have_attribute("aria-valuenow", "0")
     assert difference(before, look(page, "#camera", body)) < 1.5, "the camera turns back to where it was"

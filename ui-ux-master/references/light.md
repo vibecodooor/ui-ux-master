@@ -31,4 +31,4 @@ One object fits in one canvas with a hand-written shader and no library. Use the
 
 ## Check it
 
-Look at the phone size first, then at a gray thumbnail. The object should still be recognizable. Mark text over the scene with `data-over-art` and run [the audit](finish.md), which compares each text with the pixels behind it. Test the brightest and darkest state. Repeat without WebGL, with reduced motion and with a software renderer. Watch the frame time on the weakest device you have.
+Look at the phone size first, then at a gray thumbnail. The object should still be recognizable. Mark text over the scene with `data-over-art` and run [the audit](finish.md), which compares each text with the pixels behind it. Test the brightest and darkest state and both ends of every drag, because an object that turns can slide behind the words. Repeat without WebGL, with reduced motion and with a software renderer. Watch the frame time on the weakest device you have.
