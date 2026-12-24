@@ -1,642 +1,840 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Still · Pocket 35</title>
-  <link rel="stylesheet" href="system.css" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Still · Pocket 35</title
+  ><link rel="stylesheet" href="system.css" />
   <style>
     :root {
-      --paper: #f0eee8;
-      --ink: #1e1e1c;
-      --focus: #2476ea;
-      --paint: #f05323;
-      --type: #fff5da;
-      --accent: #ec5026;
+      --paper: #c3cbd1;
+      --ink: #14181b;
+      --light: #eef2f4;
       scroll-behavior: smooth;
-    }
-    body[data-finish='Moss'] {
-      --paint: #69755b;
-    }
-    body[data-finish='Chalk'] {
-      --paint: #d7d4ca;
-      --type: #202120;
     }
     a {
       color: inherit;
-      text-decoration: none;
-      min-height: 44px;
       min-width: 44px;
+      min-height: 44px;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
+      text-underline-offset: 6px;
+      text-decoration-thickness: 1px;
+    }
+    main {
+      position: relative;
+    }
+    #camera {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      margin-bottom: -100svh;
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
+    }
+    #camera:active {
+      cursor: grabbing;
+    }
+    #camera:focus-visible {
+      outline-offset: -8px;
+    }
+    #camera canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    section {
+      position: relative;
+      display: grid;
+      min-height: 100svh;
+      padding: 0 var(--gutter);
+      pointer-events: none;
+    }
+    section :is(a, button) {
+      pointer-events: auto;
     }
     nav {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 24px;
-      min-height: 92px;
-      border-bottom: 1px solid #2224;
-      font-size: 1rem;
+      gap: 4px 24px;
+      padding: 16px 0;
     }
-    .brand {
-      font-size: 2rem;
-      font-weight: 910;
-      letter-spacing: -0.07em;
+    nav b {
       margin-right: auto;
-      gap: 8px;
-    }
-    .brand i {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 7px solid var(--accent);
-    }
-    .wrap {
-      width: min(100% - 2 * var(--gutter), 1500px);
-      margin: auto;
-    }
-    .hero {
-      min-height: calc(100svh - 92px);
-      display: grid;
-      grid-template-columns: 40% 60%;
-      align-items: center;
-      padding: 40px 0;
+      font-size: 1.5rem;
+      font-weight: 850;
+      letter-spacing: -0.055em;
     }
     h1,
     h2 {
-      font-size: clamp(3.2rem, 7.4vw, 8rem);
-      line-height: 0.98;
-      font-weight: 760;
-      letter-spacing: -0.059em;
-      text-wrap: balance;
-    }
-    h1 span {
-      color: var(--accent);
-    }
-    h1 {
-      font-size: clamp(3.2rem, 7.05vw, 7.35rem);
+      font-weight: 640;
+      letter-spacing: -0.062em;
+      line-height: 0.88;
     }
     p {
-      font-size: clamp(1.05rem, 1.52vw, 1.65rem);
-      max-width: 29ch;
-      letter-spacing: -0.028em;
-      font-weight: 450;
-      line-height: 1.45;
-      margin: 24px 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.015em;
+      text-wrap: pretty;
     }
-    #camera {
-      width: 100%;
-      display: block;
-      overflow: visible;
+    .hero {
+      grid-template-rows: auto 1fr;
+      padding-bottom: 40px;
+    }
+    .hero > div {
+      align-self: end;
+      display: grid;
+      grid-template-columns: 1fr minmax(0, 340px);
+      gap: 40px;
+      align-items: end;
+    }
+    h1 {
+      margin: 0 0 -0.1em -0.06em;
+      font-size: clamp(5rem, min(14.4vw, 34svh), 16rem);
     }
     .finishes {
       display: flex;
-      gap: 8px;
-      align-items: center;
       flex-wrap: wrap;
-      margin: 32px 0;
+      align-items: center;
+      gap: 4px;
+      margin: 16px 0 24px -8px;
     }
     .swatch {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
       display: grid;
       place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
     }
     .swatch::before {
       content: '';
       width: 32px;
       height: 32px;
-      background: var(--color);
       border-radius: 50%;
-      box-shadow:
-        inset 0 0 0 1px #0002,
-        inset 0 3px 4px #fff3;
+      background: linear-gradient(var(--metal) 32%, var(--color) 32%);
+      box-shadow: inset 0 0 0 1px #0003;
     }
     .swatch[aria-pressed='true'] {
       box-shadow: inset 0 0 0 2px var(--ink);
     }
     #finish {
       margin-inline-start: 8px;
-      font-weight: 630;
+      font-weight: 650;
     }
     .action {
-      gap: 16px;
-      letter-spacing: -0.02em;
+      gap: 12px;
+      text-decoration: none;
     }
     #lens {
-      background: #121314;
-      color: #f8f6f1;
-      overflow: hidden;
-    }
-    .chapter {
-      min-height: 100svh;
-      display: grid;
-      grid-template-columns: 55% 40%;
-      gap: 5%;
+      grid-template-columns: 1fr minmax(0, min(540px, 66svh));
       align-items: center;
-      padding: 40px 0;
+      padding-block: 24px;
+      color: var(--light);
     }
-    #optic {
-      width: 100%;
+    #lens > div {
+      grid-column: 2;
+    }
+    h2 {
+      font-size: clamp(3rem, min(6.6vw, 11svh), 7rem);
+    }
+    figure {
+      margin: 24px 0 0;
+    }
+    #photo {
       display: block;
-      overflow: visible;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      background: #0c1116;
     }
-    #description {
-      min-height: 2lh;
-      color: #c3c4c6;
+    figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0 16px;
+      padding-top: 8px;
+      font-variant-numeric: tabular-nums;
     }
     .settings {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 40px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 16px 0;
+      border-radius: 48px;
+      background: #15191c;
     }
     .settings button {
-      border: 1px solid #aaa;
-      border-radius: 100px;
-      padding: 8px 24px;
+      min-height: 48px;
+      border: 2px solid #8b949a;
+      border-radius: 48px;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
     .settings [aria-pressed='true'] {
-      color: #111;
-      background: #f8f6f1;
-      border-color: #f8f6f1;
+      color: #14181b;
+      border-color: var(--light);
+      background: var(--light);
+    }
+    #lens :focus-visible {
+      outline-color: #8fc0ff;
+    }
+    #description {
+      min-height: 2lh;
     }
     #specs {
-      background: #f9b851;
-      color: #211c15;
+      grid-template-rows: 1fr auto;
     }
-    #specs .chapter {
-      grid-template-columns: 41% 54%;
-      min-height: 80svh;
+    #specs > div {
+      align-self: center;
+      width: min(420px, 38vw);
+      padding: 40px 0;
     }
     dl {
-      font-size: clamp(1.1rem, 1.8vw, 2rem);
+      margin-top: 32px;
+      font-size: 1.25rem;
     }
-    dl div {
+    dl div,
+    footer {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
-      gap: 16px;
       justify-content: space-between;
-      padding: 16px 0;
-      border-top: 1px solid #211c1577;
+      gap: 0 16px;
+      padding: 12px 0;
+      border-top: 1px solid #14181b59;
     }
     dd {
-      text-align: right;
-      font-weight: 720;
+      font-weight: 700;
     }
     footer {
-      padding: 16px 0;
-      border-top: 1px solid #211c1577;
+      align-items: center;
+      padding: 8px 0;
     }
-    footer a {
-      text-decoration: underline;
-      text-underline-offset: 5px;
-    }
-    @media (max-width: 800px) {
-      nav {
-        min-height: 72px;
-      }
-      .hero,
-      .chapter,
-      #specs .chapter {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: stretch;
-        gap: 32px;
-        padding: 40px 0 64px;
-      }
+    @media (max-width: 799px), (max-aspect-ratio: 1) {
       .hero {
-        min-height: calc(100svh - 72px);
+        padding-bottom: 24px;
       }
-      #specs .chapter {
-        min-height: calc(100svh - 81px);
+      .hero > div {
+        display: block;
+        padding-top: 48svh;
       }
-      #camera {
-        order: -1;
-        max-width: 520px;
-        align-self: center;
+      h1 {
+        margin-bottom: 16px;
+        font-size: min(20.6vw, 10rem);
       }
-      #optic {
-        width: min(84%, 440px);
-        align-self: center;
+      .finishes {
+        margin-block: 8px 16px;
       }
-      h1,
+      #lens {
+        grid-template-columns: 1fr;
+        align-items: end;
+        padding-block: 34svh 24px;
+      }
+      #lens > div {
+        grid-column: 1;
+        justify-self: center;
+        width: min(100%, 540px);
+      }
       h2 {
-        font-size: clamp(3rem, 12vw, 5rem);
+        font-size: clamp(3rem, 13vw, 5rem);
       }
-      p {
-        margin-block: 16px;
-        max-width: 36ch;
+      figure {
+        margin-top: 16px;
       }
-      .finishes,
-      .settings {
-        margin: 24px 0;
+      #specs > div {
+        align-self: end;
+        width: 100%;
+        padding: 42svh 0 24px;
       }
-      .brand {
-        font-size: 1.5rem;
-      }
-      .brand i {
-        width: 20px;
-        height: 20px;
-        border-width: 6px;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      :root {
-        scroll-behavior: auto;
-      }
-    }
-    #camera rect[fill='var(--paint)'] {
-      transition: fill 320ms var(--curve);
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      #camera {
-        animation: land 700ms var(--curve);
-      }
-      @keyframes land {
-        from {
-          translate: 3% -5%;
-          rotate: 3deg;
-        }
-      }
-      @supports (animation-timeline: view()) {
-        #optic {
-          animation: focusLens linear both;
-          animation-timeline: view();
-          animation-range: entry 0% cover 42%;
-        }
-        @keyframes focusLens {
-          from {
-            scale: 0.82;
-            rotate: -18deg;
-          }
-          to {
-            scale: 1;
-            rotate: 0deg;
-          }
-        }
+      dl {
+        margin-top: 24px;
       }
     }
   </style>
   <body id="top" data-finish="Ember">
-    <header data-rail="page" class="wrap">
-      <nav>
-        <div class="brand row"><i></i>still</div>
-        <a href="#lens">Lens</a><a href="#specs">Specs</a>
-      </nav>
-    </header>
     <main>
-      <section data-rail="page" class="hero wrap">
+      <div id="camera" role="slider" tabindex="0" aria-label="Turn the Pocket 35 in Ember" aria-valuemin="-70" aria-valuemax="70" aria-valuenow="0"><canvas></canvas></div>
+      <section class="hero">
+        <nav><b data-over-art data-rail="page">still</b><a href="#lens" data-over-art>Lens</a><a href="#specs" data-over-art>Specs</a></nav>
         <div>
-          <h1>Pocket 35<span>.</span></h1>
-          <p>A pocket-sized film camera with a 35 mm lens and 36 chances to get it right.</p>
-          <div class="finishes" role="group" aria-label="Camera finish">
-            <button
-              id="ember"
-              class="swatch"
-              aria-label="Ember"
-              aria-pressed="true"
-              style="--color: #f05323"
-            ></button>
-            <button
-              id="moss"
-              class="swatch"
-              aria-label="Moss"
-              aria-pressed="false"
-              style="--color: #69755b"
-            ></button>
-            <button
-              id="chalk"
-              class="swatch"
-              aria-label="Chalk"
-              aria-pressed="false"
-              style="--color: #d7d4ca"
-            ></button>
-            <output id="finish">Ember</output>
+          <h1 data-over-art>Pocket 35</h1>
+          <div>
+            <p data-over-art>A film camera for your coat pocket. One 35 mm lens and 36 chances to get it right.</p>
+            <div class="finishes" role="group" aria-label="Camera finish">
+              <button id="ember" class="swatch" aria-label="Ember" aria-pressed="true" style="--color: #d8451c; --metal: #e4e7e9"></button>
+              <button id="moss" class="swatch" aria-label="Moss" aria-pressed="false" style="--color: #56663f; --metal: #63686a"></button>
+              <button id="chalk" class="swatch" aria-label="Chalk" aria-pressed="false" style="--color: #e6e4dd; --metal: #a39b90"></button>
+              <output id="finish" data-over-art>Ember</output>
+            </div>
+            <a href="#lens" class="action">Explore the lens <span aria-hidden="true">↓</span></a>
           </div>
-          <a href="#lens" class="action">Explore the lens <span aria-hidden="true">↓</span></a>
         </div>
-        <svg id="camera" viewBox="0 0 920 680" role="img" aria-labelledby="cameraTitle">
-          <title id="cameraTitle">Pocket 35 film camera in Ember</title>
-          <defs>
-            <linearGradient id="alloy">
-              <stop stop-color="#878581" />
-              <stop offset=".026" stop-color="#eae8df" />
-              <stop offset=".07" stop-color="#f8f8f5" />
-              <stop offset=".18" stop-color="#dfddd6" />
-              <stop offset=".65" stop-color="#c5c6c2" />
-              <stop offset=".91" stop-color="#adafae" />
-              <stop offset=".965" stop-color="#e0dfd8" />
-              <stop offset="1" stop-color="#65655e" />
-            </linearGradient>
-            <linearGradient id="caseLight">
-              <stop stop-color="#000" stop-opacity=".4" />
-              <stop offset=".038" stop-color="#fff" stop-opacity=".13" />
-              <stop offset=".18" stop-color="#fff" stop-opacity=".055" />
-              <stop offset=".8" stop-opacity=".07" />
-              <stop offset=".965" stop-opacity=".18" />
-              <stop offset="1" stop-opacity=".48" />
-            </linearGradient>
-            <linearGradient id="rim" x2=".8" y2="1">
-              <stop stop-color="#ebebe7" />
-              <stop offset=".1" stop-color="#444" />
-              <stop offset=".32" stop-color="#fafafa" />
-              <stop offset=".55" stop-color="#17181a" />
-              <stop offset=".84" stop-color="#aaa" />
-              <stop offset="1" stop-color="#111" />
-            </linearGradient>
-            <linearGradient id="barrel" x2=".5" y2="1">
-              <stop stop-color="#535355" />
-              <stop offset=".23" stop-color="#343434" />
-              <stop offset=".6" stop-color="#191a1b" />
-              <stop offset="1" stop-color="#09090b" />
-            </linearGradient>
-            <radialGradient id="glass" cx=".35" cy=".29" r=".78">
-              <stop stop-color="#43717e" />
-              <stop offset=".22" stop-color="#203949" />
-              <stop offset=".55" stop-color="#080c17" />
-              <stop offset=".82" stop-color="#18292c" />
-              <stop offset=".97" stop-color="#36504d" />
-              <stop offset="1" stop-color="#121618" />
-            </radialGradient>
-            <linearGradient id="sheen" x2=".7" y2="1">
-              <stop stop-color="#e5e9fb" stop-opacity=".83" />
-              <stop offset=".8" stop-color="#a7e7fa" stop-opacity="0" />
-            </linearGradient>
-            <pattern id="ribs" width="5" height="6" patternUnits="userSpaceOnUse">
-              <path d="M1 0v6" stroke="#151515" stroke-width="2" />
-              <path d="M3 0v6" stroke="#ffffff55" />
-            </pattern>
-            <pattern id="flash" width="7" height="6" patternUnits="userSpaceOnUse">
-              <rect width="7" height="6" fill="#dbd6c6" />
-              <path d="M0 0h7v6" fill="none" stroke="#807767" />
-              <path d="M0 2h7" stroke="white" />
-            </pattern>
-            <clipPath id="shell">
-              <rect x="61" y="131" width="798" height="444" rx="43" />
-            </clipPath>
-            <filter id="grain">
-              <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" seed="41" />
-            </filter>
-            <filter id="shadow" x="-60%" y="-150%" width="220%" height="400%">
-              <feGaussianBlur stdDeviation="17" />
-            </filter>
-            <filter id="soft"><feGaussianBlur stdDeviation="5" /></filter>
-            <path id="arc" d="M-145 0 A145 145 0 1 1 145 0 A145 145 0 1 1 -145 0" />
-            <g id="objective">
-              <circle r="193" fill="#161617" stroke="url(#rim)" stroke-width="4" />
-              <circle r="187" fill="#090909" stroke="#515151" stroke-dasharray="1.7 3.4" stroke-width="9" />
-              <circle r="178" fill="url(#barrel)" stroke="#888" stroke-width="1.6" />
-              <circle r="170" fill="#18191a" stroke="#060607" stroke-width="5" />
-              <circle r="164" fill="none" stroke="#666" stroke-width="1" />
-              <text fill="#efeee9" font-size="15" font-weight="570" letter-spacing="3.3">
-                <textPath href="#arc" startOffset="25%" text-anchor="middle">STILL OPTICS</textPath>
-              </text>
-              <text fill="#e1dfd8" font-size="14" letter-spacing="2">
-                <textPath href="#arc" startOffset="75%" text-anchor="middle">35 mm · 1:2.8</textPath>
-              </text>
-              <circle cx="-147" r="4" fill="#ff572c" />
-              <circle cx="147" r="4" fill="#faf6ef" />
-              <circle r="132" fill="#09090a" stroke="#424244" stroke-width="2" />
-              <g fill="none" stroke="#303134" stroke-width="1.4">
-                <circle r="128" />
-                <circle r="124" />
-                <circle r="120" />
-                <circle r="116" />
-                <circle r="112" />
-              </g>
-              <circle r="107" fill="url(#glass)" stroke="#050506" stroke-width="5" />
-              <circle r="89" fill="#181820" stroke="#60827d" stroke-width="1.5" />
-              <g id="blades" stroke="#0a0a0c" stroke-width="1" fill="#34363a"></g>
-              <circle id="iris" r="63" fill="#030609" />
-              <circle r="78" fill="url(#glass)" opacity=".34" />
-              <ellipse
-                cx="-25"
-                cy="-54"
-                rx="63"
-                ry="25"
-                fill="url(#sheen)"
-                transform="rotate(-24)"
-                opacity=".7"
-              />
-              <path d="M-72-45Q-25-103 40-68L-18-35Z" fill="#abcdf5" opacity=".14" />
-              <ellipse
-                cx="22"
-                cy="69"
-                rx="41"
-                ry="13"
-                fill="#c889d3"
-                opacity=".22"
-                transform="rotate(-22)"
-              />
-              <circle cx="-24" cy="-26" r="13" fill="#337b76" opacity=".34" />
-              <circle cx="21" cy="16" r="8" fill="#a074bf" opacity=".32" />
-            </g>
-          </defs>
-          <ellipse cx="472" cy="600" rx="376" ry="29" filter="url(#shadow)" opacity=".21" />
-          <g id="body">
-            <rect
-              x="142"
-              y="91"
-              width="96"
-              height="46"
-              rx="19"
-              fill="url(#alloy)"
-              stroke="#797974"
-              stroke-width="3"
-            />
-            <rect x="119" y="109" width="142" height="32" rx="9" fill="url(#barrel)" />
-            <rect x="119" y="109" width="142" height="32" rx="9" fill="url(#ribs)" />
-            <rect x="650" y="97" width="115" height="56" rx="10" fill="url(#barrel)" />
-            <rect x="650" y="98" width="115" height="56" rx="10" fill="url(#ribs)" />
-            <rect
-              x="61"
-              y="131"
-              width="798"
-              height="444"
-              rx="43"
-              fill="url(#alloy)"
-              stroke="#9e9d99"
-              stroke-width="2"
-            />
-            <path
-              d="M68 158Q81 132 108 134H816Q837 134 851 154"
-              stroke="white"
-              stroke-width="3"
-              opacity=".8"
-              fill="none"
-            />
-            <rect x="61" y="259" width="798" height="275" fill="var(--paint)" />
-            <rect x="61" y="259" width="798" height="275" fill="url(#caseLight)" />
-            <path d="M61 259h798M61 534h798" stroke="#0007" stroke-width="3" />
-            <rect
-              x="129"
-              y="175"
-              width="151"
-              height="50"
-              rx="8"
-              stroke="#767674"
-              stroke-width="5"
-              fill="#202020"
-            />
-            <rect x="137" y="183" width="135" height="34" rx="3" fill="url(#flash)" />
-            <rect
-              x="309"
-              y="174"
-              width="74"
-              height="52"
-              rx="7"
-              fill="#191919"
-              stroke="#777"
-              stroke-width="4"
-            />
-            <rect x="318" y="181" width="56" height="36" rx="5" fill="url(#glass)" />
-            <circle cx="343" cy="199" r="12" fill="#111" stroke="#474952" stroke-width="2" />
-            <path d="M319 182h46l-46 27Z" fill="url(#sheen)" opacity=".48" />
-            <text
-              x="796"
-              y="215"
-              text-anchor="end"
-              font-weight="910"
-              letter-spacing="-3"
-              font-size="55"
-              fill="#1e1f21"
-            >
-              still
-            </text>
-            <text x="125" y="323" fill="var(--type)" font-weight="750" font-size="23" letter-spacing="1">
-              POCKET 35
-            </text>
-            <path
-              d="M130 354v121M141 354v121M152 354v121M163 354v121M174 354v121"
-              opacity=".23"
-              stroke="#291608"
-              stroke-width="5"
-              stroke-linecap="round"
-            />
-            <circle cx="751" cy="319" r="17" fill="#131313" stroke="url(#rim)" stroke-width="3" />
-            <circle cx="747" cy="315" r="6" fill="#343638" />
-            <rect
-              x="123"
-              y="174"
-              width="674"
-              height="358"
-              rx="12"
-              clip-path="url(#shell)"
-              filter="url(#grain)"
-              opacity=".16"
-              style="mix-blend-mode: multiply"
-            />
-            <circle cx="509" cy="402" r="198" opacity=".44" filter="url(#shadow)" />
-            <circle cx="492" cy="374" r="202" fill="#161617" stroke="url(#rim)" stroke-width="6" />
-            <use href="#objective" transform="translate(490 369)" />
-          </g>
-        </svg>
       </section>
       <section id="lens">
-        <div class="chapter wrap">
-          <svg id="optic" viewBox="-222 -222 444 444" role="img" aria-label="Lens aperture">
-            <use href="#objective" />
-          </svg>
-          <div>
-            <h2>Let the<br />light in.</h2>
-            <p id="description" aria-live="polite">A wide opening for the last light of the day.</p>
-            <div class="settings" role="group" aria-label="Aperture">
-              <button data-boundary aria-pressed="true" data-stop="2.8">ƒ/2.8</button>
-              <button data-boundary aria-pressed="false" data-stop="5.6">ƒ/5.6</button>
-              <button data-boundary aria-pressed="false" data-stop="11">ƒ/11</button>
-            </div>
+        <div>
+          <h2 data-over-art>Let the<br />light in.</h2>
+          <figure>
+            <canvas id="photo" role="img" aria-label="Five numbered film cartridges on a table at dusk, focused on number 3"></canvas>
+            <figcaption data-over-art><span>Opening <b id="iris" data-opening="12.5">12.5 mm</b></span><span>Sharp for <b id="depth">8 cm</b></span></figcaption>
+          </figure>
+          <div class="settings" role="group" aria-label="Aperture">
+            <button data-boundary aria-pressed="true" data-stop="2.8">ƒ/2.8</button>
+            <button data-boundary aria-pressed="false" data-stop="5.6">ƒ/5.6</button>
+            <button data-boundary aria-pressed="false" data-stop="11">ƒ/11</button>
           </div>
+          <p id="description" aria-live="polite" data-over-art>Wide open. Only number 3 is sharp, and every lamp becomes a disc.</p>
         </div>
       </section>
       <section id="specs">
-        <div class="chapter wrap">
-          <h2>Travel<br />light.</h2>
-          <dl>
-            <div>
-              <dt>Weight</dt>
-              <dd>235 g</dd>
-            </div>
-            <div>
-              <dt>Film</dt>
-              <dd>35 mm</dd>
-            </div>
-            <div>
-              <dt>Focus</dt>
-              <dd>0.8 m to infinity</dd>
-            </div>
-            <div>
-              <dt>Shutter</dt>
-              <dd>1 s to 1/1000 s</dd>
-            </div>
-            <div>
-              <dt>Frame size</dt>
-              <dd>24 × 36 mm</dd>
-            </div>
+        <div>
+          <h2 data-over-art data-rail="page">Travel<br />light.</h2>
+          <dl data-over-art>
+            <div><dt>Weight</dt><dd>235 g</dd></div>
+            <div><dt>Film</dt><dd>35 mm</dd></div>
+            <div><dt>Focus</dt><dd>0.8 m to infinity</dd></div>
+            <div><dt>Shutter</dt><dd>1 s to 1/1000 s</dd></div>
+            <div><dt>Frame size</dt><dd>24 × 36 mm</dd></div>
           </dl>
         </div>
-        <footer data-rail="page" class="row wrap">
-          <strong>Still Pocket 35</strong><a href="#top">Back to top ↑</a>
-        </footer>
+        <footer data-over-art data-rail="page"><strong>Still Pocket 35</strong><a href="#top">Back to top ↑</a></footer>
       </section>
     </main>
-    <script>
-      const $ = (selector) => document.querySelector(selector)
-      const swatches = document.querySelectorAll('.swatch')
-      for (const button of swatches)
-        button.onclick = () => {
-          const name = button.getAttribute('aria-label')
-          for (const other of swatches) other.setAttribute('aria-pressed', String(other === button))
-          document.body.dataset.finish = name
-          $('#finish').textContent = name
-          $('#cameraTitle').textContent = 'Pocket 35 film camera in ' + name
-        }
-      for (let i = 0; i < 9; i++) {
-        const blade = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-        blade.setAttribute('d', 'M0 0L-46 -75A88 88 0 0 1 12 -87Z')
-        blade.setAttribute('transform', 'rotate(' + 40 * i + ')')
-        $('#blades').append(blade)
-      }
-      const stops = document.querySelectorAll('[data-stop]')
-      const captions = [
-        'A wide opening for the last light of the day.',
-        'More depth for a portrait in soft light.',
-        'Keep the distant hills and the trail in focus.',
-      ]
-      const motion = matchMedia('(prefers-reduced-motion: reduce)')
-      let frame,
-        angle = 0,
-        selected = 0
-      function aperture(index) {
-        selected = index
-        cancelAnimationFrame(frame)
-        const from = Number($('#iris').getAttribute('r')),
-          target = (63 * 2.8) / Number(stops[index].dataset.stop)
-        const initial = angle,
-          start = performance.now()
-        function draw(now) {
-          const t = motion.matches ? 1 : Math.max(0, Math.min(1, (now - start) / 380))
-          const eased = 1 - (1 - t) ** 3
-          angle = initial + (index * 17 - initial) * eased
-          $('#iris').setAttribute('r', from + (target - from) * eased)
-          $('#blades').setAttribute('transform', 'rotate(' + angle + ')')
-          if (t < 1) frame = requestAnimationFrame(draw)
-        }
-        draw(start)
-      }
-      motion.onchange = () => aperture(selected)
-      stops.forEach(
-        (button, index) =>
-          (button.onclick = () => {
-            stops.forEach((other) => other.setAttribute('aria-pressed', String(other === button)))
-            aperture(index)
-            $('#description').textContent = captions[index]
-          }),
-      )
-    </script>
   </body>
+  <script type="x-shader" id="body">#version 300 es
+precision highp float;
+out vec4 o;
+uniform vec2 size, jitter, turn, shift;  // turn: cosine and sine of the body's rotation
+uniform vec3 eye, aim, blur;             // blur: offset inside the photographer's own lens, distance in focus
+uniform float zoom, iris, seed, dusk;
+uniform vec3 hide, plate;                // leather and metal of the finish
+uniform vec3 grain;                      // pebble, weave, diamond
+uniform sampler2D marks;
+const vec2 AXIS = vec2(.95, 2.9);
+const float FRONT = 1.5;
+
+float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+vec2 hash2(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(.1031, .103, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
+float soft(vec2 d, float f) { d += f; return min(max(d.x, d.y), 0.) + length(max(d, 0.)) - f; }
+float slab(vec2 p, vec2 b, float r) { p = abs(p) - b + r; return min(max(p.x, p.y), 0.) + length(max(p, 0.)) - r; }
+float drum(float r, float z, float R, float a, float b, float f) { return soft(vec2(r - R, abs(z - .5 * (a + b)) - .5 * (b - a)), f); }
+float ribs(vec2 p, float n) { float a = atan(p.y, p.x) * n / 6.2831853; return abs(fract(a) - .5) * 2.; }
+
+// Shapes, in centimetres. Each group returns its own distance, so the material is the nearest group.
+float shell(vec3 p) {
+  float plan = slab(p.xz, vec2(5.7, FRONT), 1.42), y = p.y - 3.3;
+  float inlay = smoothstep(0., .03, min(p.y - .62, 4.66 - p.y));
+  float d = soft(vec2(plan, abs(y) - 3.3), .16) + .035 * inlay;
+  float window = max(slab(p.xy - vec2(.95, 5.66), vec2(.74, .43), .12), 1.3 - p.z), cell = max(slab(p.xy - vec2(2.75, 5.66), vec2(.42, .30), .1), 1.38 - p.z);
+  return max(d, -min(window, cell));
+}
+float controls(vec3 p) {
+  vec2 b = p.xz - vec2(-4.05, 0); float r = length(b), y = p.y - 6.6;
+  float d = drum(r, y, .66, -.1, .15, .04);
+  d = min(d, max(max(drum(r, y, .46, 0., .38, .03), .9 - length(vec3(b.x, y - 1.15, b.y))), .075 - r));
+  b = p.xz - vec2(-2.15, 0); r = length(b);
+  d = min(d, drum(r + .035 * ribs(b, 44.), y, .86, .05, .5, .05));
+  b = p.xz - vec2(4.05, 0); r = length(b);
+  d = min(d, drum(r + .035 * ribs(b, 52.), y, .98, .05, .34, .04));
+  vec2 c = vec2(.8 * b.x + .6 * b.y, .8 * b.y - .6 * b.x);
+  d = min(d, soft(vec2(slab(c, vec2(.70, .17), .17), abs(y - .38) - .05), .02));
+  d = min(d, drum(length(c - vec2(.52, 0)), y, .15, .3, .62, .03));
+  r = length(p.xy - vec2(4.1, 1.75));
+  return min(d, drum(r, p.z - FRONT, .26, -.1, .16, .04));
+}
+float rings(vec3 p) { // bright metal on the lens
+  vec2 q = p.xy - AXIS; float r = length(q), z = p.z - FRONT;
+  float d = drum(r, z, 2.24, -.1, .2, .05);
+  return min(d, drum(r + .055 * ribs(q, 72.), z, 2.24, .5, 1.22, .06));
+}
+float barrel(vec3 p) { // black metal on the lens
+  vec2 q = p.xy - AXIS; float r = length(q), z = p.z - FRONT;
+  float d = drum(r, z, 2.0, 0., 1.36, .02);
+  d = min(d, drum(r + .02 * ribs(q, 96.) * step(1.62, z), z, 2.1, 1.3, 1.78, .04));
+  d = min(d, drum(r, z, 1.98, 1.7, 2.22, .05));
+  return max(d, (min((z - 1.72) * .92 - (r - 1.32) * .39, 1.9 - r)) * .8);
+}
+const float LENS = 2.3, APEX = 2.12;
+float glass(vec3 p) { vec2 q = p.xy - AXIS; return max(length(vec3(q, p.z - FRONT - APEX + LENS)) - LENS, length(q) - 1.34); }
+float map(vec3 p) {
+  float d = min(shell(p), controls(p));
+  float lens = max(length(p.xy - AXIS) - 2.4, FRONT - .3 - p.z);
+  return lens > .3 ? min(d, lens) : min(d, min(glass(p), min(rings(p), barrel(p))));
+}
+vec3 normal(vec3 p, float e) { vec2 k = vec2(1, -1);
+  return normalize(k.xyy * map(p + k.xyy * e) + k.yyx * map(p + k.yyx * e) + k.yxy * map(p + k.yxy * e) + k.xxx * map(p + k.xxx * e)); }
+
+// The room: a tall window on the left, white walls, a black flag that gives the metal its edge.
+const vec3 SUN = normalize(vec3(-.72, .55, .60));
+vec2 across(vec3 d, vec3 to) { vec3 X = normalize(cross(vec3(0, 1, 0), to)); return vec2(dot(d, X), dot(d, cross(to, X))) / max(dot(d, to), .05); }
+float pane(vec3 d, vec3 to, vec2 reach, float blur) { if (dot(d, to) < .05) return 0.;
+  vec2 e = smoothstep(vec2(blur), vec2(-blur), abs(across(d, to)) - reach); return e.x * e.y; }
+vec3 room(vec3 d, float rough) {
+  d = vec3(turn.x * d.x + turn.y * d.z, d.y, turn.x * d.z - turn.y * d.x);
+  float blur = .015 + rough * 1.3, thin = .022;
+  vec3 c = mix(vec3(.50, .53, .55), vec3(.36, .40, .44), smoothstep(-.4 - rough, .3 + rough, d.y));
+  c *= mix(1., .30, smoothstep(-.1, .9, d.z) * smoothstep(-.35, .15, d.y));
+  c *= 1. - .82 * pane(d, normalize(vec3(.95, .15, .5)), vec2(.55, 1.4), blur + .1);
+  c += vec3(.55, .60, .64) * smoothstep(.2, 1.1, d.y - .25 * d.x) * (.4 + .6 * rough);
+  vec2 p = across(d, SUN), bar = 1. - smoothstep(vec2(thin - blur * .4), vec2(thin + blur * .4), vec2(abs(p.x), abs(abs(p.y) - .25)));
+  c += pane(d, SUN, vec2(.52, .74), blur) * (1. - min(bar.x + bar.y, 1.) * thin / (thin + blur * .7)) * vec3(5.2, 5.9, 6.5) / (1. + rough * 1.6);
+  c += pane(d, normalize(vec3(.8, .5, -.55)), vec2(.10, .9), blur) * vec3(3., 3.1, 3.2) / (1. + rough * 5.);
+  return c;
+}
+float shade(vec3 p, vec3 d, float wide, float far, float stride) {
+  float lit = 1., t = .03, grit = hash(gl_FragCoord.xy + seed * 17.3);
+  for (int i = 0; i < 40; i++) { float h = map(p + d * t); lit = min(lit, .5 + .5 * h / (wide * t)); if (lit < 0. || t > far) break;
+    t += clamp(h * (.5 + .5 * grit), .03 + .02 * t, stride * (.6 + .4 * grit)); }
+  lit = clamp(lit, 0., 1.); return lit * lit * (3. - 2. * lit);
+}
+float corner(vec3 p, vec3 n) { float a = 0., k = 1.;
+  for (int i = 1; i < 6; i++) { float h = .045 * float(i * i); a += (h - map(p + n * h)) * k; k *= .55; }
+  return clamp(1. - 1.1 * a, 0., 1.); }
+
+float height(vec2 p) { // of the covering: pebbled leather, woven cloth, pressed diamonds
+  float h = 0.;
+  if (grain.x > .01) { vec2 q = p * 11.5 + .9 * noise(p * 4.), i = floor(q), f = q - i; float a = 9., b = 9.;
+    for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 g = vec2(x, y); float d = length(g + .15 + .7 * hash2(i + g) - f); if (d < a) { b = a; a = d; } else b = min(b, d); }
+    h += grain.x * (smoothstep(0., .5, b - a) * (.62 + .3 * (1. - a)) + .16 * noise(p * 60.)); }
+  if (grain.y > .01) { vec2 q = p * 13., c = floor(q), f = fract(q) - .5; if (mod(c.x + c.y, 2.) > .5) f = f.yx;
+    h += grain.y * (1. - 3. * f.x * f.x) * (.75 + .5 * cos(f.y * 3.14)) * .62; }
+  if (grain.z > .01) { vec2 f = abs(fract(vec2(p.x + p.y, p.x - p.y) * 5.6) - .5); h += grain.z * (1. - smoothstep(.28, .5, max(f.x, f.y))) * .8; }
+  return h;
+}
+float mark(vec4 at, vec2 p) { return any(lessThan(p, vec2(0))) || any(greaterThan(p, vec2(1))) ? 0. : texture(marks, at.xy + vec2(p.x, 1. - p.y) * at.zw).r; }
+
+// Inside the glass: coated surfaces, the blades and what lies behind them.
+vec3 blades(vec2 p, vec3 d, out float open) {
+  const float N = 7., B = 1.32; float a = iris * .92, spin = (1. - iris) * 1.1, px = fwidth(p.x) + fwidth(p.y);
+  float cover[8]; open = 1.;
+  for (int k = 0; k < 7; k++) { float t = 6.2831853 * float(k) / N + spin; cover[k] = length(p + vec2(cos(t), sin(t)) * (B - a)) - B; open = min(open, 1. - smoothstep(-px, px, cover[k])); }
+  cover[7] = cover[0]; vec3 c = vec3(.02);
+  for (int k = 0; k < 7; k++) if (cover[k] > -px && cover[k + 1] <= 0.) { // the blade that lies on top here
+    float t = 6.2831853 * float(k) / N + spin; vec2 dir = vec2(cos(t), sin(t));
+    vec3 n = normalize(vec3(dir * .16 + p * .05 + vec2(-dir.y, dir.x) * .06, 1));
+    c = room(reflect(d, n), .35) * vec3(.23, .235, .25) * (.75 + .3 * noise(vec2(cover[k] * 160., dot(p, dir) * 3.)));
+    c *= .35 + .65 * smoothstep(0., .16, -cover[k + 1]);
+    c += room(reflect(d, normalize(vec3(-dir, .9))), .3) * (1. - smoothstep(0., .004 + px, abs(cover[k] - .005))) * .34;
+  }
+  return c;
+}
+vec3 coat(vec3 p, vec3 d, float z, float R, float reach, vec3 tint) { // one reflection from one buried surface
+  vec3 c = vec3(0, 0, z - R), q = p - c; float b = dot(q, d), h = b * b - dot(q, q) + R * R; if (h < 0.) return vec3(0);
+  vec3 at = p + d * (-b - sign(R) * sqrt(h)); float r = length(at.xy) / reach; if (r > 1.) return vec3(0);
+  vec3 m = reflect(d, (at - c) / R); m.xy *= 1.5; m.z = sqrt(max(.02, 1. - dot(m.xy, m.xy)));
+  return room(normalize(m), .05) * tint * smoothstep(1., .88, r) * (.35 + .65 * smoothstep(.1, .9, r));
+}
+vec3 optics(vec3 p, vec3 ray) {
+  vec3 q = vec3(p.xy - AXIS, p.z - FRONT), n = normalize(q - vec3(0, 0, APEX - LENS)), d = refract(ray, n, 1. / 1.5);
+  float f = .012 + .988 * pow(1. - max(dot(n, -ray), 0.), 5.), open;
+  vec2 at = q.xy + d.xy * ((q.z - .75) / -d.z), deep = q.xy + d.xy * ((q.z + .5) / -d.z); float r = length(at);
+  vec3 b = blades(at, d, open);
+  vec3 behind = vec3(.004, .006, .010) + coat(q, d, .2, .5, .86, vec3(.030, .016, .008)) + coat(q, d, -.45, -.8, .8, vec3(.010, .026, .016));
+  b = mix(b, behind + vec3(.010, .016, .024) * smoothstep(.95, .2, length(deep)), open);
+  vec3 tube = room(reflect(d, normalize(vec3(-at / max(r, .01), .8))), .5) * .028 * (.35 + .9 * smoothstep(.25, .75, fract(r * 11.)));
+  b = mix(b, tube, smoothstep(1.008, 1.032, r)) * (.4 + .6 * smoothstep(1.34, 1., r));
+  b += coat(q, d, 1.45, -1.35, 1.2, vec3(.006, .020, .013)) + coat(q, d, 1.2, .95, 1., vec3(.026, .007, .020)) + coat(q, d, 1., -.62, .9, vec3(.008, .011, .030));
+  return room(reflect(ray, n), .015) * mix(vec3(.75, .85, 1.2), vec3(1), f) * f + b * (1. - f);
+}
+vec3 film(vec3 x) { // highlights lose their hue on the way to white
+  x = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * x;
+  x = (x * (x + .0245786) - .000090537) / (x * (.983729 * x + .432951) + .238081);
+  return clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * x, 0., 1.);
+}
+vec3 metal(vec3 p, vec3 n, vec3 ray, vec3 tint, float rough, float ao) {
+  vec3 m = reflect(ray, n); float f = pow(1. - max(dot(n, -ray), 0.), 5.);
+  return room(m, rough) * mix(tint, vec3(1), f * .7) * mix(ao, 1., .25) * mix(.35, 1., shade(p + n * .02, m, .6 + rough, 3., .7));
+}
+
+void main() {
+  vec2 uv = (2. * (gl_FragCoord.xy + jitter) - size) / size.y;
+  vec3 F = normalize(aim - eye), X = normalize(cross(F, vec3(0, 1, 0))), Y = cross(X, F);
+  vec3 ray = F * zoom + X * (uv.x - shift.x) + Y * (uv.y - shift.y), from = eye + X * blur.x + Y * blur.y;
+  ray = normalize(ray * blur.z / zoom - X * blur.x - Y * blur.y);
+  from.xz = vec2(turn.x * from.x - turn.y * from.z, turn.x * from.z + turn.y * from.x);
+  ray.xz = vec2(turn.x * ray.x - turn.y * ray.z, turn.x * ray.z + turn.y * ray.x);
+  vec3 sun = vec3(turn.x * SUN.x - turn.y * SUN.z, SUN.y, turn.x * SUN.z + turn.y * SUN.x);
+  vec3 col = mix(vec3(.82, .89, .94), vec3(.52, .595, .65), smoothstep(-1.1, 1.2, uv.x * size.y / size.x + .25 * uv.y));
+  float ground = ray.y < -.001 ? -from.y / ray.y : 1e4;
+  vec3 a = (vec3(-5.9, 0, -1.7) - from) / ray, b = (vec3(5.9, 7.3, 3.9) - from) / ray, lo = min(a, b), hi = max(a, b);
+  float t = max(max(lo.x, lo.y), max(lo.z, .01)), end = min(min(hi.x, hi.y), hi.z); bool hit = false;
+  if (t < end) for (int i = 0; i < 110; i++) { float h = map(from + ray * t); if (h < .0004 * t) { hit = true; break; } t += h * .9; if (t > end) break; }
+  if (hit) {
+    vec3 p = from + ray * t, n = normal(p, clamp(.0006 * t, .001, .02));
+    float s = shell(p), c = controls(p), r = rings(p), k = barrel(p), g = glass(p), m = min(min(min(s, c), min(r, k)), g);
+    float ao = corner(p, n), lit = max(dot(n, sun), 0.); lit *= lit > 0. ? shade(p + n * .02, sun, .34, 7., .6) : 0.;
+    vec3 fill = mix(vec3(.30, .32, .33), vec3(.42, .47, .52), .5 + .5 * n.y) * ao;
+    vec2 q = p.xy - AXIS; float ring = length(q), z = p.z - FRONT;
+    if (m == g) col = optics(p, ray);
+    else if (m == s && p.y > .62 && p.y < 4.66) {
+      float x = clamp(p.x, -4.28, 4.28); vec2 dir = normalize(vec2(p.x - x, p.z) + 1e-5), at = vec2(x + 1.42 * atan(dir.x, dir.y), p.y);
+      float d = .012, h = height(at); vec2 slope = vec2(height(at + vec2(d, 0)) - h, height(at + vec2(0, d)) - h) / d * .022;
+      vec3 v = normalize(n - vec3(dir.y, 0, -dir.x) * slope.x - vec3(0, 1, 0) * slope.y);
+      float light = max(dot(v, sun), 0.) * lit / max(dot(n, sun), .15), f = .035 + .5 * pow(1. - max(dot(v, -ray), 0.), 5.);
+      col = hide * (light * vec3(1.55, 1.62, 1.68) + fill * .8) * (.72 + .28 * h) + room(reflect(ray, v), .34) * f * ao * (.4 + .6 * h);
+    } else if (m == s && p.z < 1.46 && n.z > .8 && p.y > 5. && p.x > 0. && p.x < 3.3) { // the finder and the light cell
+      vec3 v = reflect(ray, n); float f = .05 + .95 * pow(1. - max(dot(n, -ray), 0.), 5.);
+      float tunnel = slab(p.xy - vec2(.95, 5.66) + ray.xy / -ray.z * .5, vec2(.5, .27), .06);
+      col = p.x < 2. ? mix(vec3(.05, .07, .08), vec3(.004), smoothstep(-.02, .02, tunnel)) + room(v, .02) * vec3(.7, .85, 1.1) * f * 1.3
+        : vec3(.7, .76, .76) * (.4 + .6 * noise(p.xy * vec2(60, 3))) * fill + room(v, .1) * f;
+    } else if (m == s) {
+      vec2 fine = vec2(noise(p.xy * 90. + p.z * 70.), noise(p.zy * 90. + p.x * 70.)) - .5;
+      col = metal(p, normalize(n + vec3(fine, fine.x) * .05), ray, plate, .30, ao) * .92 + plate * lit * .34;
+      float word = n.z > .7 ? mark(vec4(0, .5, .25, .125), (p.xy - vec2(-4.55, 5.18)) / vec2(1.9, .95)) : n.y > .7 ? mark(vec4(.25, .5, .5, .125), (vec2(p.x, -p.z) - vec2(-.6, -.42)) / vec2(3.36, .84)) : 0.;
+      col = mix(col, vec3(.015), word * .92);
+    } else if (m == c) {
+      vec2 b = p.xz - vec2(p.x > 0. ? 4.05 : p.x < -3.2 ? -4.05 : -2.15, 0);
+      float turned = n.y > .6 ? noise(vec2(length(b) * 90., 0)) - .5 : 0.;
+      col = metal(p, normalize(n + vec3(b.x, 0, b.y) * turned * .16), ray, plate * .98, .16, ao) + plate * lit * .12;
+      if (n.y > .8 && p.x > -3.1 && p.x < -1.2) col = mix(col, vec3(.02), .92 * mark(vec4(.75, .5, .125, .25), vec2(b.x, -b.y) / 1.72 + .5));
+    } else if (m == r) {
+      col = metal(p, n, ray, plate, .13, ao) + plate * lit * .10;
+    } else {
+      vec3 v = n; if (n.z > .3 && z > 1.6) v = normalize(n + vec3(q / ring, 0) * (noise(vec2(ring * 70., 1)) - .5) * .12);
+      col = vec3(.016, .017, .019) * (lit * 1.4 + fill * 1.5) + room(reflect(ray, v), .26) * (.035 + .4 * pow(1. - max(dot(v, -ray), 0.), 5.)) * ao;
+      float round_ = fract(atan(q.x, q.y) / 6.2831853 + .75), ink = 0.;
+      if (z > 1.74 && ring < 1.88) ink = mark(vec4(0, 0, 1, .0625), vec2(round_, (ring - 1.44) / .34));
+      else if (ring > 2. && z > 1.36 && z < 1.74) ink = mark(vec4(0, .125, 1, .0625), vec2(round_, 1. - (z - 1.4) / .32));
+      col = mix(col, vec3(.72, .75, .76) * (lit * 1.3 + fill), ink);
+    }
+  } else if (ground < 60.) {
+    vec3 p = from + ray * ground; vec2 at = vec2(turn.x * p.x + turn.y * p.z, turn.x * p.z - turn.y * p.x) - vec2(1.6, -1.2);
+    // The window falls across the paper.
+    at = vec2(at.x + at.y * .62, at.y * .86 - at.x * .35); vec2 e = smoothstep(vec2(1.3), vec2(-1.3), abs(at) - vec2(8.6, 6.2));
+    float bar = max(smoothstep(.75, 0., abs(at.x)), smoothstep(.75, 0., abs(abs(at.y) - 2.1))), near = length(p.xz / vec2(9, 7));
+    col *= mix(.90, 1.13, e.x * e.y * (1. - .5 * bar));
+    if (near < 1.6) { float lit = shade(p, sun, .42, 9., .3), ao = 1.;
+      for (int i = 1; i < 5; i++) { float h = .35 * float(i); ao -= (h - map(p + vec3(0, h, 0))) * .30 / float(i); }
+      col *= mix(1., mix(.42, 1., lit) * mix(.30, 1., clamp(ao, 0., 1.)), smoothstep(1.6, .9, near)); }
+  }
+  // Close to the glass the room goes dark around the lens.
+  col *= mix(1., mix(1., .08, smoothstep(1.75, 2.9, length(uv - shift) / zoom * 11.6)), dusk);
+  o = vec4(pow(film(col * 1.15), vec3(1. / 2.2)), 1);
+}</script>
+  <script type="x-shader" id="evening">#version 300 es
+// A photograph, traced ray by ray through the opening. Centimetres. It shows 8 mm of the film, enlarged.
+precision highp float;
+out vec4 o;
+uniform vec2 size, jitter;
+uniform float seed, open, reach[65];     // open: radius of the opening. reach: its shape in every direction
+uniform sampler2D marks;
+const float FOCUS = 80., WIDE = .4 / 3.5, HIGH = 8.;
+const int RAYS = 14;
+const vec2 SPOT[5] = vec2[5](vec2(-4.85, 58), vec2(-2.72, 68), vec2(.35, 80), vec2(4.35, 97), vec2(10.1, 122));
+
+float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
+float edge(float turn) { float t = fract(turn) * 64.; int i = int(t); return mix(reach[i], reach[i + 1], fract(t)); }
+
+// Nearest cartridge: distance, normal, height and which one
+bool roll(vec3 p, vec3 d, out float t, out vec3 n, out float y, out int who) {
+  t = 1e5; float a = dot(d.xz, d.xz);
+  for (int i = 0; i < 5; i++) for (int j = 0; j < 2; j++) {
+    float R = j == 0 ? 1.25 : .52, lo = j == 0 ? 0. : 4.4, hi = j == 0 ? 4.4 : 5.;
+    vec2 c = p.xz - SPOT[i]; float b = dot(c, d.xz), h = b * b - a * (dot(c, c) - R * R); if (h < 0.) continue;
+    float s = (-b - sqrt(h)) / a, at = p.y + d.y * s;
+    if (s > 0. && s < t && at > lo && at < hi) { t = s; vec2 m = (c + d.xz * s) / R; n = vec3(m.x, 0, m.y); y = at; who = i; }
+    s = (hi - p.y) / d.y; vec2 q = c + d.xz * s; if (s > 0. && s < t && dot(q, q) < R * R) { t = s; n = vec3(0, 1, 0); y = hi; who = i; }
+  }
+  return t < 9e4;
+}
+vec3 dye(int i) { return i == 1 ? vec3(.10, .23, .17) : i == 2 ? vec3(.86, .20, .04) : i == 4 ? vec3(.09, .19, .36) : vec3(.72, .68, .58); }
+vec3 air(vec3 d) { return mix(vec3(.030, .042, .062), vec3(.075, .125, .19), smoothstep(-.05, .25, d.y)); }
+vec3 tin(vec3 n, vec3 d, float y, int who) {
+  vec2 m = normalize(reflect(d, n).xz + 1e-4); vec3 warm = vec3(1.9, 1.35, .85), cool = vec3(.30, .48, .72);
+  float key = max(dot(n, normalize(vec3(-.75, .45, -.5))), 0.), back = pow(max(dot(n, normalize(vec3(.8, .3, .55))), 0.), 1.5);
+  float card = smoothstep(.55, .75, dot(m, normalize(vec2(-.9, -.35)))), slit = smoothstep(.93, .97, dot(m, normalize(vec2(.95, .2))));
+  if (y < .36 || y > 4.02) return vec3(.05, .055, .06) + (n.y > .5 ? vec3(.16, .18, .21) : warm * card * .42 + cool * slit * 1.2);
+  float u = atan(n.x, -n.z) / 1.75 + .5, v = (y - .62) / 3.1, ink = u > 0. && u < 1. && v > 0. && v < 1. ? textureLod(marks, vec2((float(who) + u) / 5., 1. - v), 1.).r : 0.;
+  vec3 c = mix(dye(who), who == 0 || who == 3 ? vec3(.02) : vec3(.86, .82, .72), ink);
+  return c * (warm * key * .75 + cool * back * .8 + vec3(.055, .065, .08)) + warm * card * .035 + cool * slit * .10;
+}
+vec3 table(vec3 p) {
+  float g = noise(vec2(p.x * 1.1 + noise(p.xz * .07) * 9., p.z * .06)) * .6 + noise(vec2(p.x * 7., p.z * .22)) * .4, dark = 1.;
+  for (int i = 0; i < 5; i++) { vec2 c = p.xz - SPOT[i]; dark *= 1. - .85 * smoothstep(1.5, 0., length(c) - 1.25);
+    c -= vec2(1.9, 1.3); dark *= 1. - .55 * smoothstep(1.6, -.6, length(c * vec2(.8, 1)) - 1.1); }
+  return mix(vec3(.060, .030, .018), vec3(.17, .088, .048), g) * dark * mix(1.5, .5, smoothstep(50., 170., p.z));
+}
+
+void main() {
+  vec2 uv = (2. * (gl_FragCoord.xy + jitter) - size) / size.x, look = uv * WIDE + vec2(0, -.071);
+  vec2 shift = vec2(hash(gl_FragCoord.xy + seed), hash(gl_FragCoord.yx + seed + 41.)); vec3 col = vec3(0); float clear_ = 0.;
+  for (int i = 0; i < RAYS; i++) {
+    vec2 k = fract(shift + float(i) * vec2(.7548777, .5698403)); float turn = k.y * 6.2831853, r = sqrt(k.x) * edge(k.y) * open;
+    vec3 p = vec3(r * cos(turn), HIGH + r * sin(turn), 0), d = normalize(vec3(look.x * FOCUS, HIGH + look.y * FOCUS, FOCUS) - p), n; float t, y, w = -p.y / d.y; int who;
+    if (roll(p, d, t, n, y, who) && (w < 0. || t < w)) col += tin(n, d, y, who);
+    else if (w > 0. && d.z * w < 176.) {
+      vec3 q = p + d * w, m = vec3(d.x, -d.y + (noise(q.xz * vec2(9, .8)) - .5) * .02, d.z), c = air(m) * 1.4;
+      if (roll(q, m, t, n, y, who)) c = tin(n, m, y, who);
+      col += table(q) + c * (.05 + .5 * pow(1. - max(-d.y, 0.), 12.));
+    } else { col += air(d) * (.7 + .5 * noise(d.xy * vec2(40, 22) + 3.)); clear_ += 1.; }
+  }
+  col /= float(RAYS); clear_ /= float(RAYS);
+  // Lamps far behind the table. Each one paints the shape of the opening.
+  for (int i = 0; i < 26; i++) {
+    vec2 h = vec2(hash(vec2(i, 3)), hash(vec2(i, 8))), at = vec2(-.118 + .236 * fract(float(i) * .618 + .1 * h.x), -.036 + .044 * h.y), q = look - at;
+    float far = 380. + 700. * hash(vec2(i, 5)), coc = open * (far - FOCUS) / (far * FOCUS), l = length(q);
+    float R = coc * edge(atan(q.y, q.x) / 6.2831853 + 1.), px = 1.4 * WIDE / size.x;
+    vec3 hue = h.x < .16 ? vec3(.35, .9, .85) : h.x > .86 ? vec3(1, .30, .16) : vec3(1, .62, .26);
+    col += hue * clear_ * smoothstep(R + px, R - px, l) * (.8 + .35 * smoothstep(.6, 1., l / R)) * (.35 + .65 * h.y) * .16 * pow(.0062 / max(coc, .001), 1.25);
+  }
+  col *= 1.55 - .55 * dot(uv, uv); col = clamp((col * (2.51 * col + .03)) / (col * (2.43 * col + .59) + .14), 0., 1.);
+  o = vec4(pow(col, vec3(1. / 2.2)), 1);
+}</script>
+  <script type="x-shader" id="show">#version 300 es
+precision highp float;
+out vec4 o;
+uniform sampler2D sum;
+void main() { vec2 p = gl_FragCoord.xy; float d = fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715))));
+  o = vec4(texelFetch(sum, ivec2(p), 0).rgb + (d - .5) / 200., 1); }</script>
+  <script>
+    const $ = (s) => document.querySelector(s)
+    const still = matchMedia('(prefers-reduced-motion: reduce)')
+    const FINISH = {
+      Ember: { hide: [0.72, 0.085, 0.022], plate: [0.8, 0.81, 0.82], grain: [1, 0, 0] },
+      Moss: { hide: [0.075, 0.098, 0.05], plate: [0.2, 0.205, 0.2], grain: [0, 1, 0] },
+      Chalk: { hide: [0.7, 0.69, 0.65], plate: [0.62, 0.58, 0.52], grain: [0, 0, 1] },
+    }
+    const studio = { eye: [0, 9, 25], aim: [0, 3.4, 0], yaw: -0.5, focus: 22.6, blur: 0.17, dusk: 0, give: 1 }
+    const close = { eye: [0.95, 2.9, 14], aim: [0.95, 2.9, 0], yaw: 0, focus: 11, blur: 0.06, dusk: 1, give: 0.16 }
+    const above = { eye: [0, 24, 12], aim: [0, 5, 0], yaw: 0.32, focus: 20.5, blur: 0.2, dusk: 0, give: 1 }
+    const SHOTS = {
+      wide: [{ ...studio, zoom: 3.8, shift: [0.36, 0.26] }, { ...close, zoom: 7.7, shift: [-0.62, 0] }, { ...above, zoom: 4.3, shift: [0.52, 0.06] }],
+      tall: [{ ...studio, zoom: 2.02, shift: [0, 0.42] }, { ...close, zoom: 2.5, shift: [0, 0.62] }, { ...above, zoom: 1.96, shift: [0, 0.5] }],
+    }
+    const view = { iris: 1, ...FINISH.Ember }
+    const mix = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i], t)) : a + (b - a) * t)
+    const ease = (t) => t * t * (3 - 2 * t)
+
+    // One canvas. It adds up jittered samples while nothing moves, then stops.
+    function picture(canvas, source, names, load, apply, flat) {
+      const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' })
+      let main, show, sum, frame = 0, count = 0, cost = 0, seen = false, sharp = 1, moving = false, last = 0, pace = 14
+      function program(source, names) {
+        const make = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s)
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(s)); return s }
+        const p = gl.createProgram()
+        gl.attachShader(p, make(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1,gl_VertexID==2)*4.-1.;gl_Position=vec4(p,0,1);}'))
+        gl.attachShader(p, make(gl.FRAGMENT_SHADER, $(source).textContent)); gl.linkProgram(p)
+        return { p, at: Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(p, n)])) }
+      }
+      function texture(unit, filter) {
+        const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t)
+        for (const [k, v] of [['MIN_FILTER', filter], ['MAG_FILTER', filter === 'NEAREST' ? filter : 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl[v])
+        return t
+      }
+      function compile() {
+        gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')
+        main = program(source, ['size', 'jitter', 'seed', 'marks', ...names]); show = program('#show', ['sum'])
+        texture(0, 'LINEAR_MIPMAP_LINEAR'); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, load()); gl.generateMipmap(gl.TEXTURE_2D)
+        const fine = gl.getExtension('EXT_texture_filter_anisotropic'); if (fine) gl.texParameteri(gl.TEXTURE_2D, fine.TEXTURE_MAX_ANISOTROPY_EXT, 8)
+        sum = { t: texture(1, 'NEAREST'), f: gl.createFramebuffer(), w: 0, h: 0 }
+      }
+      function fit(scale) {
+        const w = Math.round(canvas.clientWidth * scale), h = Math.round(canvas.clientHeight * scale); if (w === sum.w && h === sum.h) return
+        canvas.width = sum.w = w; canvas.height = sum.h = h
+        gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null)
+        gl.bindFramebuffer(gl.FRAMEBUFFER, sum.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sum.t, 0)
+      }
+      function add(samples, rest) {
+        const u = main.at
+        gl.viewport(0, 0, sum.w, sum.h); gl.bindFramebuffer(gl.FRAMEBUFFER, sum.f); gl.useProgram(main.p); gl.uniform1i(u.marks, 0); gl.uniform2f(u.size, sum.w, sum.h)
+        gl.enable(gl.BLEND); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA)
+        for (let i = 0; i < samples; i++, count++) {
+          gl.blendColor(0, 0, 0, 1 / (count + 1)); gl.uniform1f(u.seed, count); gl.uniform2f(u.jitter, ((count * 0.7549 + 0.5) % 1) - 0.5, ((count * 0.5698 + 0.5) % 1) - 0.5)
+          apply(gl, u, count, rest); gl.drawArrays(gl.TRIANGLES, 0, 3)
+        }
+        gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(show.p); gl.uniform1i(show.at.sum, 1); gl.drawArrays(gl.TRIANGLES, 0, 3)
+      }
+      function measure() { // one frame, timed to the last pixel
+        const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
+        add(1, false); wait(); count = 0; const start = performance.now(); add(1, false); wait()
+        cost = Math.max(0.1, performance.now() - start); sharp = Math.min(1, Math.max(0.4, Math.sqrt(16 / cost)))
+      }
+      const goal = () => (cost > 40 ? Math.max(2, Math.min(6, Math.round(700 / cost))) : 32)
+      function refine() { frame = 0; if (!seen || count >= goal()) return; add(cost > 6 ? 1 : 2, true); frame = requestAnimationFrame(refine) }
+      function draw(live) {
+        if (!canvas.clientWidth || !seen || gl?.isContextLost()) return
+        canvas.parentElement.dataset.scene = 'ready'
+        if (!gl) return flat(canvas)
+        const now = performance.now()
+        if (live && moving) { pace += 0.2 * (Math.min(100, now - last) - pace); if (pace > 21) { sharp = Math.max(0.4, sharp * 0.85); pace = 14 } }
+        last = now; moving = live; cancelAnimationFrame(frame); frame = count = 0
+        fit(Math.min(cost > 40 ? 1 : 2, Math.max(1, devicePixelRatio)) * (live ? sharp : 1))
+        if (cost) add(1, !live); else measure()
+        if (still.matches) add(Math.max(0, goal() - count), true); else if (!live) frame = requestAnimationFrame(refine)
+      }
+      if (gl) {
+        compile()
+        canvas.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault(); cancelAnimationFrame(frame); const spare = canvas.cloneNode(); canvas.replaceWith(spare); flat(spare)
+          canvas.addEventListener('webglcontextrestored', () => { spare.replaceWith(canvas); compile(); seen = true; draw(false) }, { once: true })
+        })
+      }
+      new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was) { draw(false); wake() } }).observe(canvas)
+      new ResizeObserver(() => draw(false)).observe(canvas)
+      return { draw, lit: () => seen }
+    }
+
+    function engraving() {
+      const c = new OffscreenCanvas(2048, 1024), g = c.getContext('2d'); g.fillStyle = '#fff'; g.textBaseline = 'middle'
+      const write = (font, align, items) => { g.font = font + ' DM'; g.textAlign = align; for (const [text, x, y] of items) g.fillText(text, x, y) }
+      write('650 44px', 'center', [['STILL OPTICS', 1536, 32], ['35 mm  1:2.8', 512, 32]])
+      write('650 46px', 'center', [['2.8', 1331, 160], ['4', 1434, 160], ['5.6', 1536, 160], ['8', 1638, 160], ['11', 1741, 160]])
+      write('850 130px', 'left', [['still', 0, 570]]); write('600 76px', 'left', [['Pocket 35', 530, 576]])
+      ;['1000', '500', '250', '125', '60', '30', '15', '8', '4', '2', '1', 'B'].forEach((t, i) => { g.save(); g.translate(1664, 640); g.rotate((i / 6) * Math.PI); write('700 25px', 'center', [[t, 0, -98]]); g.restore() })
+      return c
+    }
+    function numbers() {
+      const c = new OffscreenCanvas(1280, 256), g = c.getContext('2d'); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '900 210px DM'
+      for (let i = 0; i < 5; i++) { g.fillText(i + 1, 128 + i * 256, 180); g.fillRect(i * 256 + 20, 222, 216, 14) }
+      return c
+    }
+
+    // The opening: seven curved blades. The lamps in the photograph and the flat drawings read the same shape as the lens.
+    function opening(turn) {
+      const a = view.iris * 0.92, B = 1.32, m = B - a; let r = 9
+      for (let k = 0; k < 7; k++) { const c = Math.cos(turn - (k / 7) * 2 * Math.PI - (1 - view.iris) * 1.1); r = Math.min(r, Math.sqrt(m * m * c * c + B * B - m * m) - m * c) }
+      return r / a
+    }
+    const stage = $('#camera'), turn = { at: 0, speed: 0, goal: 0, held: null }
+    let camera, photo
+    const openCamera = () => picture($('#camera canvas'), '#body', ['turn', 'shift', 'eye', 'aim', 'blur', 'zoom', 'iris', 'hide', 'plate', 'grain', 'dusk'], engraving, (gl, u, i, rest) => {
+      const r = rest ? view.blur * Math.sqrt((i * 0.618034) % 1) : 0
+      gl.uniform2f(u.turn, Math.cos(view.yaw), Math.sin(view.yaw)); gl.uniform2f(u.shift, ...view.shift); gl.uniform3f(u.eye, ...view.eye); gl.uniform3f(u.aim, ...view.aim)
+      gl.uniform3f(u.blur, r * Math.cos(i * 2.39996), r * Math.sin(i * 2.39996), view.focus)
+      for (const name of ['zoom', 'iris', 'dusk']) gl.uniform1f(u[name], view[name])
+      for (const name of ['hide', 'plate', 'grain']) gl.uniform3f(u[name], ...view[name])
+    }, drawCamera)
+    const openPhoto = () => picture($('#photo'), '#evening', ['open', 'reach'], numbers, (gl, u) => {
+      gl.uniform1f(u.open, 0.625 * view.iris); gl.uniform1fv(u.reach, Float32Array.from({ length: 65 }, (_, i) => opening((i / 32) * Math.PI)))
+    }, drawPhoto)
+
+    // Scrolling walks from the studio to the glass and back out to the top plate.
+    function walk() {
+      const shots = SHOTS[innerWidth < 800 || innerWidth <= innerHeight ? 'tall' : 'wide']
+      let [a, b] = ['#lens', '#specs'].map((s) => Math.min(1, Math.max(0, 1 - $(s).getBoundingClientRect().top / innerHeight)))
+      if (still.matches) [a, b] = [Math.round(a), Math.round(b)]
+      const [from, to, t] = b > 0 ? [shots[1], shots[2], ease(b)] : [shots[0], shots[1], ease(a)]
+      for (const key in from) view[key] = mix(from[key], to[key], t)
+      view.zoom = from.zoom * (to.zoom / from.zoom) ** t // equal ratios, so the approach feels steady
+      view.yaw += turn.at * view.give
+    }
+    let frame = 0, last = 0, shown = '', change = null
+    function tick(now) {
+      frame = 0; const dt = Math.min(0.04, (now - last) / 1000); last = now
+      for (let i = 0; i < 4; i++) { turn.speed += ((turn.goal - turn.at) * 90 - turn.speed * 16) * (dt / 4); turn.at += turn.speed * (dt / 4) }
+      if (Math.abs(turn.speed) + Math.abs(turn.goal - turn.at) < 0.002) { turn.at = turn.goal; turn.speed = 0 }
+      if (change) { change.t = Math.min(1, change.t + dt / 0.45); for (const k in change.to) view[k] = mix(change.from[k], change.to[k], ease(change.t)); if (change.t === 1) change = null }
+      paint(true)
+    }
+    function paint(live) { // keeps going while the picture changes, then lets it settle once
+      walk(); const next = JSON.stringify(view), moved = next !== shown; shown = next
+      if (live) { camera.draw(moved); if (moved) wake() } else if (moved) camera.draw(false)
+    }
+    function wake() {
+      if (!camera) return
+      if (still.matches) { turn.at = turn.goal; turn.speed = 0; if (change) Object.assign(view, change.to); change = null; return paint(false) }
+      if (frame || !camera.lit()) return
+      if (performance.now() - last > 100) last = performance.now()
+      frame = requestAnimationFrame(tick)
+    }
+    const limit = (v) => Math.min(1.22, Math.max(-1.22, v))
+    function face(goal) { turn.goal = limit(goal); stage.setAttribute('aria-valuenow', Math.round((turn.goal * 180) / Math.PI)); wake() }
+    stage.onpointerdown = (e) => { if (e.button) return; stage.setPointerCapture(e.pointerId); turn.held = { x: e.clientX, from: turn.goal } }
+    stage.onpointermove = (e) => { if (!turn.held) return
+      const to = turn.held.from + ((e.clientX - turn.held.x) / Math.min(innerWidth, 1000)) * 2.6; face(to); turn.goal += Math.atan(to - limit(to)) * 0.16 }
+    stage.onpointerup = stage.onpointercancel = () => { if (!turn.held) return; turn.held = null; face(turn.goal + turn.speed * 0.12) }
+    stage.onkeydown = (e) => { const step = { ArrowLeft: -0.175, ArrowDown: -0.175, ArrowRight: 0.175, ArrowUp: 0.175, Home: -9, End: 9 }[e.key]; if (step) { e.preventDefault(); face(turn.goal + step) } }
+    addEventListener('scroll', wake, { passive: true }); addEventListener('resize', wake)
+
+    const swatches = document.querySelectorAll('.swatch')
+    for (const button of swatches) button.onclick = () => {
+      const name = button.getAttribute('aria-label')
+      for (const other of swatches) other.setAttribute('aria-pressed', String(other === button))
+      document.body.dataset.finish = $('#finish').textContent = name
+      stage.setAttribute('aria-label', 'Turn the Pocket 35 in ' + name)
+      change = { from: { hide: view.hide, plate: view.plate, grain: view.grain }, to: FINISH[name], t: 0 }; wake()
+    }
+    const stops = document.querySelectorAll('[data-stop]')
+    const captions = ['Wide open. Only number 3 is sharp, and every lamp becomes a disc.', 'Two stops down. The lamps take the shape of the blades.', 'Nearly closed. You can read all five numbers.']
+    let blades = 0, chosen = 0
+    function readout() { // focused at 0.8 m, with the usual 0.03 mm for sharp
+      const wide = 12.5 * view.iris, H = (35 * wide) / 0.03 + 35, near = (800 * (H - 35)) / (H + 730), far = (800 * (H - 35)) / (H - 800)
+      $('#iris').dataset.opening = wide; $('#iris').textContent = wide.toFixed(1) + ' mm'; $('#depth').textContent = Math.round((far - near) / 10) + ' cm'
+    }
+    function aperture(index) {
+      chosen = index; cancelAnimationFrame(blades)
+      const from = view.iris, to = 2.8 / stops[index].dataset.stop, start = performance.now()
+      const run = (now) => {
+        const t = still.matches ? 1 : Math.min(1, Math.max(0, (now - start) / 520))
+        view.iris = t === 1 ? to : from + (to - from) * (1 - (1 - t) ** 3); readout(); photo?.draw(t < 1); wake()
+        if (t < 1) blades = requestAnimationFrame(run)
+      }
+      run(start)
+    }
+    stops.forEach((button, index) => (button.onclick = () => {
+      for (const other of stops) other.setAttribute('aria-pressed', String(other === button))
+      $('#description').textContent = captions[index]; aperture(index)
+    }))
+    still.onchange = () => aperture(chosen)
+
+    // Without WebGL: the same camera from the front, drawn again whenever something changes.
+    const css = (c, k = 1) => `rgb(${c.map((v) => Math.min(255, 255 * (v * k) ** 0.4545)).join(' ')})`
+    function blend(g, kind, at, ...stops) { const f = g[`create${kind}Gradient`](...at); stops.forEach((c, i) => f.addColorStop(i / (stops.length - 1), c)); return f }
+    function hole(g, x, y, r) { g.beginPath(); for (let i = 0; i < 64; i++) { const t = (i / 32) * Math.PI, R = r * opening(t); g.lineTo(x + R * Math.cos(t), y - R * Math.sin(t)) } g.closePath() }
+    function drawCamera(canvas) {
+      const W = (canvas.width = canvas.clientWidth || innerWidth), H = (canvas.height = canvas.clientHeight || innerHeight), g = canvas.getContext('2d')
+      const { hide, plate } = view, k = ((view.zoom / view.focus) * H) / 2
+      g.fillStyle = blend(g, 'Linear', [0, 0, W, 0], '#cfd6da', '#a3adb5'); g.fillRect(0, 0, W, H)
+      g.translate(W / 2 + (view.shift[0] * H) / 2, H / 2 - (view.shift[1] * H) / 2); g.scale(k, k); g.translate(-view.aim[0], Math.min(view.aim[1], 3.4))
+      const box = (x, y, w, h, r, fill) => { g.beginPath(); g.roundRect(x, -y - h, w, h, r); g.fillStyle = fill; g.fill() }
+      const disc = (r, fill) => { g.beginPath(); g.arc(0.95, -2.9, r, 0, 7); g.fillStyle = fill; g.fill() }
+      const steel = (x, w) => blend(g, 'Linear', [x, 0, x + w, 0], css(plate, 0.3), css(plate, 1.1), css(plate, 0.75), css(plate, 0.6), css(plate, 0.95), css(plate, 0.3))
+      g.save(); g.translate(0, 0.05); g.scale(1, 0.09); g.fillStyle = blend(g, 'Radial', [0.4, 0, 2, 0.4, 0, 7], '#1a2229b0', '#1a222900'); g.fillRect(-8, -8, 16, 16); g.restore()
+      box(-4.7, 6.5, 1.3, 0.25, 0.05, steel(-4.7, 1.3)); box(-4.5, 6.6, 0.9, 0.38, 0.08, steel(-4.5, 0.9)); box(-3, 6.5, 1.7, 0.6, 0.07, steel(-3, 1.7)); box(3.1, 6.5, 1.95, 0.44, 0.07, steel(3.1, 1.95))
+      box(-5.7, 0, 11.4, 6.6, 0.3, steel(-5.7, 11.4)); box(-5.7, 0.62, 11.4, 4.04, 0, blend(g, 'Linear', [-5.7, 0, 5.7, 0], css(hide, 0.3), css(hide, 1.05), css(hide, 0.8), css(hide, 0.6), css(hide, 0.25)))
+      box(0.21, 5.23, 1.48, 0.86, 0.12, '#10161a'); box(0.42, 5.4, 1.06, 0.52, 0.08, '#31414a'); box(2.33, 5.36, 0.84, 0.6, 0.1, '#87918f')
+      g.fillStyle = '#16191b'; g.font = '850 1px DM'; g.fillText('still', -4.55, -5.35)
+      g.save(); g.shadowColor = '#0009'; g.shadowBlur = 0.5 * k; g.shadowOffsetX = 0.3 * k; g.shadowOffsetY = 0.2 * k; disc(2.24, css(plate, 0.5)); g.restore()
+      const spinning = (at, ...c) => blend(g, 'Conic', [at + view.yaw, 0.95, -2.9], ...c)
+      disc(2.24, spinning(-2.4, css(plate, 1), css(plate, 0.3), css(plate, 0.9), css(plate, 0.2), css(plate, 0.55), css(plate, 1)))
+      g.lineWidth = 0.05; g.strokeStyle = '#0007'; for (let i = 0; i < 96; i++) { const t = (i / 48) * Math.PI; g.beginPath(); g.moveTo(0.95 + 2.1 * Math.cos(t), -2.9 + 2.1 * Math.sin(t)); g.lineTo(0.95 + 2.24 * Math.cos(t), -2.9 + 2.24 * Math.sin(t)); g.stroke() }
+      disc(2.08, '#0d0e0f'); disc(1.9, spinning(-2.4, '#33383b', '#121314', '#3a3f43', '#101112', '#1d1f21', '#33383b')); disc(1.36, '#060708')
+      disc(1.02, spinning(-2.2, '#8b949a', '#33383c', '#5d656a', '#24282b', '#454c50', '#8b949a')); g.lineWidth = 0.012; g.strokeStyle = '#b9c3c9'
+      for (let i = 0; i < 7; i++) { const t = (i / 7) * 2 * Math.PI + (1 - view.iris) * 1.1, a = 0.92 * view.iris, m = 1.32 - a, end = Math.acos(Math.min(1, (1.7424 + m * m - 1.0404) / (2.64 * m)))
+        g.beginPath(); g.arc(0.95 - m * Math.cos(t), -2.9 + m * Math.sin(t), 1.32, -t, -t + end); g.stroke() }
+      hole(g, 0.95, -2.9, 0.92 * view.iris); g.fillStyle = blend(g, 'Radial', [0.8, -3.1, 0, 0.95, -2.9, 0.95], '#1c2a33', '#080b0f'); g.fill()
+      disc(1.34, blend(g, 'Linear', [0, -4.2, 1.7, -1.8], '#a9c4e055', '#6f8fb024', '#0000', '#0000', '#4f9b8533'))
+      g.setTransform(1, 0, 0, 1, 0, 0)
+      if (view.dusk) { const x = W / 2 + (view.shift[0] * H) / 2, y = H / 2 - (view.shift[1] * H) / 2; g.globalAlpha = view.dusk; g.fillStyle = blend(g, 'Radial', [x, y, 1.75 * k, x, y, 2.9 * k], '#0a0c0e00', '#0a0c0eee'); g.fillRect(0, 0, W, H) }
+    }
+    // The photograph again: every cartridge is laid down once per point of the opening.
+    function drawPhoto(canvas) {
+      const W = (canvas.width = 960), H = (canvas.height = 640), g = canvas.getContext('2d'), unit = W / 2 / (0.4 / 3.5), open = 0.625 * view.iris
+      const at = (x, y, z) => [W / 2 + (x / z) * unit, H / 2 - ((y - 8) / z + 0.071) * unit], spread = (z) => ((open * Math.abs(z - 80)) / (z * 80)) * unit
+      g.fillStyle = blend(g, 'Linear', [0, 0, 0, H * 0.4], '#3a5468', '#26333f'); g.fillRect(0, 0, W, H)
+      for (let i = 0; i < 24; i++) { const r = spread(400 + 60 * (i % 9)); g.globalAlpha = 0.45 + 0.4 * ((i * 0.37) % 1); hole(g, ((i * 0.618) % 1) * W, 20 + ((i * 0.37) % 1) * 190, r); g.fillStyle = ['#f3b562', '#f3b562', '#f2c78a', '#ef7a4c', '#7fd0c8'][i % 5]; g.fill() }
+      g.globalAlpha = 1; g.fillStyle = blend(g, 'Linear', [0, H * 0.4, 0, H], '#2a1b14', '#5a3825'); g.fillRect(0, H * 0.4, W, H)
+      ;[[10.1, 122, '#4d6f97'], [4.35, 97, '#d9d3c4'], [0.35, 80, '#e2562a'], [-2.72, 68, '#547c69'], [-4.85, 58, '#d9d3c4']].forEach(([x, z, dye], n) => {
+        const s = new OffscreenCanvas(W, H), c = s.getContext('2d'), [l, top] = at(x - 1.25, 4.4, z), [r, foot] = at(x + 1.25, 0, z), w = r - l, h = foot - top, N = 40, out = new OffscreenCanvas(W, H), sum = out.getContext('2d')
+        c.fillStyle = blend(c, 'Linear', [l, 0, r, 0], '#5b5f62', '#e8dcc8', '#6d7072', '#2c2f32', '#8fa5b8'); c.fillRect(l + w * 0.3, top - h * 0.12, w * 0.4, h * 0.13); c.fillRect(l, top, w, h)
+        c.fillStyle = dye; c.fillRect(l, top + h * 0.09, w, h * 0.83); c.fillStyle = n % 3 === 1 ? '#17191b' : '#f1eadb'; c.font = `900 ${h * 0.52}px DM`; c.textAlign = 'center'; c.fillText(5 - n, l + w / 2, top + h * 0.7)
+        c.fillStyle = blend(c, 'Linear', [l, 0, r, 0], '#0006', '#0000', '#0002', '#000b', '#0004'); c.fillRect(l, top + h * 0.09, w, h * 0.83)
+        sum.globalAlpha = 1 / N; sum.globalCompositeOperation = 'lighter'
+        for (let i = 0; i < N; i++) { const t = i * 2.39996, d = spread(z) * opening(t) * Math.sqrt((i + 0.5) / N); sum.drawImage(s, d * Math.cos(t), d * Math.sin(t)) }
+        g.fillStyle = blend(g, 'Radial', [l + w * 0.7, foot, 0, l + w * 0.7, foot, w], '#0009', '#0000'); g.fillRect(l - w, foot - h * 0.1, w * 3, h * 0.35); g.drawImage(out, 0, 0)
+      })
+    }
+
+    document.fonts.load('600 100px DM').then(() => {
+      if (!still.matches && scrollY < 9) turn.at = -0.6
+      walk(); readout(); camera = openCamera(); photo = openPhoto()
+      window.pose = (to, { finish, stop, yaw = 0 } = {}) => {
+        if (finish) $('#' + finish).click()
+        if (stop) $(`[data-stop="${stop}"]`).click()
+        if (to) $(to).scrollIntoView({ behavior: 'instant' })
+        face(yaw)
+      }
+    })
+  </script>
 </html>
