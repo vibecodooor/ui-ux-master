@@ -299,6 +299,7 @@ out vec4 o;
 uniform vec2 size, middle, panel;    // CSS px, CSS px, millimetres
 uniform float px, unit;              // device pixels per CSS px, CSS px per millimetre
 uniform vec4 pose[4], sheet[4], ink[4]; // x y z turn, width height scale curl, slip x y plate stamp
+uniform vec3 mark[4]; // where the stamp lands, and 1 for pale ink on a dark sheet
 uniform int layer[4];
 uniform vec4 loupe;                  // x y height radius
 uniform vec4 look;                   // millimetres on the sheet, half the field, shown
@@ -341,8 +342,8 @@ vec3 dots(int i, vec2 q, float foot) {
     c *= mix(vec3(1), pigment, on * (.94 + .06 * noise(q * 40. + float(k)))); }
   return c * c; }
 vec3 print(int i, vec2 q, float foot) { vec3 c = tone(i, q, foot); c *= 1. - .85 * marks(q, sheet[i].xy * .5, foot); c *= vec3(.975, .97, .95);
-  c *= c; float s = ink[i].w; if (s > 0.) { vec2 m = (q - sheet[i].xy * vec2(.14, -.25)) * spin(-.15) / (sheet[i].x * .56 * (1. + .10 * (1. - s)));
-    if (abs(m.x) < .5 && abs(m.y) < .2) { float wet = textureLod(art, vec3(m.x + .5, .5 - m.y / .4 * .28, 4), max(0., log2(foot * 1024. / (sheet[i].x * .56)))).r; c = mix(c, vec3(.01, .13, .07), (1. - wet) * s * .94); } }
+  c *= c; float s = ink[i].w; if (s > 0.) { vec2 m = (q - sheet[i].xy * mark[i].xy) * spin(-.15) / (sheet[i].x * .56 * (1. + .10 * (1. - s)));
+    if (abs(m.x) < .5 && abs(m.y) < .2) { float wet = textureLod(art, vec3(m.x + .5, .5 - m.y / .4 * .28, 4), max(0., log2(foot * 1024. / (sheet[i].x * .56)))).r; c = mix(c, mix(vec3(.01, .13, .07), vec3(.16, .62, .34), mark[i].z), (1. - wet) * s * .94); } }
   return c; }
 
 // How much of the lamp above and of the room a sheet takes away from a point below it.
@@ -405,7 +406,7 @@ void main() {
   <script>
     const $ = (selector) => document.querySelector(selector)
     const jobs = [
-      { name: 'After Hours', type: 'Poster', size: 'A2', copies: 250, slip: [0.02, -0.21, 1], finding: 'Magenta sits 0.2 mm low.', paint: record },
+      { name: 'After Hours', type: 'Poster', size: 'A2', copies: 250, slip: [0.02, -0.21, 1], mark: [0.165, 0.355, 1], finding: 'Magenta sits 0.2 mm low.', paint: record },
       { name: 'The Lake Loop', type: 'Trail map', size: 'A3', copies: 120, slip: [0, 0, 0], finding: 'All four plates in register.', paint: relief },
       { name: 'Blood orange', type: 'Art print', size: 'A3', copies: 80, slip: [0.01, 0, 2], finding: 'All four plates in register.', approved: true, paint: citrus },
       { name: 'Field notes', type: 'Booklet', size: 'A4', copies: 340, slip: [0.16, 0.03, 0], finding: 'Cyan sits 0.2 mm to the right.', paint: crystal },
@@ -560,7 +561,7 @@ void main() {
     const still = matchMedia('(prefers-reduced-motion:reduce)'), LEAN = 0.24, FAR = 2400
     let canvas = $('canvas'), gl, at, frame = 0, last = 0, W = 0, H = 0, dpr = 1, share = 1, slow = 0, unit = 1, visible = true, ready = false, panel = [500, 400]
     const lens = { x: 0, y: 0, z: 40, r: 60, on: 1, spot: null, field: 3.7 }
-    const KEYS = ['x', 'y', 'z', 'a', 'curl', 'stamp'], TURNS = [-0.05, 0.075, -0.03, 0.06]
+    const MARK = [0.14, -0.25, 0], KEYS = ['x', 'y', 'z', 'a', 'curl', 'stamp'], TURNS = [-0.05, 0.075, -0.03, 0.06]
     for (const job of jobs) { const [w, h] = PAPER[job.size]; Object.assign(job, { w, h, scale: (594 / h) ** 0.62, now: null, goal: {}, speed: Object.fromEntries(KEYS.map((k) => [k, 0])) }) }
     const spots = (job) => [[job.w / 2 - 15.2, 0], [0, 15.2 - job.h / 2], [15.2 - job.w / 2, 0], [0, job.h / 2 - 15.2]]
     function arrange() {
@@ -595,7 +596,7 @@ void main() {
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.uniform2f(at.size, W, H); gl.uniform1f(at.px, canvas.width / W); gl.uniform1f(at.unit, unit); gl.uniform2f(at.middle, W / 2, middle()); gl.uniform2f(at.panel, ...panel)
       gl.uniform4fv(at.pose, flat(({ now }) => [now.x, now.y, now.z, now.a])); gl.uniform4fv(at.sheet, flat((job) => [job.w, job.h, job.scale, job.now.curl]))
-      gl.uniform4fv(at.ink, flat((job) => [...job.slip, job.now.stamp])); gl.uniform1iv(at.layer, list.map((job) => jobs.indexOf(job)))
+      gl.uniform4fv(at.ink, flat((job) => [...job.slip, job.now.stamp])); gl.uniform3fv(at.mark, flat((job) => job.mark ?? MARK)); gl.uniform1iv(at.layer, list.map((job) => jobs.indexOf(job)))
       gl.uniform4f(at.loupe, lens.x, lens.y, lens.z, lens.r); gl.uniform4f(at.look, ...(lens.spot || [0, 0]), lens.field, current ? 1 : 0)
       gl.drawArrays(gl.TRIANGLES, 0, 3); table.dataset.scene = 'ready'
     }
@@ -641,7 +642,7 @@ void main() {
         const { now, w, h, scale } = job, k = unit * scale, place = () => { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.translate(...flat(now.x, now.y)); g.rotate(-now.a); g.scale(k, k) }
         g.save(); place(); shadow(job === current ? 22 : 9, job === current ? 9 : 3, '#0006'); g.fillStyle = '#f7f5ef'; g.fillRect(-w / 2, -h / 2, w, h); shadow(0, 0, '#0000')
         g.drawImage(job.art, 17 - w / 2, 17 - h / 2, w - 34, h - 34)
-        if (now.stamp > 0.5) { g.globalCompositeOperation = 'multiply'; g.translate(w * 0.14, h * 0.25); g.rotate(0.15); g.globalAlpha = 0.8; g.strokeStyle = '#1c7a50'; g.lineWidth = w * 0.011; g.beginPath(); g.roundRect(-w * 0.27, -w * 0.095, w * 0.54, w * 0.19, w * 0.024); g.stroke(); g.textAlign = 'center'; words(g, 'Approved', 0, w * 0.034, w * 0.11, 850, '#1c7a50'); g.textAlign = 'left' }
+        if (now.stamp > 0.5) { const [x, y, pale] = job.mark ?? MARK, green = pale ? '#70cf9e' : '#1c7a50'; if (!pale) g.globalCompositeOperation = 'multiply'; g.translate(w * x, -h * y); g.rotate(0.15); g.globalAlpha = 0.8; g.strokeStyle = green; g.lineWidth = w * 0.011; g.beginPath(); g.roundRect(-w * 0.27, -w * 0.095, w * 0.54, w * 0.19, w * 0.024); g.stroke(); g.textAlign = 'center'; words(g, 'Approved', 0, w * 0.034, w * 0.11, 850, green); g.textAlign = 'left' }
         g.restore()
       }
       if (current) {
@@ -671,7 +672,7 @@ void main() {
 
     refresh()
     async function open() {
-      await Promise.all([300, 600, 850, 900].map((weight) => document.fonts.load(`${weight} 100px DM`)))
+      await Promise.allSettled([300, 600, 850, 900].map((weight) => document.fonts.load(`${weight} 100px DM`)))
       for (const job of jobs) { job.art = page(job.paint)
         const small = document.createElement('canvas'), g = small.getContext('2d'); small.width = 120; small.height = 168; g.imageSmoothingQuality = 'high'; g.drawImage(job.art, 0, 0, 120, 168); job.row.style.setProperty('--cover', `url(${small.toDataURL()})`) }
       gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' })
