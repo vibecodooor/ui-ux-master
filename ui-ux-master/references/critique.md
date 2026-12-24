@@ -5,6 +5,7 @@ Look at the rendered work before reading your design rationale. In a brief glanc
 | Symptom | Revision | Proof |
 | --- | --- | --- |
 | Could belong to any product | Replace the generic hero with a working decision from the brief. | Hiding the logo still leaves a recognizable task. |
+| It could have been made ten years ago | Replace the flat mascot or gradient with the real object under [one light](light.md), or with nothing. | Beside a photograph of the product it still holds up. |
 | Everything competes | Remove an outer panel, ornamental labels or a duplicate action. | At thumbnail size one path remains clear. |
 | The grid is correct but the type looks off | Check cap heights, negative tracking, baseline and the whitespace of the actual glyphs. | Inspect at 100% and a second pixel density. |
 | The first frame sells a feature the page lacks | Implement the interaction or simplify the preview. | Repeat the same click outside the film. |

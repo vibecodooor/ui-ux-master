@@ -10,7 +10,7 @@ from threading import Thread
 from zipfile import ZipFile
 from PIL import Image
 from playwright.sync_api import sync_playwright, expect
-from checks import PROBE, ROOT, contrast_over_art, visit
+from checks import PROBE, ROOT, contrast_over_art, readable, visit
 
 PAGES = ["lamp", "camera", "pinefall", "rind", "sky", "print", "app", "queue", "duo", "post", "chart"]
 CHECKS = {name: import_module(f"checks.{name}") for name in PAGES}
@@ -72,6 +72,16 @@ def check_geometry(page):
             page.evaluate("y => scrollTo(0,y)", y)
             seen |= {item["issue"] for item in page.evaluate(PROBE)["findings"]}
         assert seen == ({"overlapping controls"} if stuck else set()), (bar, end, seen)
+    # Over artwork the pixels decide. Half of this one is white. A solid button on top of it is judged by its own fill.
+    page.set_content("""<style>body{margin:0;height:900px} div{height:60px;font:700 20px/60px sans-serif;color:#fff}
+        div{background:linear-gradient(90deg,#112 50%,#fff 50%)} button{background:#112;color:#fff;border:0;font:16px sans-serif}
+        .gone{opacity:.2;margin-top:200px;background:#112} .drawn{color:transparent}</style>
+        <div data-over-art>Dark</div><div data-over-art style="text-align:right">Lost <button>Kept</button></div>
+        <div class="gone" data-over-art>Faint</div><div class="drawn" data-over-art>Painted</div>""")
+    page.evaluate("scrollTo(0, 100)")
+    read = {text["text"]: text["ratio"] >= text["min"] for text in contrast_over_art(page)}
+    assert read == {"Dark": True, "Lost": False, "Kept": True, "Faint": False}, read
+    assert page.evaluate("document.querySelectorAll('style').length") == 1
     page.set_content("<p>Shared rules")
     page.add_style_tag(path=ROOT / "assets/system.css")
     assert not page.evaluate(PROBE)["findings"]
@@ -176,7 +186,7 @@ def check_scenes(browser):
             page.wait_for_timeout(300)
             colors = Image.open(BytesIO(page.locator("canvas").first.screenshot())).convert("RGB").resize((64, 64)).getcolors(4096)
             assert len(colors) > 40, (name, "the picture is blank")
-            print(" ", name, size, contrast_over_art(page))
+            print(" ", name, size, readable(page))
         assert page.evaluate(REST) == 0, (name, "keeps drawing while nothing moves")
         if hasattr(CHECKS[name], "scene"):
             CHECKS[name].scene(page)

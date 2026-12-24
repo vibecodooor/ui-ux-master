@@ -17,6 +17,7 @@ Start with the task and finish with the rendered result. Open only the relevant 
 | Which layout rules does this project follow? | [Layout standards](references/standards.md) | One authority, one declared scale and a written specification |
 | What must stay aligned as content changes? | [CSS](references/css.md) | Responsive component contracts and state rules |
 | What changes and when? | [Motion](references/motion.md) | Trigger, timing, interruption and still state |
+| Is light, material or space part of the product? | [Real light and material](references/light.md) | One lit scene that rests, falls back and keeps its text readable |
 | How can a visitor try the product? | [Interactive storytelling](references/story.md) | A working scene with a result and replay |
 | Does the brief call for tactile print? | [Warm neobrutalism](references/print.md) | Section rhythm, ink and contact shadows |
 | What happens after the action? | [Product UX](references/interaction.md) | Complete flow including recovery |
@@ -25,7 +26,7 @@ Start with the task and finish with the rendered result. Open only the relevant 
 | How precisely does it fit? | [Pixel audit](references/finish.md) | Rendered evidence, fixes and retest |
 | What weakens the result? | [Critique](references/critique.md) | Specific revisions in priority order |
 
-For a new website read direction, standards, CSS and product UX. Add motion and story when a demonstration, illustration or animation is part of the task. For an audit, inspect the existing design before proposing changes. For an app, establish the task and state map first. Keep the primary action keyboard reachable with a visible focus ring and at least a 44 × 44 CSS px touch area. For all interactive work, check the selected state, interruption and reduced motion. Before delivering any design, apply critique and the pixel audit.
+For a new website read direction, standards, CSS and product UX. Add motion and story when a demonstration, illustration or animation is part of the task. Add light when a product should look real. For an audit, inspect the existing design before proposing changes. For an app, establish the task and state map first. Keep the primary action keyboard reachable with a visible focus ring and at least a 44 × 44 CSS px touch area. For all interactive work, check the selected state, interruption and reduced motion. Before delivering any design, apply critique and the pixel audit.
 
 ## Set the direction
 
@@ -42,6 +43,7 @@ Open [the interactive collection](Gallery.html) or read the closest source. The 
 
 | Task | Editable source | Decision to study |
 | --- | --- | --- |
+| Product in real light | [Vesper](assets/lamp.html) | Let one light shape the object, the wall and the headline, and let the visitor move it. |
 | Product page | [Pocket 35](assets/camera.html) | Connect finish choices to the illustration, then show what each aperture does in a close-up. |
 | Cabin retreat | [Pinefall](assets/pinefall.html) | Keep the scene fixed and let visitors explore how the view changes over a day. |
 | Drink collection | [Rind](assets/rind.html) | Carry the selected flavor through the artwork, description and ingredient list. |

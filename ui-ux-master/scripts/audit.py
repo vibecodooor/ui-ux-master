@@ -1,12 +1,83 @@
 """Audit one trusted local page or URL. Install playwright, Pillow and Playwright Chromium."""
 import argparse
 import json
+from io import BytesIO
 from pathlib import Path
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 PROBE = Path(__file__).with_name("inspect.js").read_text()
 SPACING = Path(__file__).with_name("spacing.js").read_text()
+GLYPHS = """() => {
+  const brush = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  const found = []
+  for (const root of document.querySelectorAll('[data-over-art]:not([data-over-art] *)')) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    while (walker.nextNode()) {
+      const node = walker.currentNode, el = node.parentElement, style = getComputedStyle(el)
+      if (!node.data.trim() || !el.checkVisibility({ visibilityProperty: true })) continue
+      brush.clearRect(0, 0, 1, 1)
+      brush.fillStyle = el instanceof SVGElement ? style.fill : style.webkitTextFillColor
+      brush.fillRect(0, 0, 1, 1)
+      const ink = [...brush.getImageData(0, 0, 1, 1).data]
+      for (let up = el; up; up = up.parentElement) ink[3] *= getComputedStyle(up).opacity
+      if (!ink[3]) continue
+      const range = document.createRange(), size = parseFloat(style.fontSize)
+      range.selectNodeContents(node)
+      found.push({ text: node.data.trim().slice(0, 40), ink,
+        min: size >= 24 || (size >= 18.67 && style.fontWeight >= 700) ? 3 : 4.5,
+        boxes: [...range.getClientRects()].map(r => [r.left + scrollX, r.top + scrollY, r.right + scrollX, r.bottom + scrollY]) })
+    }
+  }
+  return found
+}"""
+BARE = """[data-over-art], [data-over-art] * { -webkit-text-fill-color: transparent !important;
+  text-decoration-color: transparent !important; transition: none !important }
+  [data-over-art] text, [data-over-art] tspan, text[data-over-art] { fill: transparent !important }"""
+
+
+def luminance(rgb):
+    channels = [c / 255 / 12.92 if c / 255 < .04045 else ((c / 255 + .055) / 1.055) ** 2.4 for c in rgb]
+    return .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2]
+
+
+def contrast_over_art(page):
+    """Weakest contrast of each text marked data-over-art against the pixels really behind it.
+
+    Text the page keeps transparent because the artwork draws it is left out. Look at that by eye.
+    """
+    texts = page.evaluate(GLYPHS)
+    if not texts:
+        return []
+    page.evaluate("css => { const s = document.createElement('style'); s.id = 'bare'; s.textContent = css; document.head.append(s) }", BARE)
+    picture = Image.open(BytesIO(page.screenshot(full_page=True))).convert("RGB")
+    page.evaluate("document.getElementById('bare').remove()")
+    scale, readings = page.evaluate("devicePixelRatio"), []
+    for text in texts:
+        *ink, alpha = text["ink"]
+        ratios = []
+        for left, top, right, bottom in text["boxes"]:
+            box = [max(0, round(left * scale)), max(0, round(top * scale)),
+                   min(picture.width, round(right * scale)), min(picture.height, round(bottom * scale))]
+            if box[2] <= box[0] or box[3] <= box[1]:
+                continue
+            patch = picture.crop(box)
+            patch.thumbnail((400, 100), Image.Resampling.NEAREST)
+            for count, paper in patch.getcolors(40000):
+                seen = [p + (i - p) * alpha / 255 for i, p in zip(ink, paper)]
+                light, dark = sorted([luminance(seen), luminance(paper)], reverse=True)
+                ratios.append(((light + .05) / (dark + .05), count))
+        if not ratios:
+            continue
+        # The darkest or brightest hundredth is grain, not the background a reader sees.
+        ratios.sort()
+        skip = sum(count for _, count in ratios) / 100
+        for ratio, count in ratios:
+            skip -= count
+            if skip < 0:
+                break
+        readings.append({"text": text["text"], "ratio": round(ratio, 2), "min": text["min"]})
+    return readings
 
 
 def compare(path, baseline, tolerance):
@@ -54,6 +125,9 @@ def audit(args):
                 page.evaluate(f"() => {{ {SPACING}; spacingView() }}")
                 page.wait_for_timeout(900 if args.motion else 0)
                 page.screenshot(path=path.with_suffix(".spacing.png"), full_page=True)
+            row["overArt"] = contrast_over_art(page)
+            failures += [{"issue": "low contrast over artwork", **text} for text in row["overArt"]
+                         if text["ratio"] < text["min"]]
             if args.baseline:
                 delta = compare(path, args.baseline, args.tolerance)
                 if delta:

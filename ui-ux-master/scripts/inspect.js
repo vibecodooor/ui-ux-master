@@ -153,7 +153,7 @@
       const clips = (value) => ['hidden', 'clip'].includes(value)
       const ink = luminance(style.color)
       const paper = node.closest('[data-over-art]') ? null : backdrop(node)
-      if (ink === null || paper === null) manual.add('Sample layered or translucent text backgrounds')
+      if (ink === null || paper === null) manual.add('Mark text over artwork with data-over-art so audit.py can measure it')
       else if (!node.matches(':disabled')) {
         const size = parseFloat(style.fontSize)
         const min = size >= 24 || (size >= 18.67 && Number(style.fontWeight) >= 700) ? 3 : 4.5
