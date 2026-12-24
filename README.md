@@ -46,16 +46,16 @@ To call it by name, type `/ui-ux-master` in Claude Code or `$ui-ux-master` in Co
 
 | | |
 | --- | --- |
-| [![Vesper, a red reading lamp shining on a raised headline](media/vesper.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/lamp.html) | [![Pocket 35, a film camera in orange leather](media/pocket-35.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/camera.html) |
-| **Vesper** · Pull the lamp closer | **Pocket 35** · Turn the camera |
-| [![Pinefall, a cabin on a lake at dusk](media/pinefall.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/pinefall.html) | [![Rind, a can of blood orange soda](media/rind.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/rind.html) |
-| **Pinefall** · Drag the sun across the day | **Rind** · Flick to the next flavor |
-| [![Westward, a hike on a relief map](media/westward.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/app.html) | [![Airletter, a paper plane above the clouds](media/airletter.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/sky.html) |
-| **Westward** · Walk the trail | **Airletter** · Write a note and let it fly |
+| [![Rind, a can of blood orange soda](media/rind.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/rind.html) | [![Pocket 35, a film camera in orange leather](media/pocket-35.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/camera.html) |
+| **Rind** · Flick to the next flavor | **Pocket 35** · Turn the camera |
+| [![Pinefall, a cabin on a lake at dusk](media/pinefall.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/pinefall.html) | [![Westward, a hike on a relief map](media/westward.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/app.html) |
+| **Pinefall** · Drag the sun across the day | **Westward** · Walk the trail |
+| [![Airletter, a paper plane above the clouds](media/airletter.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/sky.html) | [![Overprint, a pear appearing where wet ink crosses the first color](media/overprint.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/print.html) |
+| **Airletter** · Write a note and let it fly | **Overprint** · Print a pear from two inks |
 | [![Field notes, an agate beside a list of minerals](media/field-notes.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/duo.html) | [![Proof, a print queue beside a light table](media/proof.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/queue.html) |
 | **Field notes** · Turn a stone, then fold the phone | **Proof** · Move the loupe |
-| [![Overprint, a pear appearing where wet ink crosses the first color](media/overprint.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/print.html) | [![The Lake Loop, a mountain cut open along a hike](media/lake-loop.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/chart.html) |
-| **Overprint** · Print a pear from two inks | **The Lake Loop** · A chart you can read as a mountain |
+| [![Vesper, a red reading lamp shining on a raised headline](media/vesper.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/lamp.html) | [![The Lake Loop, a mountain cut open along a hike](media/lake-loop.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/chart.html) |
+| **Vesper** · Pull the lamp closer | **The Lake Loop** · A chart you can read as a mountain |
 
 The eleventh is [After Hours](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/post.html), a poster lit by one lamp.
 
@@ -123,7 +123,7 @@ The guides and examples work offline, typeface included.
 
 Extract the [skill ZIP](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/ui-ux-master.zip) and move the whole `ui-ux-master` folder to `~/.claude/skills/` for Claude Code or `~/.agents/skills/` for Codex. Keep SKILL.md, references, assets and scripts together.
 
-Single files that open without a server: [gallery](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Design-studies.html) · [Vesper](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Vesper.html) · [Pocket 35](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Pocket-35.html) · [Rind](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Rind.html) · [Pinefall](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Pinefall.html) · [Airletter](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Airletter.html) · [Overprint](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Overprint.html) · [Westward](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Westward.html) · [Field notes](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Field-notes.html) · [Proof](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Proof.html) · [After Hours](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/After-Hours.html) · [The Lake Loop](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/The-Lake-Loop.html) · [trailer in 1080p](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/UI-UX-Master.mp4)
+Single files that open without a server: [gallery](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Design-studies.html) · [Rind](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Rind.html) · [Pocket 35](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Pocket-35.html) · [Pinefall](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Pinefall.html) · [Westward](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Westward.html) · [Airletter](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Airletter.html) · [Overprint](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Overprint.html) · [Field notes](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Field-notes.html) · [Proof](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Proof.html) · [Vesper](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/Vesper.html) · [After Hours](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/After-Hours.html) · [The Lake Loop](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/The-Lake-Loop.html) · [trailer in 1080p](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/UI-UX-Master.mp4)
 
 </details>
 

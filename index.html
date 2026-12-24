@@ -81,8 +81,8 @@
       font-weight: 600;
     }
     header {
-      --room: #17120f;
-      --on-room: #f8eddd;
+      --room: #f75b11;
+      --on-room: #260a03;
       --focus: var(--on-room);
       background: var(--room);
       color: var(--on-room);
@@ -510,8 +510,8 @@
         </div>
       </div>
       <div class="worlds" role="group" aria-label="Choose an example"></div>
-      <div class="live"><iframe id="live" title="Vesper, a reading lamp"></iframe></div>
-      <div class="under"><p>This page is live, so touch it. Every example is one HTML file, refined over many rounds.</p><a class="link" id="whole" href="ui-ux-master/assets/lamp.html">Open the full page</a></div>
+      <div class="live"><iframe id="live" title="Rind, a sparkling citrus drink"></iframe></div>
+      <div class="under"><p>This page is live, so touch it. Every example is one HTML file, refined over many rounds.</p><a class="link" id="whole" href="ui-ux-master/assets/rind.html">Open the full page</a></div>
     </div>
   </header>
   <main>
@@ -574,15 +574,15 @@
       <div class="wrap">
         <h2>Eleven worlds. No two alike.</h2>
         <div class="all">
-          <a href="ui-ux-master/Gallery.html#lamp"><img src="media/vesper.jpg" alt="" loading="lazy" /><span>Vesper<span>A lamp you can pull</span></span></a>
-          <a href="ui-ux-master/Gallery.html#camera"><img src="media/pocket-35.jpg" alt="" loading="lazy" /><span>Pocket 35<span>A camera you can turn</span></span></a>
           <a href="ui-ux-master/Gallery.html#rind"><img src="media/rind.jpg" alt="" loading="lazy" /><span>Rind<span>A cold can and real fruit</span></span></a>
+          <a href="ui-ux-master/Gallery.html#camera"><img src="media/pocket-35.jpg" alt="" loading="lazy" /><span>Pocket 35<span>A camera you can turn</span></span></a>
           <a href="ui-ux-master/Gallery.html#pinefall"><img src="media/pinefall.jpg" alt="" loading="lazy" /><span>Pinefall<span>A lake through a whole day</span></span></a>
+          <a href="ui-ux-master/Gallery.html#app"><img src="media/westward.jpg" alt="" loading="lazy" /><span>Westward<span>A hike on a relief map</span></span></a>
           <a href="ui-ux-master/Gallery.html#sky"><img src="media/airletter.jpg" alt="" loading="lazy" /><span>Airletter<span>A note that folds and flies</span></span></a>
           <a href="ui-ux-master/Gallery.html#print"><img src="media/overprint.jpg" alt="" loading="lazy" /><span>Overprint<span>Two inks make a third</span></span></a>
-          <a href="ui-ux-master/Gallery.html#app"><img src="media/westward.jpg" alt="" loading="lazy" /><span>Westward<span>A hike on a relief map</span></span></a>
           <a href="ui-ux-master/Gallery.html#duo"><img src="media/field-notes.jpg" alt="" loading="lazy" /><span>Field notes<span>Minerals on a folding phone</span></span></a>
           <a href="ui-ux-master/Gallery.html#queue"><img src="media/proof.jpg" alt="" loading="lazy" /><span>Proof<span>A print queue on a light table</span></span></a>
+          <a href="ui-ux-master/Gallery.html#lamp"><img src="media/vesper.jpg" alt="" loading="lazy" /><span>Vesper<span>A lamp you can pull</span></span></a>
           <a href="ui-ux-master/Gallery.html#post"><img src="media/after-hours.jpg" alt="" loading="lazy" /><span>After Hours<span>A poster lit by one lamp</span></span></a>
           <a href="ui-ux-master/Gallery.html#chart"><img src="media/lake-loop.jpg" alt="" loading="lazy" /><span>The Lake Loop<span>A hike cut open</span></span></a>
         </div>
@@ -644,13 +644,13 @@
     const $ = (selector) => document.querySelector(selector)
     // The room takes on the color of the example it shows.
     const worlds = [
-      ['lamp', 'A reading lamp', 'Vesper, a reading lamp', '#17120f', '#f8eddd'],
-      ['camera', 'A film camera', 'Pocket 35, a film camera', '#d4d8da', '#15181a'],
       ['rind', 'A citrus soda', 'Rind, a sparkling citrus drink', '#f75b11', '#260a03'],
+      ['camera', 'A film camera', 'Pocket 35, a film camera', '#d4d8da', '#15181a'],
       ['pinefall', 'A cabin on a lake', 'Pinefall, a cabin on a lake', '#1c2a33', '#f2ead9'],
-      ['sky', 'A letter that flies', 'Airletter, a note that flies', '#bcd3e6', '#0f2338'],
       ['app', 'A trail map', 'Westward, a hike on a relief map', '#a9b7b7', '#0f1a18'],
+      ['sky', 'A letter that flies', 'Airletter, a note that flies', '#bcd3e6', '#0f2338'],
       ['print', 'A print workshop', 'Overprint, a print workshop', '#c0b7a0', '#1b1713'],
+      ['lamp', 'A reading lamp', 'Vesper, a reading lamp', '#17120f', '#f8eddd'],
     ]
     const live = $('#live')
     function enter([name, , title, room, ink], button) {

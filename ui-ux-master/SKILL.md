@@ -44,15 +44,15 @@ Open [the interactive collection](Gallery.html) or read the closest source. The 
 
 | Task | Editable source | Decision to study |
 | --- | --- | --- |
-| Product in real light | [Vesper](assets/lamp.html) | Let one light shape the object, the wall and the headline, and let the visitor move it. |
+| Drink collection | [Rind](assets/rind.html) | Carry the selected flavor through the artwork, description and ingredient list. |
 | Product page | [Pocket 35](assets/camera.html) | Let one camera move carry the page from the product into its lens, then let a sample photo prove what each aperture does. |
 | Cabin retreat | [Pinefall](assets/pinefall.html) | Hold the view still and let visitors move the sun through a whole day. |
-| Drink collection | [Rind](assets/rind.html) | Carry the selected flavor through the artwork, description and ingredient list. |
 | Phone app | [Westward](assets/app.html) | Drive the map, the light and the numbers from one position on the trail, then offer one reversible action. |
-| Desktop workflow | [Proof](assets/queue.html) | Keep the table fast and plain. Put the one rich picture beside it, where it helps the decision. |
-| Duo or foldable | [Field notes](assets/duo.html) | Share selection and drafts between list and detail as space changes. |
 | Product with one central action | [Airletter](assets/sky.html) | Turn what the visitor typed into the object that flies away. |
 | Workshop or craft | [Overprint](assets/print.html) | Put the tool in the visitor's hand. The picture exists only where both inks meet. |
+| Duo or foldable | [Field notes](assets/duo.html) | Share selection and drafts between list and detail as space changes. |
+| Desktop workflow | [Proof](assets/queue.html) | Keep the table fast and plain. Put the one rich picture beside it, where it helps the decision. |
+| Product in real light | [Vesper](assets/lamp.html) | Let one light shape the object, the wall and the headline, and let the visitor move it. |
 | Social post | [After Hours](assets/post.html) | Let one colored light draw the subject and keep the event details readable. |
 | Data graphic | [The Lake Loop](assets/chart.html) | Draw the data line exactly, then build the picture up to it. State units and exaggeration on the graphic. |
 
