@@ -6,7 +6,8 @@
    "text sizes": 9,
    "flags": {
     "small target": 2
-   }
+   },
+   "choices": {}
   },
   "1280": {
    "task": "done",
@@ -14,21 +15,24 @@
    "text sizes": 9,
    "flags": {
     "small target": 3
-   }
+   },
+   "choices": {}
   }
  },
  "fan with": {
   "390": {
    "task": "done",
    "gaps": 9,
-   "text sizes": 9,
-   "flags": {}
+   "text sizes": 7,
+   "flags": {},
+   "choices": {}
   },
   "1280": {
    "task": "done",
-   "gaps": 9,
-   "text sizes": 9,
-   "flags": {}
+   "gaps": 11,
+   "text sizes": 7,
+   "flags": {},
+   "choices": {}
   }
  },
  "bakery without": {
@@ -36,27 +40,31 @@
    "task": "done",
    "gaps": 16,
    "text sizes": 9,
-   "flags": {}
+   "flags": {},
+   "choices": {}
   },
   "1280": {
    "task": "done",
    "gaps": 17,
    "text sizes": 10,
-   "flags": {}
+   "flags": {},
+   "choices": {}
   }
  },
  "bakery with": {
   "390": {
    "task": "done",
-   "gaps": 7,
+   "gaps": 6,
    "text sizes": 5,
-   "flags": {}
+   "flags": {},
+   "choices": {}
   },
   "1280": {
    "task": "done",
-   "gaps": 7,
+   "gaps": 6,
    "text sizes": 5,
-   "flags": {}
+   "flags": {},
+   "choices": {}
   }
  },
  "tide without": {
@@ -64,27 +72,35 @@
    "task": "done",
    "gaps": 13,
    "text sizes": 9,
-   "flags": {}
+   "flags": {},
+   "choices": {
+    "control moves when used": 1
+   }
   },
   "1280": {
    "task": "done",
    "gaps": 14,
    "text sizes": 10,
-   "flags": {}
+   "flags": {},
+   "choices": {
+    "control moves when used": 1
+   }
   }
  },
  "tide with": {
   "390": {
    "task": "done",
-   "gaps": 9,
+   "gaps": 7,
    "text sizes": 5,
-   "flags": {}
+   "flags": {},
+   "choices": {}
   },
   "1280": {
    "task": "done",
-   "gaps": 11,
+   "gaps": 7,
    "text sizes": 5,
-   "flags": {}
+   "flags": {},
+   "choices": {}
   }
  }
 }

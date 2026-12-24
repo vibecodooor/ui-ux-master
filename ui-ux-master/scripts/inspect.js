@@ -90,7 +90,7 @@
     const rect = node.getBoundingClientRect()
     const style = getComputedStyle(node)
     if (!rect.width || !rect.height || style.visibility !== 'visible') continue
-    if (rect.width <= 1 && rect.height <= 1 && style.clipPath === 'inset(50%)') continue
+    if (style.clipPath === 'inset(50%)') continue
     const flag = (issue, detail = {}) =>
       findings.push({
         issue,
@@ -102,7 +102,10 @@
     const control = node.matches(
       'a[href],button,input:not([type=hidden]),textarea,select,summary,[role=button]',
     )
-    if (control && (rect.width < 44 || rect.height < 44)) flag('small target')
+    // A press on its label works a radio button or a checkbox too.
+    const parts = node.matches('[type=radio],[type=checkbox]') ? [node, ...node.labels] : [node]
+    const fits = (part) => Math.min(part.getBoundingClientRect().width, part.getBoundingClientRect().height) >= 44
+    if (control && !parts.some(fits)) flag('small target')
     if (control && (rect.left < -1 || rect.right > width + 1)) {
       let scroller = node.parentElement
       while (

@@ -115,7 +115,7 @@ video{object-fit:cover}
   <div class="side" id="right"><h3>With the skill</h3><div class="view">
     <video class="clip" data-start="22" data-duration="2" data-media-start="0.7" data-track-index="1" src="shots/fan.mp4" muted playsinline></video>
     <img class="tide" src="shots/tide-with.png" alt=""><img class="bakery" src="shots/bakery-with.png" alt=""><img class="drawn" src="shots/bakery-with-gaps.png" alt=""></div>
-    <p class="count"><b>7</b>different gap sizes</p></div>
+    <p class="count"><b>6</b>different gap sizes</p></div>
   <p id="verdict">The model already designs well.<br>The skill makes it consistent.</p>
 </section>
 
@@ -196,7 +196,7 @@ film.set(second,{opacity:0},15).from($('span',first),{opacity:0,duration:.1},15.
 
 // Three pairs. The last one gets its gaps drawn: blue follows the scale, coral does not.
 // build.py checks the counts against benchmark/results.json.
-const GAPS={bakery:[17,7]}
+const GAPS={bakery:[17,6]}
 film.set('.view img',{xPercent:100},22).set('.drawn',{xPercent:0,clipPath:'inset(0 0 100% 0)'},22)
   .to('.tide',{xPercent:0,duration:.5,ease:'power4.inOut'},23.25).to('.bakery',{xPercent:0,duration:.5,ease:'power4.inOut'},24.75)
   .to('.drawn',{clipPath:'inset(0 0 0% 0)',duration:.7,ease:'power2.inOut'},25.6)

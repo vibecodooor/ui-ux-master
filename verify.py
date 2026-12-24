@@ -47,6 +47,12 @@ def check_probe(page):
         <div style="width:2400px">Wide</div>""")
     issues = {item["issue"] for item in page.evaluate(PROBE)["findings"]}
     assert {"page overflow","small target","clipped text","misaligned rail"} <= issues, issues
+    # A radio button is pressed through its label. Words for a screen reader are not cut off.
+    for height, expected in [(44, []), (30, ["small target"])]:
+        page.set_content(f"""<style>label{{display:inline-block;min-width:60px;height:{height}px}}
+            legend{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}</style>
+            <fieldset><legend>Where are you?</legend><label><input type="radio">Here</label></fieldset>""")
+        assert [item["issue"] for item in page.evaluate(PROBE)["findings"]] == expected, height
     page.set_content("""<button data-boundary style="color:black;background:#eee;border:none">Test</button>
        <div data-gap style="display:flex"><i>A</i><i style="margin-right:20px">B</i><i>C</i></div>""")
     issues = {item["issue"] for item in page.evaluate(PROBE)["findings"]}

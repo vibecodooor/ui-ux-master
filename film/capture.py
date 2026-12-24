@@ -159,20 +159,20 @@ def fan_without(t):
 
 
 def bakery(t):
-    t.click(.8, "#put")
-    t.click(1.9, t.page.get_by_role("button", name=re.compile("Station kiosk.*ready")).first)
+    t.click(.8, "[data-act=bake]")
+    t.click(1.9, "[data-act=ready]")
 
 
 def tide(t):
     """Move the day forward in two pulls until the sea covers the path."""
-    b = t.box("#time")
+    b = t.box("#scrub")
     y = b["y"] + b["height"] / 2
-    t.glide(b["x"] + b["width"] * .474, y, .3)
+    t.glide(b["x"] + b["width"] * .479, y, .3)
     t.until(.6)
     t.page.mouse.down()
     t.glide(b["x"] + b["width"] * .6, y, .5)
     t.until(1.5)
-    t.glide(b["x"] + b["width"] * .7, y, .4)
+    t.glide(b["x"] + b["width"] * .73, y, .4)
     t.page.mouse.up()
 
 

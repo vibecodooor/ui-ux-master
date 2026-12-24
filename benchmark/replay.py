@@ -55,27 +55,29 @@ def fan(page):
 
 def bakery(page):
     """Mark an order ready, take it back, then start the next bake."""
-    ready = page.get_by_role("button", name=re.compile("^Undo, .* is not ready$|^Move back"))
+    ready = page.get_by_role("button", name=re.compile("^Undo ?, |^Move back"))
     before = ready.count()
-    page.get_by_role("button", name=re.compile("Station kiosk.*ready|Mark ready.*Ines")).click()
+    page.get_by_role("button", name=re.compile("^Mark ready ?, Bram$|Mark ready.*Ines")).click()
     expect(ready).to_have_count(before + 1)
     page.wait_for_timeout(600)
-    page.get_by_role("button", name=re.compile("Undo, Station kiosk|Move back.*Ines")).click()
+    page.get_by_role("button", name=re.compile("^Undo ?, Bram$|Move back.*Ines")).click()
     expect(ready).to_have_count(before)
     page.wait_for_timeout(600)
     baking = page.get_by_role("button", name=re.compile("^Take out"))
     before = baking.count()
-    page.get_by_role("button", name=re.compile("^Put in oven$|^Start baking$")).click()
+    page.get_by_role("button", name=re.compile("^Put in the oven$|^Start baking$")).click()
     expect(baking).to_have_count(before + 1)
 
 
 def tide(page):
     """A slower walk must give you less time on the island."""
     def leave():
-        return re.search(r"Leave the island by\s*(\d\d:\d\d)", page.locator("body").inner_text())[1]
+        hour, minute, half = re.search(r"Leave the island by\s*(\d+):(\d\d)( pm)?", page.locator("body").inner_text()).groups()
+        return (int(hour) % 12 + 12 if half else int(hour)) * 60 + int(minute)
     before = leave()
+    slower = page.get_by_role("radio", name=re.compile("With children")).or_(page.get_by_role("button", name=re.compile("More walking time")))
     for _ in range(3):
-        page.get_by_role("button", name=re.compile("5 minutes more|More walking time")).click()
+        slower.click()
     wait_for(page, lambda: leave() < before, f"still {before} after a slower walk")
 
 
