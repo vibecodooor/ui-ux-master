@@ -96,6 +96,11 @@ def arrange():
                 motif = [81, 78, 76, 73, 69]
             for i, (offset, key) in enumerate(zip((0, .375, .75, 1.25, 1.5), motif)):
                 tone(start + offset, key, .88, .082, .32 * (-1)**i, 'bell')
+    # Each letter of the title lands on its own note, one step higher.
+    for i, key in enumerate([69, 74, 78, 81, 86]):
+        beat(i * .5, .3)
+        tone(i * .5, key, 1.1, .12, (i - 2) * .2, 'bell')
+        tone(i * .5, key - 24, .5, .1, voice='bass')
     # A rise leads into every cut that changes the subject.
     for start in [3, 7, 10.5, 13, 15, 22, 29, 32, 34, 35.5, 37.5, 39.5, 41, 43, 46]:
         for pan in (-.48, .48):
@@ -104,7 +109,7 @@ def arrange():
     for start, count, length in [(3.45, 51, 2.35), (43.1, 26, 2.6), (47.1, 37, 1.18)]:
         for n in range(count):
             brush(start + n*length/count, .036, rng.uniform(.013, .028), rng.uniform(-.35, .35))
-    for hit, key in [(6.45, 78), (7.9, 78), (9.3, 83), (11, 78), (12.1, 81), (13.6, 83),
+    for hit, key in [(6.45, 78), (7.9, 78), (9.3, 83), (11, 78), (12.1, 81), (13.8, 83),
                      (16, 74), (16.3, 76), (16.6, 78), (16.9, 81), (17.2, 83), (17.5, 86),
                      (19, 78), (19.15, 81), (19.3, 83), (19.45, 86), (19.6, 90), (19.75, 93),
                      (23.5, 78), (25, 81), (25.8, 74), (26, 81), (26.2, 86), (31, 78), (33, 81), (40.2, 83), (43.6, 74), (44.6, 81)]:
