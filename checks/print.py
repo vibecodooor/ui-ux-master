@@ -1,6 +1,6 @@
 """Overprint"""
 from io import BytesIO
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 from playwright.sync_api import expect
 from . import readable, visit
 
@@ -13,6 +13,12 @@ def actions(page):
     for label in INKS:
         page.locator("main button").click()
         expect(page.locator("#color")).to_contain_text(label)
+    # The front page shows the first screen in frames of these sizes. Every control must fit.
+    for size in [(358,752), (720,800)]:
+        page.set_viewport_size(dict(width=size[0], height=size[1]))
+        for control in ["#play", "#pull", "main button"]:
+            box = page.locator(control).bounding_box()
+            assert box["y"] + box["height"] <= size[1] - 8, (control, size, box)
 
 
 def motion(page):
@@ -34,7 +40,7 @@ def motion(page):
     # The squeegee follows the hand and stops where it is let go.
     page.locator('#pull').press('Home')
     page.wait_for_timeout(900)
-    box = page.locator('figure').bounding_box()
+    box = page.locator('.stage').bounding_box()
     y = box['y'] + box['height'] / 2
     page.mouse.move(box['x'] + box['width'] * .15, y)
     page.mouse.down()
@@ -47,11 +53,21 @@ def motion(page):
     assert page.locator('#pull').input_value() == held
 
 
-def swatches(page):
-    """The color bar on the sheet: first ink, both inks, second ink."""
+def look(page, x, y, reach=2):
+    """The pixels around one point of the sheet."""
     picture = Image.open(BytesIO(page.screenshot())).convert("RGB")
-    spots = page.evaluate("[[-.39,-.55], [-.305,-.55], [-.225,-.55]].map(spot => onScreen(...spot))")
-    return [picture.crop([round(x) - 2, round(y) - 2, round(x) + 3, round(y) + 3]).resize((1, 1), Image.BOX).getpixel((0, 0)) for x, y in spots]
+    x, y = page.evaluate(f"onScreen({x}, {y})")
+    return picture.crop([round(x) - reach, round(y) - reach, round(x) + reach + 1, round(y) + reach + 1])
+
+
+def swatches(page):
+    """Three spots of the print: first ink, both inks, second ink."""
+    return [look(page, *spot).resize((1, 1), Image.BOX).getpixel((0, 0)) for spot in [(.12, -.53), (-.12, -.40), (-.12, -.53)]]
+
+
+def squeegee(page):
+    """The near end of the squeegee, as a point of the table."""
+    return page.evaluate("(({ tip, hold }) => [tip[0] - .68 * hold[1], tip[1] - .68 * hold[4]])(tool())")
 
 
 def scene(page):
@@ -67,6 +83,27 @@ def scene(page):
             apart = [max(abs(a - b) for a, b in zip(colors[i], colors[j])) for i, j in [(0, 1), (1, 2), (0, 2)]]
             if key == "End":
                 assert min(apart) > 45, (label, colors)
-            else: # Before the pull there is one ink, partly in the shadow of the squeegee, and bare paper beside it.
+            else: # Before the pull there is one ink, and bare paper beside it.
                 first, both = [[channel / max(color) for channel in color] for color in colors[:2]]
                 assert max(abs(a - b) for a, b in zip(first, both)) < .06 and min(colors[2]) > 185, (label, colors)
+    for size in [(390, 700), (900, 600)]:
+        page.set_viewport_size(dict(width=size[0], height=size[1]))
+        page.locator("#pull").press("End")
+        page.wait_for_timeout(200)
+        # After the last stroke the squeegee lies at the back of the table, inside the picture.
+        rest = squeegee(page)
+        x, y = page.evaluate("spot => onScreen(...spot)", rest)
+        assert 0 < x < size[0] and 0 < y < size[1], (size, x, y)
+        lying = look(page, *rest)
+        for part in [.25, .8, .5]:
+            page.evaluate("part => pose(part)", part)
+            page.wait_for_timeout(200)
+            readable(page, whole=False)
+        assert ImageStat.Stat(ImageChops.difference(lying, look(page, *rest))).mean != [0, 0, 0], size
+        # Wet ink mirrors the window. Dry ink does not.
+        bright = []
+        for wet in [1, 0]:
+            page.evaluate("wet => { pose(1, 0, 1); coat.wet.fill(wet); draw() }", wet)
+            page.wait_for_timeout(200)
+            bright.append(look(page, .05, .02, size[0] // 12).convert("L").getextrema()[1])
+        assert bright[0] > bright[1] + 30, (size, bright)
