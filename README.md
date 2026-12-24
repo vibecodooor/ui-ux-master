@@ -89,9 +89,11 @@ We checked our own examples first. Ten careful designs used 24 spacing values an
 
 We planted five mistakes in this card. The [audit](audit/) found all five and reports them as seven findings. It can also compare a page with a screenshot you approved earlier. Composition, balance and taste still need an eye, and the [finish guide](ui-ux-master/references/finish.md) says where to look.
 
-Your agent runs the audit for you. To run it by hand, open a terminal in the installed skill folder, for example `~/.claude/skills/ui-ux-master`.
+Your agent runs the audit for you. To run it by hand, you need Python 3.11 or newer. Open a terminal in the installed skill folder, for example `~/.claude/skills/ui-ux-master`.
 
 ```sh
+python3 -m venv ~/.ui-audit
+source ~/.ui-audit/bin/activate
 python3 -m pip install playwright "Pillow>=13"
 python3 -m playwright install chromium
 python3 scripts/audit.py http://localhost:3000 --out ~/ui-checks/first --spacing
@@ -122,7 +124,11 @@ Single files that open without a server: [gallery](https://github.com/vibecodooo
 <details>
 <summary><strong>Build and test this repository</strong></summary>
 
+You need Python 3.11 or newer.
+
 ```sh
+python3 -m venv .venv
+source .venv/bin/activate
 python3 -m pip install playwright "Pillow>=13"
 python3 -m playwright install chromium
 python3 bundle.py build

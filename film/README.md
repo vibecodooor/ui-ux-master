@@ -16,9 +16,11 @@ The ten example designs took many rounds of work. The film never presents them a
 
 ## Build it
 
-You need Python 3, Node, FFmpeg with libx264 and AAC, and img2webp. Choose a new folder. Nothing is played aloud.
+You need Python 3.11 or newer, Node, FFmpeg with libx264 and AAC, and img2webp. Choose a new folder. Nothing is played aloud.
 
 ```sh
+python3 -m venv .venv
+source .venv/bin/activate
 python3 -m pip install numpy playwright "Pillow>=13"
 python3 -m playwright install chromium
 python3 film/build.py movie
