@@ -235,6 +235,14 @@
         grid-template-columns: 1fr;
         align-items: end;
         padding-block: 24svh 24px;
+        isolation: isolate;
+      }
+      #lens::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 -60svh;
+        z-index: -1;
+        background: linear-gradient(transparent 8svh, var(--ink) 26svh);
       }
       #lens > div {
         grid-column: 1;
@@ -621,7 +629,7 @@ void main() { vec2 p = gl_FragCoord.xy; float d = fract(52.9829189 * fract(dot(p
       return [
         { ...studio, zoom, shift: tall ? [-0.01, (0.84 + floor) / 2 + 0.0115 * zoom] : [W / H - 0.37 - 0.228 * zoom, 0.84 - 0.152 * zoom] },
         tall ? { ...close, zoom: 2.6, shift: [0, 1.43 - (2 * (box('#lens h2').top - box('#lens').top)) / H] } : { ...close, zoom: 7.7, shift: [side(box('#lens h2').left) - 0.88, 0] },
-        tall ? { ...above, zoom: Math.min((4.24 * W) / H, (0.9 - base) / 0.37), shift: [0, (0.9 + base) / 2] } : { ...above, zoom: 4.1, shift: [side(box('dl').right) + 1.19, 0.06] },
+        tall ? { ...above, zoom: Math.min((4.24 * W) / H, (0.9 - base) / 0.41), shift: [0, (0.94 + base) / 2] } : { ...above, zoom: 4.1, shift: [side(box('dl').right) + 1.19, 0.06] },
       ]
     }
     const view = { iris: 1, ...FINISH.Ember }
@@ -741,6 +749,7 @@ void main() { vec2 p = gl_FragCoord.xy; float d = fract(52.9829189 * fract(dot(p
       for (const key in from) view[key] = mix(from[key], to[key], t)
       view.zoom = from.zoom * (to.zoom / from.zoom) ** t // equal ratios, so the approach feels steady
       view.yaw += turn.at * view.give
+      view.shift[1] += Math.max(0, -2 * $('#specs').getBoundingClientRect().top / innerHeight) // a long page end carries the camera along
     }
     let frame = 0, last = 0, shown = '', change = null
     function tick(now) {

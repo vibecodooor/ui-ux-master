@@ -3,7 +3,7 @@ import re
 from io import BytesIO
 from PIL import Image, ImageChops, ImageFilter, ImageStat
 from playwright.sync_api import expect
-from . import PROBE, contrast_over_art, visit
+from . import PROBE, readable, visit
 
 LANDMARK = "#camera"
 OPENING = "Number(document.querySelector('#iris').dataset.opening)"
@@ -97,7 +97,7 @@ def scene(page):
     for stop in ["2.8", "5.6", "11"]:
         page.locator(f'[data-stop="{stop}"]').click()
         page.wait_for_timeout(300)
-        contrast_over_art(page)
+        readable(page, whole=False)
         number_one = look(page, "#photo", (.02, .4, .24, .55))
         edges.append(ImageStat.Stat(number_one.filter(ImageFilter.FIND_EDGES).crop((2, 2, number_one.width - 2, number_one.height - 2))).mean[0])
         glass.append(look(page, "#camera", (.05, .15, .45, .7)))
@@ -105,7 +105,7 @@ def scene(page):
     assert min(difference(glass[0], glass[1]), difference(glass[1], glass[2])) > 2, "the blades move"
     page.evaluate("document.querySelector('#specs').scrollIntoView()")
     page.wait_for_timeout(300)
-    contrast_over_art(page)
+    readable(page, whole=False)
     seen = lambda: page.evaluate("[...document.querySelectorAll('section')].map((s) => +getComputedStyle(s).opacity)")
     assert seen() == [0, 0, 1], "words leave with their picture"
     page.evaluate("scrollTo({ top: innerHeight / 2, behavior: 'instant' })")

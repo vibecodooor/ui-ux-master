@@ -8,28 +8,51 @@ from playwright.sync_api import sync_playwright
 
 PROBE = Path(__file__).with_name("inspect.js").read_text()
 SPACING = Path(__file__).with_name("spacing.js").read_text()
-GLYPHS = """() => {
-  const brush = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
-  const found = []
+GLYPHS = """async ({ choose, at }) => {
+  const nodes = [], brush = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
   for (const root of document.querySelectorAll('[data-over-art]:not([data-over-art] *)')) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-    while (walker.nextNode()) {
-      const node = walker.currentNode, el = node.parentElement, style = getComputedStyle(el)
-      if (!node.data.trim() || !el.checkVisibility({ visibilityProperty: true })) continue
-      brush.clearRect(0, 0, 1, 1)
-      brush.fillStyle = el instanceof SVGElement ? style.fill : style.webkitTextFillColor
-      brush.fillRect(0, 0, 1, 1)
-      const ink = [...brush.getImageData(0, 0, 1, 1).data]
-      for (let up = el; up; up = up.parentElement) ink[3] *= getComputedStyle(up).opacity
-      if (!ink[3]) continue
-      const range = document.createRange(), size = parseFloat(style.fontSize)
-      range.selectNodeContents(node)
-      found.push({ text: node.data.trim().slice(0, 40), ink,
-        min: size >= 24 || (size >= 18.67 && style.fontWeight >= 700) ? 3 : 4.5,
-        boxes: [...range.getClientRects()].map(r => [r.left + scrollX, r.top + scrollY, r.right + scrollX, r.bottom + scrollY]) })
-    }
+    while (walker.nextNode()) if (walker.currentNode.data.trim()) nodes.push(walker.currentNode)
   }
-  return found
+  const read = (node) => {
+    const el = node.parentElement, style = getComputedStyle(el), size = parseFloat(style.fontSize)
+    brush.clearRect(0, 0, 1, 1)
+    brush.fillStyle = el instanceof SVGElement ? style.fill : style.webkitTextFillColor
+    brush.fillRect(0, 0, 1, 1)
+    const ink = [...brush.getImageData(0, 0, 1, 1).data]
+    for (let up = el; up; up = up.parentElement) ink[3] *= getComputedStyle(up).opacity
+    if (!el.checkVisibility({ visibilityProperty: true })) ink[3] = 0
+    const range = document.createRange()
+    range.selectNodeContents(node)
+    const box = range.getBoundingClientRect(), middle = (box.top + box.bottom) / 2 / innerHeight
+    return { text: node.data.trim().slice(0, 40), ink, shows: middle > 0 && middle < 1,
+      min: size >= 24 || (size >= 18.67 && style.fontWeight >= 700) ? 3 : 4.5,
+      boxes: [...range.getClientRects()].map((r) => [r.left, r.top, r.right, r.bottom]) }
+  }
+  const frames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+  if (!choose) {
+    if (scrollY !== at) scrollTo({ top: at, behavior: 'instant' })
+    await frames()
+    await frames()
+    return nodes.map(read)
+  }
+  // Every text gets the first scroll position where it is strongest, starting with the current one.
+  const best = nodes.map(() => ({ ink: 0 })), home = scrollY
+  const visit = async () => {
+    await frames()
+    nodes.forEach((node, i) => {
+      const { ink, shows } = read(node)
+      if (shows && ink[3] > best[i].ink + 1) best[i] = { ink: ink[3], at: scrollY }
+    })
+  }
+  await visit()
+  const end = choose === 'page' ? document.documentElement.scrollHeight - innerHeight : -1
+  for (let top = 0; top < end + innerHeight / 2; top += innerHeight / 2) {
+    scrollTo({ top, behavior: 'instant' })
+    await visit()
+  }
+  scrollTo({ top: home, behavior: 'instant' })
+  return best.map(({ at }) => at ?? null)
 }"""
 BARE = """[data-over-art], [data-over-art] * { -webkit-text-fill-color: transparent !important;
   text-decoration-color: transparent !important; transition: none !important }
@@ -41,43 +64,55 @@ def luminance(rgb):
     return .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2]
 
 
-def contrast_over_art(page):
+def weakest(picture, scale, text):
+    *ink, alpha = text["ink"]
+    ratios = []
+    for left, top, right, bottom in text["boxes"]:
+        box = [max(0, round(left * scale)), max(0, round(top * scale)),
+               min(picture.width, round(right * scale)), min(picture.height, round(bottom * scale))]
+        if box[2] <= box[0] or box[3] <= box[1]:
+            continue
+        patch = picture.crop(box)
+        patch.thumbnail((400, 100), Image.Resampling.NEAREST)
+        for count, paper in patch.getcolors(40000):
+            seen = [p + (i - p) * alpha / 255 for i, p in zip(ink, paper)]
+            light, dark = sorted([luminance(seen), luminance(paper)], reverse=True)
+            ratios.append(((light + .05) / (dark + .05), count))
+    # The first hundredth is grain, not the background a reader sees.
+    skip = sum(count for _, count in ratios) / 100
+    for ratio, count in sorted(ratios):
+        skip -= count
+        if skip < 0:
+            return round(ratio, 2)
+
+
+def contrast_over_art(page, whole=True):
     """Weakest contrast of each text marked data-over-art against the pixels really behind it.
 
-    Text the page keeps transparent because the artwork draws it is left out. Look at that by eye.
+    A scene may stay fixed or change while the page scrolls, and words may fade with it. So each text is read
+    where it already shows at full strength, or else where it is strongest while it passes through the window.
+    Text that stays transparent is drawn by the artwork. Check that by eye.
+    Set whole to False to read only what shows at the current scroll position.
     """
-    texts = page.evaluate(GLYPHS)
-    if not texts:
-        return []
-    page.evaluate("css => { const s = document.createElement('style'); s.id = 'bare'; s.textContent = css; document.head.append(s) }", BARE)
-    picture = Image.open(BytesIO(page.screenshot(full_page=True))).convert("RGB")
-    page.evaluate("document.getElementById('bare').remove()")
-    scale, readings = page.evaluate("devicePixelRatio"), []
-    for text in texts:
-        *ink, alpha = text["ink"]
-        ratios = []
-        for left, top, right, bottom in text["boxes"]:
-            box = [max(0, round(left * scale)), max(0, round(top * scale)),
-                   min(picture.width, round(right * scale)), min(picture.height, round(bottom * scale))]
-            if box[2] <= box[0] or box[3] <= box[1]:
-                continue
-            patch = picture.crop(box)
-            patch.thumbnail((400, 100), Image.Resampling.NEAREST)
-            for count, paper in patch.getcolors(40000):
-                seen = [p + (i - p) * alpha / 255 for i, p in zip(ink, paper)]
-                light, dark = sorted([luminance(seen), luminance(paper)], reverse=True)
-                ratios.append(((light + .05) / (dark + .05), count))
-        if not ratios:
-            continue
-        # The darkest or brightest hundredth is grain, not the background a reader sees.
-        ratios.sort()
-        skip = sum(count for _, count in ratios) / 100
-        for ratio, count in ratios:
-            skip -= count
-            if skip < 0:
+    home = page.evaluate("scrollY")
+    spots = page.evaluate(GLYPHS, {"choose": "page" if whole else "window"})
+    readings = {}
+    for spot in sorted({spot for spot in spots if spot is not None}):
+        page.evaluate(GLYPHS, {"at": spot})
+        page.evaluate("css => { const s = document.createElement('style'); s.id = 'bare'; s.textContent = css; document.head.append(s) }", BARE)
+        shot, before = page.screenshot(), None
+        for _ in range(8):  # The picture may follow the scroll a moment later. One that never rests is read as it is.
+            if shot == before:
                 break
-        readings.append({"text": text["text"], "ratio": round(ratio, 2), "min": text["min"]})
-    return readings
+            page.wait_for_timeout(60)
+            shot, before = page.screenshot(), shot
+        page.evaluate("document.getElementById('bare').remove()")
+        picture, density = Image.open(BytesIO(shot)).convert("RGB"), page.evaluate("devicePixelRatio")
+        for i, text in enumerate(page.evaluate(GLYPHS, {"at": spot})):
+            if spots[i] == spot and (ratio := weakest(picture, density, text)):
+                readings[i] = {"text": text["text"], "ratio": ratio, "min": text["min"]}
+    page.evaluate("top => scrollTo({ top, behavior: 'instant' })", home)
+    return [readings[i] for i in sorted(readings)]
 
 
 def compare(path, baseline, tolerance):

@@ -23,9 +23,9 @@ def visit(page, name, size=(1024, 750)):
     assert page.evaluate("Array.from(document.fonts).some(f => f.family==='DM' && f.status==='loaded')")
 
 
-def readable(page):
+def readable(page, whole=True):
     """Text over the picture stays readable. Returns the weakest contrast of each."""
-    texts = contrast_over_art(page)
+    texts = contrast_over_art(page, whole)
     weak = [text for text in texts if text["ratio"] < text["min"]]
     assert not weak, (weak, page.viewport_size)
     return {text["text"]: text["ratio"] for text in texts}

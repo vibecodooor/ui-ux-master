@@ -39,7 +39,7 @@ def check_bundle(folder):
             assert target.startswith("https://") or (path.parent / target).is_file(), (path, target)
 
 
-def check_geometry(page):
+def check_probe(page):
     page.set_content("""<button style="width:12px;height:12px"></button>
         <div style="width:12px;white-space:nowrap;overflow:hidden">long label</div>
         <div data-rail="a">One</div><div style="margin-left:2px" data-rail="a">Two</div>
@@ -80,8 +80,14 @@ def check_geometry(page):
         <div class="gone" data-over-art>Faint</div><div class="drawn" data-over-art>Painted</div>""")
     page.evaluate("scrollTo(0, 100)")
     read = {text["text"]: text["ratio"] >= text["min"] for text in contrast_over_art(page)}
+    assert page.evaluate("scrollY") == 100
     assert read == {"Dark": True, "Lost": False, "Kept": True, "Faint": False}, read
     assert page.evaluate("document.querySelectorAll('style').length") == 1
+    # A fixed picture changes with the scroll position. Text is judged where it is read.
+    page.set_content("""<style>body{margin:0} p{margin:0 0 1500px;font:20px sans-serif;color:#fff}
+        div{position:fixed;inset:0;z-index:-1;background:#112}</style><div></div><p data-over-art>First</p><p data-over-art>Last</p>
+        <script>onscroll = () => document.querySelector('div').style.background = scrollY > 900 ? '#fff' : '#112'</script>""")
+    assert {t["text"]: t["ratio"] >= t["min"] for t in contrast_over_art(page)} == {"First": True, "Last": False}
     page.set_content("<p>Shared rules")
     page.add_style_tag(path=ROOT / "assets/system.css")
     assert not page.evaluate(PROBE)["findings"]
@@ -91,8 +97,11 @@ def check_geometry(page):
         flags = {item["issue"] for item in page.evaluate(PROBE)["findings"]}
         assert flags == ({"low contrast","ancestor clips text box","misaligned rail","small target",
                           "overlapping controls","off-scale spacing"} if name=='before' else set()), flags
+
+
+def check_layouts(page, names):
     failures = []
-    for name in PAGES:
+    for name in names:
         visit(page,name)
         assert page.locator("[data-rail]").count() >= 2, name
         for width, height in SCREEN:
@@ -170,9 +179,9 @@ def check_links():
             assert target.startswith("https://") or (base / target).exists(), (path.name, target)
 
 
-def check_scenes(browser):
+def check_scenes(browser, names):
     """Every WebGL picture renders, rests when nothing moves, stops offscreen and leaves the text readable."""
-    for name in PAGES:
+    for name in names:
         if "webgl2" not in (ROOT / f"assets/{name}.html").read_text():
             continue
         errors = []
@@ -237,7 +246,9 @@ def check_site(browser):
 
 
 def run(folder, webkit, only=None):
-    if not only:
+    """Everything, or one part: a single example, or "site" for the probe, the bundle, the galleries and the front page."""
+    names, site = [name for name in PAGES if only in (None, name)], only in (None, "site")
+    if site:
         check_bundle(folder)
         check_links()
     errors = []
@@ -250,10 +261,12 @@ def run(folder, webkit, only=None):
         page.on("request", lambda req: errors.append(req.url) if req.url.startswith("http") else None)
         # Layout and controls must work without WebGL. That also keeps these many sizes quick on a machine without a GPU.
         page.add_init_script(NO_WEBGL)
-        check_geometry(page)
-        for name in PAGES:
+        if site:
+            check_probe(page)
+        check_layouts(page, names)
+        for name in names:
             CHECKS[name].actions(page)
-        if not only:
+        if site:
             page.set_viewport_size({"width":390,"height":844})
             for name, file in [("camera","Pocket-35"), ("pinefall","Pinefall"), ("rind","Rind")]:
                 page.goto((folder / f"{file}.html").resolve().as_uri())
@@ -263,15 +276,15 @@ def run(folder, webkit, only=None):
             check_gallery(page, ROOT / "Gallery.html")
             check_gallery(page, folder / "Design-studies.html")
         page.emulate_media(reduced_motion="no-preference")
-        for name in PAGES:
+        for name in names:
             if hasattr(CHECKS[name], "motion"):
                 CHECKS[name].motion(page)
         assert not errors, errors
-        check_scenes(browser)
-        if not only:
+        check_scenes(browser, names)
+        if site:
             check_site(browser)
-        print(browser.browser_type.name, browser.version, "passed",len(PAGES)*len(SCREEN),
-              "layout cases and the controls" + ("" if only else ", both galleries and the front page"))
+        done = ([f"{len(names) * len(SCREEN)} layouts and the controls"] if names else []) + (["both galleries and the front page"] if site else [])
+        print(browser.browser_type.name, browser.version, "passed", " and ".join(done))
         browser.close()
 
 
@@ -279,8 +292,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--webkit")
-    parser.add_argument("--only", choices=PAGES, help="Check one example and skip the bundle, the gallery and the front page")
+    parser.add_argument("--only", choices=[*PAGES, "site"], help="Run one part, so several can run side by side")
     args = parser.parse_args()
-    if args.only:
-        PAGES[:] = [args.only]
     run(args.folder, args.webkit, args.only)

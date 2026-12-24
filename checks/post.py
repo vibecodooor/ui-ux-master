@@ -2,7 +2,7 @@
 from io import BytesIO
 from PIL import Image, ImageStat
 from playwright.sync_api import expect
-from . import contrast_over_art, visit
+from . import readable, visit
 
 LANDMARK = "#disc"
 
@@ -14,7 +14,7 @@ def actions(page):
     expect(page.locator("body")).to_have_attribute("data-scene", "ready")
     painted = page.locator(LANDMARK).evaluate("el => new Set(el.getContext('2d').getImageData(0, 0, el.width, el.height).data).size")
     assert painted > 100, "without WebGL the poster is painted"
-    contrast_over_art(page)
+    readable(page, whole=False)
 
 
 def glow(page, x, y):
@@ -35,7 +35,7 @@ def scene(page):
     page.mouse.move(500, 200)
     page.wait_for_timeout(300)
     assert glow(page, *below) > 3 * glow(page, *lower_left)
-    contrast_over_art(page)
+    readable(page, whole=False)
     page.mouse.move(0, 690)
     page.wait_for_timeout(300)
     assert glow(page, *lower_left) > 3 * glow(page, *below)
