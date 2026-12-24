@@ -417,6 +417,7 @@ void main() {
     const wake = () => { frame ||= requestAnimationFrame(tick) }
     function tick(time) {
       frame = 0; const gap = time - last, dt = Math.min(0.1, gap / 1000 || 0.016); last = time; if (!W || !H) return
+      const place = stage.getBoundingClientRect(); if (place.bottom <= 0 || place.top >= innerHeight) return
       if (gpu && gap < 600 && !calm.matches) pace = mix(pace, Math.min(gap, 90), 0.05); if (pace > 21 && scale > 0.45) { scale *= gap > 60 ? 0.6 : 0.8; pace = 14; return resize() }
       if (!calm.matches) now += dt
       advance(calm.matches ? 0 : dt); if (!seen) return

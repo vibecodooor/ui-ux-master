@@ -83,6 +83,10 @@ def scene(page):
         page.evaluate("note => { letter.value = note; pose('fold', .1); }", note)
         sheets.append(sum(luminance(p) for p in shot(page).crop((450, 150, 750, 600)).get_flattened_data()))
     assert sheets[0] > sheets[1] + 200, ("no words on the sheet", sheets)
+    page.evaluate("begin('fold', 1)")
+    expect(page.locator("#news")).to_contain_text("in the clouds")
+    page.wait_for_timeout(300)
+    contrast_over_art(page)
     page.evaluate("letter.value = ''; pose('glide', 1); wake()")
 
 
