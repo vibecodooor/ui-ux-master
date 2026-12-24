@@ -1,229 +1,487 @@
 <!doctype html>
 <html lang="en">
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Airletter · Postcard studio</title
-  ><link rel="stylesheet" href="system.css" />
+  <title>Airletter · Notes that fly</title>
+  <link rel="stylesheet" href="system.css" />
   <style>
     :root {
-      --ink: #142958;
-      --paper: #e2f4ff;
-      --on-action: white;
-      --focus: #892920;
-    }
-    body {
-      overflow-x: clip;
-      min-height: 100svh;
-      background:
-        radial-gradient(ellipse at 50% 50%, #fffdea 3%, transparent 64%),
-        linear-gradient(#8bcdff, #d5eeff 52%, #fff0c8);
-      position: relative;
-      isolation: isolate;
+      --ink: #12244f;
+      --paper: #dfe9f3;
+      --on-action: #fffaf0;
+      --focus: #b3261e;
+      --cream: #fffaf0;
     }
     .sky {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      min-height: 100svh;
+      overflow: clip;
+      touch-action: pan-y;
+      background: linear-gradient(#1c4a8c, #6f9fce 48%, #e9ddcf 66%, #dfe6ef);
+    }
+    .sky > canvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       z-index: -1;
     }
-    header {
-      padding: 24px var(--gutter);
-      font-size: 1.5rem;
-      letter-spacing: -0.06em;
-      font-weight: 900;
+    #view {
+      visibility: hidden;
     }
-    main {
-      text-align: center;
-      padding: 0 24px var(--section);
+    /* Canvas always sets type at its optical size. The page has to do the same, or the two drift apart. */
+    h1,
+    textarea {
+      font-optical-sizing: auto;
+    }
+    .drawn #view {
+      visibility: visible;
+    }
+    header {
+      padding: 24px var(--gutter) 0;
+      color: var(--cream);
+    }
+    header b {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.055em;
     }
     h1 {
-      font-size: clamp(3.2rem, 8vw, 7.75rem);
-      line-height: 0.99;
-      letter-spacing: -0.058em;
-      font-weight: 650;
-      max-width: 11em;
-      margin: 0 auto 24px;
+      margin: clamp(8px, 3svh, 32px) auto 0;
+      padding: 0 var(--gutter);
+      text-align: center;
+      font-size: min(20.5vw, 27svh);
+      line-height: 0.82;
+      letter-spacing: -0.032em;
+      font-weight: 720;
+      color: var(--cream);
+    }
+    .drawn h1 {
+      color: transparent;
+    }
+    .quiet h1 {
+      opacity: 0;
+    }
+    .call {
+      grid-row: 4;
+      display: grid;
+      justify-items: center;
+      gap: 16px;
+      padding: 16svh var(--gutter) 32px;
+      text-align: center;
+    }
+    .call p {
+      max-width: 30ch;
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
       text-wrap: balance;
     }
-    p {
-      font-size: clamp(1.05rem, 1.65vw, 1.375rem);
-      margin: 0 auto 32px;
-      max-width: 29ch;
-      text-wrap: balance;
+    .call {
+      transition: opacity 0.5s;
     }
-    .plane svg {
-      display: block;
-      width: 100%;
-    }
-    .plane .trail {
-      position: absolute;
-      right: 94%;
-      top: 45%;
-      width: 248%;
-      z-index: -1;
-    }
-    .plane {
-      position: relative;
-      margin: 0 auto 16px;
-      width: clamp(132px, 16vw, 238px);
-      transform-origin: 60% 50%;
-      animation: arrival 0.75s var(--curve) both;
-    }
-    dialog[open] {
-      animation: unfold 0.28s var(--curve);
-    }
-    @keyframes unfold {
-      from {
-        translate: 0 12px;
-        rotate: -2deg;
-        scale: 0.97;
-      }
-    }
-    .plane svg:last-child {
-      animation: glide 1.65s 0.7s ease-in-out 2;
-    }
-    @keyframes glide {
-      50% {
-        translate: 3% -6%;
-        rotate: 3deg;
-      }
-    }
-    @keyframes arrival {
-      68% {
-        transform: translate(1%, -5%) rotate(4deg);
-        opacity: 1;
-      }
-      from {
-        transform: translate(-50%, 35%) rotate(-12deg);
-        opacity: 0;
-      }
+    .writing .call {
+      opacity: 0;
     }
     dialog {
-      background: #fffdf3;
-      color: var(--ink);
-      width: min(440px, 90%);
-      padding: 24px;
+      width: min(440px, 100% - 32px, 73svh);
+      aspect-ratio: 1 / 1.36;
+      max-height: none;
+      padding: 32px;
       border: 0;
-      border-radius: 12px;
-      box-shadow: 0 20px 70px #11285936;
+      background: #fdf8ec;
+      color: var(--ink);
+      overflow: visible;
+    }
+    dialog[open] {
+      display: flex;
+      flex-direction: column;
     }
     dialog::backdrop {
-      background: #1029585c;
+      background: #12244f40;
     }
-    label {
-      font-weight: 800;
+    .drawn.fits dialog,
+    .drawn dialog::backdrop {
+      background: none;
+    }
+    .drawn dialog > * {
+      transition: opacity 0.25s;
+    }
+    .unfolding dialog > * {
+      opacity: 0;
+    }
+    dialog label {
+      font-size: 1.25rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+    #close {
+      margin-right: -12px;
       font-size: 1.25rem;
     }
     textarea {
+      flex: 1;
+      min-height: 96px;
       width: 100%;
-      margin: 12px 0;
-      resize: vertical;
-      background: transparent;
-      padding: 12px;
-      border: 1px solid;
-      border-radius: 4px;
+      margin: 8px 0 16px;
+      padding: 0;
+      border: 0;
+      resize: none;
+      background: repeating-linear-gradient(transparent 0 31px, #12244f2e 31px 32px) local;
+      font-size: 1.25rem;
+      line-height: 32px;
+    }
+    textarea:focus-visible {
+      outline: 0;
+      background-image: repeating-linear-gradient(transparent 0 31px, #12244f99 31px 32px);
     }
     #copy {
-      width: 100%;
+      padding: 12px 0;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
     }
-    output {
-      display: block;
-      text-align: center;
-      margin-top: 12px;
-    }
-    @media (max-width: 600px) {
-      .plane .trail {
-        width: 105%;
-      }
-      header {
-        font-size: 1.25rem;
-      }
-      main {
-        padding-top: 7svh;
-        padding-bottom: 22svh;
-      }
+    dialog output {
+      min-height: 24px;
+      font-size: 0.875rem;
     }
   </style>
-  <svg class="sky" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="none">
-    <defs>
-      <linearGradient id="cloud" x2="0.2" y2="1">
-        <stop stop-color="#fffef0" />
-        <stop offset=".44" stop-color="#fffdf3" />
-        <stop offset=".89" stop-color="#c5e1fc" />
-      </linearGradient>
-      <g id="bank" fill="url(#cloud)">
-        <path
-          d="M0-180Q80-205 101-121Q174-160 207-65Q296-128 350-33Q382-99 448-84Q494-152 548-68Q618-70 635-15Q709-84 801-17T942 40V450H0Z"
-        />
-      </g>
-      <g id="spark" fill="#fffdf1"><path d="M0-21Q0 0 16 0Q0 0 0 21Q0 0-16 0Q0 0 0-21Z" /></g>
-      <filter id="grain"><feTurbulence baseFrequency=".6" numOctaves="3" /></filter>
-    </defs>
-    <use href="#spark" x="293" y="185" />
-    <use href="#spark" x="1280" y="302" />
-    <use href="#spark" x="974" y="97" />
-    <g fill="#fffef3" opacity=".8">
-      <path d="M0 342Q89 284 145 336Q236 343 247 379H0M1440 167Q1398 144 1351 183Q1267 173 1252 218H1440" />
-    </g>
-    <use href="#bank" transform="translate(0 657) skewY(11)" />
-    <use href="#bank" transform="translate(1440 601) scale(-1 1) skewY(15)" />
-    <use href="#bank" transform="translate(0 815) scale(1.12 1) skewY(8)" />
-    <use href="#bank" transform="translate(1440 840) scale(-1.16 1) skewY(5)" />
-
-    <rect width="100%" height="100%" filter="url(#grain)" opacity=".08" />
-  </svg>
-  <header data-over-art data-rail="sheet">airletter</header>
-  <main data-over-art data-rail="sheet">
-    <div class="plane">
-      <svg class="trail" aria-hidden="true" viewBox="0 0 600 340">
-        <path
-          d="M0 235C212 367 264 50 367 64C450 76 279 209 321 111Q359 26 600 2"
-          fill="none"
-          stroke="#2466ac"
-          stroke-width="2.5"
-          stroke-dasharray="9 10"
-          opacity=".5"
-        /></svg
-      ><svg viewBox="0 0 224 155" aria-hidden="true">
-        <path fill="#ed4928" d="M7 67 216 6 162 145 95 94Z" />
-        <path fill="#a71e19" d="M74 90 216 6 94 145Z" />
-        <path fill="#ffbf8b" d="M96 99 216 6 94 145Z" />
-        <path fill="#ff7049" d="M96 99 216 6 162 145Z" />
-        <path fill="#fff5eb" d="M12 65 216 6 73 89 40 77 176 23 32 74Z" />
-      </svg>
-    </div>
-    <h1>Wish you<br />were here.</h1>
-    <p>A small note for someone far away.</p>
-    <button class="action" id="open">Write a postcard</button>
-  </main>
-  <dialog aria-labelledby="heading">
-    <div class="row">
-      <label id="heading" for="letter">Your postcard</label><button aria-label="Close" id="close">✕</button>
-    </div>
-    <textarea id="letter" rows="5" autofocus></textarea>
-    <button id="copy" class="action" disabled>Copy message</button><output></output>
-  </dialog>
+  <body>
+    <section class="sky">
+      <canvas id="view" aria-hidden="true"></canvas><canvas id="still" aria-hidden="true"></canvas>
+      <header data-over-art data-rail="sheet"><b>airletter</b></header>
+      <h1 data-over-art data-drawn>Wish you<br />were here.</h1>
+      <div class="call" data-rail="sheet">
+        <p data-over-art id="news" role="status">Write a few words and watch them fold into a paper plane.</p>
+        <button class="action" id="open">Write a note</button>
+      </div>
+    </section>
+    <dialog aria-labelledby="heading">
+      <div class="row"><label id="heading" for="letter">Your note</label><button aria-label="Close" id="close">✕</button></div>
+      <textarea id="letter" autofocus maxlength="280"></textarea>
+      <div class="row"><button id="copy" disabled>Copy message</button><button id="send" class="action" disabled>Fold and fly</button></div>
+      <output></output>
+    </dialog>
+  </body>
+  <script type="x-shader" id="common">#version 300 es
+precision highp float; precision highp sampler3D;
+uniform vec4 lens;                // view width and height at distance 1, position of the vanishing point
+const vec3 SUN = normalize(vec3(.80, .36, .52));
+const vec3 SUNLIGHT = vec3(1., .82, .62) * 11.;
+float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float grain(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
+vec3 sky(vec3 d) {
+  float e = d.y, mu = max(dot(d, SUN), 0.); vec3 c = mix(vec3(3.7, 3.05, 2.40), vec3(.12, .385, .92), smoothstep(-.05, .12, e)); c = mix(c, vec3(.014, .085, .40), smoothstep(.04, .50, e));
+  return c + vec3(.10, .15, .20) * pow(mu, 3.) + vec3(.22, .25, .26) * pow(mu, 12.) + SUNLIGHT * .2 * pow(mu, 80.);
+}
+vec3 film(vec3 c) {
+  c = mat3(.8425, .0423, .0424, .0784, .8785, .0784, .0792, .0792, .8791) * c; c = clamp((log2(max(c, 1e-6)) + 10.2) / 14.4, 0., 1.);
+  vec3 a = c * c, b = a * a; c = 15.5 * b * a - 40.14 * b * c + 31.96 * b - 6.868 * a * c + .4298 * a + .1191 * c - .00232;
+  c = pow(max(c, 0.), vec3(1.22)); float y = dot(c, vec3(.2126, .7152, .0722)); c = max(y + (c - y) * 1.34, 0.);
+  return clamp(mat3(1.1969, -.0529, -.053, -.098, 1.1519, -.098, -.099, -.099, 1.1511) * c, 0., 1.);
+}
+</script>
+  <script type="x-shader" id="bake">
+// One slice of a tiling block of noise: billows in red, finer ones in green and blue.
+in vec2 uv; out vec4 o; uniform float slice;
+vec3 hash3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+float cells(vec3 p, float n) { p *= n; vec3 i = floor(p), f = p - i; float m = 1.; for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++) for (int z = -1; z < 2; z++) { vec3 c = vec3(x, y, z), d = c + hash3(mod(i + c, n) + n) - f; m = min(m, dot(d, d)); } return 1. - sqrt(m); }
+float smooth_(vec3 p, float n) { p *= n; vec3 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); float r = 0.; for (int k = 0; k < 8; k++) { vec3 c = vec3(k & 1, (k >> 1) & 1, k >> 2), w = mix(1. - f, f, c); r += w.x * w.y * w.z * hash3(mod(i + c, n) + n + 7.).x; } return r; }
+void main() { vec3 p = vec3(uv, slice);
+  float soft = smooth_(p, 4.) * .5 + smooth_(p, 8.) * .27 + smooth_(p, 16.) * .15 + smooth_(p, 32.) * .08;
+  o = vec4(cells(p, 4.) * .6 + cells(p, 8.) * .28 + cells(p, 16.) * .12, cells(p, 8.) * .6 + cells(p, 16.) * .28 + cells(p, 32.) * .12, soft, cells(p, 24.)); }</script>
+  <script type="x-shader" id="cloud">
+// The cloud sea, marched once per low-resolution pixel and averaged over many frames.
+in vec2 uv; layout(location = 0) out vec4 all; layout(location = 1) out vec4 near; layout(location = 2) out vec4 close;
+uniform sampler3D noise; uniform sampler2D pastAll, pastNear, pastClose; uniform float now, count, keep, planeZ, textZ; uniform vec2 spread;
+float top(vec2 p) { vec2 q = p + vec2(now * .010, 0); float a = textureLod(noise, vec3(q * .043, .21), 0.).b, b = textureLod(noise, vec3(q * .13, .63), 0.).b;
+  float side = abs(p.x / max(p.y, .5) - .03) * 1.52 / max(lens.x, .84), rise = smoothstep(.16, .62, side) * smoothstep(1.5, 5., p.y);
+  return mix(-1.35, -.42, smoothstep(.34, .70, a * .7 + b * .3)) + rise * (1.70 * smoothstep(.36, .66, a * .55 + b * .45)) + .10 * smoothstep(9., 24., p.y); }
+float fold = 1.;                   // how deep between two billows the last sample lay
+float density(vec3 p, float tall, bool fine) { float h = (tall - p.y) / .70; if (h <= 0.) return 0.; vec3 q = p * .27 + vec3(now * .004, 0, 0); vec3 n = textureLod(noise, q, 0.).rgb, m = textureLod(noise, q * 2.3 + .37, 0.).rgb; float round_ = n.r * .62 + m.r * .38, body = clamp(h, 0., 1.) - (1. - round_) * 1.25 + .10; fold = round_;
+  if (fine && body > -.2) { float d = textureLod(noise, q * 5.3 + n.b * .12, 0.).g; d = d * .7 + .3 * textureLod(noise, q * 13.7 + n.r * .2, 0.).g; body -= (1. - d) * .52 * (1. - clamp(body * 1.1, 0., 1.)); }
+  return clamp(body * 5., 0., 1.) * smoothstep(-2.3, -1.5, p.y); }
+float lobe(float c, float g) { return (1. - g * g) / (12.566 * pow(1. + g * g - 2. * g * c, 1.5)); }
+void main() {
+  vec3 d = normalize(vec3((uv + spread - lens.zw) * lens.xy, 1)); float jitter = fract(grain(gl_FragCoord.xy) + count * .61803), t = 1.7 / d.z, clear = 1., c = dot(d, SUN), away = 0., mass = 0.;
+  if (d.y > .0) t = max(t, 0.); vec3 sum = vec3(0); vec4 n1 = vec4(0, 0, 0, 1), n2 = n1; bool before = true, ahead = true;
+  float phase = mix(lobe(c, .78), lobe(c, -.18), .45), wide = mix(lobe(c, .40), lobe(c, -.1), .5); t += jitter * .05 * t;
+  for (int i = 0; i < STEPS; i++) {
+    vec3 p = d * t; if (t > 30. || clear < .012 || (d.y > 0. && p.y > 1.4)) break;
+    if (before && p.z > textZ) { n1 = vec4(sum, clear); before = false; } if (ahead && p.z > planeZ) { n2 = vec4(sum, clear); ahead = false; }
+    float tall = top(p.xz), gap = p.y - tall, step_ = max(gap * .55, (.016 + .02 * (1. - clear)) * t * PACE);
+    if (gap < 0.) { float f = density(p, tall, true);
+      if (f > .004) { float dip = smoothstep(.22, .62, fold), tau = 0., s = .035; for (int j = 0; j < 5; j++) { vec3 q = p + SUN * s * (.7 + .6 * jitter); tau += density(q, top(q.xz), j < 2) * s * .9; s *= 1.9; } tau *= 7.5;
+        float a = 1. - exp(-f * step_ * 13.), powder = 1. - .55 * exp(-tau * 2. - f * 1.5), up = smoothstep(-1.5, .5, p.y);
+        vec3 light = SUNLIGHT * (phase * exp(-tau) + vec3(.68, .78, .96) * wide * (exp(-tau * .36) + .13 * exp(-tau * .07))) * powder * 7.5 + mix(vec3(.30, .44, .86), vec3(.34, .62, 1.38), up) * mix(.42, 1., exp(gap * 1.6)) * mix(.35, 1.1, dip);
+        sum += clear * a * light; away += clear * a * t; mass += clear * a; clear *= 1. - a; } }
+    t += step_ * (.9 + .2 * jitter);
+  }
+  // Far cloud loses itself in the bright air along the horizon.
+  vec3 back = sky(d); float far = mass > 0. ? away / mass : 30.; float veil = 1. - exp(-max(far - 3., 0.) * .055); vec3 hazy = sky(normalize(vec3(d.x, max(d.y, .012), d.z)));
+  vec4 total = vec4(mix(sum, hazy * mass, veil) + back * clear, 1); if (d.y < 0. && clear > .01) total.rgb = mix(total.rgb, hazy, clear);
+  if (before) n1 = vec4(sum, clear); if (ahead) n2 = vec4(sum, clear);
+  ivec2 at = ivec2(gl_FragCoord.xy); all = mix(total, texelFetch(pastAll, at, 0), keep); near = mix(n1, texelFetch(pastNear, at, 0), keep); close = mix(n2, texelFetch(pastClose, at, 0), min(keep, .8));
+}</script>
+  <script type="x-shader" id="paperV">
+// Every crease of a dart passes through its nose, so a sheet folds by turning wedges about lines through one point.
+in vec4 spot;                      // side, angle from the centre line, distance from the nose, middle of its wedge
+uniform vec4 bend;                 // centre, corners, second fold, wings
+uniform vec4 pose[4]; uniform mat4 lamp; uniform float curl, fromSun, sway;
+out vec3 world, face; out vec2 sheet; out vec2 polar;
+vec3 turn(vec3 v, float line, float by) { vec3 k = vec3(sin(line), -cos(line), 0); return v * cos(by) + cross(k, v) * sin(by) + k * dot(k, v) * (1. - cos(by)); }
+const float Q = .19634954;
+void main() {
+  float a = spot.w, r = spot.z; vec3 v = vec3(sin(spot.y), -cos(spot.y), 0) * r, n = vec3(0, 0, 1); sheet = vec2(v.x * spot.x, v.y);
+  if (a > 4. * Q) { v = turn(v, 4. * Q, -bend.y); n = turn(n, 4. * Q, -bend.y); }
+  if (a > 2. * Q && a < 6. * Q) { v = turn(v, 2. * Q, -bend.z); n = turn(n, 2. * Q, -bend.z); }
+  float off = max(a > 6. * Q ? 8. * Q - a : a > 4. * Q ? a - 4. * Q : a > 2. * Q ? 4. * Q - a : a, 0.);
+  if (off > Q) { v = turn(v, Q, bend.w); n = turn(n, Q, bend.w); }
+  v = turn(v, 0., -bend.x); n = turn(n, 0., -bend.x); v.x *= spot.x; n.x *= spot.x;
+  float lift = curl * (v.x * v.x * .9 + (v.y + .7) * (v.y + .7) * .5) + sway * v.x * v.y * .35; v.z += lift; n = normalize(n - vec3(curl * 1.8 * v.x + sway * v.y * .35, curl * (v.y + .7) + sway * v.x * .35, 0) * n.z);
+  mat3 m = mat3(pose[0].xyz, pose[1].xyz, pose[2].xyz); world = m * v * pose[3].w + pose[3].xyz; face = m * n; polar = vec2(spot.y, r);
+  if (fromSun > .5) gl_Position = lamp * vec4(world, 1); else gl_Position = vec4((world.xy / world.z / lens.xy + lens.zw) * 2. * world.z - world.z, (world.z - .4) / 40. * world.z, world.z);
+}</script>
+  <script type="x-shader" id="paperF">
+in vec3 world, face; in vec2 sheet; in vec2 polar; out vec4 o;
+uniform sampler2D words; uniform highp sampler2D shade; uniform mat4 lamp; uniform vec4 bend, folds; uniform float fromSun, dusk;
+const float Q = .19634954, TALL = 1.36;
+float value(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
+float reach(float a) { return min(.5 / max(sin(a), 1e-3), TALL / max(cos(a), 1e-3)); }
+void main() {
+  if (fromSun > .5) { o = vec4(0); return; }
+  float a = polar.x, r = polar.y; bool front = gl_FrontFacing; vec3 v = normalize(world), n = normalize(face); if (dot(n, v) > 0.) n = -n; bool written = dot(normalize(face), v) < 0.;
+  // Creases stay in the paper once they have been made.
+  float worn = 0.; vec3 dent = vec3(0); for (int k = 0; k < 8; k++) { float made = k == 0 ? folds.x : k == 4 ? folds.y : (k & 1) == 0 ? folds.z : folds.w, gap = r * sin(a - float(k) * Q); worn += made * smoothstep(.0, .12, r) * exp(-abs(gap) * 210.) * (.6 + .4 * value(vec2(r * 60., k))); dent += made * vec3(cos(a), sin(a), 0) * sign(gap) * exp(-abs(gap) * 90.) * .28; }
+  float pulp = value(sheet * vec2(420., 300.)) * .5 + value(sheet * vec2(130., 900.)) * .3 + value(sheet * 60.) * .2;
+  n = normalize(n + dent * .35 + (vec3(value(sheet * 240.), value(sheet * 240. + 40.), 0) - vec3(.5, .5, 0)) * .10);
+  vec2 page = vec2(sheet.x + .5, 1. + sheet.y / TALL); vec3 print = texture(words, page).rgb, c = vec3(.97, .95, .90) * (.955 + .07 * pulp);
+  float through = dot(print, vec3(.33)); c *= written ? print : vec3(mix(1., through, .16)); c *= 1. - .16 * worn * (written ? 1. : .6);
+  // Light that falls through is dimmed once by every layer in the stack.
+  float flat_ = smoothstep(2.6, 3.1, bend.y), done = smoothstep(2.6, 3.1, bend.z), p = a > 4. * Q ? mix(a, 8. * Q - a, flat_) : a, layers = 1.;
+  p = p > 2. * Q ? mix(p, 4. * Q - p, done) : p; if (flat_ > .5) { layers = step(r, reach(p)) + step(r, reach(8. * Q - p)); if (done > .5) layers += step(r, reach(4. * Q - p)) + step(r, reach(4. * Q + p)); layers = max(layers, 1.); }
+  vec4 l = lamp * vec4(world, 1); vec3 q = l.xyz * .5 + .5; float open = 0., spin = grain(gl_FragCoord.xy) * 6.283; for (int i = 0; i < 8; i++) { float g = float(i) * 2.4 + spin; vec2 w = vec2(cos(g), sin(g)) * sqrt(float(i) + .5) * .0016; open += step(q.z - .006, texture(shade, q.xy + w).r); } open /= 8.;
+  float s = dot(n, SUN), sheen = pow(max(dot(reflect(v, n), SUN), 0.), 18.) * .05; vec3 up = mix(vec3(.62, .60, .60), vec3(.34, .48, .76), .5 + .5 * n.y), key = SUNLIGHT * dusk;
+  vec3 lit = s > 0. ? key * s * .34 * mix(.16, 1., open) : key * vec3(1., .80, .52) * -s * .30 * pow(.42, layers - 1.) * mix(.55, 1., open) * (.8 + .4 * pulp);
+  o = vec4(c * (lit + up * 2.1 + .10) + sheen * open * key * .3, 1);
+}</script>
+  <script type="x-shader" id="final">
+in vec2 uv; out vec4 o; uniform sampler2D air, near, close, plane, title; uniform vec4 box, calm; uniform float ev, said;
+vec4 soft(sampler2D s, vec2 p) { vec2 z = vec2(textureSize(s, 0)), q = p * z - .5, f = fract(q); q -= f; vec2 a = f * f, b = a * f, w0 = (1. - 3. * f + 3. * a - b) / 6., w1 = (4. - 6. * a + 3. * b) / 6., w3 = b / 6., w2 = 1. - w0 - w1 - w3, g0 = w0 + w1, g1 = w2 + w3, h0 = w1 / g0 - .5, h1 = w3 / g1 + 1.5;
+  return (textureLod(s, (q + vec2(h0.x, h0.y)) / z, 0.) * g0.x + textureLod(s, (q + vec2(h1.x, h0.y)) / z, 0.) * g1.x) * g0.y + (textureLod(s, (q + vec2(h0.x, h1.y)) / z, 0.) * g0.x + textureLod(s, (q + vec2(h1.x, h1.y)) / z, 0.) * g1.x) * g1.y; }
+void main() {
+  vec3 c = soft(air, uv).rgb; vec4 n = soft(near, uv), k = soft(close, uv); vec2 p = vec2(uv.x, 1. - uv.y), t = (p - box.xy) / box.zw;
+  if (all(greaterThan(t, vec2(0))) && all(lessThan(t, vec2(1)))) { float a = texture(title, t).a; vec3 type = vec3(1.06, 1.03, .98) * 7.; c = mix(c, n.rgb + n.a * type, a * said * smoothstep(.02, .5, n.a)); }
+  vec4 b = texture(plane, uv); if (b.a > 0.) c = mix(c, k.rgb + k.a * b.rgb / max(b.a, .001), b.a);
+  vec2 w = uv - .5; c = film(c * ev * (1. - dot(w, w) * .35));
+  // The air opens a little behind the small type, and the bar at the top stays deep.
+  float y = dot(pow(c, vec3(2.2)), vec3(.2126, .7152, .0722)), need = smoothstep(1.3, .5, length((p - calm.xy) / calm.zw)); c = min(pow(pow(c, vec3(2.2)) * mix(1., max(1., .46 / max(y, .05)), need), vec3(.4545)), 1.);
+  o = vec4(c + (grain(gl_FragCoord.xy) - .5) / 140. + (hash(gl_FragCoord.xy + 3.) - .5) * .012, 1);
+}</script>
   <script>
-    const $ = (id) => document.getElementById(id)
-    const dialog = document.querySelector('dialog'),
-      output = document.querySelector('output')
-    $('open').onclick = () => {
-      output.textContent = ''
-      dialog.showModal()
+    const $ = (s) => document.querySelector(s), page = document.body.classList
+    const stage = $('.sky'), view = $('#view'), still = $('#still'), dialog = $('dialog'), letter = $('#letter'), output = $('output'), news = $('#news')
+    const calm = matchMedia('(prefers-reduced-motion: reduce)'), Q = Math.PI / 16, TALL = 1.36
+    const mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (u) => u * u * (3 - 2 * u), part = (v, a, b) => ease(clamp((v - a) / (b - a)))
+    const reach = (a) => Math.min(0.5 / Math.max(Math.sin(a), 1e-3), TALL / Math.max(Math.cos(a), 1e-3))
+    const lens = [1, 1, 0.5, 0.5]
+    let W = 0, H = 0, gpu = null, frame = 0, last = 0, now = 30, seen = true, scale = 1, pace = 14, phone = false
+    // Vectors and turns
+    const add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0), unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l) }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+    // A pose is a place and three axes: wings, nose, up.
+    function facing(at, nose, up, roll = 0) { const y = unit(nose), x = unit(cross(up, y)), z = cross(y, x), c = Math.cos(roll), s = Math.sin(roll); return { at, x: add(x.map((v) => v * c), z, s), y, z: add(z.map((v) => v * c), x, -s) } }
+    function between(a, b, k) { const y = unit(add(a.y.map((v) => v * (1 - k)), b.y, k)), z = add(a.z.map((v) => v * (1 - k)), b.z, k), x = unit(cross(z, y)); return { at: add(a.at.map((v) => v * (1 - k)), b.at, k), x, y, z: cross(y, x) } }
+    // The order in which a dart is folded, as angles for each stage of the work.
+    function bends(q) {
+      const crease = 2.5 * part(q, 0, 0.13) * (1 - part(q, 0.13, 0.24)), wing = part(q, 0.80, 1)
+      return { bend: [crease + 1.42 * part(q, 0.72, 0.92), 3.137 * part(q, 0.24, 0.47), 3.11 * part(q, 0.48, 0.71), 1.30 * wing], folds: [part(q, 0.05, 0.13), part(q, 0.40, 0.47), part(q, 0.64, 0.71), wing].map((v) => Math.max(v, memory)) }
     }
-    $('close').onclick = () => dialog.close()
-    $('letter').oninput = () => {
-      $('copy').disabled = !$('letter').value.trim()
-      output.textContent = ''
+    let memory = 0, said = 1
+    const size = 0.5
+    function place(x, y, z) { return [(x / W - lens[2]) * lens[0] * z, (1 - y / H - lens[3]) * lens[1] * z, z] }
+    function gliding(t) {
+      const s = Math.sin, gust = wind.x, at = place(W * (phone ? 0.53 : 0.70), H * (phone ? 0.52 : 1.035 - lens[3]), phone ? 1.62 : 1.4)
+      at[0] += 0.03 * s(t * 0.43) + wind.px; at[1] += 0.022 * s(t * 0.71) + 0.010 * s(t * 1.7) + wind.py
+      const nose = [-0.72 + 0.05 * s(t * 0.43 + 1), 0.16 + 0.05 * s(t * 0.71 + 1.3) - wind.y * 0.25, 0.42]
+      return add_nose(facing(at, nose, [0.10, 1, -0.55], 0.10 * s(t * 0.53) + gust * 0.9))
     }
-    $('copy').onclick = async () => {
-      try {
-        await navigator.clipboard.writeText($('letter').value)
-        output.textContent = 'Copied'
-      } catch {
-        $('letter').select()
-        output.textContent = 'Copy the selected text with your device’s Copy command.'
+    // Poses are given for the middle of the plane, the mesh starts at the nose.
+    function add_nose(p) { return { ...p, at: add(p.at, p.y, size * 0.72) } }
+    function desk(tilt = 0) {
+      const r = sheetBox, z = (size * W) / (r.width * lens[0]), top = place(r.left + r.width / 2, r.top, z), nose = [0, Math.cos(tilt), Math.sin(tilt)]
+      const p = facing(top, nose, [0, Math.sin(tilt), -Math.cos(tilt)]); if (tilt) { p.at = add(place(W / 2, H * 0.47, z * 1.14), p.y, size * 0.66) } return p
+    }
+    let sheetBox = { left: (innerWidth - 358) / 2, top: (innerHeight - 487) / 2, width: 358, height: 487, line: 84, rows: 9 }
+    const wind = { x: 0, y: 0, vx: 0, vy: 0, px: 0, py: 0, tx: 0, ty: 0 }
+    // Away to the right, a long climbing turn, and into the tall cloud on the left.
+    function route(u) {
+      const w = Math.max(lens[0], 0.84) / 1.52, p = [desk(1.0).at, [0.25 * w, 0.42, 1.9], [1.15 * w, 0.68, 3.4], [1.0 * w, 0.84, 4.8], [-0.7 * w, 0.72, 5.5], [-2.9 * w, 0.26, 5.8]], n = p.length - 1, f = clamp(u, 0, 0.9999) * n, i = Math.floor(f), k = f - i, g = (j) => p[clamp(j, 0, n)]
+      return [0, 1, 2].map((a) => { const [A, B, C, D] = [g(i - 1)[a], g(i)[a], g(i + 1)[a], g(i + 2)[a]]; return 0.5 * (2 * B + (C - A) * k + (2 * A - 5 * B + 4 * C - D) * k * k + (3 * B - A - 3 * C + D) * k ** 3) })
+    }
+    function flying(u) { const e = u * (0.35 + 0.65 * u), a = route(e), b = route(e + 0.012), c = route(e + 0.05), d = unit(add(b, a, -1)), f = unit(add(c, b, -1)); return facing(a, d, [0, 1, -0.25], clamp(cross(d, f)[1] * -3.4, -1, 1)) }
+    // What the sheet is doing. Every change starts from where it is.
+    const act = { name: 'glide', q: 1, u: 1, time: 1, from: null, pose: null, hidden: false }
+    function begin(name, time) { act.from = act.pose; act.name = name; act.u = 0; act.time = time; if (calm.matches) { act.u = 1; act.q = name === 'write' ? 0 : 1; settle() } wake() }
+    function settle() {
+      if (act.name === 'write') { page.remove('unfolding'); setTimeout(print, calm.matches ? 0 : 300) }
+      if (act.name === 'fold' && !calm.matches) return begin('fly', 3.6)
+      if (act.name === 'fold' || act.name === 'fly') { act.name = 'away'; act.hidden = true; tell('Your note is in the clouds. It stays on this page until you copy it.', 'Unfold your note') }
+    }
+    function tell(text, action) { news.textContent = text; $('#open').textContent = action }
+    function advance(dt) {
+      if (act.u < 1) { act.u = Math.min(1, act.u + dt / act.time); if (act.u === 1) settle() }
+      const { name, u } = act; let goal
+      if (name === 'glide') { act.q = Math.min(1, act.q + dt * 1.25); goal = gliding(now) }
+      if (name === 'write') { act.q = Math.max(0, act.q - dt * 1.25 * part(u, 0.1, 0.4)); if (u === 1) act.q = 0; goal = desk() }
+      if (name === 'fold') { act.q = Math.max(act.q, clamp(u * 1.08 - 0.06)); goal = desk(0.62 * part(u, 0, 0.2) + 0.38 * part(u, 0.8, 1)) }
+      if (name === 'fly') goal = flying(u)
+      if (name === 'away') goal = flying(1)
+      act.pose = act.from && u < 1 ? between(act.from, goal, part(u, 0, name === 'fly' ? 0.14 : name === 'fold' ? 0.25 : 1)) : goal
+      if (act.q === 0) memory = 1
+      // While there is a sheet to look at, the headline steps back.
+      const quiet = name === 'write' || name === 'fold' || (name === 'fly' && u < 0.93); stage.classList.toggle('quiet', quiet); page.toggle('writing', name === 'write'); said = calm.matches ? +!quiet : clamp(said + (quiet ? -dt : dt) / 0.6)
+      // The pointer is a breeze: it pushes, the plane leans and settles.
+      wind.vx += ((wind.tx - wind.x) * 26 - wind.vx * 4.2) * dt; wind.vy += ((wind.ty - wind.y) * 26 - wind.vy * 4.2) * dt; wind.x += wind.vx * dt; wind.y += wind.vy * dt; wind.px += (wind.x * 0.16 - wind.px) * dt * 1.6; wind.py += (wind.y * -0.10 - wind.py) * dt * 1.6; wind.tx *= 1 - dt * 1.6; wind.ty *= 1 - dt * 1.6
+    }
+    // The printed side: ruled lines, a striped edge and your words, set where the text field had them.
+    const card = document.createElement('canvas'); card.width = 1024; card.height = Math.round(1024 * TALL)
+    function print() {
+      const g = card.getContext('2d'), k = card.width / sheetBox.width, w = card.width, h = card.height, style = getComputedStyle(letter)
+      g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h)
+      const edge = w * 0.026, stripe = w * 0.052, colors = ['#c8322b', '#ffffff', '#1d3f8f', '#ffffff']; g.save(); g.beginPath(); g.rect(0, 0, w, h); g.rect(edge, edge, w - 2 * edge, h - 2 * edge); g.clip('evenodd')
+      for (let i = -30; i < 60; i++) { g.fillStyle = colors[((i % 4) + 4) % 4]; g.beginPath(); g.moveTo(i * stripe, 0); g.lineTo((i + 0.82) * stripe, 0); g.lineTo((i + 0.82) * stripe - h * 0.6, h); g.lineTo(i * stripe - h * 0.6, h); g.fill() }
+      g.restore(); g.setTransform(k, 0, 0, k, 0, 0); const left = 32, { line: top, rows } = sheetBox, line = 32, wide = sheetBox.width - 64
+      g.fillStyle = '#12244f2e'; for (let i = 1; i <= rows; i++) g.fillRect(left, top + i * line - 1, wide, 1)
+      if (page.contains('unfolding') || !dialog.open) {
+        g.fillStyle = '#12244f'; g.font = `500 20px DM`; g.textBaseline = 'alphabetic'; let y = 0
+        const write = (row) => y < rows && g.fillText(row, left, top + 22.5 + y++ * line)
+        for (const text of letter.value.split('\n')) { let row = ''; for (const word of text.split(/(?<=\s)/)) { if (row && g.measureText((row + word).trimEnd()).width > wide) { write(row); row = '' } row += word } write(row) }
       }
+      if (gpu) { const { gl } = gpu; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gpu.words); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, card); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D) }
     }
+    const gl = view.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' })
+    const linear = () => { for (const [k, v] of [['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl[v]) }
+    function start() {
+      if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw Error('no float targets')
+      const info = gl.getExtension('WEBGL_debug_renderer_info'), slow = /swiftshader|llvmpipe|software/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ''), text = (id) => $('#' + id).textContent, head = text('common').trimStart()
+      const flat = 'out vec2 uv;void main(){uv=vec2(gl_VertexID==1,gl_VertexID==2)*2.;gl_Position=vec4(uv*2.-1.,0,1);}'
+      const make = (vertex, fragment) => { const p = gl.createProgram(), at = {}
+        for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) { const s = gl.createShader(type); gl.shaderSource(s, head + source.replace('STEPS', slow ? 46 : 110).replace('PACE', slow ? '2.1' : '1.')); gl.compileShader(s)
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(s) + source.slice(0, 90)); gl.attachShader(p, s) }
+        gl.linkProgram(p); for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--; ) { const u = gl.getActiveUniform(p, i); at[u.name.replace('[0]', '')] = [gl.getUniformLocation(p, u.name), u.type] } return { p, at } }
+      gpu = { gl, slow, programs: { bake: make(flat, text('bake')), cloud: make(flat, text('cloud')), paper: make(text('paperV'), text('paperF')), final: make(flat, text('final')) } }
+      const n = slow ? 48 : 128, noise = gl.createTexture(), fb = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_3D, noise); gl.texStorage3D(gl.TEXTURE_3D, 1, gl.RGBA8, n, n, n); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.bindFramebuffer(gl.FRAMEBUFFER, fb)
+      for (let i = 0; i < n; i++) { gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, noise, 0, i); run('bake', { fb, w: n, h: n }, { slice: (i + 0.5) / n }) }
+      gpu.noise = noise; gpu.words = gl.createTexture(); gpu.title = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, gpu.words); linear(); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const sharp = gl.getExtension('EXT_texture_filter_anisotropic'); if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8)
+      // Wedges between the creases, cut finely enough to bend
+      const list = [], angles = [...new Set([...Array(33).keys()].map((i) => (i * Q) / 4).concat(Math.atan(0.5 / TALL)))].sort((a, b) => a - b)
+      for (const s of [1, -1]) for (let i = 0; i < angles.length - 1; i++) for (let j = 0; j < 14; j++) { const [a, b] = [angles[i], angles[i + 1]], v = (t, k) => [s, t, (reach(t) * k) / 14, (a + b) / 2]; for (const p of [v(a, j), v(b, j), v(b, j + 1), v(a, j), v(b, j + 1), v(a, j + 1)]) list.push(...p) }
+      gpu.vao = gl.createVertexArray(); gl.bindVertexArray(gpu.vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.STATIC_DRAW); const at = gl.getAttribLocation(gpu.programs.paper.p, 'spot'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null); gpu.count = list.length / 4
+      const shade = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, shade); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, 1024, 1024); for (const k of ['MIN_FILTER', 'MAG_FILTER']) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl.NEAREST)
+      const sb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, sb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shade, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gpu.shade = { fb: sb, w: 1024, h: 1024, tex: shade }
+    }
+    function target(w, h, count) { const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); const tex = [...Array(count).keys()].map((i) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, w, h); linear(); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0); return t }); gl.drawBuffers(tex.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); return { fb, tex, w, h, free() { tex.forEach((t) => gl.deleteTexture(t)); gl.deleteFramebuffer(fb) } } }
+    // Paper needs clean edges, so it is drawn with several samples per pixel and then resolved.
+    function sheetTarget(w, h) { const flat = target(w, h, 1), fb = gl.createFramebuffer(), n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), buffers = [gl.RGBA16F, gl.DEPTH_COMPONENT24].map((f, i) => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, f, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, i ? gl.DEPTH_ATTACHMENT : gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, r); return r }); return { fb, w, h, flat, free() { flat.free(); buffers.forEach((r) => gl.deleteRenderbuffer(r)); gl.deleteFramebuffer(fb) } } }
+    function run(name, into, values, mesh) {
+      const { p, at } = gpu.programs[name]; gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, into ? into.fb : null); gl.viewport(0, 0, into ? into.w : view.width, into ? into.h : view.height); let unit = 0
+      for (const key in values) { if (!at[key]) continue; const [where, type] = at[key], v = values[key]
+        if (type === gl.SAMPLER_2D || type === gl.SAMPLER_3D) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(type === gl.SAMPLER_2D ? gl.TEXTURE_2D : gl.TEXTURE_3D, v); gl.uniform1i(where, unit++) } else if (type === gl.FLOAT) gl.uniform1f(where, v); else if (type === gl.FLOAT_MAT4) gl.uniformMatrix4fv(where, false, v); else if (v.length > 4) gl.uniform4fv(where, v); else gl[`uniform${v.length}f`](where, ...v) }
+      if (mesh) { gl.bindVertexArray(gpu.vao); gl.drawArrays(gl.TRIANGLES, 0, gpu.count); gl.bindVertexArray(null) } else gl.drawArrays(gl.TRIANGLES, 0, 3)
+    }
+    function clouds(times) {
+      while (times--) { const [a, b] = gpu.pages, n = gpu.n++, keep = calm.matches || n < 24 ? n / (n + 1) : 0.93
+        run('cloud', b, { lens, noise: gpu.noise, pastAll: a.tex[0], pastNear: a.tex[1], pastClose: a.tex[2], now, count: n % 1024, keep, planeZ: act.pose.at[2], textZ: 5.2, spread: [((n * 0.7549) % 1) / b.w - 0.5 / b.w, ((n * 0.5698) % 1) / b.h - 0.5 / b.h] }); gpu.pages.reverse() }
+    }
+    function paper() {
+      const { x, y, z, at } = act.pose, { bend, folds } = bends(act.q), pose = [...x, 0, ...y, 0, ...z, 0, ...at, size], sun = unit([0.62, 0.3, 0.8]), r = unit(cross(sun, [0, 1, 0])), u = cross(r, sun), c = add(at, y, -size * 0.68), s = 1 / (size * 0.95)
+      const lamp = [r[0] * s, u[0] * s, -sun[0] * s, 0, r[1] * s, u[1] * s, -sun[1] * s, 0, r[2] * s, u[2] * s, -sun[2] * s, 0, -dot(r, c) * s, -dot(u, c) * s, dot(sun, c) * s, 1], open = 1 - part(act.q, 0, 0.3), sway = act.name === 'glide' ? 0.05 * Math.sin(now * 1.9) + wind.vx * 0.05 : 0
+      const values = { lens, bend, folds, pose, lamp, curl: act.name === 'write' ? 0.05 * (1 - open) : 0.05 + 0.05 * open, sway, dusk: 1, words: gpu.words }
+      gl.enable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, gpu.shade.fb); gl.clear(gl.DEPTH_BUFFER_BIT); if (!act.hidden) run('paper', gpu.shade, { ...values, fromSun: 1 }, true)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, gpu.sheet.fb); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); if (!act.hidden) run('paper', gpu.sheet, { ...values, fromSun: 0, shade: gpu.shade.tex }, true)
+      gl.disable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, gpu.sheet.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, gpu.sheet.flat.fb); gl.blitFramebuffer(0, 0, gpu.sheet.w, gpu.sheet.h, 0, 0, gpu.sheet.w, gpu.sheet.h, gl.COLOR_BUFFER_BIT, gl.NEAREST)
+    }
+    function draw(times = 1) {
+      clouds(times); paper(); const p = gpu.pages[0]
+      run('final', null, { air: p.tex[0], near: p.tex[1], close: p.tex[2], plane: gpu.sheet.flat.tex[0], title: gpu.title, box: gpu.box, calm: gpu.calm, ev: 1.4, said })
+    }
+    function press() { // the headline, at the exact place the browser set it
+      const h = $('h1'), home = stage.getBoundingClientRect(), r = h.getBoundingClientRect(), d = view.width / W, c = new OffscreenCanvas(Math.max(1, Math.round(r.width * d)), Math.max(1, Math.round((r.height + 40) * d))), g = c.getContext('2d'), style = getComputedStyle(h), range = document.createRange()
+      g.scale(d, d); g.fillStyle = '#fff'; g.font = `${style.fontWeight} ${style.fontSize} DM`;
+      for (const node of h.childNodes) for (let i = 0; i < (node.data?.length ?? 0); i++) { range.setStart(node, i); range.setEnd(node, i + 1); const b = range.getBoundingClientRect(), m = g.measureText(node.data[i]); if (b.width) g.fillText(node.data[i], b.left - r.left, b.top - r.top + (b.height + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2) }
+      gl.bindTexture(gl.TEXTURE_2D, gpu.title); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); linear()
+      gpu.box = [(r.left - home.left) / W, (r.top - home.top) / H, r.width / W, (r.height + 40) / H]; const n = news.getBoundingClientRect(); gpu.calm = [(n.left - home.left + n.width / 2) / W, (n.top - home.top + n.height / 2) / H, (n.width * 0.75 + 40) / W, (n.height * 1.6 + 30) / H]
+    }
+    const wake = () => { frame ||= requestAnimationFrame(tick) }
+    function tick(time) {
+      frame = 0; const gap = time - last, dt = Math.min(0.1, gap / 1000 || 0.016); last = time
+      if (gpu && gap < 600 && !calm.matches) pace = mix(pace, Math.min(gap, 90), 0.05); if (pace > 21 && scale > 0.45) { scale *= gap > 60 ? 0.6 : 0.8; pace = 14; return resize() }
+      if (!calm.matches) now += dt
+      advance(calm.matches ? 0 : dt); if (!seen) return
+      if (gpu) { if (calm.matches) gpu.n = 0; draw(calm.matches ? (gpu.slow ? 6 : 40) : 1) } else paint()
+      if (!document.hidden && !calm.matches) wake()
+    }
+    // Without WebGL the same sheet is folded on the processor and drawn over painted clouds.
+    let backdrop = null
+    const turn = (v, line, by) => { const k = [Math.sin(line), -Math.cos(line), 0], c = cross(k, v), d = dot(k, v) * (1 - Math.cos(by)); return v.map((x, i) => x * Math.cos(by) + c[i] * Math.sin(by) + k[i] * d) }
+    function clouded(d) {
+      const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W * d; c.height = H * d; g.scale(d, d); const horizon = H * (1 - lens[3]), fill = g.createLinearGradient(0, 0, 0, H); let seed = 7; const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+      for (const [at, color] of [[0, '#0b37a0'], [0.5, '#3f7fc4'], [0.86, '#7fb0dc'], [1, '#efe3d6']]) fill.addColorStop((at * horizon) / H, color); fill.addColorStop(1, '#dcdde8'); g.fillStyle = fill; g.fillRect(0, 0, W, H)
+      for (let row = 0; row < 34; row++) { const near = (row / 33) ** 1.6, size = mix(7, Math.max(W, H) * 0.055, near), base = horizon + H * (0.012 + near * lens[3] * 1.1), many = Math.ceil((W / size) * 3)
+        for (let i = 0; i <= many; i++) { const x = (i / many) * W + (random() - 0.5) * size, side = Math.abs(x / W - 0.48) * 2, r = size * (0.6 + random() ** 2 * 1.5), y = base - part(side + 0.1 * Math.sin(x / 47 + row), 0.45, 1.1) * H * 0.19 * part(row, 6, 20) - (0.5 + Math.sin(x / size / 3.1 + row * 2.4)) * size * 0.8 - random() * size * 0.5, puff = g.createRadialGradient(x + r * 0.35, y - r * 0.4, r * 0.05, x, y, r)
+          for (const [at, color] of [[0, '#fffaf2e0'], [0.5, '#eeedf3a0'], [1, '#bccae800']]) puff.addColorStop(at, color); g.fillStyle = puff; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() } }
+      return c
+    }
+    function paint() {
+      const d = Math.min(devicePixelRatio, 2), g = still.getContext('2d'), sun = unit([0.8, 0.36, 0.52]), { bend } = bends(act.q), p = act.pose, faces = []; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage((backdrop ||= clouded(d)), 0, 0); if (act.hidden || act.name === 'write') return
+      for (const side of [1, -1]) for (let k = 0; k < 8; k++) {
+        const edge = [0, 0.5, 1].map((t) => (k + t) * Q); if (k === 1) edge.splice(edge.findIndex((a) => a > 0.352), 0, 0.3523)
+        const fold = (v) => { if (k >= 4) v = turn(v, 4 * Q, -bend[1]); if (k >= 2 && k < 6) v = turn(v, 2 * Q, -bend[2]); if (k > 0 && k < 7) v = turn(v, Q, bend[3]); v = turn(v, 0, -bend[0]); v[0] *= side; return add(add(add(p.at, p.x, v[0] * size), p.y, v[1] * size), p.z, v[2] * size) }
+        const points = [[0, 0, 0], ...edge.map((a) => [Math.sin(a) * reach(a), -Math.cos(a) * reach(a), 0])].map(fold), n = unit(cross(add(points[1], points[0], -1), add(points.at(-1), points[0], -1))), toward = dot(n, points[1]) > 0 ? -1 : 1, s = dot(n, sun) * toward
+        faces.push({ points, far: points.reduce((sum, v) => sum + v[2], 0) / points.length, light: s > 0 ? 76 + 10 * s : 86 - 10 * s, hue: s > 0 ? 218 : 40 })
+      }
+      g.scale(d, d); g.lineJoin = 'round'
+      for (const { points, light, hue } of faces.sort((a, b) => b.far - a.far)) { g.beginPath(); for (const [x, y, z] of points) g.lineTo((x / z / lens[0] + lens[2]) * W, (1 - lens[3] - y / z / lens[1]) * H); g.closePath(); g.fillStyle = g.strokeStyle = `hsl(${hue} 34% ${light}%)`; g.fill(); g.lineWidth = 0.7; g.stroke()
+        g.beginPath(); for (const [x, y, z] of points.slice(1)) g.lineTo((x / z / lens[0] + lens[2]) * W, (1 - lens[3] - y / z / lens[1]) * H); g.lineWidth = 4; for (const [color, shift] of [['#c8322b', 0], ['#1d3f8f', 16]]) { g.strokeStyle = color; g.setLineDash([9, 23]); g.lineDashOffset = shift; g.stroke() } g.setLineDash([]) }
+    }
+    function resize() {
+      W = stage.clientWidth; H = stage.clientHeight; if (!W || !H) return
+      phone = W / H < 0.9; lens[1] = phone ? 1.25 : 0.95; lens[0] = (lens[1] * W) / H; measure()
+      // The horizon always lies a little below the headline.
+      const top = stage.getBoundingClientRect().top; lens[3] = phone ? 0.40 : clamp(0.885 - ($('h1').getBoundingClientRect().bottom - top) / H, 0.3, 0.42); advance(0)
+      if (!gpu) { const d = Math.min(devicePixelRatio, 2); still.width = W * d; still.height = H * d; backdrop = null; paint(); stage.dataset.scene = 'ready'; return wake() }
+      const d = Math.min(devicePixelRatio, 2) * scale; view.width = Math.round(W * d); view.height = Math.round(H * d); gpu.pages?.forEach((p) => p.free()); gpu.sheet?.free()
+      const k = (gpu.slow ? 0.32 : Math.min(0.6, 860 / Math.max(W, H))) * scale, w = Math.round(W * k * (phone && !gpu.slow ? 1.4 : 1)), h = Math.round(H * k * (phone && !gpu.slow ? 1.4 : 1)); gpu.pages = [target(w, h, 3), target(w, h, 3)]; gpu.sheet = sheetTarget(view.width, view.height); gpu.n = 0
+      press(); print(); draw(calm.matches ? (gpu.slow ? 8 : 40) : gpu.slow ? 1 : 6); stage.dataset.scene = 'ready'; wake()
+    }
+    function measure() { const r = dialog.getBoundingClientRect(); if (!r.width) return; const home = stage.getBoundingClientRect(); sheetBox = { left: r.left - home.left, top: r.top - home.top, width: r.width, height: r.height, line: letter.offsetTop, rows: Math.floor(letter.offsetHeight / 32) }; page.toggle('fits', Math.abs(r.height / r.width - TALL) < 0.03) }
+    $('#open').onclick = () => {
+      output.textContent = ''; dialog.showModal(); measure()
+      if (act.name === 'away') { act.hidden = false; act.pose = flying(calm.matches ? 1 : 0.72) }
+      if (gpu && !calm.matches) page.add('unfolding')
+      print(); begin('write', 1.15)
+    }
+    $('#close').onclick = () => dialog.close()
+    dialog.onclose = () => {
+      const sent = dialog.returnValue === 'sent'; dialog.returnValue = ''; page.remove('unfolding'); print()
+      if (sent) tell('Your note is on its way.', 'Unfold your note'); else tell('Write a few words and watch them fold into a paper plane.', letter.value ? 'Go on writing' : 'Write a note')
+      begin(sent ? 'fold' : 'glide', sent ? 4.4 : 1.6)
+    }
+    $('#send').onclick = () => { measure(); dialog.close('sent') }
+    letter.oninput = () => { $('#copy').disabled = $('#send').disabled = !letter.value.trim(); output.textContent = ''; if (page.contains('unfolding')) print() }
+    $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(letter.value); output.textContent = 'Copied' } catch { letter.select(); output.textContent = 'Copy the selected text with your device’s Copy command.' } }
+    let hand = null
+    stage.onpointermove = (e) => { if (hand && e.timeStamp - hand.t < 120) { wind.tx = clamp(wind.tx + (e.clientX - hand.x) / 340, -1, 1); wind.ty = clamp(wind.ty + (e.clientY - hand.y) / 340, -1, 1) } hand = { x: e.clientX, y: e.clientY, t: e.timeStamp } }
+    act.pose = null
+    document.fonts.load('720 100px DM').then(() => {
+      const begun = () => { if (gl) try { start(); page.add('drawn') } catch (e) { console.warn(e.message); gpu = null } }
+      begun(); view.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gpu = null; page.remove('drawn', 'unfolding'); resize() }); view.addEventListener('webglcontextrestored', () => { begun(); resize() })
+      new ResizeObserver(resize).observe(stage)
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake() }).observe(stage)
+      document.addEventListener('visibilitychange', wake); calm.addEventListener('change', wake)
+      window.pose = (name, u, note) => { if (note) letter.value = note; measure(); if (!dialog.open) print(); act.from = null; act.name = name; act.hidden = false; act.u = u; act.q = name === 'fold' ? clamp(u * 1.08 - 0.06) : name === 'write' ? 0 : 1; advance(0); gpu.n = 0; draw(40); return name + u }
+    })
   </script>
 </html>
