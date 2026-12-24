@@ -1,16 +1,19 @@
 """Exercise the skill's local examples with Python Playwright, without network access."""
 import argparse
 import re
+from importlib import import_module
 from functools import partial
+from io import BytesIO
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 from zipfile import ZipFile
+from PIL import Image
 from playwright.sync_api import sync_playwright, expect
+from checks import PROBE, ROOT, contrast_over_art, visit
 
-ROOT = Path(__file__).resolve().parent / "ui-ux-master"
-PROBE = (ROOT / "scripts/inspect.js").read_text()
 PAGES = ["camera", "pinefall", "rind", "sky", "print", "app", "queue", "duo", "post", "chart"]
+CHECKS = {name: import_module(f"checks.{name}") for name in PAGES}
 SCREEN = [(320,640), (390,844), (679,760), (680,760), (681,760),
           (740,680), (741,680), (768,1012), (800,360), (820,640), (821,640), (1440,900)]
 
@@ -34,13 +37,6 @@ def check_bundle(folder):
     for path in ROOT.rglob("*.md"):
         for target in re.findall(r'\]\(([^)]+)\)', path.read_text()):
             assert target.startswith("https://") or (path.parent / target).is_file(), (path, target)
-
-
-def visit(page, name, size=(1024, 750)):
-    page.set_viewport_size(dict(zip(("width","height"),size)))
-    page.goto((ROOT / "assets" / f"{name}.html").as_uri())
-    page.evaluate("document.fonts.ready")
-    assert page.evaluate("Array.from(document.fonts).some(f => f.family==='DM' && f.status==='loaded')")
 
 
 def check_geometry(page):
@@ -112,194 +108,17 @@ def check_geometry(page):
     assert not failures, {name: (width, findings[:2]) for name,width,findings in failures}
 
 
-def check_camera(page):
-    for finish in ["Moss", "Chalk", "Ember"]:
-        page.get_by_role("button", name=finish).click()
-        expect(page.locator("#finish")).to_have_text(finish)
-        expect(page.locator("body")).to_have_attribute("data-finish", finish)
-        expect(page.locator(".swatch[aria-pressed=true]")).to_have_count(1)
-    page.locator(".action").click()
-    expect(page).to_have_url(re.compile("#lens$"))
-    controls = page.locator(".settings")
-    top = controls.evaluate("el => el.offsetTop")
-    for stop in ["5.6", "11", "2.8"]:
-        page.locator(f'[data-stop="{stop}"]').click()
-        assert controls.evaluate("el => el.offsetTop") == top
-        radius = float(page.locator("#iris").get_attribute("r"))
-        assert not page.evaluate(PROBE)["findings"]
-        assert abs(radius - 63 * 2.8 / float(stop)) < 0.001
-    page.locator('a[href="#top"]').click()
-    expect(page).to_have_url(re.compile("#top$"))
-
-
-def check_pinefall(page):
-    for index, name in [(2, "Night"), (0, "Dawn"), (1, "Dusk")]:
-        button = page.get_by_role("button", name=name)
-        button.click()
-        expect(button).to_have_attribute("aria-pressed", "true")
-        expect(page.locator("canvas").nth(index)).to_have_class("active")
-        page.wait_for_function("document.querySelector('canvas.active').width > 0")
-    page.locator("#inside").click()
-    expect(page.locator("dialog")).to_be_visible()
-    page.keyboard.press("Escape")
-    expect(page.locator("dialog")).not_to_be_visible()
-
-
-def check_rind(page):
-    for arrow, name in [("#next","Key lime"), ("#next","Ruby grapefruit"),
-                        ("#next","Blood orange"), ("#prev","Ruby grapefruit")]:
-        page.locator(arrow).click()
-        expect(page.locator("h1")).to_have_text(name)
-        expect(page.locator("#name")).to_have_text(name.upper())
-        page.locator("#facts").click()
-        expect(page.locator("dialog h2")).to_have_text(name)
-        expect(page.locator("#ingredients")).to_contain_text(name.split()[-1])
-        page.locator(".close").click()
-        expect(page.locator("dialog")).not_to_be_visible()
-
-
-def check_actions(page):
-    visit(page, "pinefall", (1280,720))
-    check_pinefall(page)
-    visit(page, "rind", (1280,720))
-    check_rind(page)
-    visit(page, "camera", (1280,720))
-    check_camera(page)
-    visit(page,"app",(390,844))
-    button = page.locator("button")
-    page.keyboard.press("Alt+Tab" if page.context.browser.browser_type.name == "webkit" else "Tab")
-    expect(button).to_be_focused()
-    assert button.evaluate("el=>parseFloat(getComputedStyle(el).outlineWidth)>=2")
-    page.keyboard.press("Space")
-    expect(button).to_have_attribute("aria-pressed","true")
-    button.click()
-    expect(button).to_have_text("Save hike")
-    assert not page.evaluate(PROBE)["findings"]
-    visit(page,"print",(375,750))
-    for label in ["blue on lilac","burgundy on pink","pine on butter yellow"]:
-        page.locator("main button").click()
-        expect(page.locator("#color")).to_contain_text(label)
-    visit(page,"sky",(375,750))
-    assert page.evaluate("document.getAnimations().length") == 0
-    page.locator("#open").press("Enter")
-    message = page.locator("#letter")
-    expect(message).to_be_focused()
-    message.fill("The light is blue")
-    page.keyboard.press("Escape")
-    expect(page.locator("#open")).to_be_focused()
-    page.locator("#open").press("Enter")
-    expect(message).to_have_value("The light is blue")
-    page.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject()}})")
-    page.locator("#copy").click()
-    expect(page.locator("output")).to_contain_text("selected text")
-    page.locator("#close").click()
-    visit(page,"duo",(900,640))
-    page.get_by_text("Oxeye daisy").click()
-    note = page.locator("textarea")
-    note.fill("A new field note")
-    note.evaluate("el=>el.setSelectionRange(5,5)")
-    for width in [460,640,900,679,680,320]:
-        page.set_viewport_size({"width":width,"height":640})
-        expect(note).to_be_visible()
-        expect(note).to_be_focused()
-        assert note.evaluate("el=>el.selectionStart") == 5
-        expect(note).to_have_value("A new field note")
-    page.locator("#back").click()
-    page.get_by_text("Lavender").click()
-    expect(note).to_have_value("")
-    page.locator("#back").click()
-    page.get_by_text("Oxeye daisy").click()
-    expect(note).to_have_value("A new field note")
-    page.get_by_text("Save note").click()
-    expect(page.get_by_role("status")).to_have_text("Saved")
-    visit(page,"queue",(1024,700))
-    page.get_by_role("button",name="In review",exact=True).click()
-    page.get_by_role("button",name="Approve After Hours").click()
-    expect(page.get_by_role("button",name="Approve The Lake Loop")).to_be_focused()
-    page.get_by_role("button",name="Approved",exact=True).click()
-    page.get_by_role("button",name="Undo approval for After Hours").click()
-    page.locator("input").fill("no-such-job")
-    page.locator("#reset").click()
-    expect(page.locator(".job:visible")).to_have_count(4)
-    expect(page.locator("input")).to_be_focused()
-
-
-def check_motion(page):
-    visit(page, 'camera')
-    page.locator('[data-stop="11"]').evaluate('button=>button.click()')
-    radius = "Number(document.querySelector('#iris').getAttribute('r'))"
-    page.wait_for_function(f'{radius}<62 && {radius}>17')
-    start, redirected = page.evaluate('''() => {
-        const iris = document.querySelector('#iris')
-        const start = iris.r.baseVal.value
-        document.querySelector('[data-stop="5.6"]').click()
-        return [start, iris.r.baseVal.value]
-    }''')
-    assert abs(start-redirected)<.01
-    page.wait_for_function(f'Math.abs({radius}-31.5)<.001')
-    expect(page.locator('#blades')).to_have_attribute('transform','rotate(17)')
-    visit(page,'pinefall')
-    page.locator('#night').click()
-    alpha = "Number(getComputedStyle(document.querySelectorAll('canvas')[2]).opacity)"
-    page.wait_for_function(f'{alpha}>.05 && {alpha}<.9')
-    page.locator('#dawn').click()
-    page.wait_for_function(f'{alpha}===0')
-    visit(page,'rind')
-    page.mouse.move(510,330)
-    page.mouse.down()
-    page.mouse.move(360,330,steps=6)
-    page.mouse.up()
-    expect(page.locator('h1')).to_have_text('Key lime')
-    assert page.locator('#can').evaluate('el=>el.getAnimations().length===1')
-    page.locator('#next').click()
-    expect(page.locator('h1')).to_have_text('Ruby grapefruit')
-    page.emulate_media(reduced_motion='reduce')
-    page.wait_for_function('document.getAnimations().length===0')
-    page.locator('#prev').click()
-    assert not page.evaluate('document.getAnimations().length')
-    visit(page,'print')
-    page.locator('#play').click()
-    expect(page.locator('output')).to_have_text('100%')
-    page.emulate_media(reduced_motion='no-preference')
-    page.locator('#play').click()
-    page.wait_for_function("parseFloat(document.querySelector('#pull').value)<98")
-    page.wait_for_function("parseFloat(document.querySelector('#pull').value)>3")
-    page.locator('#play').click()
-    paused=page.locator('#pull').input_value()
-    page.wait_for_timeout(100)
-    assert page.locator('#pull').input_value()==paused
-    page.locator('#pull').press('Home')
-    expect(page.locator('output')).to_have_text('0%')
-    page.locator('#pull').press('End')
-    expect(page.locator('output')).to_have_text('100%')
-
-
 def check_gallery(page, path):
     page.set_viewport_size({"width":1080,"height":820})
     page.goto(path.resolve().as_uri())
     frame = page.frame_locator("iframe")
-    for i, locator in enumerate(["#camera","#times","#product","#open","figure","img",".job","#note","#disc","#profile"]):
+    for i, name in enumerate(PAGES):
         page.locator("nav button").nth(i).click()
-        expect(frame.locator(locator).first).to_be_attached()
-        expect(frame.locator("body")).to_have_css("font-family",re.compile("DM"))
-        if locator == "#camera":
-            frame.locator("#moss").click()
-            expect(frame.locator("#finish")).to_have_text("Moss")
-        if locator == "#times":
-            frame.locator("#night").click()
-            expect(frame.locator("#night")).to_have_attribute("aria-pressed","true")
-        if locator == "#product":
-            frame.locator("#next").click()
-            expect(frame.locator("h1")).to_have_text("Key lime")
-        if locator == "#note":
-            note=frame.locator("#note")
-            note.fill("Draft")
-            page.get_by_label("Preview width").select_option("390")
-            expect(frame.locator("#back")).to_be_visible()
-            page.get_by_label("Preview width").select_option("900")
-            expect(frame.locator("nav")).to_be_visible()
-            expect(note).to_have_value("Draft")
-    page.locator("nav button").nth(6).click()
+        expect(frame.locator(CHECKS[name].LANDMARK).first).to_be_attached()
+        expect(frame.locator("body")).to_have_css("font-family", re.compile("DM"))
+        if hasattr(CHECKS[name], "gallery"):
+            CHECKS[name].gallery(frame, page)
+    page.locator("nav button").nth(PAGES.index("queue")).click()
     button = page.locator("#spacing")
     layer = frame.locator("[data-spacing-view]")
     if path.name == "Gallery.html":
@@ -317,6 +136,14 @@ def check_gallery(page, path):
     assert not page.evaluate(PROBE)["findings"]
 
 
+COUNT_FRAMES = """window.framesAsked = 0
+const ask = window.requestAnimationFrame
+window.requestAnimationFrame = (run) => { framesAsked++; return ask(run) }"""
+REST = "() => new Promise(done => { const from = framesAsked; setTimeout(() => done(framesAsked - from), 400) })"
+NO_WEBGL = """const get = HTMLCanvasElement.prototype.getContext
+HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : get.call(this, kind, ...rest) }"""
+
+
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -331,6 +158,34 @@ def check_links():
             base = ROOT.parent if target.startswith(site) else path.parent
             target = target.removeprefix(site)
             assert target.startswith("https://") or (base / target).exists(), (path.name, target)
+
+
+def check_scenes(browser):
+    """Every WebGL picture renders, rests when nothing moves, stops offscreen and leaves the text readable."""
+    for name in PAGES:
+        if "webgl2" not in (ROOT / f"assets/{name}.html").read_text():
+            continue
+        errors = []
+        page = browser.new_page(reduced_motion="reduce")
+        page.set_default_timeout(20000)
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.add_init_script(COUNT_FRAMES)
+        for size in [(390, 700), (900, 600)]:
+            visit(page, name, size)
+            page.wait_for_function("document.querySelector('[data-scene=ready]')")
+            page.wait_for_timeout(300)
+            colors = Image.open(BytesIO(page.locator("canvas").first.screenshot())).convert("RGB").resize((64, 64)).getcolors(4096)
+            assert len(colors) > 40, (name, "the picture is blank")
+            print(" ", name, size, contrast_over_art(page))
+        assert page.evaluate(REST) == 0, (name, "keeps drawing while nothing moves")
+        if hasattr(CHECKS[name], "scene"):
+            CHECKS[name].scene(page)
+        page.emulate_media(reduced_motion="no-preference")
+        page.evaluate("document.body.style.paddingBottom = '3000px'; scrollTo(0, 1e6)")
+        page.wait_for_timeout(300)
+        assert page.evaluate(REST) == 0, (name, "keeps drawing offscreen")
+        assert not errors, (name, errors)
+        page.close()
 
 
 def check_site(browser):
@@ -371,9 +226,10 @@ def check_site(browser):
     assert not problems, problems
 
 
-def run(folder, webkit):
-    check_bundle(folder)
-    check_links()
+def run(folder, webkit, only=None):
+    if not only:
+        check_bundle(folder)
+        check_links()
     errors = []
     with sync_playwright() as pw:
         browser = pw.webkit.launch(executable_path=webkit) if webkit else pw.chromium.launch()
@@ -382,28 +238,30 @@ def run(folder, webkit):
         page.set_default_timeout(3000)
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         page.on("request", lambda req: errors.append(req.url) if req.url.startswith("http") else None)
+        # Layout and controls must work without WebGL. That also keeps these many sizes quick on a machine without a GPU.
+        page.add_init_script(NO_WEBGL)
         check_geometry(page)
-        check_actions(page)
-        page.set_viewport_size({"width":390,"height":844})
-        page.goto((folder / "Pocket-35.html").resolve().as_uri())
-        check_camera(page)
-        for name, check in [("Pinefall",check_pinefall), ("Rind",check_rind)]:
-            page.goto((folder / f"{name}.html").resolve().as_uri())
-            check(page)
-        page.goto((folder / "Overprint.html").resolve().as_uri())
-        page.locator("#play").click()
-        expect(page.locator("output")).to_have_text("100%")
-        check_gallery(page, ROOT / "Gallery.html")
-        check_gallery(page, folder / "Design-studies.html")
+        for name in PAGES:
+            CHECKS[name].actions(page)
+        if not only:
+            page.set_viewport_size({"width":390,"height":844})
+            for name, file in [("camera","Pocket-35"), ("pinefall","Pinefall"), ("rind","Rind")]:
+                page.goto((folder / f"{file}.html").resolve().as_uri())
+                CHECKS[name].controls(page)
+            page.goto((folder / "Overprint.html").resolve().as_uri())
+            expect(page.locator(CHECKS["print"].LANDMARK)).to_be_attached()
+            check_gallery(page, ROOT / "Gallery.html")
+            check_gallery(page, folder / "Design-studies.html")
         page.emulate_media(reduced_motion="no-preference")
-        check_motion(page)
-        visit(page,"sky")
-        page.wait_for_function("document.getAnimations().every(a => a.playState === 'finished')", timeout=6500)
-        expect(page.locator(".plane")).to_have_css("opacity","1")
+        for name in PAGES:
+            if hasattr(CHECKS[name], "motion"):
+                CHECKS[name].motion(page)
         assert not errors, errors
-        check_site(browser)
+        check_scenes(browser)
+        if not only:
+            check_site(browser)
         print(browser.browser_type.name, browser.version, "passed",len(PAGES)*len(SCREEN),
-              "layout cases, interaction checks, both galleries and the front page")
+              "layout cases and the controls" + ("" if only else ", both galleries and the front page"))
         browser.close()
 
 
@@ -411,5 +269,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--webkit")
+    parser.add_argument("--only", choices=PAGES, help="Check one example and skip the bundle, the gallery and the front page")
     args = parser.parse_args()
-    run(args.folder, args.webkit)
+    if args.only:
+        PAGES[:] = [args.only]
+    run(args.folder, args.webkit, args.only)
