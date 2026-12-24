@@ -466,10 +466,13 @@
         grid-template-columns: 1fr;
       }
       .live {
-        height: 720px;
+        height: 800px;
       }
     }
     @media (max-width: 480px) {
+      .live {
+        height: 752px;
+      }
       .install {
         flex-wrap: wrap;
         gap: 16px;
@@ -514,7 +517,7 @@
         <h2>One brief in. This came back.</h2>
         <q class="brief">Make a landing page for Hush, a quiet desk fan. Let people try the three speeds. Make it look premium.</q>
         <div class="stage result only-wide">
-          <iframe src="benchmark/fan/with.html" title="The Hush page, working" loading="lazy"></iframe>
+          <iframe data-src="benchmark/fan/with.html" title="The Hush page, working" loading="lazy"></iframe>
         </div>
         <a class="stage result only-narrow" href="benchmark/fan/with.html">
           <img src="benchmark/fan/with-390.png" width="390" height="844" alt="The Hush page on a phone. Open it to try the speeds." />
@@ -639,10 +642,11 @@
     const worlds = [
       ['lamp', 'A reading lamp', 'Vesper, a reading lamp', '#17120f', '#f8eddd'],
       ['camera', 'A film camera', 'Pocket 35, a film camera', '#d4d8da', '#15181a'],
-      ['rind', 'A citrus soda', 'Rind, a sparkling citrus drink', '#ff8a1f', '#2a0d05'],
+      ['rind', 'A citrus soda', 'Rind, a sparkling citrus drink', '#f9660f', '#260a03'],
       ['pinefall', 'A cabin on a lake', 'Pinefall, a cabin on a lake', '#1c2a33', '#f2ead9'],
       ['sky', 'A letter that flies', 'Airletter, a note that flies', '#bcd3e6', '#0f2338'],
-      ['print', 'A print workshop', 'Overprint, a print workshop', '#ece6da', '#23150e'],
+      ['app', 'A trail map', 'Westward, a hike on a relief map', '#a9b7b7', '#0f1a18'],
+      ['print', 'A print workshop', 'Overprint, a print workshop', '#c3ced6', '#1d1a16'],
     ]
     const live = $('#live')
     function enter([name, , title, room, ink], button) {
@@ -665,6 +669,11 @@
       $('.worlds').append(button)
     }
     $('.worlds button').click()
+    // A phone shows a picture of this page, so the page itself loads only where it is visible.
+    const hush = $('.result iframe')
+    const load = () => hush.offsetWidth && !hush.src && (hush.src = hush.dataset.src)
+    addEventListener('resize', load)
+    load()
     $('.steps').innerHTML = [2, 4, 8, 12, 16, 24, 32, 40, 48]
       .map((n) => `<li style="--n: ${n}">${n}</li>`)
       .join('')

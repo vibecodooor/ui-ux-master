@@ -208,6 +208,10 @@ def check_scenes(browser, names):
         page.close()
 
 
+CUT = """() => [...document.querySelectorAll('button, a, input, label')].filter(el => el.checkVisibility()).filter(el => {
+  const box = el.getBoundingClientRect(); return box.top < innerHeight && box.bottom > innerHeight - 8 }).map(el => el.innerText || el.id)"""
+
+
 def check_site(browser):
     """Read the front page over HTTP, the way a visitor gets it."""
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=ROOT.parent))
@@ -238,6 +242,15 @@ def check_site(browser):
     expect(layer).to_have_count(0)
     page.get_by_role("button", name="Fold", exact=True).click()
     expect(page.locator("#fold")).to_have_text("Unfold")
+    page.add_init_script(NO_WEBGL)  # The layout is the same, and seven pictures at two sizes would take a minute.
+    for width in (390, 768):
+        page.set_viewport_size(dict(width=width, height=800))
+        page.goto(f"http://127.0.0.1:{server.server_port}/")
+        for world in page.locator(".worlds button").all():
+            world.click()
+            expect(page.locator(".live")).to_have_class(re.compile("shown"))
+            cut = page.locator("#live").element_handle().content_frame().evaluate(CUT)
+            assert not cut, (width, world.inner_text(), "cut off by the frame", cut)
     page.goto(f"http://127.0.0.1:{server.server_port}/#duo")
     page.reload()
     page.wait_for_url("**/Gallery.html#duo")
