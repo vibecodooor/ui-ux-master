@@ -29,6 +29,6 @@ When the experience is the product, keep comparisons stable. In [Pinefall](../as
 
 Use the first screen to answer what someone can get and show the closest evidence. Give the visitor one meaningful action. Let the next section answer their next question. Decide the fold from content. A full-height scene is useful when it preserves the composition and the action stays reachable.
 
-In [Airletter](../assets/sky.html), an illustrated paper plane leads to an editable message. The dialog keeps the draft on close. A denied clipboard request leaves selectable text. In [Overprint](../assets/print.html), a color change updates the actual poster and an accessible color description. For another business, replace the demonstration with its real decision, such as comparing two crops of a photo or choosing a binding for a book.
+In [Airletter](../assets/sky.html), the words someone types fold into the plane that carries them. The dialog keeps the draft on close. A denied clipboard request leaves selectable text. In [Overprint](../assets/print.html), a color change updates the actual poster and an accessible color description. For another business, replace the demonstration with its real decision, such as comparing two crops of a photo or choosing a binding for a book.
 
 Use motion to connect cause and effect. A press can take 120 ms and a change of state about 160 ms. Keep repeat actions immediate. For timed demonstrations, tie progress and content to one clock, pause offscreen, and let manual selection persist. Test interruption, replay, and reduced motion.

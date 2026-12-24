@@ -8,6 +8,9 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).parent / "ui-ux-master"
 ASSETS = ROOT / "assets"
 
+NAMES = {"lamp": "Vesper", "camera": "Pocket-35", "pinefall": "Pinefall", "rind": "Rind", "sky": "Airletter", "print": "Overprint",
+         "app": "Westward", "queue": "Proof", "duo": "Field-notes", "post": "After-Hours", "chart": "The-Lake-Loop"}
+
 
 def data_url(name, mime):
     payload = base64.b64encode((ASSETS / name).read_bytes()).decode()
@@ -17,18 +20,16 @@ def data_url(name, mime):
 def build(dest):
     dest.mkdir(parents=True, exist_ok=True)
     css = (ASSETS / "system.css").read_text().replace("dm.woff2", data_url("dm.woff2", "font/woff2"))
-    art = data_url("alps.svg", "image/svg+xml")
     pages = {}
     for page in ASSETS.glob("*.html"):
-        source = page.read_text().replace("alps.svg", art)
-        pages[page.stem] = source.replace('<link rel="stylesheet" href="system.css" />', f"<style>{css}</style>")
+        pages[page.stem] = page.read_text().replace('<link rel="stylesheet" href="system.css" />', f"<style>{css}</style>")
     gallery = (ROOT / "Gallery.html").read_text()
     license_text = (ASSETS / "OFL.txt").read_text()
     mit = (ROOT.parent / "LICENSE").read_text()
     notices = (f'<script type="text/plain" id="project-license">{mit}</script>\n'
                f'<script type="text/plain" id="font-license">{license_text}</script>\n')
     gallery = gallery.replace("</html>", notices + "</html>")
-    for study, filename in [("lamp", "Vesper"), ("camera", "Pocket-35"), ("pinefall", "Pinefall"), ("rind", "Rind"), ("print", "Overprint")]:
+    for study, filename in NAMES.items():
         with (dest / f"{filename}.html").open("x") as file:
             file.write(pages[study].replace("</html>", notices + "</html>"))
     gallery = gallery.replace('<link rel="stylesheet" href="assets/system.css" />', f"<style>{css}</style>")

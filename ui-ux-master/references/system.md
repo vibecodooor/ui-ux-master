@@ -9,9 +9,9 @@ For a new product, make a small decision sheet. Record the display and reading t
 | Direction | Structure | Detail worth keeping | Where it fails |
 | --- | --- | --- | --- |
 | High-frequency work | Repeated rows on stable columns, a quiet neutral ground, one accent | Actions stay in place across success, retry, and undo | Hero type and decorative motion slow scanning |
-| Illustrated story | Layered scenery at the margins, one object nearest the action | Reuse that object in a working result or transition | Busy art behind the headline, empty device shells |
-| Warm print | Cream ground, flat pastel field, dark edges, deep green action | Pressed depth decreases as the button moves | A stack of raised panels makes everything look clickable |
-| Field guide | Botanical silhouette, editorial title, quiet labels, generous paper | Repeat a recognizable detail at list and specimen scale | Fine illustration disappears in small thumbnails |
+| Live scene | One lit object or place behind quiet text | The visitor moves it and it answers a real question | Art behind small text, motion that never rests |
+| Ink and paper | A sheet seen from an angle, few large shapes, solid ink buttons | Two inks make a third where they overlap | Every panel raised, so everything looks clickable |
+| Specimen | One object in a jeweller's light, a light title, small exact labels | The same object, turned the same way, marks its row in the list | Fine detail disappears in small thumbnails |
 | Graphic poster | Oversized type and one subject-specific shape | Let text and image interlock with a clear knockout | Type loses a stem or counter on the intersecting shape |
 
 These are starting points. For a new subject, choose its own organizing detail. A music editor can align edits to the beat grid. An invoice tool can align totals to the decimal. A pottery shop can use the scale of a hand to show the size of each vessel.
@@ -31,9 +31,9 @@ Use the [shared CSS](../assets/system.css) as an editable specimen. Load its lic
 
 Choose type by testing the longest title, a short label, a price, and two lines of prose together. Set display tracking by eye at the final size. Check pairs such as “ff”, “ri”, and “Wa”. Relax tracking before reducing weight. Keep numerals tabular for changing or comparable numbers. Align mixed sizes on the baseline. Verify the font has the glyphs and weights the content requires.
 
-For a warm print treatment, try paper #FAF6F0, ink #23150E, blush #F8D5C4, butter #FFD166, and pine #1B4332. Set outlines to 2 px. Give a preview an 8 px hard offset and the main button 3 px. On press, move 2 px and reduce its shadow to 1 px, keeping the outer edge stable. Keep lists flat. Replace these tokens together when the brand changes.
+When light, material or space is part of the product, continue with [real light and material](light.md). For something printed or made by hand, see [ink and paper](print.md).
 
-For illustrated storytelling, reserve clear space behind the words at every width. Anchor the trail to the moving object. Keep the text independent. Choose one meaningful entrance, make it interruptible, and render the final pose under reduced motion. Reserve gestures for objects with a meaningful change. Provide a button equivalent for drag.
+For a scene behind text, reserve clear space behind the words at every width. Choose one meaningful entrance, make it interruptible, and render the final pose under reduced motion. Reserve gestures for objects with a meaningful change. Provide a button or a range input for every drag.
 
 ## Make reusable components
 
@@ -41,4 +41,4 @@ For each component, specify what may change and what stays stable. A queue row h
 
 Use native semantics and a state cue beyond hue. Keep validation text next to its input, reserve room for changing labels, and separate decorative icon size from hit area. If the project supports themes, map roles per theme and inspect the same states on both.
 
-The examples combine approaches studied in Taste, the Gem motion study, warm neobrutalism, and the mobile, UX, and verification guides. They need no external skill, hook, API, or remote font.
+The examples need no external skill, library, API or remote font.

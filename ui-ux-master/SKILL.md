@@ -19,7 +19,7 @@ Start with the task and finish with the rendered result. Open only the relevant 
 | What changes and when? | [Motion](references/motion.md) | Trigger, timing, interruption and still state |
 | Is light, material or space part of the product? | [Real light and material](references/light.md) | One lit scene that rests, falls back and keeps its text readable |
 | How can a visitor try the product? | [Interactive storytelling](references/story.md) | A working scene with a result and replay |
-| Does the brief call for tactile print? | [Warm neobrutalism](references/print.md) | Section rhythm, ink and contact shadows |
+| Is something printed, made or handled? | [Ink and paper](references/print.md) | Material you can almost touch and a quiet interface around it |
 | What happens after the action? | [Product UX](references/interaction.md) | Complete flow including recovery |
 | What survives a change of posture? | [Mobile and foldables](references/mobile.md) | Preserved selection, input and focus |
 | What travels across formats? | [Graphics](references/graphics.md) | Editable art and composed exports |
@@ -35,7 +35,7 @@ For a new website read direction, standards, CSS and product UX. Add motion and 
 3. For sample content, use fictional, location-neutral details. Never seed examples with personal context, inferred locations, account names, machine paths, private files, or unrelated work. Use supplied identity details only when explicitly intended for this output. Keep sample figures separate from factual claims.
 4. For an open brief, sketch two different compositions using the same content. Change the focal point, reading path, or interaction. Choose the one that best expresses the subject and supports the task. Recoloring a template counts as one composition. Keep exploration internal unless options are requested.
 5. Declare one spacing scale and one set of text sizes before the first component. A request to look “premium” or “clean” becomes these numbers. Use [layout standards](references/standards.md) to pick the authority.
-6. Give one detail a clear job. A trail profile explains the climb. A plant silhouette helps someone recognize a note. Ask what would break if you swapped in a different product name. If the screen would still fit any business, revise the main idea.
+6. Give one detail a clear job. A trail profile explains the climb. A stone someone turned by hand marks their note in a list. Ask what would break if you swapped in a different product name. If the screen would still fit any business, revise the main idea.
 
 ## Choose a working example
 
@@ -44,16 +44,16 @@ Open [the interactive collection](Gallery.html) or read the closest source. The 
 | Task | Editable source | Decision to study |
 | --- | --- | --- |
 | Product in real light | [Vesper](assets/lamp.html) | Let one light shape the object, the wall and the headline, and let the visitor move it. |
-| Product page | [Pocket 35](assets/camera.html) | Connect finish choices to the illustration, then show what each aperture does in a close-up. |
-| Cabin retreat | [Pinefall](assets/pinefall.html) | Keep the scene fixed and let visitors explore how the view changes over a day. |
+| Product page | [Pocket 35](assets/camera.html) | Let one camera move carry the page from the product into its lens, then let a sample photo prove what each aperture does. |
+| Cabin retreat | [Pinefall](assets/pinefall.html) | Hold the view still and let visitors move the sun through a whole day. |
 | Drink collection | [Rind](assets/rind.html) | Carry the selected flavor through the artwork, description and ingredient list. |
-| Phone app | [Westward](assets/app.html) and [layered landscape](assets/alps.svg) | A continuous image leads into compact facts and one reversible action. |
-| Desktop workflow | [Proof](assets/queue.html) | Preserve scan lines, filters, keyboard focus, and undo when a row changes. |
+| Phone app | [Westward](assets/app.html) | Drive the map, the light and the numbers from one position on the trail, then offer one reversible action. |
+| Desktop workflow | [Proof](assets/queue.html) | Keep the table fast and plain. Put the one rich picture beside it, where it helps the decision. |
 | Duo or foldable | [Field notes](assets/duo.html) | Share selection and drafts between list and detail as space changes. |
-| Illustrated product site | [Airletter](assets/sky.html) | Frame a quiet headline, then let visitors try the central action. |
-| Warm neobrutalist site | [Overprint](assets/print.html) | Reserve hard depth for a working print and its control. |
-| Social post | [After Hours](assets/post.html) | Give the subject a graphic silhouette and keep the event details readable. |
-| Data graphic | [The Lake Loop](assets/chart.html) | Replace app controls with direct annotations, units, and a visible data source or disclosure. |
+| Product with one central action | [Airletter](assets/sky.html) | Turn what the visitor typed into the object that flies away. |
+| Workshop or craft | [Overprint](assets/print.html) | Put the tool in the visitor's hand and let ink and paper show the result. |
+| Social post | [After Hours](assets/post.html) | Let one colored light draw the subject and keep the event details readable. |
+| Data graphic | [The Lake Loop](assets/chart.html) | Draw the data line exactly, then build the picture up to it. State units and exaggeration on the graphic. |
 
 Use [the system guide](references/system.md) for type, color, component states, spacing, and distinct art directions. [Shared CSS](assets/system.css) provides editable semantic defaults. Map roles to existing tokens in established products. For a new design system, deliver usable tokens, component behavior, examples, and checks together.
 

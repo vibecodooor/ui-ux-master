@@ -10,9 +10,10 @@ from threading import Thread
 from zipfile import ZipFile
 from PIL import Image
 from playwright.sync_api import sync_playwright, expect
+from bundle import NAMES
 from checks import PROBE, ROOT, contrast_over_art, readable, visit
 
-PAGES = ["lamp", "camera", "pinefall", "rind", "sky", "print", "app", "queue", "duo", "post", "chart"]
+PAGES = list(NAMES)
 CHECKS = {name: import_module(f"checks.{name}") for name in PAGES}
 SCREEN = [(320,640), (390,844), (679,760), (680,760), (681,760),
           (740,680), (741,680), (768,1012), (800,360), (820,640), (821,640), (1440,900)]
@@ -25,8 +26,8 @@ SCREEN = list(dict.fromkeys(SCREEN))
 
 def check_bundle(folder):
     mit = (ROOT.parent / "LICENSE").read_text()
-    for name in ["Design-studies.html", "Vesper.html", "Pocket-35.html", "Pinefall.html", "Rind.html", "Overprint.html"]:
-        html = (folder / name).read_text()
+    for name in ["Design-studies", *NAMES.values()]:
+        html = (folder / f"{name}.html").read_text()
         assert mit in html and (ROOT / "assets/OFL.txt").read_text() in html
     with ZipFile(folder / "ui-ux-master.zip") as archive:
         assert archive.read("ui-ux-master/LICENSE").decode() == mit
@@ -268,11 +269,11 @@ def run(folder, webkit, only=None):
             CHECKS[name].actions(page)
         if site:
             page.set_viewport_size({"width":390,"height":844})
-            for name, file in [("camera","Pocket-35"), ("pinefall","Pinefall"), ("rind","Rind")]:
+            for name, file in NAMES.items():
                 page.goto((folder / f"{file}.html").resolve().as_uri())
-                CHECKS[name].controls(page)
-            page.goto((folder / "Overprint.html").resolve().as_uri())
-            expect(page.locator(CHECKS["print"].LANDMARK)).to_be_attached()
+                expect(page.locator(CHECKS[name].LANDMARK).first).to_be_attached()
+                if hasattr(CHECKS[name], "controls"):
+                    CHECKS[name].controls(page)
             check_gallery(page, ROOT / "Gallery.html")
             check_gallery(page, folder / "Design-studies.html")
         page.emulate_media(reduced_motion="no-preference")

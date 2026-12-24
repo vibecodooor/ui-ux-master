@@ -1,11 +1,23 @@
-# Warm neobrutalism
+# Ink and paper
 
-Use when the task benefits from a tactile, playful identity. Begin with the content. A workshop needs an object the visitor can make. A catalog needs a legible set of items. A dense queue needs speed and quiet rows.
+Use when a person makes, prints or handles something, or when the brief asks for a tactile, crafted feel. A workshop needs an object the visitor can make. A catalog needs a legible set of items. A dense queue needs speed and quiet rows.
 
-- Set warm paper #FAF6F0 and ink #23150E. Use blush #F8D5C4 for a demonstration, mint #D8EFE0 for a quieter band and pine #1B4332 with white text for a decisive action. Use butter #FFD166 as a surface. Check contrast again after substitutions.
-- Give sections one 2px ink boundary. Start with a centered 1200px wrap, 24px gutters and 64px vertical rhythm. Narrow to 16px and 40px where needed. Keep the section edge full width and align its contents to the same rail as the header.
-- Pair a compact heavy display face with a readable sans. Use mono only for identifiers, durations and edition numbers. Give long passages 60–70 characters per line. Keep list rows flat and reserve one 8px hard shadow for the object being manipulated.
-- Model a button as a face and contact shadow. At rest use 3px. Hover on a fine pointer lifts the face 1px with a 4px shadow. Press moves it down 2px with a 1px shadow. Keep the outside edge stable. Use a separate focus halo and a visibly disabled state. Under reduced motion change the shadow without displacement.
-- A stamped shape can settle in 360ms with a slight overshoot. A small burst may fade over 500ms after a successful action. Keep labels steady. Draw a bar from its baseline with scaleX and a left origin. Animate a changing quantity and its bar from the same clock, preserve the exact last value and stop offscreen. Let a person scrub or replay a sequence.
+## Let the material do the work
 
-Open [the print studio](../assets/print.html). Switch inks, advance the process by hand and inspect the schedule. Try the same hierarchy for a seed catalog using a packet, an interactive planting depth diagram and a flat planting calendar. Replace the motif and copy completely.
+- Show the sheet from an angle, with light raking across it. Straight from above, paper is a rectangle and ink is a flat color.
+- Give paper a tooth, a thickness and one real edge. Give ink a body. It shines while wet, stands up along its outline and dries matte.
+- Two inks make a third. Multiply the second over the first, and let it land a fraction off. Keep that offset under a millimeter of the printed object, or it reads as a mistake.
+- Use a halftone where its dots carry a tone. Make them large enough to see at the real size or leave them out.
+- Print one motif from a few large shapes. A pattern that needs explaining is too busy.
+
+Paper #FAF6F0, ink #23150E, blush #F8D5C4, butter #FFD166 and pine #1B4332 with white text are a tested starting set. Check contrast again after substitutions.
+
+## Keep the interface quiet
+
+- Pair a compact heavy display face with a readable sans. Use mono for identifiers, durations and edition numbers only. Give long passages 60 to 70 characters per line. Keep list rows flat.
+- Let depth belong to the object being made. A button is a solid ink shape. On press it moves by 1px and its outside edge stays where it was. Give it a separate focus ring and a visibly disabled state.
+- Tie the result to the hand. The tool follows the pointer, a slow pull leaves more ink, and a range input does the same from the keyboard. Drive a changing quantity and its picture from the same number, end on the exact value and let a person repeat it.
+
+Hard black outlines with offset shadows, known as neobrutalism, belong to briefs that ask for them by name. Then use one 2px boundary per section, a 3px contact shadow on the main button and one larger shadow for the object in use. Under reduced motion change the shadow without moving the button.
+
+Open [the print studio](../assets/print.html). Pull the squeegee, change the inks and read the schedule. Then try the same idea for a seed catalog, with a packet you can open, a planting depth you can drag and a flat calendar. Replace the motif and the copy completely.

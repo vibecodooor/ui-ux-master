@@ -169,17 +169,17 @@
         'camera',
         'Product site',
         'Pocket 35',
-        'Choose a finish, then explore the lens and change the aperture.',
+        'Turn the camera, then scroll into the lens and change the aperture.',
       ],
-      ['pinefall', 'Cabin site', 'Pinefall', 'Visit the lake at dawn, dusk and night.'],
-      ['rind', 'Drink site', 'Rind', 'Drag the can or use the arrows to switch flavors.'],
-      ['sky', 'Illustrated site', 'Airletter', 'Open the postcard, type a line, then close and reopen it.'],
-      ['print', 'Print site', 'Overprint', 'Change inks, then scrub through a second pass.'],
-      ['app', 'Mobile app', 'Westward', 'Save the hike, then tap again to undo.'],
-      ['queue', 'Desktop app', 'Proof', 'Approve a job, undo it, then show its spacing.'],
-      ['duo', 'Duo', 'Field notes', 'Edit a note and switch widths. Each plant keeps its own draft.'],
-      ['post', 'Social post', 'After Hours', '1080 × 1350 px · Portrait poster'],
-      ['chart', 'Data graphic', 'The Lake Loop', '1600 × 900 px · Elevation profile'],
+      ['pinefall', 'Cabin site', 'Pinefall', 'Drag through a whole day at the lake.'],
+      ['rind', 'Drink site', 'Rind', 'Turn the can slowly, or flick it to change the flavor.'],
+      ['sky', 'Letter site', 'Airletter', 'Write a few words, then fold the note and let it fly.'],
+      ['print', 'Workshop site', 'Overprint', 'Drag the squeegee across the sheet, then try another ink.'],
+      ['app', 'Mobile app', 'Westward', 'Walk the trail along the profile and watch the sun move.'],
+      ['queue', 'Desktop app', 'Proof', 'Approve a job, drag the loupe, then show the spacing.'],
+      ['duo', 'Duo', 'Field notes', 'Turn a stone, edit its note, then switch widths. Nothing gets lost.'],
+      ['post', 'Social post', 'After Hours', '1080 × 1350 px · The light follows your pointer.'],
+      ['chart', 'Data graphic', 'The Lake Loop', '1600 × 900 px · Point at the rock to read the trail.'],
     ]
     const $ = (selector) => document.querySelector(selector)
     const frame = $('iframe'),
@@ -190,13 +190,8 @@
     function resize() {
       const ratio = current === 'post' ? 1080 / 1350 : current === 'chart' ? 1600 / 900 : 0
       frame.style.width = size.value === 'auto' ? '100%' : size.value + 'px'
-      frame.style.maxWidth =
-        current === 'app' ? 'min(100%, 430px)' : current === 'post' ? 'min(100%, 600px)' : '100%'
-      frame.style.height = ratio
-        ? Math.ceil(frame.getBoundingClientRect().width / ratio) + 'px'
-        : current === 'app'
-          ? '840px'
-          : ''
+      frame.style.maxWidth = current === 'post' ? 'min(100%, 600px)' : '100%'
+      frame.style.height = ratio ? Math.ceil(frame.getBoundingClientRect().width / ratio) + 'px' : ''
     }
     for (const [id, label, title, description] of studies) {
       const button = document.createElement('button')
@@ -223,7 +218,7 @@
         $('p').textContent = description
         frame.title = title
         size.value = 'auto'
-        size.hidden = ['post', 'chart', 'app'].includes(id)
+        size.hidden = ['post', 'chart'].includes(id)
         resize()
         if (sources[id]) frame.srcdoc = sources[id]
         else frame.src = 'assets/' + id + '.html'
