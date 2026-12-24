@@ -12,6 +12,11 @@ Look at the rendered work before reading your design rationale. In a brief glanc
 | A recovery path gets lost | Preserve the draft, explain what failed and place retry beside it. | Provoke the failure and recover by keyboard. |
 | An introduction and its control drift apart on a wide window | Keep them one group with one gap. Spend the extra room around the group. | At the widest size the eye goes from the promise to the control without crossing empty space. |
 | Every row offers the same action, ready or not | Give the strong button to rows that can be finished now. Quiet the rest and say what they wait for. | Squinting at the list shows what to do next. |
+| The product is gone after the first screen | Show it again from another side, opened up or in use. Let a table support that picture. | At thumbnail size the product is the largest thing in most sections. |
+| The state of every row reads the same grey | Give each state its own mark and color, and keep the words. | From two steps away you can count what is done, running and waiting. |
+| A picture says three and its label says two | Draw the real number, or draw one and write the number beside it. | At the narrowest width every picture still agrees with its label. |
+| A count stands alone in a tab or badge | Say what it counts, such as “3 to pack”. | Someone new can say what the number asks of them. |
+| The moment to act is smaller than the facts around it | Give the time or limit the person controls the largest size. Let the rest explain it. | Asked “when do I have to move?”, a reader points at the biggest number. |
 | A chart or scene stops where the window happens to end | Give it a finished edge, or let it continue below the fold on purpose. | Three window heights each show a deliberate bottom edge. |
 | The screen looks finished only with ideal data | Try zero, one, many, slow, offline and unusually long content. | Nothing critical moves out of reach. |
 

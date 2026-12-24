@@ -45,8 +45,11 @@ function spacingView(doc = document, show = true) {
     mark(r.left, r.bottom - bottom, r.width, bottom, bottom)
     mark(r.left, r.top + top, left, r.height - top - bottom, left)
     mark(r.right - right, r.top + top, right, r.height - top - bottom, right)
-    mark(r.left, r.top - px('marginTop'), r.width, px('marginTop'), px('marginTop'))
-    mark(r.left, r.bottom, r.width, px('marginBottom'), px('marginBottom'))
+    // An automatic margin is leftover room, not a chosen gap.
+    const margin = (name) => (String(node.computedStyleMap?.().get(name)) === 'auto' ? 0 : parseFloat(style.getPropertyValue(name)) || 0)
+    const [above, below] = ['margin-top', 'margin-bottom'].map(margin)
+    mark(r.left, r.top - above, r.width, above, above)
+    mark(r.left, r.bottom, r.width, below, below)
     if (!/flex|grid/.test(style.display)) continue
     const items = [...node.children].map((child) => child.getBoundingClientRect()).filter((b) => b.width && b.height)
     for (const [i, b] of items.slice(1).entries()) {

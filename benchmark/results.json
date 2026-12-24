@@ -20,27 +20,27 @@
  "fan with": {
   "390": {
    "task": "done",
-   "gaps": 19,
-   "text sizes": 11,
+   "gaps": 9,
+   "text sizes": 9,
    "flags": {}
   },
   "1280": {
    "task": "done",
-   "gaps": 21,
-   "text sizes": 13,
+   "gaps": 9,
+   "text sizes": 9,
    "flags": {}
   }
  },
  "bakery without": {
   "390": {
    "task": "done",
-   "gaps": 17,
+   "gaps": 16,
    "text sizes": 9,
    "flags": {}
   },
   "1280": {
    "task": "done",
-   "gaps": 18,
+   "gaps": 17,
    "text sizes": 10,
    "flags": {}
   }
@@ -48,14 +48,14 @@
  "bakery with": {
   "390": {
    "task": "done",
-   "gaps": 5,
-   "text sizes": 6,
+   "gaps": 7,
+   "text sizes": 5,
    "flags": {}
   },
   "1280": {
    "task": "done",
-   "gaps": 8,
-   "text sizes": 6,
+   "gaps": 7,
+   "text sizes": 5,
    "flags": {}
   }
  },
@@ -76,14 +76,14 @@
  "tide with": {
   "390": {
    "task": "done",
-   "gaps": 6,
-   "text sizes": 4,
+   "gaps": 9,
+   "text sizes": 5,
    "flags": {}
   },
   "1280": {
    "task": "done",
-   "gaps": 7,
-   "text sizes": 4,
+   "gaps": 11,
+   "text sizes": 5,
    "flags": {}
   }
  }

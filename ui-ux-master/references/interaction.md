@@ -4,7 +4,7 @@
 
 Trace entry, action, result, and recovery with a realistic task. Count the choices a person needs to make. Eliminate a step if the same decision can happen beside its consequence.
 
-- **Repeated actions.** Keep row baselines and trailing controls stable. Put units in the column header on desktop. Restore them beside each value when rows stack. Preserve the active filter on mutation. If the active row disappears, move focus to the next useful action or to recovery.
+- **Repeated actions.** Keep row baselines and trailing controls stable. Put units in the column header on desktop. Restore them beside each value when rows stack. When many rows share one visible label, start the accessible name with those words and add the row, such as “Mark ready, table 4”. Voice control listens for the words on the button. Preserve the active filter on mutation. If the active row disappears, move focus to the next useful action or to recovery.
 - **Forms.** Keep edits separate from the last saved value. Show pending feedback at the control. Prevent duplicate writes. Confirm success only on a real result. On failure, leave the input and selection intact, name the failed action, and allow retry. Keep network and local staging distinct.
 - **Empty states.** For a filtered list, show a way to clear the filter. For an empty account, offer the first useful action. Preserve entered values if connectivity drops.
 - **Dialogs.** Name the dialog, set initial focus, provide a visible exit, support Escape, and return focus. Try dismissing it with a draft. Ask about discarding only if the action would lose meaningful work.

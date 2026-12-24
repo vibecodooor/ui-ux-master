@@ -16,7 +16,7 @@ Use CSS for transitions that can reverse, Web Animations for a cancelable sequen
 
 Keep layout on an outer box, pointer tilt on its child and ambient motion on the artwork. Use transform and opacity where they fit. Animate a small SVG attribute when its actual geometry is the subject. Profile full-screen blurs, huge painted canvases and gratuitous compositing layers on the target device.
 
-When interrupting an animation, read the current computed transform, cancel the previous effect, apply the new settled style, then animate from the sampled value to the new one. Guard completion callbacks against stale selections. Never hold a working control hostage to an entrance.
+When interrupting an animation, read the current computed transform, cancel the previous effect, apply the new settled style, then animate from the sampled value to the new one. Guard completion callbacks against stale selections. Time every step from the timestamp that requestAnimationFrame passes in. In an input handler, start from document.timeline.currentTime. performance.now() is already later than the coming frame, so a steady drag keeps restarting the move and the picture falls behind the finger. Never hold a working control hostage to an entrance.
 
 For springs integrate elapsed seconds, cap long tab gaps, and settle at a displacement and velocity threshold. A critically damped spring suits a dragged control. Reserve overshoot for a playful object. Never overshoot a progress value. Derive scroll progress from the section's visible travel and clamp to 0–1. Use a view timeline only with a complete static fallback. Leave scrolling native.
 

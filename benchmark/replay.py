@@ -10,19 +10,20 @@ from playwright.sync_api import expect, sync_playwright
 HERE = Path(__file__).resolve().parent
 PROBE = (HERE.parent / "ui-ux-master/scripts/inspect.js").read_text()
 RENDERED = """() => {
-  const type = new Set(), gaps = new Set(), sides = ['Top', 'Right', 'Bottom', 'Left']
+  const type = new Set(), gaps = new Set(), sides = ['top', 'right', 'bottom', 'left']
   for (const el of document.querySelectorAll('body *')) {
-    const box = el.getBoundingClientRect(), art = el.ownerSVGElement, style = getComputedStyle(el)
+    const box = el.getBoundingClientRect(), art = el.ownerSVGElement, style = getComputedStyle(el), written = el.computedStyleMap()
     if (box.width <= 1 || !box.height || style.visibility === 'hidden' || (art && el.tagName !== 'text')) continue
     const grid = art ? el.getScreenCTM().a : 1, round = px => Math.round(Math.abs(parseFloat(px)) * 10) / 10
     if ([...el.childNodes].some(node => node.nodeType === 3 && node.textContent.trim())) type.add(round(parseFloat(style.fontSize) * grid))
-    for (const key of [...sides.map(s => 'padding' + s), ...sides.map(s => 'margin' + s), 'rowGap', 'columnGap'])
-      if (round(style[key]) > 0) gaps.add(round(style[key]))
+    // An automatic margin is leftover room, not a chosen gap.
+    for (const key of [...sides.map(s => 'padding-' + s), ...sides.map(s => 'margin-' + s), 'row-gap', 'column-gap'])
+      if (String(written.get(key)) !== 'auto' && round(style.getPropertyValue(key)) > 0) gaps.add(round(style.getPropertyValue(key)))
   }
   return { gaps: gaps.size, 'text sizes': type.size }
 }"""
 SIZES = {390: 844, 1280: 720}
-CLOCK = "2027-04-17T08:30:00"  # Both tide apps then show 2 h 15 min left on the island.
+CLOCK = "2027-04-17T08:30:00"  # One tide app reads the clock. At this time both say it is safe to walk.
 
 
 def press(page, name):
@@ -44,16 +45,18 @@ def fan(page):
 
 def bakery(page):
     """Mark an order ready, take it back, then start the next bake."""
-    ready = page.locator("body")
-    expect(ready).to_contain_text("1 of 12 ready")
-    page.get_by_role("button", name=re.compile("Mark ready.*Marek|Mark ready.*Ines")).click()
-    expect(ready).to_contain_text("2 of 12 ready")
+    ready = page.get_by_role("button", name=re.compile("^Undo, .* is not ready$|^Move back"))
+    before = ready.count()
+    page.get_by_role("button", name=re.compile("Station kiosk.*ready|Mark ready.*Ines")).click()
+    expect(ready).to_have_count(before + 1)
     page.wait_for_timeout(600)
-    page.get_by_role("button", name=re.compile("Undo ready.*Marek|Move back.*Ines")).click()
-    expect(ready).to_contain_text("1 of 12 ready")
+    page.get_by_role("button", name=re.compile("Undo, Station kiosk|Move back.*Ines")).click()
+    expect(ready).to_have_count(before)
     page.wait_for_timeout(600)
-    page.get_by_role("button", name=re.compile("Put in the oven: 28|^Start baking$")).click()
-    expect(page.get_by_role("button", name=re.compile("Take out.*croissants")).first).to_be_visible()
+    baking = page.get_by_role("button", name=re.compile("^Take out"))
+    before = baking.count()
+    page.get_by_role("button", name=re.compile("^Put in oven$|^Start baking$")).click()
+    expect(baking).to_have_count(before + 1)
 
 
 def tide(page):
@@ -62,7 +65,7 @@ def tide(page):
         return re.search(r"Leave the island by\s*(\d\d:\d\d)", page.locator("body").inner_text())[1]
     before = leave()
     for _ in range(3):
-        page.get_by_role("button", name=re.compile("5 minutes longer|More walking time")).click()
+        page.get_by_role("button", name=re.compile("5 minutes more|More walking time")).click()
     page.wait_for_timeout(500)
     assert leave() < before, f"still {before} after a slower walk"
 

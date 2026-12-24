@@ -124,7 +124,8 @@ class Take:
         self.until(seconds + .15)
         self.session.send("Page.stopScreencast")
         self.browser.close()
-        assert len(self.frames) > 20 * seconds, (path, len(self.frames))
+        # A page that rests sends no frames, so a still page has fewer than a scene.
+        assert len(self.frames) > 10 * seconds, (path, len(self.frames))
         command = ["ffmpeg", "-loglevel", "error", "-n", "-f", "image2pipe", "-vcodec", "mjpeg", "-framerate", "30",
                    "-i", "-", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2:out_range=tv,setsar=1,format=yuv420p",
                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-g", "15", str(path)]
@@ -139,8 +140,8 @@ class Take:
 
 
 def fan(t):
-    t.click(.9, t.page.get_by_role("radio", name="2").locator("xpath=.."), .5, .8)
-    t.click(2.3, t.page.get_by_role("radio", name="3").locator("xpath=.."), .5, .8)
+    t.click(.9, "label:has([value='2'])", .74, .7)
+    t.click(2.3, "label:has([value='3'])", .74, .7)
 
 
 def fan_without(t):
@@ -149,12 +150,21 @@ def fan_without(t):
 
 
 def bakery(t):
-    t.click(.8, '[aria-label^="Put in the oven: 28"]')
-    t.click(1.9, '[aria-label^="Mark ready: Marek"]')
+    t.click(.8, "#put")
+    t.click(1.9, t.page.get_by_role("button", name=re.compile("Station kiosk.*ready")).first)
 
 
 def tide(t):
-    t.click(.9, "text=I’m walking over")
+    """Move the day forward in two pulls until the sea covers the path."""
+    b = t.box("#time")
+    y = b["y"] + b["height"] / 2
+    t.glide(b["x"] + b["width"] * .474, y, .3)
+    t.until(.6)
+    t.page.mouse.down()
+    t.glide(b["x"] + b["width"] * .6, y, .5)
+    t.until(1.5)
+    t.glide(b["x"] + b["width"] * .7, y, .4)
+    t.page.mouse.up()
 
 
 def drag(t, end, seconds):
@@ -169,12 +179,6 @@ def swing(t):
     t.point(690, 120)
     t.until(.1)
     drag(t, (330, 190), .5)
-
-
-def lamp(t):
-    t.until(.3)
-    t.glide(690, 130, .4)
-    drag(t, (420, 260), .8)
 
 
 def camera(t):
@@ -234,27 +238,6 @@ def mineral(t):
     t.click(2.4, "nav button:nth-of-type(3)", .5, .6)
 
 
-def proof(t):
-    b = t.box("#loupe")
-    t.until(.2)
-    t.glide(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2, .35)
-    drag(t, (b["x"] - 130, b["y"] + 200), 1.2)
-    t.click(2.4, "button:has-text('Approve') >> nth=1")
-
-
-def chart(t):
-    t.until(.2)
-    t.glide(260, 420, .3)
-    t.glide(1060, 420, 2.4)
-
-
-def post(t):
-    t.until(.1)
-    t.glide(120, 300, .4)
-    t.glide(680, 420, 1.1)
-    t.glide(300, 760, 1.1)
-
-
 def fold(t):
     inner = t.page.frame_locator("iframe")
     inner.locator("nav button").nth(1).click()
@@ -279,7 +262,6 @@ SHOTS = {
     "tide": (tide, BRIEFS / "tide/with.html", 390, 844, 4),
     "title": (swing, STUDIES / "lamp.html", 1280, 720, 4, "UI/UX<br>Master"),
     "close": (swing, STUDIES / "lamp.html", 1280, 720, 7, "Make it<br>yours."),
-    "lamp": (lamp, STUDIES / "lamp.html", 1280, 720, 4),
     "camera": (camera, STUDIES / "camera.html", 1280, 720, 4),
     "app": (app, STUDIES / "app.html", 1280, 720, 4),
     "pinefall": (pinefall, STUDIES / "pinefall.html", 1280, 720, 5),
@@ -287,9 +269,6 @@ SHOTS = {
     "sky": (sky, STUDIES / "sky.html", 1280, 720, 9),
     "press": (press, STUDIES / "print.html", 1280, 720, 4),
     "mineral": (mineral, STUDIES / "duo.html", 1280, 720, 4),
-    "proof": (proof, STUDIES / "queue.html", 1280, 720, 4),
-    "chart": (chart, STUDIES / "chart.html", 1280, 720, 4),
-    "post": (post, STUDIES / "post.html", 800, 1000, 4),
     "fold": (fold, ROOT / "film/fold.html", 1280, 720, 5),
 }
 
