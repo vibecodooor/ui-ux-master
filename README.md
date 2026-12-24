@@ -40,22 +40,6 @@ To call it by name, type `/ui-ux-master` in Claude Code or `$ui-ux-master` in Co
 3. **It builds the behavior.** Undo, drafts that survive a fold, animation you can interrupt, and a still version for people who turn motion off.
 4. **It checks the rendered page.** The audit measures contrast, clipped text, tap targets, crooked edges and stray gaps, then your agent fixes them and checks again.
 
-## Same model, same brief
-
-| Without the skill | With the skill |
-| --- | --- |
-| ![A bakery dashboard with its gaps drawn, many of them coral](media/gaps-without.png) | ![A bakery dashboard with every gap drawn in blue](media/gaps-with.png) |
-| 17 different gap sizes | 7 different gap sizes |
-
-Blue gaps follow the scale. Coral gaps miss it. We gave three briefs to six fresh sessions of Claude Opus 5.6, half of them with the skill, and published every page unedited.
-
-- Pages made with the skill used fewer gap sizes every time: 9 instead of 32, 7 instead of 17, 11 instead of 14.
-- The audit found controls lower than 44 px on one page made without the skill. It found nothing on the other five pages.
-- Two AI reviewers compared the pairs without knowing which was which. Both preferred the page made **without** the skill for the fan (slightly) and the bakery (clearly), and the skill’s page for the tide app. One version earlier they had picked the skill’s page all three times.
-- What they criticized is now a check in the skill. We have not repeated the test since.
-
-The model designs well on its own. The skill makes the result consistent and checked. Three briefs are a small sample. [Open all six pages, the reviews and the limits](benchmark/).
-
 ## Eleven examples to take apart
 
 [Open the gallery](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/Gallery.html) and touch them. The light, the leather, the water and the paper are drawn live in the browser. Each example is one HTML file without a library, and we refined every one over many rounds.
@@ -76,6 +60,22 @@ The model designs well on its own. The skill makes the result consistent and che
 The eleventh is [After Hours](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/post.html), a poster lit by one lamp.
 
 When the agent builds something like this, the [light guide](ui-ux-master/references/light.md) tells it how to light one object well, keep text readable over it, stop drawing when nothing moves and show a still picture on a device without a graphics chip.
+
+## Same model, same brief
+
+| Without the skill | With the skill |
+| --- | --- |
+| ![A bakery dashboard with its gaps drawn, many of them coral](media/gaps-without.png) | ![A bakery dashboard with every gap drawn in blue](media/gaps-with.png) |
+| 17 different gap sizes | 7 different gap sizes |
+
+Blue gaps follow the scale. Coral gaps miss it. We gave three briefs to six fresh sessions of Claude Opus 5.6, half of them with the skill, and published every page unedited.
+
+- Pages made with the skill used fewer gap sizes every time: 9 instead of 32, 7 instead of 17, 11 instead of 14.
+- The audit found controls lower than 44 px on one page made without the skill. It found nothing on the other five pages.
+- Two AI reviewers compared the pairs without knowing which was which. Both preferred the page made **without** the skill for the fan (slightly) and the bakery (clearly), and the skill’s page for the tide app. One version earlier they had picked the skill’s page all three times.
+- What they criticized is now a check in the skill. We have not repeated the test since.
+
+The model designs well on its own. The skill makes the result consistent and checked. Three briefs are a small sample. [Open all six pages, the reviews and the limits](benchmark/).
 
 ## One scale, drawn on the page
 
