@@ -106,6 +106,11 @@ def scene(page):
     page.evaluate("document.querySelector('#specs').scrollIntoView()")
     page.wait_for_timeout(300)
     contrast_over_art(page)
+    seen = lambda: page.evaluate("[...document.querySelectorAll('section')].map((s) => +getComputedStyle(s).opacity)")
+    assert seen() == [0, 0, 1], "words leave with their picture"
+    page.evaluate("scrollTo({ top: innerHeight / 2, behavior: 'instant' })")
+    page.wait_for_timeout(300)
+    assert seen()[0] == 0, "the title is gone before the lens turns dark"
     page.evaluate("scrollTo(0, 0)")
 
 

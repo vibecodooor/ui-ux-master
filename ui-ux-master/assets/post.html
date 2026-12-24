@@ -206,10 +206,10 @@ void main() {
       gl.uniform1i(at.words, 0); gl.uniform1i(at.print, 1)
     }
     const lamp = [...home], speed = [0, 0, 0], goal = [...home]
-    let last = 0, frame = 0, seen = true
+    let last = 0, frame = 0, seen = true, sharp = 2, pace = 14 // two samples per pixel keep the grooves clean
     function draw() {
       if (gl.isContextLost()) return
-      const w = Math.round(canvas.clientWidth * Math.min(2, Math.max(1, devicePixelRatio))); if (!w) return
+      const w = Math.round(canvas.clientWidth * sharp); if (!w) return
       if (canvas.width !== w) { canvas.width = w; canvas.height = Math.round(w * 1.25) }
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.uniform1f(at.px, canvas.width / W); gl.uniform3f(at.lamp, ...lamp); gl.drawArrays(gl.TRIANGLES, 0, 3)
@@ -219,6 +219,7 @@ void main() {
     function tick(now) {
       frame = 0
       const dt = Math.min(.05, (now - last) / 1000), pull = 2.6; last = now
+      pace += (dt * 1000 - pace) * .2; if (pace > 21) { sharp = Math.max(1, sharp * .8); pace = 14 }
       for (let i = 0; i < 3; i++) { speed[i] += (pull * pull * (goal[i] - lamp[i]) - 2 * pull * speed[i]) * dt; lamp[i] += speed[i] * dt }
       draw()
       if (Math.max(...goal.map((g, i) => Math.abs(g - lamp[i]) + Math.abs(speed[i]))) > .5) wake()

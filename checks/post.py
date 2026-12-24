@@ -40,7 +40,7 @@ def scene(page):
     page.wait_for_timeout(300)
     assert glow(page, *lower_left) > 3 * glow(page, *below)
     page.locator("canvas").evaluate("el => (window.lens = el.getContext('webgl2').getExtension('WEBGL_lose_context')).loseContext()")
-    page.wait_for_function("document.querySelector('#disc').width === 1080")
+    page.wait_for_function("!document.querySelector('#disc').getContext('webgl2')")
     page.evaluate("lens.restoreContext()")
-    page.wait_for_function("document.querySelector('#disc').width < 1080")
+    page.wait_for_function("document.querySelector('#disc').getContext('webgl2')?.isContextLost() === false")
     assert glow(page, *lower_left) > 3 * glow(page, *below), "the poster survives a lost context"

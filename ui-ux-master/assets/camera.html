@@ -52,6 +52,12 @@
     section :is(a, button) {
       pointer-events: auto;
     }
+    .away :is(a, button) {
+      pointer-events: none;
+    }
+    section:has(:focus-visible) {
+      opacity: 1 !important;
+    }
     nav {
       display: flex;
       flex-wrap: wrap;
@@ -228,7 +234,7 @@
       #lens {
         grid-template-columns: 1fr;
         align-items: end;
-        padding-block: 34svh 24px;
+        padding-block: 24svh 24px;
       }
       #lens > div {
         grid-column: 1;
@@ -330,6 +336,7 @@ float shell(vec3 p) {
   return max(d, -min(window, cell));
 }
 float controls(vec3 p) {
+  float release = drum(length(p.xy - vec2(4.1, 1.75)), p.z - FRONT, .26, -.1, .16, .04); if (p.y < 6.3) return min(release, 6.5 - p.y);
   vec2 b = p.xz - vec2(-4.05, 0); float r = length(b), y = p.y - 6.6;
   float d = drum(r, y, .66, -.1, .15, .04);
   d = min(d, max(max(drum(r, y, .46, 0., .38, .03), .9 - length(vec3(b.x, y - 1.15, b.y))), .075 - r));
@@ -339,9 +346,7 @@ float controls(vec3 p) {
   d = min(d, drum(r + .035 * ribs(b, 52.), y, .98, .05, .34, .04));
   vec2 c = vec2(.8 * b.x + .6 * b.y, .8 * b.y - .6 * b.x);
   d = min(d, soft(vec2(slab(c, vec2(.70, .17), .17), abs(y - .38) - .05), .02));
-  d = min(d, drum(length(c - vec2(.52, 0)), y, .15, .3, .62, .03));
-  r = length(p.xy - vec2(4.1, 1.75));
-  return min(d, drum(r, p.z - FRONT, .26, -.1, .16, .04));
+  return min(d, drum(length(c - vec2(.52, 0)), y, .15, .3, .62, .03));
 }
 float rings(vec3 p) { // bright metal on the lens
   vec2 q = p.xy - AXIS; float r = length(q), z = p.z - FRONT;
@@ -361,6 +366,10 @@ float map(vec3 p) {
   float d = min(shell(p), controls(p));
   float lens = max(length(p.xy - AXIS) - 2.4, FRONT - .3 - p.z);
   return lens > .3 ? min(d, lens) : min(d, min(glass(p), min(rings(p), barrel(p))));
+}
+float outline(vec3 p) { // smooth enough for the shadow on the paper
+  float r = length(p.xy - AXIS), z = p.z - FRONT;
+  return min(min(shell(p), controls(p)), min(drum(r, z, 2.24, -.1, 1.22, .06), drum(r, z, 2., 1.1, 2.22, .05)));
 }
 vec3 normal(vec3 p, float e) { vec2 k = vec2(1, -1);
   return normalize(k.xyy * map(p + k.xyy * e) + k.yyx * map(p + k.yyx * e) + k.yxy * map(p + k.yxy * e) + k.xxx * map(p + k.xxx * e)); }
@@ -383,9 +392,9 @@ vec3 room(vec3 d, float rough) {
   c += pane(d, normalize(vec3(.8, .5, -.55)), vec2(.10, .9), blur) * vec3(3., 3.1, 3.2) / (1. + rough * 5.);
   return c;
 }
-float shade(vec3 p, vec3 d, float wide, float far, float stride) {
-  float lit = 1., t = .03, grit = hash(gl_FragCoord.xy + seed * 17.3);
-  for (int i = 0; i < 40; i++) { float h = map(p + d * t); lit = min(lit, .5 + .5 * h / (wide * t)); if (lit < 0. || t > far) break;
+float shade(vec3 p, vec3 d, float wide, float far, bool paper) {
+  float lit = 1., t = .03, stride = paper ? .35 : .65, grit = hash(gl_FragCoord.xy + seed * 17.3);
+  for (int i = 0; i < 40; i++) { float h = paper ? outline(p + d * t) : map(p + d * t); lit = min(lit, .5 + .5 * h / (wide * t)); if (lit < 0. || t > far) break;
     t += clamp(h * (.5 + .5 * grit), .03 + .02 * t, stride * (.6 + .4 * grit)); }
   lit = clamp(lit, 0., 1.); return lit * lit * (3. - 2. * lit);
 }
@@ -403,7 +412,8 @@ float height(vec2 p) { // of the covering: pebbled leather, woven cloth, pressed
   if (grain.z > .01) { vec2 f = abs(fract(vec2(p.x + p.y, p.x - p.y) * 5.6) - .5); h += grain.z * (1. - smoothstep(.28, .5, max(f.x, f.y))) * .8; }
   return h;
 }
-float mark(vec4 at, vec2 p) { return any(lessThan(p, vec2(0))) || any(greaterThan(p, vec2(1))) ? 0. : texture(marks, at.xy + vec2(p.x, 1. - p.y) * at.zw).r; }
+float fine_;  // level of detail of the engraving
+float mark(vec4 at, vec2 p) { return any(lessThan(p, vec2(0))) || any(greaterThan(p, vec2(1))) ? 0. : textureLod(marks, at.xy + vec2(p.x, 1. - p.y) * at.zw, fine_).r; }
 
 // Inside the glass: coated surfaces, the blades and what lies behind them.
 vec3 blades(vec2 p, vec3 d, out float open) {
@@ -446,7 +456,7 @@ vec3 film(vec3 x) { // highlights lose their hue on the way to white
 }
 vec3 metal(vec3 p, vec3 n, vec3 ray, vec3 tint, float rough, float ao) {
   vec3 m = reflect(ray, n); float f = pow(1. - max(dot(n, -ray), 0.), 5.);
-  return room(m, rough) * mix(tint, vec3(1), f * .7) * mix(ao, 1., .25) * mix(.35, 1., shade(p + n * .02, m, .6 + rough, 3., .7));
+  return room(m, rough) * mix(tint, vec3(1), f * .7) * mix(ao, 1., .25) * mix(.35, 1., shade(p + n * .02, m, .6 + rough, 3., false));
 }
 
 void main() {
@@ -463,9 +473,10 @@ void main() {
   float t = max(max(lo.x, lo.y), max(lo.z, .01)), end = min(min(hi.x, hi.y), hi.z); bool hit = false;
   if (t < end) for (int i = 0; i < 110; i++) { float h = map(from + ray * t); if (h < .0004 * t) { hit = true; break; } t += h * .9; if (t > end) break; }
   if (hit) {
+    fine_ = max(0., log2(400. * t / (zoom * size.y)) - .4);
     vec3 p = from + ray * t, n = normal(p, clamp(.0006 * t, .001, .02));
     float s = shell(p), c = controls(p), r = rings(p), k = barrel(p), g = glass(p), m = min(min(min(s, c), min(r, k)), g);
-    float ao = corner(p, n), lit = max(dot(n, sun), 0.); lit *= lit > 0. ? shade(p + n * .02, sun, .34, 7., .6) : 0.;
+    float ao = corner(p, n), lit = max(dot(n, sun), 0.); lit *= lit > 0. ? shade(p + n * .02, sun, .34, 7., false) : 0.;
     vec3 fill = mix(vec3(.30, .32, .33), vec3(.42, .47, .52), .5 + .5 * n.y) * ao;
     vec2 q = p.xy - AXIS; float ring = length(q), z = p.z - FRONT;
     if (m == g) col = optics(p, ray);
@@ -506,8 +517,8 @@ void main() {
     at = vec2(at.x + at.y * .62, at.y * .86 - at.x * .35); vec2 e = smoothstep(vec2(.9), vec2(-.9), abs(at) - vec2(8.6, 6.2));
     float bar = max(smoothstep(.75, 0., abs(at.x)), smoothstep(.75, 0., abs(abs(at.y) - 2.1))), near = length(p.xz / vec2(9, 7));
     col *= mix(1., mix(.88, 1.20, e.x * e.y * (1. - .6 * bar)), smoothstep(55., 24., ground));
-    if (near < 1.6) { float lit = shade(p, sun, .42, 9., .3), ao = 1.;
-      for (int i = 1; i < 5; i++) { float h = .35 * float(i); ao -= (h - map(p + vec3(0, h, 0))) * .30 / float(i); }
+    if (near < 1.6) { float lit = shade(p, sun, .42, 9., true), ao = 1.;
+      for (int i = 1; i < 5; i++) { float h = .35 * float(i); ao -= (h - outline(p + vec3(0, h, 0))) * .30 / float(i); }
       col *= mix(1., mix(.42, 1., lit) * mix(.30, 1., clamp(ao, 0., 1.)), smoothstep(1.6, .9, near)); }
   }
   // Close to the glass the room goes dark around the lens.
@@ -609,7 +620,7 @@ void main() { vec2 p = gl_FragCoord.xy; float d = fract(52.9829189 * fract(dot(p
       const zoom = Math.max(1, Math.min((0.84 - floor) / 0.327, tall ? (4.2 * W) / H : 3.8)), base = 1 - (2 * (box('#specs h2').top - box('#specs').top)) / H
       return [
         { ...studio, zoom, shift: tall ? [-0.01, (0.84 + floor) / 2 + 0.0115 * zoom] : [W / H - 0.37 - 0.228 * zoom, 0.84 - 0.152 * zoom] },
-        tall ? { ...close, zoom: 2.6, shift: [0, 0.75] } : { ...close, zoom: 7.7, shift: [side(box('#lens h2').left) - 0.88, 0] },
+        tall ? { ...close, zoom: 2.6, shift: [0, 1.43 - (2 * (box('#lens h2').top - box('#lens').top)) / H] } : { ...close, zoom: 7.7, shift: [side(box('#lens h2').left) - 0.88, 0] },
         tall ? { ...above, zoom: Math.min((4.24 * W) / H, (0.9 - base) / 0.37), shift: [0, (0.9 + base) / 2] } : { ...above, zoom: 4.1, shift: [side(box('dl').right) + 1.19, 0.06] },
       ]
     }
@@ -638,7 +649,6 @@ void main() { vec2 p = gl_FragCoord.xy; float d = fract(52.9829189 * fract(dot(p
         gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')
         main = program(source, ['size', 'jitter', 'seed', 'marks', ...names]); show = program('#show', ['sum'])
         texture(0, 'LINEAR_MIPMAP_LINEAR'); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, load()); gl.generateMipmap(gl.TEXTURE_2D)
-        const fine = gl.getExtension('EXT_texture_filter_anisotropic'); if (fine) gl.texParameteri(gl.TEXTURE_2D, fine.TEXTURE_MAX_ANISOTROPY_EXT, 8)
         sum = { t: texture(1, 'NEAREST'), f: gl.createFramebuffer(), w: 0, h: 0 }
       }
       function fit(scale) {
@@ -662,7 +672,7 @@ void main() { vec2 p = gl_FragCoord.xy; float d = fract(52.9829189 * fract(dot(p
         add(1, false); wait(); count = 0; const start = performance.now(); add(1, false); wait()
         cost = Math.max(0.1, performance.now() - start); sharp = Math.min(1, Math.max(0.4, Math.sqrt(16 / cost)))
       }
-      const goal = () => (cost > 40 ? Math.max(2, Math.min(6, Math.round(700 / cost))) : 32)
+      const goal = () => (cost > 120 ? Math.max(2, Math.min(6, Math.round(700 / cost))) : cost > 12 ? 16 : 32) // no GPU, a phone, a computer
       function refine() { frame = 0; if (!seen || count >= goal()) return; add(cost > 6 ? 1 : 2, true); frame = requestAnimationFrame(refine) }
       function draw(live) {
         if (!canvas.clientWidth || !seen || gl?.isContextLost()) return
@@ -671,7 +681,7 @@ void main() { vec2 p = gl_FragCoord.xy; float d = fract(52.9829189 * fract(dot(p
         const now = performance.now()
         if (live && moving) { pace += 0.2 * (Math.min(100, now - last) - pace); if (pace > 21) { sharp = Math.max(0.4, sharp * 0.85); pace = 14 } }
         last = now; moving = live; cancelAnimationFrame(frame); frame = count = 0
-        fit(Math.min(cost > 40 ? 1 : 2, Math.max(1, devicePixelRatio)) * (live ? sharp : 1))
+        fit(Math.min(cost > 120 ? 1 : 2, Math.max(1, devicePixelRatio)) * (live ? sharp : 1))
         if (cost) add(1, !live); else measure()
         if (still.matches) add(Math.max(0, goal() - count), true); else if (!live) frame = requestAnimationFrame(refine)
       }
@@ -724,6 +734,8 @@ void main() { vec2 p = gl_FragCoord.xy; float d = fract(52.9829189 * fract(dot(p
     // Scrolling walks from the studio to the glass and back out to the top plate.
     function walk() {
       let [a, b] = ['#lens', '#specs'].map((s) => Math.min(1, Math.max(0, 1 - $(s).getBoundingClientRect().top / innerHeight)))
+      const show = (s, v) => { const e = $(s), o = Math.min(1, Math.max(0, v)); e.style.opacity = o; e.classList.toggle('away', o < 0.2) }
+      show('.hero', 1.2 - a * 6); show('#lens', Math.min(a * 4 - 2, 1.4 - b * 5)); show('#specs', b * 5 - 3.8) // words leave with their picture
       if (still.matches) [a, b] = [Math.round(a), Math.round(b)]
       const [first, second, third] = shots(), [from, to, t] = b > 0 ? [second, third, ease(b)] : [first, second, ease(a)]
       for (const key in from) view[key] = mix(from[key], to[key], t)
