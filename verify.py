@@ -157,9 +157,16 @@ def check_gallery(page, path):
 
 
 COUNT_FRAMES = """window.framesAsked = 0
-const ask = window.requestAnimationFrame
-window.requestAnimationFrame = (run) => { framesAsked++; return ask(run) }"""
-REST = "() => new Promise(done => { const from = framesAsked; setTimeout(() => done(framesAsked - from), 400) })"
+window.askQuietly = window.requestAnimationFrame.bind(window)
+window.requestAnimationFrame = (run) => { framesAsked++; return askQuietly(run) }"""
+# Counted in frames, because one frame can take half a second on a machine without a graphics chip.
+RESTS = """() => new Promise(done => {
+  let frames = 0, quiet = 0, asked = framesAsked
+  const next = () => {
+    quiet = framesAsked === asked ? quiet + 1 : 0; asked = framesAsked
+    if (quiet === 24 || ++frames === 150) done(quiet === 24); else askQuietly(next)
+  }
+  askQuietly(next) })"""
 NO_WEBGL = """const get = HTMLCanvasElement.prototype.getContext
 HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : get.call(this, kind, ...rest) }"""
 
@@ -197,13 +204,13 @@ def check_scenes(browser, names):
             colors = Image.open(BytesIO(page.locator("canvas").first.screenshot())).convert("RGB").resize((64, 64)).getcolors(4096)
             assert len(colors) > 40, (name, "the picture is blank")
             print(" ", name, size, readable(page))
-        assert page.evaluate(REST) == 0, (name, "keeps drawing while nothing moves")
+        assert page.evaluate(RESTS), (name, "keeps drawing while nothing moves")
         if hasattr(CHECKS[name], "scene"):
             CHECKS[name].scene(page)
         page.emulate_media(reduced_motion="no-preference")
         page.evaluate("document.body.style.paddingBottom = '3000px'; scrollTo(0, 1e6)")
         page.wait_for_timeout(300)
-        assert page.evaluate(REST) == 0, (name, "keeps drawing offscreen")
+        assert page.evaluate(RESTS), (name, "keeps drawing offscreen")
         assert not errors, (name, errors)
         page.close()
 

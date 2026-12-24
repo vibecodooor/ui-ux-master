@@ -102,9 +102,10 @@ def scene(page):
         page.wait_for_timeout(300)
         readable(page, whole=False)
         number_one = look(page, "#photo", (.02, .4, .24, .55))
+        number_one = number_one.reduce(3)  # Averages away the grain of a machine without a graphics chip.
         edges.append(ImageStat.Stat(number_one.filter(ImageFilter.FIND_EDGES).crop((2, 2, number_one.width - 2, number_one.height - 2))).mean[0])
         glass.append(look(page, "#camera", (.05, .15, .45, .7)))
-    assert edges[0] * 1.15 < edges[1] and edges[0] * 1.3 < edges[2], ("closing the blades brings number 1 into focus", edges)
+    assert edges[0] * 1.3 < edges[1] and edges[0] * 1.6 < edges[2], ("closing the blades brings number 1 into focus", edges)
     assert min(difference(glass[0], glass[1]), difference(glass[1], glass[2])) > 2, "the blades move"
     page.evaluate("document.querySelector('#specs').scrollIntoView()")
     page.wait_for_timeout(300)
