@@ -252,8 +252,8 @@
     </main>
     <div class="pull" data-rail="studio">
       <button id="play" class="action">Pull</button>
-      <input id="pull" type="range" min="0" max="100" value="62" aria-label="Squeegee position" />
-      <output for="pull" data-over-art>62%</output>
+      <input id="pull" type="range" min="0" max="100" value="72" aria-label="Squeegee position" />
+      <output for="pull" data-over-art>72%</output>
     </div>
   </div>
   <footer id="day">
@@ -327,12 +327,12 @@
     }
     // Ink A dries flat into the paper. Ink B stands on it with a ridge along every edge. Returns cover A, cover B, height, distance to the edge of B.
     vec4 print(vec2 q, float grain, float soft) {
-      vec2 c = deposit(q), p = plate(q + vec2(-.003, .002)); p.x = plate(q).x; p.y = min(p.y, dots(q));
+      vec2 c = deposit(q), p = plate(q + vec2(-.003, .002)); p.x = plate(q).x; p.y = min(p.y, dots(q)); float d = max(p.y, 0.);
       p += (grain - .45) * vec2(.0022, .0012); p.y += (c.x - 1.) * .0012;
       float streak = strokes(q * vec2(3., 210.)) * .6 + strokes(q * vec2(2., 60.)) * .4;
       float a = smoothstep(-soft, soft, p.x) * smoothstep(.97, .74, grain), on = step(.001, c.x);
       float b = smoothstep(-soft, soft, p.y) * on * smoothstep(0., .16, c.x * (.8 + .4 * streak) - max(0., grain - .32) * .9);
-      float d = max(p.y, 0.), body = smoothstep(0., .006, d) * (.60 + .55 * exp(-pow((d - .0075) / .0055, 2.)));
+      float body = smoothstep(0., .006, d) * (.60 + .55 * exp(-pow((d - .0075) / .0055, 2.)));
       return vec4(a, b, on * min(c.x, 1.7) * (body + b * .025 * (streak - .5)) + a * .12, d);
     }
 
@@ -405,9 +405,9 @@
         vec4 fibre = texture(tooth, q * 1.6); float layers = noise(vec2((under.x - under.y) * 260., (under.x + under.y) * 90.));
         vec3 rag = vec3(.97, .915, .81);
         col = mix(col, rag * SKY * (.20 + .24 * layers + .10 * direct) * (.6 + .4 * ao), side);
-        vec2 rough = (fibre.xy - .5) * .42; float e = max(pixel * 1.3, .0016), wet = deposit(q).y;
+        vec2 rough = (fibre.xy - .5) * .42; float e = max(pixel * 1.3, .0032), wet = deposit(q).y;
         vec4 ink = print(q, fibre.b, soft), dx = print(q + vec2(e, 0), fibre.b, soft), dy = print(q + vec2(0, e), fibre.b, soft);
-        wet *= ink.y; float skin = clamp(ink.y + ink.x * .35, 0., 1.);
+        wet = ink.y * smoothstep(.14, .58, wet + (strokes(q * vec2(3., 80.)) - .5) * .10 * step(.001, wet)); float skin = clamp(ink.y + ink.x * .35, 0., 1.);
         // The blade leaves fine lines along the pull, the mesh leaves soft waves.
         vec2 drag = ink.y * vec2((noise(q * vec2(7., 9.)) - .5) * .020, (strokes(q * vec2(2.5, 40.)) - .5) * .014 + (noise(q * 5.) - .5) * .022 + (strokes(q * vec2(5., 170.)) - .5) * .004);
         vec2 slope = vec2(dx.z - ink.z, dy.z - ink.z) / e * .0042 + rough * mix(1., mix(.5, .05, wet), skin) + drag;
@@ -419,10 +419,10 @@
         lit = shade(top, l, dither); float ndl = max(dot(n, l), 0.) / l.z;
         vec3 c = base * SKY * (.36 * (.4 + .6 * ao) + .62 * min(ndl, 2.2) * mix(.38, 1., lit) * flood);
         r = reflect(ray, n); f = .035 + .75 * pow(1. - max(dot(n, v), 0.), 5.);
-        float dull = mix(mix(.40, .20, ink.y), .010, smoothstep(.10, .7, wet)) + .07 * ink.y * smoothstep(.013, .004, ink.w);
+        float dull = mix(mix(.40, .20, ink.y), .010, smoothstep(0., .6, wet)) + .14 * ink.y * smoothstep(.030, .014, ink.w);
         vec3 a0 = hold * (top - tip), r0 = hold * r; float free = 1.; vec2 span;
         if (ink.y > 0. && near(a0, r0, .0, span)) { float t = max(span.x, .004); for (int i = 0; i < 14; i++) { float d = tool(a0 + r0 * t).x; free = min(free, smoothstep(0., .02 + dull * t, d)); if (free < .02 || t > span.y) break; t += max(d, .006); } }
-        c += SKY * f * (room(r) * mix(.5, 1., ink.y) + mix(1.7, 19., smoothstep(0., .6, wet)) * panes(top, r, dull)) * free * mix(.15 + .15 * ink.x, 1., ink.y);
+        c += SKY * f * (room(r) * mix(.5, 1., ink.y) + mix(1.7, 19., wet * wet) * panes(top, r, dull)) * free * mix(.15 + .15 * ink.x, 1., ink.y);
         col = mix(col, c, cover); depth = mix(depth, dot(top - eye, cam[2]), cover);
       }
 
@@ -629,7 +629,7 @@
     function zoom() {
       const { clientWidth: w, clientHeight: h } = close, k = Math.min(devicePixelRatio, 2), hero = [canvas.width, canvas.height], g = close.getContext('2d')
       detail.due = false; canvas.width = close.width = w * k; canvas.height = close.height = h * k
-      const from = look({ yaw: 0.30, down: 0.62, far: 2.4, unit: Math.max(w, h) * 1.9, middle: [w * 0.42, h * 0.62], at: [0, -0.43], focus: 2.36, blur: 0.075 })
+      const from = look({ yaw: 0.30, down: 0.62, far: 2.4, unit: Math.max(w, h) * 1.9, middle: [w * 0.42, h * 0.62], at: [0, -0.40], sun: [-0.75, 3, 2.45], focus: 2.4, blur: 0.05 })
       const ink = { thick: coat.thick.map(() => 1.1), wet: coat.wet.map((_, i) => Math.min(1, Math.max(0, (i / N - 0.40) * 5))) }
       shoot({ ...from, width: w, height: h, quiet: [0, 0] }, ink, { tip: [9, 9, 9], hold: [1, 0, 0, 0, 1, 0, 0, 0, 1] }, 0, 0, [0, 0, 0])
       g.drawImage(canvas, 0, 0); [canvas.width, canvas.height] = hero
@@ -657,8 +657,10 @@
       p.shadowColor = '#1b171366'; p.shadowBlur = 16 * k; p.shadowOffsetY = 8 * k; p.fillStyle = '#eeeae0'; p.fillRect(0, 0, w, before.height); p.shadowColor = '#0000'
       p.drawImage(before, 0, 0); if (wide) p.drawImage(after, 0, 0, wide, before.height, 0, 0, wide, before.height); p.restore()
       const { tip } = tool(), at = tip[0] + 0.06, far = tip[1] + 0.73, near = tip[1] - 0.73, tall = rest ? 0.07 : 0.22, foot = rest ? 0 : 0.09, thick = rest ? 0.1 : 0.04
-      path('#1b171340', [[at, near, 0], [at + 0.2, near - 0.1, 0], [at + 0.2, far - 0.1, 0], [at, far, 0]])
-      if (!rest) path(b, [[at - 0.05, near, 0], [at + 0.02, near, 0.1], [at + 0.02, far, 0.1], [at - 0.05, far, 0]])
+      p.save(); p.shadowColor = '#1b171359'; p.shadowBlur = 24 * k; p.shadowOffsetX = 9999 * k; p.translate(-9999, 0) // only the soft shadow lands in the picture
+      path('#000', [[at, near, 0], [at + 0.16, near - 0.05, 0], [at + 0.16, far - 0.05, 0], [at, far, 0]]); p.restore()
+      const bead = 0.05 * (1 - 0.5 * progress), roll = (x, z) => [x, z].flatMap((_, i) => [[at + 0.02, (i ? far : near) + (i ? -0.08 : 0.08), i ? z : x], [at + 0.02, (i ? far : near) + (i ? -0.08 : 0.08), i ? x : z]])
+      if (!rest) path(b, [[at - 0.06, near, 0], [at - 0.03, near, 0.1], [at - 0.01, near, 0.1], [at - 0.04, near, 0]]), path(b, roll(0, 2 * bead))
       path('#9a6a42', [[at + thick, near, foot], [at + thick, near, tall], [at + thick, far, tall], [at + thick, far, foot]])
       path('#c89a6c', [[at - thick, near, tall], [at + thick, near, tall], [at + thick, far, tall], [at - thick, far, tall]])
       path('#7c5230', [[at - thick, near, foot], [at + thick, near, foot], [at + thick, near, tall], [at - thick, near, tall]])
@@ -744,7 +746,7 @@
     window.bench = (n = 40) => { const p = new Uint8Array(4), t = performance.now(); for (let i = 0; i < n; i++) { draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p) } return +((performance.now() - t) / n).toFixed(2) }
     document.fonts.load('1000 100px DM').then(() => {
       if (gl) build()
-      if (reduced.matches || !gl) move(0.62); else { move(0.06); intro = 0.62 }
+      if (reduced.matches || !gl) move(0.72); else { move(0.06); intro = 0.72 }
       resize()
       new ResizeObserver(resize).observe(press); wake()
     })
