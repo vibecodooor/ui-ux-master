@@ -4,14 +4,7 @@
   <title>Vesper · A lamp for the last chapter</title
   ><link rel="stylesheet" href="system.css" />
   <style>
-    :root {
-      --paper: #17120f;
-      --ink: #f8eddd;
-      --action: #f8eddd;
-      --on-action: #1c1613;
-      --focus: #ffb35c;
-      color-scheme: dark;
-    }
+    :root { --paper: #0b1b2c; --ink: #fbf1e0; --action: #fbf1e0; --on-action: #10202f; --focus: #ffb35c; color-scheme: dark; }
     .hero {
       position: relative;
       display: grid;
@@ -21,25 +14,10 @@
       overflow: clip;
       isolation: isolate;
     }
-    canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -1;
-      touch-action: pan-y;
-      cursor: grab;
-    }
-    canvas:active {
-      cursor: grabbing;
-    }
-    canvas:focus-visible {
-      outline-offset: -8px;
-    }
-    header {
-      padding: 16px 0;
-      pointer-events: none;
-    }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; touch-action: pan-y; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    canvas:focus-visible { outline-offset: -8px; }
+    header { padding: 16px 0; pointer-events: none; }
     header a {
       display: grid;
       place-items: center;
@@ -48,26 +26,19 @@
       text-underline-offset: 4px;
       pointer-events: auto;
     }
-    b {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: -0.05em;
-    }
+    b { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.05em; }
     h1 {
-      place-self: center;
-      padding: 12svh 0 0;
+      place-self: end center;
+      padding: 0 9vw 13svh 0;
       text-align: center;
-      font-size: clamp(4.25rem, 15.6vw, 15.5rem);
+      font-size: min(13.2vw, 22svh);
       line-height: 0.84;
       letter-spacing: -0.062em;
       font-weight: 860;
       pointer-events: none;
-      text-shadow: 0 0.03em 0.05em #0009;
     }
-    .lit h1 {
-      color: transparent;
-      text-shadow: none;
-    }
+    .flat h1 { color: #15161c; }
+    .lit h1 { color: transparent; }
     .panel {
       display: grid;
       grid-template-columns: 1fr minmax(240px, 360px) 1fr;
@@ -75,39 +46,13 @@
       gap: 24px 40px;
       padding: 24px 0 32px;
     }
-    .panel p {
-      max-width: 30ch;
-      font-size: 1.25rem;
-    }
-    .dial {
-      display: grid;
-      gap: 0;
-    }
-    output {
-      font-weight: 750;
-    }
-    .buy {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: end;
-      gap: 8px 16px;
-    }
-    .said {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-    .shades {
-      display: flex;
-    }
-    .shades button {
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-    }
+    .panel p { max-width: 30ch; font-size: 1.25rem; }
+    .dial { display: grid; gap: 0; }
+    output { font-weight: 750; }
+    .buy { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 8px 16px; }
+    .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .shades { display: flex; }
+    .shades button { display: grid; place-items: center; border-radius: 50%; }
     .shades button::before {
       content: '';
       width: 24px;
@@ -118,18 +63,8 @@
         inset 0 0 0 1px #fff6,
         inset -4px -4px 8px #0006;
     }
-    .shades [aria-pressed='true']::before {
-      outline: 2px solid var(--ink);
-      outline-offset: 4px;
-    }
-    input[type='range'] {
-      appearance: none;
-      width: 100%;
-      height: 44px;
-      margin: 0;
-      background: transparent;
-      cursor: grab;
-    }
+    .shades [aria-pressed='true']::before { outline: 2px solid var(--ink); outline-offset: 4px; }
+    input[type='range'] { appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: grab; }
     input::-webkit-slider-runnable-track {
       height: 8px;
       border-radius: 8px;
@@ -150,79 +85,31 @@
       background: #fff6e8;
       box-shadow: 0 2px 8px #0009;
     }
-    input::-moz-range-thumb {
-      width: 24px;
-      height: 24px;
-      border: 0;
-      border-radius: 50%;
-      background: #fff6e8;
-    }
-    .facts {
-      padding: var(--section) var(--gutter);
-      background: #efe5d6;
-      color: #221a15;
-      --focus: #8c2a14;
-    }
-    .facts > * {
-      max-width: 1312px;
-      margin-inline: auto;
-    }
-    h2 {
-      font-size: clamp(2.5rem, 7vw, 6rem);
-      line-height: 0.94;
-      letter-spacing: -0.055em;
-      font-weight: 820;
-      text-wrap: balance;
-    }
-    dl {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 32px 24px;
-      margin-top: var(--section);
-    }
-    dl div {
-      padding-top: 16px;
-      border-top: 1px solid #221a1566;
-    }
-    dt {
-      font-weight: 750;
-    }
-    dd {
-      margin-top: 4px;
-      max-width: 34ch;
-    }
+    input::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #fff6e8; }
+    .facts { padding: var(--section) var(--gutter); background: #efe5d6; color: #221a15; --focus: #8c2a14; }
+    .facts > * { max-width: 1312px; margin-inline: auto; }
+    h2 { font-size: clamp(2.5rem, 7vw, 6rem); line-height: 0.94; letter-spacing: -0.055em; font-weight: 820; text-wrap: balance; }
+    dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px 24px; margin-top: var(--section); }
+    dl div { padding-top: 16px; border-top: 1px solid #221a1566; }
+    dt { font-weight: 750; }
+    dd { margin-top: 4px; max-width: 34ch; }
     @media (min-width: 600px) {
-      .narrow {
-        display: none;
-      }
+      .narrow { display: none; }
     }
     @media (max-width: 599px) {
-      h1 {
-        font-size: min(24vw, 15svh);
-        padding-top: 20svh;
-      }
-      .buy .action {
-        flex: 1 1 150px;
-      }
+      h1 { font-size: min(22vw, 10svh); padding: 0 0 6svh; }
+      .buy .action { flex: 1 1 150px; }
     }
     @media (max-width: 839px) {
-      .panel {
-        grid-template-columns: 1fr;
-        gap: 16px;
-        padding-bottom: 24px;
-      }
-      .buy {
-        justify-content: space-between;
-      }
-      .shades {
-        margin-left: -4px;
-      }
+      .panel { grid-template-columns: 1fr; gap: 16px; padding-bottom: 24px; }
+      .buy { justify-content: space-between; }
+      .shades { margin-left: -4px; }
     }
   </style>
   <section class="hero">
     <canvas tabindex="0" role="slider" aria-label="Lamp position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></canvas>
     <header class="row"><b data-rail="page">vesper</b><a href="#light" data-rail-end="page">The light</a></header>
-    <h1 data-over-art>One <br class="narrow" />more<br />chapter.</h1>
+    <h1 data-over-art>One <br class="narrow" />more<br />chap&shy;ter.</h1>
     <div class="panel">
       <p data-over-art data-rail="page">Pull the lamp closer. It warms as the evening goes.</p>
       <label class="dial"><span class="row"><span data-over-art>Warmth</span><output id="warmth" data-over-art></output></span><input type="range" id="dial" min="1800" max="4000" step="50" value="2200" /></label>
@@ -243,339 +130,665 @@
       <div><dt>1800 to 4000 K</dt><dd>One dial goes from candle to morning. The brightness stays where you left it.</dd></div>
       <div><dt>Ra 97</dt><dd>Ink looks black and paper looks like paper, even at the warm end.</dd></div>
       <div><dt>28 cm shade</dt><dd>Spun steel, enamelled inside and out. White inside, so the light lands on the page.</dd></div>
-      <div><dt>2.4 m cord</dt><dd>Woven cotton on a counterweight. Pull the lamp down and it stays.</dd></div>
+      <div><dt>2.4 m cord</dt><dd>Woven cotton on a sliding hook. Leave the lamp where you want it and it stays.</dd></div>
     </dl>
   </section>
   <script type="x-shader" id="frag">#version 300 es
 precision highp float;
 out vec4 o;
-uniform vec2 size, axis;
-uniform vec3 lamp, light, shade;   // lamp: centre of the rim in CSS px, z in front of the wall
-uniform vec4 box;           // where the letters sit
-uniform vec2 anchor;
-uniform float px, power, R, em;
-uniform sampler2D letters;
+// Units: a page is 15 wide. x right, y up, z towards the reader.
+uniform vec2 size, jitter, pitch;     // pitch: cosine and sine of the downward view
+uniform vec4 lens;                    // focal length and optical centre in CSS px, px per CSS px
+uniform vec3 eye, lamp, hook, light, shade, GLASS;
+uniform vec3 lx, ly, lz;              // the lamp's own axes
+uniform vec2 glow;                    // the bulb on screen
+uniform float seed, dawn, power, sheet, tail, inked, weight, live;
+uniform vec3 trail;                   // where the shade was a frame ago, and its reach on screen
+uniform vec3 spot;                    // where the caustic picture lies on the desk
+uniform sampler2D page, caustic;
+const float R = 5.1, SKIRT = .5, HALF = 15., DEEP = 8.8, WALL = -26.;
+const float GR = 2.15, TALL = 6.4, WATER = 4.5;
+const vec2 LEAN = vec2(.9135, .4067); // the book leans 24 degrees towards the reader
+const vec3 REST = vec3(0, 3.8, 0), MOON = vec3(-.5, .52, .69);
 
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+vec2 hash2(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(.1031, .103, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
-float plaster(vec2 p) { float a = 0., k = .5; mat2 m = mat2(.8, .6, -.6, .8);
-  for (int i = 0; i < 5; i++) { a += k * noise(p); p = m * p * 2.03; k *= .5; } return a; }
+float fbm(vec2 p) { float a = 0., k = .5; mat2 m = mat2(.8, .6, -.6, .8); for (int i = 0; i < 4; i++) { a += k * noise(p); p = m * p * 2.03; k *= .5; } return a; }
+vec2 dice; vec2 roll(float n) { return fract(dice + n * vec2(.7549, .5698)); }
 
-float edge(vec2 p) { vec2 u = (p - box.xy) / box.zw; if (any(lessThan(u, vec2(0))) || any(greaterThan(u, vec2(1)))) return -32.; return texture(letters, u).r; }
-float rise(vec2 p) { float t = clamp(edge(p) / (em * .034) + .05, 0., 1.); return em * .09 * sqrt(1. - (1. - t) * (1. - t)); }
-
-float shadow(vec3 p, vec3 to, float jitter) {
-  float top = clamp((em * .09 - p.z) / (to.z - p.z), 0., 1.), lit = 1.;
-  vec2 d = to.xy - p.xy; float len = length(d);
-  for (int i = 0; i < 40; i++) {
-    float t = top * (float(i) + jitter) / 40.; t *= t / max(top, .0001) * .35 + .65;
-    vec2 q = p.xy + d * t; float h = p.z + (to.z - p.z) * t;
-    float over = rise(q) - h;
-    lit = min(lit, 1. - clamp((over + .4) / (.5 + t * len * .075), 0., 1.));
-    if (lit < .01) break;
-  }
-  return lit;
+vec3 toBook(vec3 v) { return vec3(v.x, v.y * LEAN.x + v.z * LEAN.y, v.z * LEAN.x - v.y * LEAN.y); }
+vec3 fromBook(vec3 v) { return vec3(v.x, v.y * LEAN.x - v.z * LEAN.y, v.z * LEAN.x + v.y * LEAN.y); }
+float arch(float x) { return .7 + 1.7 * (1. - exp(-.8 * x)) - .0042 * x * x; }
+float book(vec3 q) {
+  float x = abs(q.x), y = arch(x);
+  float block = max(max((q.y - y) * .72, x - HALF - (y - q.y) * .12), abs(q.z) - DEEP);
+  vec3 c = abs(q - vec3(0, .16, 0)) - vec3(HALF + .75, .16, DEEP + .5);
+  return min(block, max(max(c.x, c.y), c.z) );
 }
-// The lamp points down its own axis.
-vec3 local(vec3 p) { p -= lamp; return vec3(p.x * axis.y - p.y * axis.x, p.x * axis.x + p.y * axis.y, p.z); }
-float cone(vec3 p) { vec3 q = local(p); q.y += R * .36; return smoothstep(.20, .42, q.y / length(q)); }
+vec2 slab(vec3 p, vec3 d, vec3 lo, vec3 hi) { vec3 a = (lo - p) / d, b = (hi - p) / d, n = min(a, b), f = max(a, b); return vec2(max(max(n.x, n.y), n.z), min(min(f.x, f.y), f.z)); }
 
-vec2 scene(vec3 w) {
-  vec3 p = local(w); p.y /= 1.12;
-  float r = R, h = .02 * R, k = sqrt(r * r - h * h);
-  vec2 q = vec2(length(p.xz), p.y);
-  float shell = ((h * q.x < k * q.y) ? length(q - vec2(k, h)) : abs(length(q) - r)) - R * .022;
-  vec2 n = abs(vec2(q.x, p.y + R * 1.08)) - vec2(R * .13, R * .15);
-  float neck = min(max(n.x, n.y), 0.) + length(max(n, 0.)) - R * .03;
-  shell = min(shell, neck);
-  float bulb = length(p - vec3(0, -R * .16, 0)) - R * .3;
-  vec2 hit = vec2(shell, 1); if (bulb < hit.x) hit = vec2(bulb, 2);
-  vec2 a = anchor, b = lamp.xy - axis * R * 1.25; vec2 ba = b - a; float t = clamp(dot(w.xy - a, ba) / dot(ba, ba), 0., 1.);
-  float cord = length(vec3(w.xy - a - ba * t, w.z - lamp.z)) - 2.2; if (cord < hit.x) hit = vec2(cord, 3);
+vec3 toLamp(vec3 p) { p -= lamp; return vec3(dot(p, lx), dot(p, ly), dot(p, lz)); }
+// 1 shade, 2 bulb, 3 metal
+vec2 fixture(vec3 p) {
+  float r = length(p.xz), top = R + SKIRT;
+  vec2 dome = vec2(r, p.y * R / top); float round_ = length(dome), shell = abs(round_ - R) * mix(.94, 1., dome.x / round_) - .10;
+  shell = max(shell, -p.y);
+  float a = atan(p.z, p.x) * 14. / 6.28318; a = (fract(a) - .5) * 6.28318 / 14.;
+  float ring = R * .52; vec3 hole = vec3(r * cos(a) - ring, p.y - sqrt(R * R - ring * ring) * top / R, r * sin(a));
+  shell = max(shell, .17 - length(hole));
+  shell = min(shell, length(vec2(r - R, p.y)) - .17);
+  float bulb = length(p - vec3(0, 1.1, 0)) - 1.5;
+  vec2 n = vec2(r, abs(p.y - top - .28)) - vec2(.62, .36);
+  float neck = min(max(n.x, n.y), 0.) + length(max(n, 0.)) - .06;
+  neck = min(neck, max(length(p - vec3(0, top + .55, 0)) - .42, -(p.y - top)));
+  neck = min(neck, max(r - .5, abs(p.y - 3.6) - 1.4));
+  vec2 hit = vec2(shell, 1); if (bulb < hit.x) hit = vec2(bulb, 2); if (neck < hit.x) hit = vec2(neck, 3);
   return hit;
 }
-vec3 normal(vec3 p) { vec2 e = vec2(.25, -.25);
-  return normalize(e.xyy * scene(p + e.xyy).x + e.yyx * scene(p + e.yyx).x + e.yxy * scene(p + e.yxy).x + e.xxx * scene(p + e.xxx).x); }
+
+// Two rows of three panes, seen from the room.
+float panes(vec2 u, float soft) {
+  vec2 a = abs(u) - vec2(.52, .60), c = abs(fract(vec2((u.x + .52) / .3467, (u.y + .60) / .60)) - .5);
+  float w = smoothstep(soft, -soft, a.x) * smoothstep(soft, -soft, a.y);
+  return w * smoothstep(-soft * 2.9, soft * 2.9, .462 - c.x) * smoothstep(-soft * 1.7, soft * 1.7, .475 - c.y);
+}
+vec2 seenFrom(vec3 v) { vec3 m = normalize(MOON), u = normalize(vec3(m.z, 0, -m.x)); return vec2(dot(v, u), dot(v, cross(m, u))); }
+vec3 night() { return mix(vec3(.10, .42, .92), vec3(.42, .76, 1.), dawn); }
+
+float blocked(vec3 p, vec3 l, float far, bool own) {
+  float lit = 1.;
+  if (!own) { vec3 q = toBook(p - REST), d = toBook(l); vec2 t = slab(q, d, vec3(-HALF - .7, 0, -DEEP - .4), vec3(HALF + .7, 1.7, DEEP + .4)); if (t.x < t.y && t.y > .02 && t.x < far) lit = 0.; }
+  vec3 g = p - GLASS; float a = dot(l.xz, l.xz), b = dot(g.xz, l.xz), h = b * b - a * (dot(g.xz, g.xz) - GR * GR);
+  if (h > 0.) { h = sqrt(h); float s = max((-b - h) / a, 0.), e = (-b + h) / a, y0 = g.y + l.y * s, y1 = min(g.y + l.y * e, TALL); if (e > 0. && y0 < TALL) lit *= y0 < WATER ? .06 : .72; }
+  return lit;
+}
+vec3 bulbAt() { return lamp + ly * 1.0; }
+float cone(vec3 l) { return smoothstep(.38, .55, dot(l, ly)); }
+// Light that falls on a surface: the bulb, the window and the room.
+vec3 lit(vec3 p, vec3 n, float open, bool own) {
+  vec2 r = roll(3.); float z = r.x * 2. - 1., k = sqrt(1. - z * z); vec3 b = bulbAt() + (live > 0. ? .8 : 1.3) * vec3(k * cos(6.28318 * r.y), z, k * sin(6.28318 * r.y));
+  vec3 to = b - p; float d2 = dot(to, to), d = sqrt(d2); vec3 l = to / d;
+  float e = max(dot(n, l), 0.) * cone(l) / (d2 + 26.) * power;
+  if (e > .001) e *= blocked(p + n * .02, l, d, own);
+  vec3 m = normalize(MOON); float g = max(dot(n, m), 0.);
+  if (g > 0.) { g *= max(panes(seenFrom(p - vec3(-9.5, 5.4, 0)) / 15., .035), panes(seenFrom(p - vec3(-15., 9.5, WALL)) / 13., .06));
+    vec3 v = lamp + ly * 2. - p; float along = dot(v, m); if (along > 0.) g *= smoothstep(R - .9, R + .9, length(v - m * along));
+    if (g > .001) g *= blocked(p + n * .02, m, 99., own); }
+  vec3 warm = light * power * .00035 * (1. + .8 * n.y) / (1. + dot(p.xz - lamp.xz, p.xz - lamp.xz) / 160.);
+  return light * e + night() * (g * mix(.50, .8, dawn) + open * mix(.30, .52, dawn) * (.7 + .3 * n.y)) + warm * open;
+}
 vec3 film(vec3 x) {
-  x = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * x * 1.3;
+  x = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * x * 1.25;
   x = (x * (x + .0245786) - .000090537) / (x * (.983729 * x + .432951) + .238081);
   return clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * x, 0., 1.);
 }
+vec3 paper(vec2 at) { return vec3(.80, .755, .66) * (.96 + .06 * fbm(at * 2.3) + .05 * (noise(at * 34.) - .5)); }
+vec3 desk(vec3 p) { float z = p.z + 3.4, row = floor(z / 7.), g = fbm(vec2(p.x * .13 + row * 9., z * .9)), f = noise(vec2(p.x * 1.1 + row * 5., z * 9.));
+  float seam = smoothstep(.0, .07, abs(z - 7. * row - .035)); return vec3(.155, .185, .185) * (.55 + .72 * g + .16 * f) * (.92 + .16 * hash(vec2(row, 3.))) * mix(.35, 1., seam); }
+vec3 paint(vec3 p) { return vec3(.16, .29, .40) * (.86 + .25 * fbm(p.xy * .22)); }
+
+// What a shiny surface sees. No shadows, few shapes.
+vec3 glimpse(vec3 p, vec3 d) {
+  vec3 m = normalize(MOON), c = vec3(0);
+  if (dot(d, m) > .1) c += mix(night(), vec3(1), .45) * 9. * panes((seenFrom(d) / dot(d, m) - vec2(.12, .80)) * .84, .012);
+  float t = 1e4; vec3 n = vec3(0, 1, 0), a = vec3(.02);
+  if (d.y < 0.) { t = -p.y / d.y; a = vec3(.03, .10, .13); }
+  if (d.z < 0.) { float w = (WALL - p.z) / d.z; if (w < t) { t = w; n = vec3(0, 0, 1); a = vec3(.045, .105, .175); } }
+  vec3 q = toBook(p - REST), e = toBook(d); float s = (2.4 - q.y) / e.y; vec3 h = q + e * s;
+  if (s > 0. && s < t && abs(h.x) < HALF && abs(h.z) < DEEP) { t = s; n = fromBook(vec3(0, 1, 0)); a = vec3(.72, .68, .59); }
+  float down = dot(d, ly), o_ = dot(lamp - p, ly) / down; // the glowing mouth of the shade
+  if (down > 0. && o_ > 0. && o_ < t) { float r = length(p + d * o_ - lamp); if (r < R) return c + light * power * mix(.06, .012, smoothstep(.25, .45, r / R)); }
+  if (t > 999.) return c + night() * .03;
+  vec3 at = p + d * t, to = bulbAt() - at; float d2 = dot(to, to); vec3 l = to / sqrt(d2);
+  return c + a * (light * power * max(dot(n, l), 0.) * cone(l) / (d2 + 26.) + night() * .16);
+}
+vec3 enamel(vec3 p, vec3 ray, vec3 n, vec3 local) {
+  bool inside = dot(n, normalize(vec3(p - lamp - ly * SKIRT * .6))) < 0. && local.y < R + SKIRT - .2;
+  if (inside && length(vec2(length(local.xz) - R, local.y)) > .2) {
+    vec3 k = bulbAt() - p; float d2 = dot(k, k);
+    return vec3(.93, .89, .82) * light * power * (.0013 + .050 * max(dot(n, normalize(k)), 0.) / (d2 + 2.));
+  }
+  float f = .07 + .93 * pow(1. - max(dot(n, -ray), 0.), 5.);
+  float side = max(dot(n, normalize(MOON)), 0.);
+  vec3 e = mix(night(), vec3(.9, .85, .8), .6) * (.06 + .05 * n.y + .55 * side * side);
+  e += light * power * .0030 * pow(max(.5 - .5 * n.y, 0.), 1.5) * smoothstep(R * .9, 0., local.y);
+  return shade * e * 1.5 + f * glimpse(p, reflect(ray, n));
+}
+vec3 brass(vec3 p, vec3 ray, vec3 n) { vec3 r = reflect(ray, n), m = normalize(MOON); return vec3(.80, .58, .30) * (glimpse(p, r) * .5 + vec3(.9, .95, 1.) * (.05 + .25 * max(dot(n, m), 0.) + .9 * pow(max(dot(r, m), 0.), 12.))); }
+
+vec3 ribbon(vec3 p, vec3 n, float x) { return vec3(.86, .50, .10) * (.88 + .12 * sin(x * 90.)) * (lit(p, n, 1., true) + light * .10); }
+struct Hit { float t; int id; vec3 n; float part; };
+Hit find(vec3 p, vec3 d) {
+  Hit h = Hit(1e4, 0, vec3(0, 1, 0), 0.);
+  if (d.y < 0.) { h.t = -p.y / d.y; h.id = 1; }
+  float w = (WALL - p.z) / d.z; if (w > 0. && w < h.t) h = Hit(w, 2, vec3(0, 0, 1), 0.);
+  vec3 q = toBook(p - REST), e = toBook(d);
+  vec2 b = slab(q, e, vec3(-HALF - .8, 0, -DEEP - .55), vec3(HALF + .8, 2.4, DEEP + .55));
+  if (b.x < b.y && b.y > 0. && b.x < h.t) {
+    float s = max(b.x, 0.);
+    for (int i = 0; i < 48; i++) { float k = book(q + e * s); if (k < .003) { for (int j = 0; j < 4; j++) s += book(q + e * s); if (s < h.t) { h.t = s; h.id = 3; } break; } s += k; if (s > b.y) break; }
+  }
+  vec3 top = lamp + ly * (R + SKIRT + .9), ab = hook - top, c = cross(d, ab); float cl = length(c), gap = dot(top - p, c) / cl;
+  if (abs(gap) < .13) { float s = dot(cross(top - p, ab), c) / (cl * cl), up = dot(p + d * s - top, ab);
+    if (s > 0. && s < h.t && up > 0.) h = Hit(s, 5, normalize(-d * sqrt(1. - gap * gap / .0169) - c / cl * gap / .13), 0.); }
+  vec3 mid = lamp + ly * 2.8; float along = dot(mid - p, d), off = length(p + d * along - mid);
+  if (along > 0. && off < R * 1.32) {
+    float reach = sqrt(R * R * 1.75 - off * off), s = along - reach; vec3 lo = toLamp(p), ld = vec3(dot(d, lx), dot(d, ly), dot(d, lz));
+    for (int i = 0; i < 80; i++) { vec2 k = fixture(lo + ld * s); if (k.x < .006) { if (s < h.t) h = Hit(s, 6, vec3(0), k.y); break; } s += k.x * .9; if (s > along + reach || s > h.t) break; }
+  }
+  return h;
+}
+vec3 surface(vec3 p, vec3 d, Hit h) {
+  vec3 n = h.n;
+  if (h.id == 0) return vec3(0);
+  if (h.id == 1) {
+    float x = abs(p.x) - HALF, near = max(max(abs(p.x) - HALF - .7, abs(p.z) - DEEP * .95), 0.);
+    float foot = length(p.xz - GLASS.xz) - GR, open = (1. - .6 * exp(-near * .7)) * (1. - .5 * exp(-max(foot, 0.) * 1.6)) ;
+    float off = p.x - .25 - .16 * sin((p.z - 8.) * 1.3);
+    if (p.z > 8. && abs(off) < .36 && p.z < tail - abs(off)) return ribbon(p, normalize(vec3(0, 1, .25 * cos(p.z * 2.))), off);
+    if (p.z > 8. && p.z < tail) open *= 1. - .5 * smoothstep(.75, .3, abs(off - .15)) * smoothstep(tail, tail - .5, p.z);
+    vec3 a = desk(p); float f = .018 + .6 * pow(1. - max(-d.y, 0.), 5.);
+    vec2 r = roll(5.) + roll(9.) - 1.; vec3 rough = normalize(vec3(r.x * .09, 1, r.y * .26));
+    vec3 e = lit(p, n, open, false);
+    vec2 u = (p.xz - spot.xy) / spot.z * .5 + .5; if (all(greaterThan(u, vec2(0))) && all(lessThan(u, vec2(1)))) e += texture(caustic, u).rgb * light * 2.4;
+    return (a * e + f * glimpse(p, reflect(d, rough)) * open) * mix(1., .5, smoothstep(7., 14., p.z)); // darker where the controls stand
+  }
+  if (h.id == 2) return paint(p) * lit(p, n, 1., false);
+  if (h.id == 3) {
+    vec3 q = toBook(p - REST); float x = abs(q.x), y = arch(x);
+    if (q.y > y - .05 && x < HALF + .05 && abs(q.z) < DEEP - .004) {
+      float slope = 1.36 * exp(-.8 * x) - .0084 * x; n = normalize(vec3(-slope * sign(q.x), 1, 0));
+      vec2 at = vec2((x + .34 * (1. - exp(-1.6 * x))) * sign(q.x), q.z);
+      float ink = textureLod(page, vec2(at.x / 32. + .5, at.y / 18. + .5), sheet).r * inked;
+      float fold = smoothstep(-1., 2.2, x);
+      vec3 a = mix(paper(at), vec3(.016, .018, .026), ink) * mix(.5, 1., fold);
+      vec3 e = lit(p, fromBook(n), fold, true);
+      return a * (e + night() * .30 * (.4 + .6 * fold) / (1. + 7. * e.r)); // the night sky reaches the page where the lamp does not
+    }
+    if (q.z > DEEP - .02 && q.y < 1.1 && abs(q.x - .25 - .1 * q.y) < .36) return ribbon(p, fromBook(normalize(vec3(.4 * sin(q.x * 9.), .4, 1))), q.x);
+    if (q.y > .33) { float leaf = noise(vec2(q.y * 22., 1.)) * .5 + noise(vec2(q.y * 46., q.x * .1)) * .5; n = abs(q.z) > DEEP - .02 ? vec3(0, 0, sign(q.z)) : vec3(sign(q.x), 0, 0);
+      return vec3(.74, .68, .58) * (.45 + .6 * leaf) * lit(p, fromBook(n), 1.3, true); }
+    vec2 u = vec2(.01, 0); n = normalize(vec3(book(q + u.xyy) - book(q - u.xyy), book(q + u.yxy) - book(q - u.yxy), book(q + u.yyx) - book(q - u.yyx)));
+    return vec3(.42, .06, .025) * lit(p, fromBook(n), .8, true);
+  }
+  if (h.id == 5) { vec3 ab = hook - lamp; float k = dot(p - lamp, ab) / length(ab); return mix(shade + .03, vec3(.5, .45, .38), step(.5, fract(k * 2.2 + atan(n.x, n.z) * .32))) * (night() * (.10 + .5 * max(dot(n, normalize(MOON)), 0.)) + .02); }
+  vec3 l = toLamp(p); vec2 u = vec2(.006, -.006);
+  n = normalize(u.xyy * fixture(l + u.xyy).x + u.yyx * fixture(l + u.yyx).x + u.yxy * fixture(l + u.yxy).x + u.xxx * fixture(l + u.xxx).x);
+  n = n.x * lx + n.y * ly + n.z * lz;
+  if (h.part > 2.5) return brass(p, d, n);
+  if (h.part > 1.5) return light * power * .06 * (.5 + max(dot(n, -d), 0.));
+  return enamel(p, d, n, l);
+}
+// A straight tumbler, treated as one solid of water below and air above. Bends the ray and collects what its walls reflect.
+vec3 flute(vec3 n) { float a = atan(n.z, n.x); a += .13 * sin(a * 14.); return vec3(cos(a), 0, sin(a)); }
+bool tumbler(inout vec3 p, inout vec3 d, float far, inout vec3 keep, inout vec3 extra) {
+  vec3 q = p - GLASS; float a = dot(d.xz, d.xz), b = dot(q.xz, d.xz), h = b * b - a * (dot(q.xz, q.xz) - GR * GR);
+  if (h < 0.) return false;
+  float t = (-b - sqrt(h)) / a, y = q.y + d.y * t; bool mouth = false;
+  if (y > TALL) { t = (TALL - q.y) / d.y; y = TALL; mouth = true; if (d.y > 0. || length(q.xz + d.xz * t) > GR) return false; }
+  if (y < 0. || t < 0. || t > far) return false;
+  q += d * t; vec3 n = vec3(q.xz / GR, 0).xzy; bool wet = false;
+  if (mouth) { float edge = smoothstep(.16, .05, GR - length(q.xz)); extra += edge * (light * power * .004 + night() * .35); keep *= 1. - .6 * edge; }
+  else {
+    float face = max(dot(n, -d), 0.), f = .04 + .96 * pow(1. - face, 5.);
+    vec3 r = reflect(d, n); extra += f * glimpse(q + GLASS, r) + (f + .05) * glimpse(q + GLASS, vec3(r.x, abs(r.y) + .25, r.z)) * smoothstep(0., .4, TALL - y); keep *= (1. - f) * mix(.35, .97, smoothstep(0., .35, face));
+    float rim = smoothstep(.16, .04, TALL - y); extra += rim * (light * power * .003 + night() * .3); keep *= 1. - .6 * rim;
+    if (y < WATER) { wet = true; d = refract(d, flute(n), 1. / 1.36); }
+  }
+  if (!wet) {
+    float s = (-dot(q.xz, d.xz) + sqrt(max(dot(q.xz, d.xz) * dot(q.xz, d.xz) - dot(d.xz, d.xz) * (dot(q.xz, q.xz) - GR * GR), 0.))) / dot(d.xz, d.xz), w = (WATER - q.y) / d.y;
+    if (w > 0. && w < s) { q += d * w; float f = .02 + .98 * pow(1. - max(-d.y, 0.), 5.); extra += keep * f * glimpse(q + GLASS, reflect(d, vec3(0, 1, 0)));
+      float edge = smoothstep(.22, .02, GR - length(q.xz)); extra += edge * light * power * .0016; d = refract(d, vec3(0, 1, 0), 1. / 1.33); wet = true; }
+    else { q += d * s; keep *= .93; float back = smoothstep(.14, .04, TALL - q.y); extra += back * light * power * .003; }
+  }
+  if (wet) {
+    float c = dot(q.xz, d.xz), s = (-c + sqrt(max(c * c - dot(d.xz, d.xz) * (dot(q.xz, q.xz) - GR * GR), 0.))) / dot(d.xz, d.xz), w = d.y < 0. ? -q.y / d.y : 1e4;
+    if (w < s) { q += d * w; q.y = .002; }
+    else { q += d * s; n = flute(vec3(q.xz / GR, 0).xzy); vec3 e = refract(d, -n, 1.36); d = dot(e, e) > 0. ? e : reflect(d, -n); }
+    keep *= vec3(.90, .97, .97); extra += (light * power * .00006 + night() * .018) * (1. - q.y / TALL);
+  }
+  p = q + GLASS + d * .002; return true;
+}
+vec3 trace(vec3 p, vec3 d) {
+  Hit h = find(p, d); vec3 keep = vec3(1), extra = vec3(0);
+  if (tumbler(p, d, h.t, keep, extra)) h = find(p, d);
+  return extra + keep * surface(p + d * h.t, d, h);
+}
 
 void main() {
-  vec2 p = vec2(gl_FragCoord.x, size.y * px - gl_FragCoord.y) / px;
-  float dither = hash(gl_FragCoord.xy);
-  vec3 bulb = vec3(lamp.xy - axis * R * .16, lamp.z);
-  vec3 eye = vec3(size * .5, max(size.x, size.y) * 1.25), ray = normalize(vec3(p, 0) - eye);
-  // Wall and letters
-  float d = edge(p), z = rise(p), ink = smoothstep(-.5, .5, d * px) ;
-  vec2 e = vec2(.7, 0);
-  vec2 slope = vec2(rise(p + e.xy) - rise(p - e.xy), rise(p + e.yx) - rise(p - e.yx)) / 1.4;
-  float grain = plaster(p * .045), wash = plaster(p * .0042 + 7.);
-  vec2 rough = vec2(plaster((p + e.xy) * .045) - grain, plaster((p + e.yx) * .045) - grain) * 4.2;
-  vec3 n = normalize(vec3(-slope - rough * mix(1., .12, ink), 1));
-  vec3 at = vec3(p, z), to = bulb - at; float dist = length(to); vec3 l = to / dist;
-  float reach = R * 3.3, fall = reach * reach / (dist * dist + reach * reach * .12);
-  float direct = max(dot(n, l), 0.) * fall * cone(at) * shadow(at, bulb, dither);
-  vec3 paint = mix(vec3(.150, .143, .137) * (.62 + .5 * wash + .18 * grain), vec3(1.12, 1.09, 1.03), ink);
-  // Light that has bounced off the wall fills the shadows softly.
-  vec2 pool = (p - lamp.xy - axis * R * 1.9) / (R * 5.5);
-  float bounce = .10 + .2 * power * exp(-dot(pool, pool));
-  float behind = 1. - .55 * exp(-pow(length((p - lamp.xy + axis * R * .4) * vec2(1, .9)) / (R * 1.25), 2.) * 1.2);
-  vec3 col = paint * (light * direct * power * 2.7 + (light * .75 + .25) * bounce * (.6 + .4 * n.z) * behind + vec3(.018, .022, .034));
-  // Haze inside the beam
-  float haze = 0.; float far = length(vec3(p, 0) - eye);
-  for (int i = 0; i < 16; i++) { float s = mix(far - R * 3.2, far, (float(i) + dither) / 16.); vec3 q = eye + ray * s; vec3 v = q - bulb;
-      haze += cone(q) / (dot(v, v) / (R * R) + .25); }
-  col += light * haze * power * .0053;
-  // Lamp
-  vec3 mid = lamp - vec3(axis * R * .4, 0); float along = dot(mid - eye, ray);
-  bool near = length(eye + ray * along - mid) < R * 1.6 || (p.y < lamp.y && abs(p.x - lamp.x) < R * 6.);
-  vec3 wall = col, sum = vec3(0);
-  for (int k = 0; near && k < 2; k++) {
-    ray = normalize(vec3(p + (k == 0 ? vec2(.25, .125) : vec2(-.25, -.125)) * 1.6 / px, 0) - eye); col = wall;
-    float s = along - R * 1.7; vec2 h; bool hit = false;
-    for (int i = 0; i < 84; i++) { h = scene(eye + ray * s); if (h.x < .08) { hit = true; break; } s += h.x * .86; if (s > along + R * 1.7) break; }
-    if (hit) {
-      vec3 q = eye + ray * s, m = normal(q), c, v = -ray; vec3 lp = local(q);
-      float fres = pow(1. - max(dot(m, v), 0.), 5.);
-      if (h.y > 2.5) c = vec3(.30, .035, .02) * (.35 + .5 * max(-m.x, 0.));
-      else if (h.y > 1.5) c = light * power * (3.4 + 3. * max(dot(m, v), 0.)) + .04;
-      else {
-        bool inside = dot(m, vec3((q.xy - lamp.xy + axis * R * .1), q.z - lamp.z)) < 0. && lp.y > -R * 1.05;
-        if (inside) { vec3 k = bulb - q; c = vec3(.95, .9, .82) * light * power * (.35 + 1.9 * max(dot(m, normalize(k)), 0.) * R * R / (dot(k, k) + R * R * .2)); }
-        else {
-          vec3 rf = reflect(ray, m), base = shade;
-          float key = smoothstep(.1, .95, dot(m, normalize(vec3(-.55, -.62, .58))));
-          float card = smoothstep(.70, .78, dot(rf, normalize(vec3(-.62, -.5, .6)))) * smoothstep(.02, .10, abs(rf.x + .62));
-          float strip = smoothstep(.93, .97, dot(rf, normalize(vec3(.86, -.1, .5))));
-          c = base * (.10 + .62 * key) + (card * .42 + strip * .22) * vec3(.86, .92, 1) * (.10 + .9 * fres + .12);
-          // The lit wall behind glows along the edge.
-          c += base * light * power * (.55 * max(-m.z * .6 + .45, 0.) * smoothstep(-R * 1.3, R * .1, lp.y)) + light * power * fres * .5;
-        }
-      }
-      col = c;
-    }
-    sum += film(col) * .5;
+  vec2 start = hash2(gl_FragCoord.xy) + seed * vec2(.7549, .5698);
+  vec3 forward = vec3(0, -pitch.y, -pitch.x), up = vec3(0, pitch.x, -pitch.y), sum = vec3(0);
+  vec2 here = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / lens.w, way = glow - trail.xy;
+  // Everything but the lamp may borrow from the last frames. Around the shade each frame starts afresh, with more samples.
+  float fresh = min(live, 1.) * step(length(here - trail.xy - way * clamp(dot(here - trail.xy, way) / max(dot(way, way), .01), 0., 1.)), trail.z);
+  int n = fresh > 0. ? 4 : max(int(live), 1);
+  for (int i = 0; i < n; i++) {
+    dice = fract(start + float(i) * vec2(.5698, .7549));
+    vec2 at = here + (n > 3 ? vec2(float(i) * .25 - .375, float(i * 2 % 4 + i / 2) * .25 - .375) : jitter + .5 * float(i)) / lens.w;
+    vec3 c = trace(eye, normalize(forward * lens.x + vec3(at.x - lens.y, 0, 0) + up * (lens.z - at.y)));
+    float g = length((at - glow) * vec2(1, 1.25)) / (R * lens.x / 56.);
+    sum += film(c + light * power * .00007 / (g * g + .06));
   }
-  col = near ? sum : film(col);
-  // Glare
-  float g = length(p - (eye + (bulb - eye) * (eye.z / (eye.z - bulb.z))).xy) / R;
-  vec3 veil = film(light * power * .05 / (g * g * 2. + .3));
-  col = pow(col + veil * (1. - col), vec3(1. / 2.2));
-  col += (dither - .5) / 160. + (hash(gl_FragCoord.xy + power) - .5) * .012;
-  o = vec4(col, 1);
+  o = vec4(sum / float(n), max(weight, fresh));
 }</script>
+  <script type="x-shader" id="photon">#version 300 es
+precision highp float;
+// Light through the tumbler. Every point is a ray from the bulb that lands on the desk.
+uniform vec3 bulb, axis, spot, GLASS; uniform vec2 toss, grid; uniform float power, texels;
+out vec3 flux;
+const float GR = 2.15, WATER = 4.5;
+vec3 flute(vec3 n) { float a = atan(n.z, n.x); a += .13 * sin(a * 14.); return vec3(cos(a), 0, sin(a)); }
+void main() {
+  int n = int(grid.x * grid.y), wave = gl_VertexID % 3, i = gl_VertexID / 3; float ior = 1.342 + .016 * float(wave);
+  vec2 u = (vec2(i % int(grid.x), i / int(grid.x)) + toss) / grid; float side = .72;
+  float z = toss.y * 2. - 1.; vec3 from = bulb + .9 * vec3(cos(toss.x * 6.283), z, sin(toss.x * 6.283)), q, m; float area;
+  if (u.y < side) { vec2 to = normalize(from.xz - GLASS.xz); float a = (u.x - .5) * 3.1; m = vec3(to.x * cos(a) - to.y * sin(a), 0, to.x * sin(a) + to.y * cos(a)); q = m * GR; q.y = u.y / side * WATER; area = 3.1 * GR * WATER / side; }
+  else { float r = sqrt((u.y - side) / (1. - side)) * GR * .97; m = vec3(0, 1, 0); q = vec3(r * cos(u.x * 6.283), WATER, r * sin(u.x * 6.283)); area = 3.1416 * GR * GR / (1. - side); }
+  area /= grid.x * grid.y;
+  vec3 d = q + GLASS - from; float d2 = dot(d, d); d /= sqrt(d2);
+  float c = max(dot(-d, m), 0.), e = power * c * area / (d2 + 26.) * smoothstep(.38, .55, dot(-d, axis)) * (1. - pow(1. - c, 5.));
+  vec3 r = m.y > .5 ? normalize(m + vec3(.03 * sin(q.x * 4. + q.z), 0, .03 * cos(q.z * 5. - q.x))) : flute(m); d = refract(d, r, 1. / ior);
+  float b = dot(q.xz, d.xz), s = (-b + sqrt(max(b * b - dot(d.xz, d.xz) * (dot(q.xz, q.xz) - GR * GR), 0.))) / dot(d.xz, d.xz), w = -q.y / d.y;
+  if (w > 0. && w < s) q += d * w;
+  else { q += d * s; m = flute(vec3(q.x, 0, q.z) / GR); vec3 o = refract(d, -m, ior); if (dot(o, o) == 0. || o.y >= 0.) e = 0.; else q += o * (-q.y / o.y); }
+  flux = e * vec3(wave == 0, wave == 1, wave == 2);
+  vec2 at = (q.xz + GLASS.xz - spot.xy) / spot.z; gl_Position = vec4(at, 0, 1); gl_PointSize = 4.;
+}</script>
+  <script type="x-shader" id="spark">#version 300 es
+precision highp float;
+in vec3 flux; out vec4 o;
+void main() { vec2 p = gl_PointCoord * 4. - 2.; o = vec4(flux * exp(-dot(p, p) * 1.1) / 2.8, 1); }</script>
+  <script type="x-shader" id="show">#version 300 es
+precision highp float;
+out vec4 o;
+uniform sampler2D sum;
+float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+void main() { vec3 c = pow(texture(sum, gl_FragCoord.xy / vec2(textureSize(sum, 0))).rgb, vec3(1. / 2.2)); o = vec4(c + (hash(gl_FragCoord.xy) - .5) / 90., 1); }</script>
   <script>
     const $ = (s) => document.querySelector(s)
     const hero = $('.hero'), title = $('h1'), dial = $('#dial')
-    let canvas = $('canvas')
     const still = matchMedia('(prefers-reduced-motion: reduce)')
+    let canvas = $('canvas'), W = 0, H = 0
     const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' })
-    // Distance to the nearest letter edge, exact in two passes (Felzenszwalb and Huttenlocher).
-    function transform(grid, w, h) {
-      const f = new Float64Array(Math.max(w, h)), v = new Uint16Array(f.length), z = new Float64Array(f.length + 1)
-      const line = (offset, stride, length) => {
-        v[0] = 0; z[0] = -1e20; z[1] = 1e20; f[0] = grid[offset]
-        for (let q = 1, k = 0, s = 0; q < length; q++) {
-          f[q] = grid[offset + q * stride]
-          do { const r = v[k]; s = (f[q] - f[r] + q * q - r * r) / (q - r) / 2 } while (s <= z[k] && --k > -1)
-          k++; v[k] = q; z[k] = s; z[k + 1] = 1e20
-        }
-        for (let q = 0, k = 0; q < length; q++) { while (z[k + 1] < q) k++; const r = v[k], d = q - r; grid[offset + q * stride] = f[r] + d * d }
-      }
-      for (let x = 0; x < w; x++) line(x, w, h)
-      for (let y = 0; y < h; y++) line(y * w, 1, w)
-    }
-    const at = {}
-    let box, W, H, R, quality = 1, seen = true, last = 0, frame = 0, slow = 0
-    let paint = [0.52, 0.035, 0.018], light, power = 1
 
-    function compile() {
-      const make = (type, source) => {
-        const shader = gl.createShader(type)
-        gl.shaderSource(shader, source)
-        gl.compileShader(shader)
-        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(shader))
-        return shader
+    // The picture is built around the headline. Type on the paper lands where the browser set it.
+    const R = 5.1, LAMP_Z = -0.5, LEAN = [0.9135, 0.4067], REST = 3.8, PAGE = [32, 18]
+    const LEANING = 0.46, view = {}
+    const pitch = [Math.cos(0.18), Math.sin(0.18)]
+    function project([x, y, z]) {
+      const a = x - view.eye[0], b = y - view.eye[1], c = z - view.eye[2], depth = -b * pitch[1] - c * pitch[0]
+      return [view.x + (view.f * a) / depth, view.y - (view.f * (b * pitch[0] - c * pitch[1])) / depth, view.f / depth]
+    }
+    // Where a point of the screen meets the upright plane in which the lamp swings.
+    function reach(px, py) {
+      const a = (px - view.x) / view.f, b = (view.y - py) / view.f, dy = b * pitch[0] - pitch[1], dz = -b * pitch[1] - pitch[0]
+      const t = (LAMP_Z - view.eye[2]) / dz
+      return [view.eye[0] + a * t, view.eye[1] + dy * t]
+    }
+    const onPage = (x, z, y = 2.3) => [x, REST + y * LEAN[0] - z * LEAN[1], z * LEAN[0] + y * LEAN[1]]
+
+    function compose() {
+      W = hero.clientWidth
+      H = hero.clientHeight
+      const spread = W >= 600, style = getComputedStyle(title), size = parseFloat(style.fontSize), track = parseFloat(style.letterSpacing) / size
+      const lines = title.innerText.trim().split(/\s*\n\s*/), brush = document.createElement('canvas').getContext('2d')
+      brush.font = `${style.fontWeight} 100px DM`
+      const plain = (s) => s.replaceAll('\u00ad', '').trim(), wide = (s) => brush.measureText(plain(s)).width / 100 + plain(s).length * track
+      // Across a spread every line opens at the fold: at a space or a soft hyphen near the middle, else between two letters.
+      const parts = lines.map((line) => {
+        if (!spread) return ['', plain(line)]
+        const middle = wide(line) / 2, cost = (i) => Math.abs(wide(line.slice(0, i)) - middle) - (/[ \u00ad]/.test(line[i]) ? 1.2 : 0)
+        const cut = [...line].map((_, i) => i).slice(1).sort((a, b) => cost(a) - cost(b))[0] ?? line.length
+        return [plain(line.slice(0, cut)), plain(line.slice(cut))]
+      })
+      const fold = spread ? 0.55 : 1.15, em = Math.min((spread ? 13.9 : 12.9) / Math.max(...parts.flat().map(wide)), 11.8 / lines.length)
+      const box = title.getBoundingClientRect(), home = hero.getBoundingClientRect(), padTop = parseFloat(style.paddingTop), padEnd = parseFloat(style.paddingBottom)
+      const middle = [(box.left + box.right - parseFloat(style.paddingRight)) / 2 - home.left, (box.top + padTop + box.bottom - padEnd) / 2 - home.top]
+      const far = 70, up = 0.36, x = spread ? 0 : 7.5, z = spread ? 0 : 1.5, centre = onPage(x, z)
+      view.eye = [x + (spread ? 3 : 0), centre[1] + far * Math.sin(up), centre[2] + far * Math.cos(up)]
+      Object.assign(view, { f: 1, x: 0, y: 0 })
+      const [cx, cy, k] = project(centre), near = project(onPage(x, z + 1)), away = project(onPage(x, z - 1))
+      view.f = size / em / k
+      view.x = middle[0] - cx * view.f
+      view.y = middle[1] - cy * view.f
+      const stretch = k / ((near[1] - away[1]) / 2)
+      Object.assign(view, { parts, em, fold, stretch, track, z, tail: spread ? 9.7 : 8, glass: [W / H < 0.55 ? 40 : 18.9, 0, -1], weight: style.fontWeight, density: size / em })
+      const head = project(onPage(x, z - (lines.length * 0.42 * em + 0.1) * stretch))[1]
+      const s = project([x, 14, LAMP_Z])[2], brand = $('header b').getBoundingClientRect(), link = $('header a').getBoundingClientRect()
+      const low = Math.min(head - 0.36 * R * s, project([x, 11.6, LAMP_Z])[1]), under = Math.min(low, link.bottom - home.top + 1.22 * R * s)
+      view.range = { left: brand.right - home.left + 32, right: link.left - home.left - 32, top: Math.min(under, 120), under, low, half: R * s, home: W * (spread ? 0.57 : 0.51) }
+    }
+    // The headline as ink: set across the pages, drawn out so it looks upright from the reader's place.
+    function set() {
+      const { parts, em, fold, stretch, track } = view, unit = Math.min(4096, Math.ceil(PAGE[0] * view.density * Math.min(2, devicePixelRatio) * 2)) / PAGE[0]
+      view.unit = unit
+      const sheet = document.createElement('canvas')
+      sheet.width = PAGE[0] * unit
+      sheet.height = PAGE[1] * unit
+      const g = sheet.getContext('2d')
+      g.fillStyle = '#fff'
+      const px = em * unit
+      g.font = `${view.weight} ${px}px DM`
+      const pitchOf = 0.84 * em * stretch, ink = g.measureText('x'), rise = ink.actualBoundingBoxAscent / px
+      parts.forEach((pair, n) => pair.forEach((text, side) => {
+        const at = (s) => g.measureText(s).width / px + s.length * track
+        const from = side ? fold : -fold - (at(text) - track) * em
+        const base = (n - (parts.length - 1) / 2) * pitchOf + 0.5 * rise * em * stretch
+        for (let i = 0; i < text.length; i++) {
+          g.setTransform(1, 0, 0, stretch, (PAGE[0] / 2 + from + (at(text.slice(0, i + 1)) - at(text[i])) * em) * unit, (PAGE[1] / 2 + view.z + base) * unit)
+          g.fillText(text[i], 0, 0)
+        }
+      }))
+      g.font = `600 ${0.62 * unit}px DM`
+      if (view.fold < 1) for (const [text, x] of [['212', -14.2], ['213', 14.2]]) {
+        g.textAlign = x < 0 ? 'left' : 'right'
+        g.setTransform(1, 0, 0, stretch, (PAGE[0] / 2 + x) * unit, (PAGE[1] / 2 + 7.9) * unit)
+        g.fillText(text, 0, 0)
       }
-      const program = gl.createProgram()
-      gl.attachShader(program, make(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1,gl_VertexID==2)*4.-1.;gl_Position=vec4(p,0,1);}'))
-      gl.attachShader(program, make(gl.FRAGMENT_SHADER, $('#frag').textContent))
-      gl.linkProgram(program)
-      gl.useProgram(program)
-      for (const name of ['size', 'axis', 'lamp', 'light', 'shade', 'box', 'anchor', 'px', 'power', 'R', 'em'])
-        at[name] = gl.getUniformLocation(program, name)
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
-      for (const [key, value] of [['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']])
-        gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + key], gl[value])
+      gl.activeTexture(gl.TEXTURE0)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, sheet)
+      gl.generateMipmap(gl.TEXTURE_2D)
     }
 
-    // The relief stands exactly where the browser set the headline.
-    function press() {
-      const home = hero.getBoundingClientRect(), r = title.getBoundingClientRect(), style = getComputedStyle(title), pad = 36
-      box = [r.left - home.left - pad, r.top - home.top - pad, r.width + 2 * pad, r.height + 2 * pad].map(Math.round)
-      const [, , w, h] = box, n = w * h
-      const page = document.createElement('canvas')
-      page.width = w
-      page.height = h
-      const g = page.getContext('2d', { willReadFrequently: true })
-      g.font = `${style.fontWeight} ${style.fontSize} DM`
-      const track = parseFloat(style.letterSpacing), range = document.createRange()
-      for (const node of title.childNodes) {
-        if (node.nodeType !== 3) continue
-        for (let i = 0; i < node.data.length; i++) {
-          range.setStart(node, i)
-          range.setEnd(node, i + 1)
-          const b = range.getBoundingClientRect(), m = g.measureText(node.data)
-          g.fillText(node.data[i], b.left - home.left - box[0], b.top - home.top - box[1] + (b.height + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2)
-        }
-      }
-      const alpha = g.getImageData(0, 0, w, h).data
-      const outside = new Float64Array(n), inside = new Float64Array(n), data = new Float32Array(n)
-      for (let i = 0; i < n; i++) {
-        const c = alpha[i * 4 + 3] / 255
-        outside[i] = c === 1 ? 0 : c === 0 ? 1e20 : Math.max(0, 0.5 - c) ** 2
-        inside[i] = c === 1 ? 1e20 : c === 0 ? 0 : Math.max(0, c - 0.5) ** 2
-      }
-      transform(outside, w, h)
-      transform(inside, w, h)
-      for (let i = 0; i < n; i++) data[i] = Math.max(-32, Math.min(32, Math.sqrt(inside[i]) - Math.sqrt(outside[i])))
-      for (let pass = 0; pass < 2; pass++)
-        for (const stride of [1, w]) {
-          const from = data.slice()
-          for (let i = stride; i < n - stride; i++) data[i] = (from[i - stride] + 2 * from[i] + from[i + stride]) / 4
-        }
-      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, data)
+    // The hook slides on a rail and follows the lamp. Let go and the lamp swings under it, then stays.
+    const TOP = 46
+    const lamp = { x: 0, y: 12, vx: 0, vy: 0, hook: 0, tilt: 0, turning: 0, held: null, rest: null }
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+    // Never over the headline, and below the header where the shade would cover its words.
+    function within(px, py) {
+      const r = view.range, x = clamp(px, r.left, r.right), aside = x - r.half < r.left || x + r.half > r.right
+      return reach(x, clamp(py, aside ? r.under : r.top, r.low))
     }
-
-    // One pendulum on a cord that gives while you hold it. The shade lags a little behind the cord.
-    const lamp = { angle: 0, spin: 0, cord: 0, pull: 0, tilt: 0, tilting: 0, held: null }
-    const hook = () => [W * 0.55, -H * 0.25]
-    const rest = () => H * (W < 840 ? 0.46 : 0.5)
-    function place() {
-      const [x, y] = hook()
-      return [x + Math.sin(lamp.angle) * lamp.cord, y + Math.cos(lamp.angle) * lamp.cord]
-    }
+    const lean = () => Math.atan2(lamp.x - lamp.hook, TOP - lamp.y) + lamp.tilt
     function step(dt) {
-      if (lamp.held) {
-        const [x, y] = hook(), dx = lamp.held[0] - x, dy = Math.max(60, lamp.held[1] - y)
-        lamp.spin += ((Math.atan2(dx, dy) - lamp.angle) * 160 - lamp.spin * 22) * dt
-        lamp.pull += ((Math.hypot(dx, dy) - lamp.cord) * 160 - lamp.pull * 22) * dt
-      } else {
-        lamp.spin += (-(2600 / lamp.cord) * Math.sin(lamp.angle) - lamp.spin * 0.5) * dt
-        lamp.pull += ((rest() - lamp.cord) * 40 - lamp.pull * 5) * dt
+      const goal = lamp.held || lamp.rest, stiff = lamp.held ? 220 : 17, drag = lamp.held ? 26 : 1.6
+      lamp.hook += (goal[0] - lamp.hook) * (1 - Math.exp(-dt * (lamp.held ? 2.2 : 3.4)))
+      lamp.vx += (((lamp.held ? goal[0] : lamp.hook) - lamp.x) * stiff - lamp.vx * drag) * dt
+      lamp.vy += ((goal[1] - lamp.y) * (lamp.held ? 220 : 60) - lamp.vy * (lamp.held ? 26 : 9)) * dt
+      lamp.x += lamp.vx * dt
+      lamp.y += lamp.vy * dt
+      lamp.turning += ((-lamp.vx * 0.011 - lamp.tilt) * 80 - lamp.turning * 5) * dt
+      lamp.tilt += lamp.turning * dt
+    }
+    const moving = () => lamp.held || Math.abs(lamp.vx) + Math.abs(lamp.vy) + Math.abs(lamp.hook - lamp.rest[0]) + Math.abs(lamp.x - lamp.hook) + Math.abs(lamp.y - lamp.rest[1]) > 0.06 || Math.abs(lamp.tilt) + Math.abs(lamp.turning) > 0.004
+    function arrive() {
+      Object.assign(lamp, { x: lamp.rest[0], y: lamp.rest[1], hook: lamp.rest[0], vx: 0, vy: 0, tilt: 0, turning: 0 })
+    }
+
+    // One picture adds up: heavy blending while the lamp moves, a true average once it rests.
+    let main, show, beam, pool, sum, frame = 0, count = 0, seen = true, last = 0, cost = 0, sharp = 1, pace = 14, light, dawn = 0
+    let paint = [0.52, 0.035, 0.018]
+    function program(source, vertex = '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1,gl_VertexID==2)*4.-1.;gl_Position=vec4(p,0,1);}') {
+      const make = (type, text) => {
+        const s = gl.createShader(type)
+        gl.shaderSource(s, text)
+        gl.compileShader(s)
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(s))
+        return s
       }
-      lamp.angle += lamp.spin * dt
-      lamp.cord += lamp.pull * dt
-      lamp.tilting += ((lamp.spin * -0.22 - lamp.tilt) * 90 - lamp.tilting * 7) * dt
-      lamp.tilt += lamp.tilting * dt
+      const p = gl.createProgram()
+      gl.attachShader(p, make(gl.VERTEX_SHADER, vertex))
+      gl.attachShader(p, make(gl.FRAGMENT_SHADER, $(source).textContent))
+      gl.linkProgram(p)
+      const at = {}
+      for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+        const { name } = gl.getActiveUniform(p, i)
+        at[name] = gl.getUniformLocation(p, name)
+      }
+      return { p, at }
     }
-    const moving = () => lamp.held || Math.abs(lamp.spin) + Math.abs(lamp.angle) + Math.abs(lamp.tilt) > 0.002 || Math.abs(rest() - lamp.cord) > 0.3
-
-    function draw() {
-      const [x, y] = place(), tilt = lamp.angle + lamp.tilt
-      canvas.setAttribute('aria-valuenow', Math.round(Math.max(0, Math.min(1, x / W)) * 100))
-      if (!gl) return sketch(x, y)
-      gl.viewport(0, 0, canvas.width, canvas.height)
-      gl.uniform2f(at.size, W, H)
-      gl.uniform1f(at.px, canvas.width / W)
-      gl.uniform1f(at.R, R)
-      gl.uniform1f(at.em, parseFloat(getComputedStyle(title).fontSize))
-      gl.uniform1f(at.power, power)
-      gl.uniform3f(at.lamp, x, y, R * 1.6)
-      gl.uniform2f(at.axis, Math.sin(tilt), Math.cos(tilt))
-      gl.uniform2f(at.anchor, ...hook())
-      gl.uniform3f(at.light, ...light)
-      gl.uniform3f(at.shade, ...paint)
-      gl.uniform4f(at.box, ...box)
+    function texture(unit, filter) {
+      const t = gl.createTexture()
+      gl.activeTexture(gl.TEXTURE0 + unit)
+      gl.bindTexture(gl.TEXTURE_2D, t)
+      for (const [k, v] of [['MIN_FILTER', filter], ['MAG_FILTER', filter === 'NEAREST' ? filter : 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl[v])
+      return t
+    }
+    function compile() {
+      gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')
+      main = program('#frag')
+      show = program('#show')
+      beam = program('#spark', $('#photon').textContent)
+      texture(0, 'LINEAR_MIPMAP_LINEAR')
+      const sharper = gl.getExtension('EXT_texture_filter_anisotropic')
+      if (sharper) gl.texParameteri(gl.TEXTURE_2D, sharper.TEXTURE_MAX_ANISOTROPY_EXT, 8)
+      sum = { t: texture(1, 'LINEAR'), f: gl.createFramebuffer(), w: 0, h: 0 }
+      pool = { t: texture(2, 'LINEAR'), f: gl.createFramebuffer() }
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, SPOT, SPOT, 0, gl.RGBA, gl.HALF_FLOAT, null)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, pool.f)
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, pool.t, 0)
+    }
+    function fit(scale) {
+      const w = Math.round(W * scale), h = Math.round(H * scale)
+      if (w === sum.w && h === sum.h) return
+      canvas.width = sum.w = w
+      canvas.height = sum.h = h
+      count = 0
+      gl.activeTexture(gl.TEXTURE1)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, sum.f)
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sum.t, 0)
+    }
+    let seed = 0, inked = 1, trail
+    const give = (at, values) => Object.entries(values).forEach(([name, v]) => gl[`uniform${v.length}fv`](at[name], v))
+    const POWER = 290, SPOT = 256
+    function sparkle(bulb, up, toss) {
+      const u = beam.at, GLASS = view.glass, dx = GLASS[0] - bulb[0], dz = GLASS[2] - bulb[2], far = Math.hypot(dx, dz) || 1, spot = [GLASS[0] + (dx / far) * 5.5, GLASS[2] + (dz / far) * 5.5, 9], n = cost > 120 ? 70 : 150
+      gl.bindFramebuffer(gl.FRAMEBUFFER, pool.f)
+      gl.viewport(0, 0, SPOT, SPOT)
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.useProgram(beam.p)
+      give(u, { bulb, axis: up, GLASS, spot, toss, grid: [n, n], power: [POWER / (18 / SPOT) ** 2] })
+      gl.enable(gl.BLEND)
+      gl.blendFunc(gl.ONE, gl.ONE)
+      gl.drawArrays(gl.POINTS, 0, n * n * 3)
+      return spot
+    }
+    function add(samples, live) {
+      const u = main.at, roll = lean(), c = Math.cos(roll), s = Math.sin(roll), a = Math.cos(LEANING), b = Math.sin(LEANING)
+      const up = [-s * a, c * a, -b], side = [c, s, 0], out = [-s * b, c * b, a]
+      const at = [lamp.x, lamp.y, LAMP_Z], bulb = project(at.map((v, i) => v - 0.3 * up[i]))
+      gl.useProgram(main.p)
+      give(u, {
+        size: [sum.w, sum.h], pitch, lens: [view.f, view.x, view.y, sum.w / W], eye: view.eye, GLASS: view.glass, tail: [view.tail],
+        lamp: at, hook: [lamp.hook, TOP, LAMP_Z], lx: side, ly: up, lz: out, glow: bulb.slice(0, 2), trail: [...(trail || bulb).slice(0, 2), R * bulb[2] * 1.6],
+        light, shade: paint, dawn: [dawn], power: [POWER], inked: [inked], live: [live ? (cost < 6 ? 2 : 1) : 0],
+      })
+      trail = bulb
+      gl.uniform1i(u.page, 0)
+      gl.uniform1i(u.caustic, 2)
+      gl.uniform1f(u.sheet, Math.max(0, Math.log2(view.unit / (view.density * (sum.w / W)))))
+      for (let i = 0; i < samples; i++, seed++, count++) {
+        const spot = sparkle(at.map((v, i) => v + up[i]), up, [(seed * 0.7549) % 1, (seed * 0.5698) % 1])
+        gl.viewport(0, 0, sum.w, sum.h)
+        gl.bindFramebuffer(gl.FRAMEBUFFER, sum.f)
+        gl.useProgram(main.p)
+        gl.uniform3f(u.spot, ...spot)
+        gl.enable(gl.BLEND)
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+        if (live) count = Math.min(count, live)
+        gl.uniform1f(u.weight, 1 / (count + 1))
+        gl.uniform1f(u.seed, seed % 512)
+        gl.uniform2f(u.jitter, ((seed * 0.7549 + 0.5) % 1) - 0.5, ((seed * 0.5698 + 0.5) % 1) - 0.5)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+      }
+      gl.disable(gl.BLEND)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+      gl.viewport(0, 0, sum.w, sum.h)
+      gl.useProgram(show.p)
+      gl.uniform1i(show.at.sum, 1)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
+    }
+    const finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
+    function measure() { // the first frames still warm up the shader, so the best of several counts
+      cost = 1e3
+      for (let i = 0; i < 6 && (i < 3 || cost < 60); i++) {
+        const start = performance.now()
+        add(1, 2)
+        finish()
+        cost = Math.min(cost, Math.max(0.1, performance.now() - start))
+      }
+      sharp = Math.min(1, Math.max(0.5, Math.sqrt(13 / cost)))
+      count = 0
+    }
+    const goal = () => (cost > 120 ? clamp(Math.round(900 / cost), 2, 6) : cost > 12 ? 24 : cost > 6 ? 64 : 144)
+    const density = () => Math.min(cost > 120 ? 1 : 2, Math.max(1, devicePixelRatio))
+    function refine() {
+      frame = 0
+      if (!seen || document.hidden || count >= goal()) return
+      add(cost > 6 ? 1 : 2)
+      frame = requestAnimationFrame(refine)
+    }
+    function tell() {
+      const [x, y] = project([lamp.x, lamp.y, LAMP_Z]), n = Math.round(clamp(x / W, 0, 1) * 100), { top, low } = view.range
+      canvas.setAttribute('aria-valuenow', n)
+      canvas.setAttribute('aria-valuetext', `${n}% across, ${['high', 'halfway down', 'low'][clamp(Math.floor((3 * (y - top)) / (low - top)), 0, 2)]}`)
+    }
+    // A change made at once: start a new picture.
+    function draw(keep = 0) {
+      if (!W) return
+      tell()
+      if (canvas !== gl?.canvas) return paintFlat()
+      cancelAnimationFrame(frame)
+      frame = 0
+      fit(density())
+      if (!cost) measure()
+      count = Math.min(count, still.matches ? 0 : keep)
+      add(still.matches ? Math.min(goal(), 8) : clamp(Math.round(10 / cost), 1, 3))
+      hero.classList.add('lit')
       hero.dataset.scene = 'ready'
+      still.matches ? refine() : wake()
     }
-
-    // Without WebGL the wall, the pool of light and the lamp are painted once per change.
-    function sketch(x, y) {
-      const g = canvas.getContext('2d'), rgb = (c, a) => `rgb(${c.map((v) => Math.round(255 * Math.min(1, v) ** (1 / 2.2))).join(' ')} / ${a})`
-      g.setTransform(canvas.width / W, 0, 0, canvas.width / W, 0, 0)
-      g.fillStyle = '#17120f'
-      g.fillRect(0, 0, W, H)
-      const pool = g.createRadialGradient(x, y + R, 0, x, y + R * 2.4, R * 5.5)
-      pool.addColorStop(0, rgb(light, 0.5))
-      pool.addColorStop(0.35, rgb(light, 0.2))
-      pool.addColorStop(1, rgb(light, 0))
-      g.fillStyle = pool
-      g.fillRect(0, y, W, H - y)
-      g.strokeStyle = g.fillStyle = rgb(paint, 1)
-      g.lineWidth = 4
-      g.beginPath()
-      g.moveTo(...hook())
-      g.lineTo(x, y - R)
-      g.stroke()
-      const enamel = g.createRadialGradient(x - R * 0.4, y - R * 0.6, 0, x, y, R * 1.3)
-      enamel.addColorStop(0, rgb(paint.map((v) => v * 1.6 + 0.08), 1))
-      enamel.addColorStop(1, rgb(paint.map((v) => v * 0.4), 1))
-      g.fillStyle = enamel
-      g.beginPath()
-      g.arc(x, y, R, Math.PI, 0)
-      g.fill()
-      g.fillStyle = rgb(light.map((v) => v * 1.2), 1)
-      g.beginPath()
-      g.ellipse(x, y, R, R * 0.12, 0, 0, 7)
-      g.fill()
-    }
-
     function tick(now) {
       frame = 0
       const passed = now - last, dt = last ? Math.min(0.05, passed / 1000) : 1 / 60
       last = now
-      slow = passed > 21 && passed < 200 ? slow + 1 : Math.max(0, slow - 1)
-      if (slow > 12 && quality > 0.5) {
-        quality *= 0.8
-        slow = 0
-        fit()
+      if (!moving()) {
+        last = 0
+        sharp = Math.min(1, sharp * 1.2)
+        arrive()
+        if (canvas !== gl?.canvas) return paintFlat()
+        fit(density())
+        return refine()
+      }
+      if (passed < 100) pace += 0.2 * (passed - pace)
+      if (pace > 21) {
+        sharp = Math.max(0.5, sharp * 0.85)
+        pace = 14
       }
       for (let i = 0; i < 4; i++) step(dt / 4)
-      draw()
-      if (moving()) wake()
-      else last = 0
+      tell()
+      if (canvas === gl?.canvas) {
+        fit(density() * sharp)
+        add(1, clamp(Math.round(9 / (0.5 + Math.hypot(lamp.vx, lamp.vy))), 2, 12)) // the slower it swings, the more frames it may borrow
+      } else paintFlat()
+      frame = requestAnimationFrame(tick)
     }
     function wake() {
       if (!W) return
       if (still.matches && !lamp.held) {
-        Object.assign(lamp, { angle: 0, spin: 0, tilt: 0, tilting: 0, pull: 0, cord: rest() })
+        arrive()
         return draw()
       }
       if (seen && !document.hidden) frame ||= requestAnimationFrame(tick)
     }
-    function fit() {
-      const density = Math.min(Math.max(devicePixelRatio, gl ? 1.5 : 1), 2) * quality
-      canvas.width = Math.round(W * density)
-      canvas.height = Math.round(H * density)
-    }
     function resize() {
-      W = hero.clientWidth
-      H = hero.clientHeight
-      R = Math.max(72, Math.min(118, W * 0.15))
-      fit()
-      if (gl) press()
-      if (!moving() || !lamp.cord || still.matches) lamp.cord = rest()
+      const first = !lamp.rest, old = lamp.rest && project([...lamp.rest, LAMP_Z]), w = W, h = H
+      compose()
+      lamp.rest = first ? within(view.range.home, (view.range.top + view.range.low) / 2) : within((old[0] / w) * W, (old[1] / h) * H)
+      arrive()
+      if (canvas === gl?.canvas) set()
       draw()
     }
 
+    // Without WebGL: the same picture in flat color, painted once per change. The headline stays HTML.
+    function paintFlat() {
+      const g = canvas.getContext('2d'), k = (canvas.width = Math.round(W * density())) / W
+      canvas.height = Math.round(H * k)
+      g.setTransform(k, 0, 0, k, 0, 0)
+      const rgb = (c, a = 1) => `rgb(${c.map((v) => Math.round(255 * clamp(v, 0, 1) ** (1 / 2.2))).join(' ')} / ${a})`
+      const fade = (at, ...stops) => {
+        const f = at.length === 4 ? g.createLinearGradient(...at) : g.createRadialGradient(...at)
+        stops.forEach((c, i) => f.addColorStop(i / (stops.length - 1), c))
+        return f
+      }
+      const shape = (fill, ...points) => {
+        g.beginPath()
+        for (const p of points) g.lineTo(p[0], p[1])
+        g.fillStyle = fill
+        g.fill()
+      }
+      const night = [0.012 + 0.03 * dawn, 0.045 + 0.06 * dawn, 0.13 + 0.05 * dawn], dim = night.map((v) => v * 0.4)
+      const floor = project([0, 0, -26])[1], [x, y, s] = project([lamp.x, lamp.y, LAMP_Z]), r = R * s
+      g.fillStyle = fade([0, 0, W, 0], rgb(dim), rgb(night), rgb(dim))
+      g.fillRect(0, 0, W, floor)
+      const pane = (u, v) => project([-24 + u * 19, 19.5 - u * 3.6 - v * 14, -26])
+      for (let i = 0; i < 6; i++) {
+        const u = (i % 3) * 0.34, v = i < 3 ? 0 : 0.5
+        shape(rgb(night.map((c) => c * 2.4)), pane(u, v), pane(u + 0.3, v), pane(u + 0.3, v + 0.45), pane(u, v + 0.45))
+      }
+      g.fillStyle = fade([0, floor, 0, H], rgb(dim), rgb(night.map((v) => v * 0.55 + 0.004)))
+      g.fillRect(0, floor, W, H - floor)
+      const warmth = (a) => rgb(light.map((v) => v / 1.5), a)
+      g.fillStyle = fade([x, y + r, 0, x, y + r * 2, r * 5.5], warmth(0.4), warmth(0.12), warmth(0))
+      g.fillRect(0, floor, W, H - floor)
+      const D = 8.8, line = (z, y) => Array.from({ length: 61 }, (_, i) => i / 2 - 15).map((v) => project(onPage(v, z, y ?? 0.7 + 1.7 * (1 - Math.exp(-0.8 * Math.abs(v))) - 0.0042 * v * v)))
+      shape('#7d150e', ...[[-15.7, -9.3], [15.7, -9.3], [15.7, 9.3], [-15.7, 9.3]].map(([a, b]) => project(onPage(a, b, 0.3))))
+      shape(rgb(night.map((v) => v * 1.5 + 0.12)), ...line(D), ...line(D, 0.3).reverse())
+      const sheet = [...line(-D), ...line(D).reverse()], cool = [0.3 + 0.3 * dawn, 0.42 + 0.22 * dawn, 0.55 + 0.12 * dawn], lit = light.map((v) => Math.min(1, v * 0.85 + 0.06))
+      shape(fade([x, y + r, 0, x, y + r, r * 5], rgb(lit), rgb(lit.map((v, i) => (v + cool[i]) / 2)), rgb(cool)), ...sheet)
+      if (view.x + view.f) {
+        const a = project(onPage(-2.2, 0))[0], b = project(onPage(2.2, 0))[0]
+        g.save()
+        g.clip()
+        g.fillStyle = fade([a, 0, b, 0], '#1a120800', '#1a120866', '#1a120800')
+        g.fillRect(a, 0, b - a, H)
+        g.restore()
+      }
+      const [hx, hy] = project([lamp.hook, TOP, LAMP_Z])
+      g.strokeStyle = rgb(paint.map((v) => v * 0.6 + 0.02))
+      g.lineWidth = 0.24 * s
+      g.beginPath()
+      g.moveTo(hx, hy)
+      g.lineTo(x, y - r)
+      g.stroke()
+      g.translate(x, y)
+      g.rotate(lean())
+      g.fillStyle = '#a8824a'
+      g.fillRect(-0.6 * s, -1.24 * r, 1.2 * s, 0.2 * r)
+      g.fillStyle = fade([-r * 0.45, -r * 0.6, 0, 0, -r * 0.2, r * 1.3], rgb(paint.map((v) => v * 1.5 + 0.05)), rgb(paint), rgb(paint.map((v) => v * 0.25)))
+      g.beginPath()
+      g.ellipse(0, 0, r, r * 1.1, 0, Math.PI, 0)
+      g.ellipse(0, 0, r, r * 0.27, 0, 0, Math.PI)
+      g.fill()
+      g.fillStyle = fade([0, 0, 0, 0, 0, r], '#fffdf6', rgb(lit), rgb(lit.map((v) => v * 0.7)))
+      g.beginPath()
+      g.ellipse(0, 0, r * 0.93, r * 0.23, 0, 0, 7)
+      g.fill()
+      g.setTransform(k, 0, 0, k, 0, 0)
+      g.fillStyle = fade([x, y, 0, x, y, r * 1.6], warmth(0.5), warmth(0.12), warmth(0))
+      g.fillRect(x - r * 2, y - r * 2, r * 4, r * 4)
+      hero.classList.add('flat')
+      hero.dataset.scene = 'ready'
+    }
+
     const moods = [[1950, 'Candle'], [2450, 'Late evening'], [2950, 'Evening'], [3600, 'Afternoon'], [4001, 'Morning']]
-    function warm() {
-      const kelvin = +dial.value, t = kelvin / 100
-      const rgb = [255, 99.47 * Math.log(t) - 161.12, t <= 19 ? 0 : 138.52 * Math.log(t - 10) - 305.04].map((c) => (Math.min(255, Math.max(0, c)) / 255) ** 2.2)
-      const gray = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
-      light = rgb.map((c) => (c * 0.72 + gray * 0.28) / (gray * 0.6 + 0.4))
+    // Linear light at equal brightness. A little yellower than the physics, the way an eye settles into the evening.
+    const GLOW = [[1799, [1.5, 0.66, 0.13]], [2200, [1.42, 0.74, 0.25]], [2800, [1.3, 0.8, 0.42]], [4000, [1.08, 0.88, 0.74]]]
+    function warm(keep) {
+      const kelvin = +dial.value
+      const at = GLOW.findIndex(([k]) => kelvin <= k), [low, from] = GLOW[at - 1], [high, to] = GLOW[at]
+      light = from.map((v, i) => v + ((to[i] - v) * (kelvin - low)) / (high - low))
+      dawn = clamp((kelvin - 2400) / 1600, 0, 1) ** 1.3
       const mood = moods.find(([top]) => kelvin < top)[1]
       $('#warmth').value = `${kelvin} K · ${mood}`
       dial.setAttribute('aria-valuetext', $('#warmth').value)
-      if (W) draw()
+      draw(keep)
     }
-    dial.oninput = warm
+    dial.oninput = () => warm(4)
 
     for (const swatch of document.querySelectorAll('.shades button'))
       swatch.onclick = () => {
@@ -589,58 +802,85 @@ void main() {
       $('.action').textContent = 'In your bag'
     }
 
-    canvas.onpointerdown = (e) => {
-      const [x, y] = place()
-      if (Math.hypot(e.offsetX - x, e.offsetY - y + R * 0.4) > R * 1.5) return
-      canvas.setPointerCapture(e.pointerId)
-      const from = [x - e.offsetX, y - e.offsetY]
-      lamp.held = [x, y]
-      canvas.onpointermove = (m) => {
-        lamp.held = [m.offsetX + from[0], m.offsetY + from[1]]
+    function listen(canvas) {
+      canvas.onpointerdown = (e) => {
+        const [x, y, s] = project([lamp.x, lamp.y + R * 0.6, LAMP_Z])
+        if (Math.hypot(e.offsetX - x, e.offsetY - y) > R * s * 1.35) return
+        canvas.setPointerCapture(e.pointerId)
+        const [px, py] = project([lamp.x, lamp.y, LAMP_Z]), from = [px - e.offsetX, py - e.offsetY]
+        lamp.held = [lamp.x, lamp.y]
+        canvas.onpointermove = (m) => {
+          lamp.held = within(m.offsetX + from[0], m.offsetY + from[1])
+          lamp.rest = [...lamp.held]
+          wake()
+        }
+      }
+      canvas.onpointerup = canvas.onpointercancel = () => {
+        canvas.onpointermove = lamp.held = null
+        wake()
+      }
+      canvas.onkeydown = (e) => {
+        const way = { ArrowLeft: [-0.08, 0], ArrowRight: [0.08, 0], ArrowUp: [0, -40], ArrowDown: [0, 40], Home: [-1, 0], End: [1, 0] }[e.key]
+        if (!way) return
+        e.preventDefault()
+        const [x, y] = project([...lamp.rest, LAMP_Z])
+        lamp.rest = within(x + way[0] * W, y + way[1])
         wake()
       }
     }
-    canvas.onpointerup = canvas.onpointercancel = () => {
-      canvas.onpointermove = lamp.held = null
-      wake()
-    }
-    canvas.onkeydown = (e) => {
-      const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key]
-      if (!way) return
-      e.preventDefault()
-      lamp.spin += way * 0.7
-      wake()
-    }
+    listen(canvas)
+    // A canvas that lost its context can't be painted, so a copy stands in until it returns.
+    let spare
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault()
+      cancelAnimationFrame(frame)
+      frame = 0
+      spare = canvas.cloneNode()
+      listen(spare)
+      canvas.replaceWith(spare)
+      canvas = spare
       hero.classList.remove('lit')
+      draw()
     })
-    canvas.addEventListener('webglcontextrestored', start)
+    if (gl) gl.canvas.addEventListener('webglcontextrestored', () => {
+      spare.replaceWith(gl.canvas)
+      canvas = gl.canvas
+      compile()
+      Object.assign(sum, { w: 0 })
+      resize()
+    })
     new IntersectionObserver(([entry]) => {
       seen = entry.isIntersecting
-      if (seen && moving()) wake()
+      if (seen && lamp.rest) wake()
     }).observe(hero)
-    document.addEventListener('visibilitychange', () => moving() && wake())
+    document.addEventListener('visibilitychange', () => lamp.rest && wake())
 
-    function start() {
-      if (gl) {
-        compile()
-        hero.classList.add('lit')
-      }
-      resize()
-    }
-    window.pose = (angle, cord = 0.5, kelvin) => {
-      Object.assign(lamp, { angle, spin: 0, tilt: 0, tilting: 0, pull: 0, cord: cord * H })
+    // Holds one picture: across from 0 to 1, height from 0, high, to 1, low. Without ink it shows the bare paper.
+    window.pose = (across = 0.57, height = 0.5, kelvin, ink = true) => {
+      inked = +ink
+      const r = view.range
+      lamp.rest = within(across * W, r.top + (r.low - r.top) * height)
+      arrive()
       if (kelvin) dial.value = kelvin
       warm()
+      if (canvas === gl?.canvas) add(Math.max(0, goal() - count))
     }
-    warm()
+    window.time = (n = 30) => { // milliseconds per moving frame, timed to the last pixel
+      finish()
+      const start = performance.now()
+      for (let i = 0; i < n; i++) add(1, 2)
+      finish()
+      return +((performance.now() - start) / n).toFixed(2)
+    }
     document.fonts.load('860 100px DM').then(() => {
-      start()
+      if (gl) compile()
+      warm()
+      resize()
+      if (!still.matches) {
+        lamp.vx = -15
+        wake()
+      }
       new ResizeObserver(() => (hero.clientWidth !== W || hero.clientHeight !== H) && resize()).observe(hero)
-      if (still.matches) return
-      lamp.spin = 0.6
-      wake()
     })
   </script>
 </html>
