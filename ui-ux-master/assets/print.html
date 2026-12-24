@@ -287,8 +287,8 @@
       float rubber = max(box(vec2(p.x, p.z - .055), vec2(.0095, .057), .003), abs(p.y) - ends + .035);
       vec2 hit = wood < rubber ? vec2(wood, 1) : vec2(rubber, 2);
       float fat = bead * (.0225 + .0045 * sin(w.y * 7. + blade * 5.) + .0022 * sin(w.y * 19. - blade * 14.)) * sqrt(smoothstep(.668, .56, abs(w.y)));
-      float roll = (length(vec2((w.x - blade - .010 - fat * .75) * .72, w.z - lift - fat * .25)) - fat) * .85;
-      if (fat > .001 && roll < hit.x) hit = vec2(roll, 3);
+      float roll = (length(vec3((w.x - blade - .010 - fat * .75) * .72, w.z - lift - fat * .25, max(abs(w.y) - .66, 0.))) - fat) * .85;
+      if (roll < hit.x) hit = vec2(roll, 3);
       return hit;
     }
     vec3 toolNormal(vec3 p) { vec2 e = vec2(.0008, -.0008);
@@ -385,7 +385,7 @@
     ]
     const W = 0.5, H = 0.66, N = 256, ANGLE = -0.12
     const coat = { thick: new Float32Array(N), wet: new Float32Array(N) }
-    let index = 0, shown = 0, progress = 0, playing = false, visible = true, held = null, swap = null, intro = 0, frame = 0, last = 0, slow = 0, quality = 1
+    let index = 0, shown = 0, progress = 0, playing = false, visible = true, held = null, swap = null, intro = 0, frame = 0, last = 0, slow = 0, chained = false, quality = 1
     let sheet = [0, 0, 0], lift = 0, width = 1, height = 1, unit = 400, middle = [0, 0]
 
     // The blade leaves more ink where it moves slowly. A pull over a printed part adds a second, thinner coat.
@@ -447,7 +447,10 @@
       if (plate === 0) { g.save(); g.translate(X(0.005), Y(-0.02)); g.scale(1.22, 1); g.font = `1000 ${1.08 * s}px DM`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('3', 0, 0.385 * s); g.restore(); return }
       const mine = plate === 1 ? ['1', '+', '='] : ['+', '1', '=']
       let x = -0.432; for (const [i, t] of ['1', '+', '1', '='].entries()) { if (mine.includes(t) && !(t === '1' && (i === 0) !== (plate === 1))) type(t, x, 0.475, 0.155); g.font = `1000 ${0.155 * s}px DM`; x += g.measureText(t).width / s + 0.022 }
-      for (const [x, y] of [[-0.462, 0.625], [0.462, 0.625], [-0.462, -0.625], [0.462, -0.625]]) { g.beginPath(); g.moveTo(X(x - 0.018), Y(y)); g.lineTo(X(x + 0.018), Y(y)); g.moveTo(X(x), Y(y - 0.018)); g.lineTo(X(x), Y(y + 0.018)); g.stroke(); g.beginPath(); g.arc(X(x), Y(y), 0.009 * s, 0, 7); g.stroke() }
+      for (const [x, y] of [[-0.462, 0.625], [0.462, 0.625], [-0.462, -0.625], [0.462, -0.625]]) {
+        g.beginPath(); g.moveTo(X(x - 0.018), Y(y)); g.lineTo(X(x + 0.018), Y(y)); g.moveTo(X(x), Y(y - 0.018)); g.lineTo(X(x), Y(y + 0.018)); g.stroke()
+        g.beginPath(); g.arc(X(x), Y(y), 0.009 * s, 0, 7); g.stroke()
+      }
       g.fillRect(X(plate === 1 ? -0.425 : -0.345), Y(-0.525), 0.16 * s, 0.05 * s)
     }
     function plates() {
@@ -512,16 +515,21 @@
       if (!bits) stencils()
       const c = $('#still'), k = Math.min(devicePixelRatio, 2), { b } = inks[shown], [before, after] = printed(inks[shown]), wide = Math.round(progress * 1000), off = Math.max(0, progress - 0.94) * 2.6
       canvas.hidden = true; c.hidden = false; c.width = width * k; c.height = height * k
-      const p = c.getContext('2d'), x = (progress - 0.5 + off) * unit, tall = unit * 1.32; p.scale(k, k); const light = p.createLinearGradient(0, 0, width * 0.7, height); light.addColorStop(0, '#c3ced4'); light.addColorStop(1, '#aab6bd'); p.fillStyle = light; p.fillRect(0, 0, width, height)
-      p.translate(...middle); p.rotate(-ANGLE); p.scale(1, 0.93); p.shadowColor = '#1c2a3370'; p.shadowBlur = 24 * k; p.shadowOffsetX = 6 * k; p.shadowOffsetY = 12 * k; p.fillStyle = '#eeeae0'; p.fillRect(-unit / 2, -tall / 2, unit, tall)
+      const p = c.getContext('2d'), x = (progress - 0.5 + off) * unit, tall = unit * 1.32; p.scale(k, k); const light = p.createLinearGradient(0, 0, width * 0.7, height)
+      light.addColorStop(0, '#c3ced4'); light.addColorStop(1, '#aab6bd'); p.fillStyle = light; p.fillRect(0, 0, width, height)
+      p.translate(...middle); p.rotate(-ANGLE); p.scale(1, 0.93); p.shadowColor = '#1c2a3370'; p.shadowBlur = 24 * k; p.shadowOffsetX = 6 * k; p.shadowOffsetY = 12 * k
+      p.fillStyle = '#eeeae0'; p.fillRect(-unit / 2, -tall / 2, unit, tall)
       p.shadowColor = '#0000'; p.drawImage(before, -unit / 2, -tall / 2, unit, tall); if (wide) p.drawImage(after, 0, 0, wide, after.height, -unit / 2, -tall / 2, unit * progress, tall)
       p.shadowColor = '#1c2a3380'; p.shadowOffsetX = 18 * k
-      const wood = p.createLinearGradient(x - unit * 0.05, 0, x + unit * 0.04, 0); for (const [at, tone] of [[0, '#c69a69'], [0.3, '#e0bc8e'], [0.7, '#c2976a'], [1, '#8a6442']]) wood.addColorStop(at, tone)
-      p.fillStyle = b; p.beginPath(); p.roundRect(x, -unit * 0.66, unit * 0.055, unit * 1.32, unit * 0.03); p.fill(); p.fillStyle = wood; p.beginPath(); p.roundRect(x - unit * 0.05, -unit * 0.74, unit * 0.085, unit * 1.48, unit * 0.02); p.fill()
+      const wood = p.createLinearGradient(x - unit * 0.05, 0, x + unit * 0.04, 0)
+      for (const [at, tone] of [[0, '#c69a69'], [0.3, '#e0bc8e'], [0.7, '#c2976a'], [1, '#8a6442']]) wood.addColorStop(at, tone)
+      p.fillStyle = b; p.beginPath(); p.roundRect(x, -unit * 0.66, unit * 0.055, unit * 1.32, unit * 0.03); p.fill(); p.fillStyle = wood; p.beginPath()
+      p.roundRect(x - unit * 0.05, -unit * 0.74, unit * 0.085, unit * 1.48, unit * 0.02); p.fill()
     }
     function size() {
       width = press.clientWidth; height = press.clientHeight; const ratio = Math.min(devicePixelRatio, 2) * quality, home = press.getBoundingClientRect(), r = stage.getBoundingClientRect()
-      canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio); unit = Math.min(r.width / (width > 760 ? 1.17 : 1.23), r.height / (width > 760 ? 1.36 : 1.52)); middle = [r.left - home.left + r.width / 2 + unit * 0.012, r.top - home.top + r.height * 0.52]
+      canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio); unit = Math.min(r.width / (width > 760 ? 1.17 : 1.23), r.height / (width > 760 ? 1.36 : 1.52))
+      middle = [r.left - home.left + r.width / 2 + unit * 0.012, r.top - home.top + r.height * 0.52]
     }
     const resize = () => { size(); draw() }
     function step(dt) {
@@ -535,7 +543,7 @@
       else if (intro) { move(Math.min(intro, progress + dt / 2.6)); if (progress === intro) intro = 0 }
       else if (held) {
         gap = held.to - progress; const by = Math.sign(gap) * Math.min(Math.abs(gap), dt * Math.max(0.05, Math.abs(gap) * 16))
-        if (Math.abs(by) > 0.0005) move(Math.max(0.001, progress + by), Math.abs(by) / dt); else gap = 0
+        if (Math.abs(by) > 0.0005) move(progress + by, Math.abs(by) / dt); else gap = 0
       }
       let wet = 0
       if (!reduced.matches) for (let i = 0; i < N; i++) if (coat.wet[i]) { coat.wet[i] = Math.max(0, coat.wet[i] - dt / 7); wet = Math.max(wet, coat.wet[i]) }
@@ -543,9 +551,9 @@
     }
     function tick(now) {
       frame = 0; if (!visible || document.hidden) return
-      const dt = Math.min(0.05, (now - last) / 1000 || 0.016); slow = now - last > 21 && now - last < 200 ? slow + 1 : 0; last = now
+      const dt = Math.min(0.05, (now - last) / 1000 || 0.016); slow = chained && now - last > 21 ? slow + 1 : 0; last = now
       if (slow > 12 && quality > 0.5) { quality *= 0.8; slow = 0; size() } // fewer pixels when a slow device cannot keep up
-      const more = step(dt); draw(); if (more) wake()
+      chained = !!step(dt); draw(); if (chained) wake()
     }
     function name(i) { index = i; $('#color').textContent = inks[i].name; document.documentElement.style.setProperty('--first', inks[i].a) }
     const wake = () => { frame ||= requestAnimationFrame(tick) }
@@ -570,19 +578,21 @@
       const home = press.getBoundingClientRect(), x = (e.clientX - home.left - middle[0]) / unit, y = (middle[1] - (e.clientY - home.top)) / unit, k = 1 / (0.891 - (0.454 * y) / 4.2), c = Math.cos(ANGLE), s = Math.sin(ANGLE)
       return (x * k * c + ((y * k) / 1) * s + W) / (2 * W)
     }
+    function follow(x) { held.to = Math.max(0.001, Math.min(1, x - held.grab)); if (reduced.matches) { move(held.to); draw() } else wake() }
     stage.onpointerdown = (e) => {
       if (!e.isPrimary || e.button || swap) return
       stage.setPointerCapture(e.pointerId); intro = 0; playing = false; const x = along(e), grab = Math.abs(x - progress) > 0.16 ? 0 : x - progress
-      held = { id: e.pointerId, grab, to: Math.max(0, Math.min(1, x - grab)) }; tell(); wake()
+      held = { id: e.pointerId, grab }; tell(); follow(x)
     }
     stage.onpointermove = (e) => {
       if (held?.id !== e.pointerId) return
-      held.to = Math.max(0, Math.min(1, along(e) - held.grab)); if (reduced.matches) { move(Math.max(0.001, held.to)); draw() } wake()
+      follow(along(e))
     }
     stage.onpointerup = stage.onpointercancel = stage.onlostpointercapture = (e) => { if (held?.id === e.pointerId) held = null }
     reduced.onchange = () => { if (reduced.matches) { if (playing) move(1); if (intro) move(intro); intro = 0; if (swap) { swap.then?.(); swap = null; sheet = [0, 0, 0]; lift = 0 } lay(progress, progress, 0.42); draw() } }
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake() }).observe(press); document.addEventListener('visibilitychange', wake)
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); flat() }); canvas.addEventListener('webglcontextrestored', () => { build(); canvas.hidden = false; $('#still').hidden = true; resize() })
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); flat() })
+    canvas.addEventListener('webglcontextrestored', () => { build(); canvas.hidden = false; $('#still').hidden = true; resize() })
     // Where a point of the sheet appears in the window.
     window.onScreen = (x, y) => { const c = Math.cos(ANGLE), s = Math.sin(ANGLE), u = x * c - y * s, v = x * s + y * c, k = 4.2 / (4.2 + v * 0.454), home = press.getBoundingClientRect()
       return [home.left + middle[0] + u * k * unit, home.top + middle[1] - v * 0.891 * k * unit] }

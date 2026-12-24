@@ -599,7 +599,7 @@
           if (narrow) { g.textAlign = 'center'; g.fillText(s, 900, 190) } else { g.textAlign = 'right'; g.fillText(s.slice(0, half), 900 - gap, 190); g.textAlign = 'left'; g.fillText(s.slice(half), 900 + gap, 190) } }, px, 0.45, 0.018) })
 
       // Everything that moves.
-      let index = 0, before = 0, change = 1, way = -1, angle = -0.2, spin = 0, goal = 0, visible = true, quality = 1, seenAt = 0, unitPx = 100, held = null, narrow = false, W = 1, H = 1, ratio = 1, frame = 0, last = 0, slow = 0
+      let index = 0, before = 0, change = 1, way = -1, angle = -0.2, spin = 0, goal = 0, visible = true, quality = 1, seenAt = 0, unitPx = 100, held = null, narrow = false, W = 1, H = 1, ratio = 1, frame = 0, last = 0, slow = 0, chained = false
       let random = 7; const chance = () => (random = (random * 16807) % 2147483647) / 2147483647
       const runs = Array.from({ length: 10 }, (_, i) => ({ a: 0.75 + chance() * 1.7 + (i % 2) * Math.PI, y: 0.8 + chance() * 3, r: 0.035 + chance() * 0.035, top: 0 })); for (const r of runs) r.top = r.y + 0.3 + chance() * 1.2
       const ease = (t) => t * t * (3 - 2 * t), blend = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t)
@@ -690,8 +690,8 @@
         for (const [i, r] of runs.entries()) { r.y -= rush * (0.5 + (i % 4) * 0.55) * dt * 1.6; if (r.y < 0.32) { r.y = r.top = 3.4 + chance() * 1.1; r.a = chance() * 2 * Math.PI } } }
       function tick(now) { frame = 0; const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; if (!visible || document.hidden) return
         // Fewer pixels when a slow device cannot keep up.
-        slow = now - seenAt > 21 ? slow + 1 : 0; seenAt = now; if (slow > 12 && quality > 0.5) { quality *= 0.8; slow = 0; size() }
-        step(dt); draw(); tell(); if (spin || change < 1) wake() }
+        slow = chained && now - seenAt > 21 ? slow + 1 : 0; seenAt = now; if (slow > 12 && quality > 0.5) { quality *= 0.8; slow = 0; size() }
+        step(dt); draw(); tell(); chained = !!spin || change < 1; if (chained) wake() }
       const wake = () => { frame ||= requestAnimationFrame(tick) }
       const tell = () => { const d = Math.round((((angle * 180) / Math.PI) % 360 + 360) % 360) % 360; stage.setAttribute('aria-valuenow', d); stage.setAttribute('aria-valuetext', `${d}° turned`) }
       function size() { W = hero.clientWidth; H = hero.clientHeight; narrow = W < 700; ratio = Math.min(devicePixelRatio, 2) * quality; canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio) }
@@ -725,11 +725,15 @@
       reduce.onchange = () => { if (reduce.matches) { spin = 0; if (change < 1) angle += (1 - ease(change)) * goal; change = 1; draw(); tell() } }
       canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); flat() }); canvas.addEventListener('webglcontextrestored', () => { build(); canvas.hidden = false; $('#still').hidden = true; resize() })
       // The other flavors are prepared one by one while nobody waits for them.
-      const prepare = (i) => setTimeout(() => { if (i === fruits.length || gl.isContextLost()) return; printed(i); cut(i); word(i); prepare(i + 1) }, 120)
+      const prepare = (i = 0) => setTimeout(() => {
+        if (gl.isContextLost() || i === 3 * fruits.length) return
+        if (spin || change < 1 || held) return prepare(i)
+        const make = [printed, cut, word][i % 3]; make(Math.floor(i / 3)); prepare(i + 1)
+      }, 60)
       show(0)
       document.fonts.load('1000 100px DM').then(() => { if (gl) build(); new ResizeObserver(resize).observe(hero)
         if (gl && !reduce.matches) { angle = -2.1; spin = 4; wake() }
-        if (gl) prepare(1) })
+        if (gl) prepare() })
       window.pose = (i, c = 1, a = -0.2, from = i) => { show(0); spin = 0; index = i; show(0); before = from; change = c; angle = a; resize() }
       window.bench = (n = 60) => { const p = new Uint8Array(4), t = performance.now(); for (let i = 0; i < n; i++) { angle += 0.02; draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p) } return +((performance.now() - t) / n).toFixed(2) }
     </script>
