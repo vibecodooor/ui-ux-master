@@ -273,7 +273,7 @@ def check_front(browser):
     server.handle_error = lambda *args: None  # A browser may drop a request when it moves on.
     Thread(target=server.serve_forever, daemon=True).start()
     page = browser.new_page(reduced_motion="reduce")
-    page.set_default_timeout(5000)
+    page.set_default_timeout(20000)  # The first pass draws the live example, without a graphics chip if there is none.
     problems = []
     # WebKit reports this notice for the published fan page, which we keep as it was delivered.
     notice = "ResizeObserver loop completed"
@@ -291,6 +291,7 @@ def check_front(browser):
         assert not findings, (width, findings)
         if width == 390:
             assert not (findings := try_states(page)["findings"]), (width, findings)
+        page.set_default_timeout(5000)
         page.add_init_script(NO_WEBGL)  # After the widest size. The layout is the same without the pictures, and much faster.
     page.set_viewport_size(dict(width=1280, height=800))
     page.get_by_label("Move between").fill("80")
