@@ -23,7 +23,7 @@ SHOTS = {  # file: page, width, height, what to do before the picture
     "rind.jpg": ("rind", 1440, 900, None),
     "pinefall.jpg": ("pinefall", 1440, 900, None),
     "airletter.jpg": ("sky", 1440, 900, None),
-    "overprint.jpg": ("print", 1440, 900, "() => window.pose(.72)"),
+    "overprint.jpg": ("print", 1440, 900, "() => window.pose(.88)"),
     "westward.jpg": ("app", 1440, 900, None),
     "field-notes.jpg": ("duo", 1440, 900, "() => document.querySelectorAll('nav button')[1].click()"),
     "proof.jpg": ("queue", 1440, 900, None),
