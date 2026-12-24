@@ -5,22 +5,22 @@
   <link rel="stylesheet" href="system.css" />
   <style>
     :root {
-      --ink: #1f1712;
-      --paper: #e3e5e4;
-      --cream: #fff6e2;
-      --action: #1b4332;
+      --ink: #1b1713;
+      --paper: #f1ece1;
+      --action: var(--ink);
       --on-action: #fff;
-      --focus: #933118;
-      --first: #ffcb2e;
-      --stroke: 2px solid var(--ink);
+      --focus: #1b1713;
+      --second: #0f8f78;
+      --table: #b3a88f;
     }
     .press {
       position: relative;
       display: grid;
-      grid-template: auto 1fr auto auto / minmax(0, 11fr) minmax(0, 13fr);
+      grid-template: auto 1fr auto auto / minmax(0, 5fr) minmax(0, 7fr);
       column-gap: var(--gutter);
       min-height: 100svh;
-      padding: 0 var(--gutter) 40px;
+      padding: 0 var(--gutter) 48px;
+      background: var(--table);
       isolation: isolate;
     }
     .press canvas {
@@ -34,82 +34,86 @@
       grid-column: 1 / -1;
       padding: 24px 0;
     }
+    .press .row {
+      justify-content: start;
+      gap: 32px;
+    }
     header b {
       font-size: 1.5rem;
       font-weight: 870;
       letter-spacing: -0.05em;
+    }
+    header a {
+      color: inherit;
+      line-height: 44px;
+      text-underline-offset: 6px;
     }
     main {
       display: contents;
     }
     article {
       grid-area: 2 / 1;
-      align-self: center;
-      padding-bottom: 32px;
+      padding: 48px 0 32px;
     }
     h1 {
-      font-size: clamp(3.25rem, 7.1vw, 8rem);
-      line-height: 0.92;
-      letter-spacing: -0.058em;
+      font-size: clamp(3.25rem, 7.4vw, 8.5rem);
+      line-height: 0.9;
+      letter-spacing: -0.06em;
       font-weight: 880;
     }
     article p {
       font-size: 1.25rem;
+      line-height: 1.4;
       margin-top: 24px;
-      max-width: 36ch;
+      max-width: 25ch;
     }
-    figure {
+    .stage {
       grid-area: 2 / 2 / span 3;
       min-height: 420px;
-      margin: 0 calc(-1 * var(--gutter)) 0 0;
+      margin: 0 calc(-1 * var(--gutter)) 0 -4vw;
       cursor: grab;
       touch-action: pan-y;
       user-select: none;
     }
-    figure:active {
+    .stage:active {
       cursor: grabbing;
+    }
+    .pull {
+      grid-area: 3 / 1;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) 5ch;
+      align-items: center;
+      gap: 24px;
+      max-width: 440px;
     }
     .inks {
       grid-area: 4 / 1;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 16px;
-      margin-top: 24px;
+      column-gap: 24px;
+      margin-top: 12px;
     }
     #color::first-letter {
       text-transform: uppercase;
     }
-    .pull {
-      grid-area: 3 / 1;
-      display: grid;
-      grid-template-columns: auto 1fr 5ch;
-      align-items: center;
-      gap: 24px;
-      max-width: 520px;
-    }
     output {
-      font-weight: 800;
+      font-weight: 750;
       font-variant-numeric: tabular-nums;
       text-align: right;
     }
     .action {
-      border: var(--stroke);
-      box-shadow: 3px 3px var(--ink);
-      transition:
-        transform 120ms,
-        box-shadow 120ms;
-    }
-    .action:active:enabled {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px var(--ink);
-    }
-    .inks .action {
-      background: var(--cream);
-      color: var(--ink);
-    }
-    #play {
       min-width: 136px;
+      transition: none;
+    }
+    .plain {
+      font-weight: 750;
+      text-decoration: underline 2px;
+      text-underline-offset: 6px;
+    }
+    .action:enabled:active,
+    .plain:active {
+      transform: translateY(1px);
     }
     input {
       appearance: none;
@@ -119,37 +123,62 @@
       background: linear-gradient(var(--ink), var(--ink)) center / 100% 2px no-repeat;
       cursor: ew-resize;
     }
+    /* The squeegee from the side: a dark handle, a blade in the ink that it pulls. */
     input::-webkit-slider-thumb {
       appearance: none;
-      width: 20px;
+      width: 12px;
       height: 40px;
-      border: var(--stroke);
-      border-radius: 4px;
-      background: linear-gradient(var(--first) 72%, var(--ink) 72%);
-      box-shadow: 2px 2px var(--ink);
+      border: 0;
+      border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(var(--ink) 66%, var(--second) 66%);
+    }
+    input::-moz-range-thumb {
+      width: 12px;
+      height: 40px;
+      border: 0;
+      border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(var(--ink) 66%, var(--second) 66%);
     }
     footer {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      background: var(--paper);
+    }
+    footer section {
       padding: var(--section) var(--gutter);
-      background: var(--first);
-      border-top: var(--stroke);
-      transition: background 0.4s;
     }
     footer h2 {
-      font-size: clamp(2.5rem, 7vw, 7rem);
-      line-height: 0.95;
+      font-size: clamp(2.5rem, 6vw, 6.5rem);
+      line-height: 0.92;
       letter-spacing: -0.06em;
-      font-weight: 890;
-      margin-bottom: 48px;
+      font-weight: 880;
+      margin-bottom: 64px;
     }
-    footer div {
+    footer section div {
       display: grid;
-      grid-template-columns: minmax(5ch, 1fr) 3fr;
+      grid-template-columns: 6ch minmax(0, 1fr);
       gap: 24px;
-      padding: 24px 0;
-      font-size: clamp(1.25rem, 2.6vw, 2.25rem);
+      padding: 16px 0;
+      font-size: clamp(1.25rem, 2vw, 1.75rem);
       font-weight: 700;
+      line-height: 1.3;
       letter-spacing: -0.02em;
-      border-top: var(--stroke);
+      border-top: 1px solid var(--line);
+    }
+    time {
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    footer figure {
+      position: relative;
+      min-height: 480px;
+      margin: 0;
+      background: var(--second);
+    }
+    footer canvas {
+      position: absolute;
+      width: 100%;
+      height: 100%;
     }
     .quiet {
       position: absolute;
@@ -158,72 +187,90 @@
       height: 1px;
       overflow: hidden;
     }
-    @media (max-width: 760px) {
+    @media (max-width: 760px), (max-aspect-ratio: 1/1) {
       .press {
         display: flex;
         flex-direction: column;
         padding-bottom: 24px;
       }
       header {
-        padding: 16px 0;
+        padding: 16px 0 12px;
+      }
+      .press .row {
+        justify-content: space-between;
       }
       article {
-        align-self: start;
-        padding-bottom: 0;
+        padding: 0;
       }
       article p {
         font-size: 1rem;
         margin-top: 12px;
+        max-width: none;
       }
-      figure {
+      .stage {
         flex: 1;
-        min-height: 380px;
+        min-height: 300px;
         margin: 0 calc(-1 * var(--gutter));
       }
       .inks {
         margin-top: 0;
-        gap: 12px;
       }
       .pull {
         order: 1;
         max-width: none;
-        margin-top: 16px;
+        margin-top: 12px;
         gap: 16px;
+      }
+      footer {
+        display: flex;
+        flex-direction: column-reverse;
+      }
+      footer figure {
+        min-height: 360px;
+      }
+      footer h2 {
+        margin-bottom: 32px;
       }
     }
   </style>
   <div class="press">
     <canvas id="scene" aria-hidden="true"></canvas>
     <canvas id="still" aria-hidden="true" hidden></canvas>
-    <header class="row"><b data-rail="studio" data-over-art>overprint</b><a href="#day" data-over-art style="color: inherit; line-height: 44px">Saturday workshop</a></header>
+    <header class="row"><b data-rail="studio" data-over-art>overprint</b><a href="#day" data-over-art>Saturday workshop</a></header>
     <main>
       <article data-rail="studio">
         <h1 data-over-art>Pull your<br />first print.</h1>
-        <p data-over-art>Each ink alone is only stripes. Drag the squeegee and see what they make together.</p>
+        <p data-over-art>Neither ink has a pear in it. Drag the squeegee and print one.</p>
       </article>
-      <figure><figcaption class="quiet">A poster in stripes. The second ink turns them into a large 3 under the line 1 + 1.</figcaption></figure>
+      <figure class="stage"><figcaption class="quiet">A sheet of paper on a studio table. The first ink covers the right side, the second the left. A pear appears where they overlap.</figcaption></figure>
       <div class="inks" data-rail="studio">
-        <button data-boundary class="action">Try another ink</button>
+        <button class="plain" data-over-art>Try another ink</button>
         <span id="color" role="status" data-over-art>pine on butter yellow</span>
       </div>
     </main>
     <div class="pull" data-rail="studio">
-      <button id="play" data-boundary class="action">Pull</button>
-      <input id="pull" type="range" min="0" max="100" value="46" aria-label="Squeegee position" />
-      <output for="pull" data-over-art>46%</output>
+      <button id="play" class="action">Pull</button>
+      <input id="pull" type="range" min="0" max="100" value="72" aria-label="Squeegee position" />
+      <output for="pull" data-over-art>72%</output>
     </div>
   </div>
   <footer id="day">
-    <h2 data-rail="studio">A day in the studio.</h2>
-    <div data-rail="studio"><time>10:00</time><span>Cut your stencil</span></div>
-    <div><time>11:00</time><span>Mix and pull both inks</span></div>
-    <div><time>12:30</time><span>Sign your edition</span></div>
+    <section>
+      <h2 data-rail="studio">A day in<br />the studio.</h2>
+      <div data-rail="studio"><time>10:00</time><span>Cut your stencil</span></div>
+      <div><time>11:00</time><span>Mix and pull both inks</span></div>
+      <div><time>12:30</time><span>Sign your edition</span></div>
+    </section>
+    <figure><canvas aria-hidden="true"></canvas></figure>
   </footer>
   <script type="x-shader" id="noise">
     float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
       return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
     float fbm(vec2 p) { float a = 0., k = .5; for (int i = 0; i < 5; i++) { a += k * noise(p); p = mat2(.8, .6, -.6, .8) * p * 2.03; k *= .5; } return a; }
+    // Long strokes along x that begin and end at different places.
+    float strokes(vec2 p) { float i = floor(p.y), f = p.y - i; f = f * f * (3. - 2. * f);
+      return mix(noise(vec2(p.x + hash(vec2(i, 7.)) * 9., i * 17.)), noise(vec2(p.x + hash(vec2(i + 1., 7.)) * 9., i * 17. + 17.)), f); }
   </script>
   <script type="x-shader" id="tooth">
     // Cotton paper: soft hills and a few crossing fibers. Slope in rg, height in b.
@@ -235,164 +282,228 @@
       return h;
     }
     void main() { vec2 p = gl_FragCoord.xy / 1024.; float e = 1. / 1024., h = sheet(p);
-      o = vec4(vec2(sheet(p + vec2(e, 0)) - h, sheet(p + vec2(0, e)) - h) * 2.2 + .5, h, 1); }
+      o = vec4(vec2(sheet(p + vec2(e, 0)) - h, sheet(p + vec2(0, e)) - h) * 6. + .5, h, 1); }
   </script>
   <script type="x-shader" id="press">
+    // The table is z = 0. The squeegee is pulled along x, its blade lies along y.
     out vec4 o;
-    uniform vec2 size, middle;                 // CSS px: the canvas and the place of the sheet in it
-    uniform float px, unit, pitch, blade, lift, bead;
-    uniform vec4 sheet;                        // where the sheet lies: x, y, cos, sin
-    uniform vec3 inkA, inkB, over;             // light that each ink lets through, and what both do together
-    uniform sampler2D art, tooth, coat;        // plates, paper, and the coat that each part of the pull left behind
-    const vec2 HALF = vec2(.5, .66);
-    const vec3 SKY = vec3(.93, .965, 1.02), L = vec3(-.52, .50, .69);
-    const float D = 4.2, STRIPES = 15.5;
+    uniform vec2 size, middle, quiet; // CSS px: the canvas, the middle of the sheet, and the corner of the controls that shadows and stains keep clear
+    uniform float px, focal, bead, curl;
+    uniform vec3 eye, win, tip;      // camera, middle of the window, middle of the blade's edge
+    uniform mat3 cam, hold;          // right, up, ahead. And the turn of the squeegee
+    uniform vec4 sheet;              // where the sheet lies: x, y, cos, sin
+    uniform vec3 inkA, inkB, over, table; // light that each ink lets through, what both do together, the table
+    uniform sampler2D art, tooth, coat;   // distance to the edges of both plates, paper, and what the pull left behind
+    const vec2 HALF = vec2(.5, .66), PANE = vec2(.86, .66);
+    const vec3 SKY = vec3(.93, .97, 1.03);
+    const float T = .0065;
 
     float box(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return min(max(q.x, q.y), 0.) + length(max(q, 0.)) - r; }
-    float stripe(float f) { return (.25 - abs(fract(f + .25) - .5)) / STRIPES; }
-    float dots(vec2 q, float angle, float tone) {
-      vec2 g = mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * q / pitch * 6.2831853;
-      return tone > .985 ? 1. : (.5 + .25 * (cos(g.x) + cos(g.y)) - (1. - tone)) * pitch * .42;
+    vec2 onSheet(vec2 p) { p -= sheet.xy; return vec2(p.x * sheet.z + p.y * sheet.w, p.y * sheet.z - p.x * sheet.w); }
+
+    // The window, as a surface at `p` mirrors it.
+    float panes(vec3 p, vec3 r, float rough) {
+      vec2 face = normalize(win.xy); float to = dot(r.xy, face); if (to < .03) return 0.;
+      float d = dot(win.xy - p.xy, face) / to; vec3 h = p + r * d - win;
+      vec2 uv = vec2(dot(h.xy, vec2(face.y, -face.x)), h.z), s = vec2(.012 + rough * d) * vec2(1., 1.5), a = smoothstep(PANE + s, PANE - s, abs(uv));
+      vec2 g = (uv / PANE * .5 + .5) * vec2(3, 2), bar = smoothstep(vec2(.03), .055 + s, abs(fract(g + .5) - .5) / vec2(3, 2) * 2. * PANE);
+      vec2 dim = PANE / (PANE + s * .6);
+      return a.x * a.y * dim.x * dim.y * mix(1., bar.x * bar.y, smoothstep(.5, .1, s.x)) * mix(.80, mix(.42, .82 + .3 * uv.y, smoothstep(-.01, .02 + s.x, uv.y + .30 - .16 * hash(vec2(floor(uv.x * 5.5), 4.)) - .06 * sin(uv.x * 9.))), smoothstep(.4, .1, s.x));
     }
-    // Both plates as distance to the edge of the ink. Alone each is only stripes. They fall in step inside the figure.
-    float field(vec2 q) { vec2 c = q - vec2(-.72, -.98); return length(c) * STRIPES + .55 * sin(atan(c.y, c.x) * 5. + .6); }
-    float window(vec2 q) { return -box(q - vec2(0, -.025), vec2(.425, .455), .004); }
-    float plateA(vec2 q) {
-      vec3 t = texture(art, q / (2. * HALF) + .5).rgb;
-      return max(min(min(stripe(field(q)), window(q)), dots(q, .26, mix(.42, 1.15, smoothstep(-.45, .30, q.y)))), t.g);
+    vec3 room(vec3 r) { return mix(vec3(.10, .095, .09), vec3(.34, .345, .35), smoothstep(-.1, 1., r.z)); }
+
+    // How the sheet lies: almost flat, one corner up.
+    float bed(vec2 q) { float c = max(dot(q - vec2(.5, -.66), vec2(.62, -.78)) + .30, 0.); return .0035 * (1. + sin(q.x * 5. + 1.) * cos(q.y * 4.)) + curl * c * c * .75; }
+    float torn(vec2 q) { return box(q, HALF, .006) + (fbm(q * 17.) - .5) * .020 + (noise(q * 95.) - .5) * .005; }
+
+    vec2 deposit(vec2 q) { return abs(q.x) > .5 ? vec2(0) : texture(coat, vec2(q.x + .5, .5)).rg; }  // thickness, wetness
+    vec2 plate(vec2 q) { return texture(art, q / (2. * HALF) + .5).rg; }
+    float dots(vec2 q) { // The light on the pear is the only halftone: holes in the second ink that follow the curve of the first.
+      const float N = 34.; mat2 m = mat2(.819, .574, -.574, .819); vec2 g = m * q * N, c = (fract(g) - .5) / N, at = (floor(g) + .5) / N * m;
+      float tone = smoothstep(.085, .0, abs(plate(at).x - .092)) * smoothstep(-.38, -.14, at.y) * smoothstep(.16, -.09, at.y) * step(at.x, .05);
+      return tone < .03 ? 1. : (length(c) - .47 / N * sqrt(tone)) * 2.;
     }
-    float plateB(vec2 q) {
-      q += vec2(-.0042, .0030) + .0035 * vec2(-q.y, q.x);   // nobody hits the marks exactly
-      vec3 t = texture(art, q / (2. * HALF) + .5).rgb; float f = field(q);
-      float d = max(min(stripe(f), t.r), min(stripe(f + .5), -t.r));
-      return max(min(min(d, window(q)), dots(q, 1.05, mix(1.2, .44, smoothstep(-.30, .42, q.y)))), t.b);
-    }
-    vec2 deposit(vec2 q) { return texture(coat, vec2(q.x / (2. * HALF.x) + .5, .5)).rg; }  // thickness, wetness
-    // Height of the ink above the paper, and how much of the paper it covers.
-    vec4 print(vec2 q, float grain, float soft, out float body) {
-      vec2 c = deposit(q); float streak = noise(vec2(q.y * 240., q.x * 3.)) * .6 + noise(vec2(q.y * 70., q.x * 2.)) * .4;
-      float a = plateA(q), b = plateB(q) + (c.x - 1.) * .0012, full = c.x * (.82 + .36 * streak);
-      float ca = smoothstep(-soft, soft, a + (grain - .45) * .0016) * smoothstep(.95, .72, grain);
-      float cb = smoothstep(-soft, soft, b + (grain - .45) * .0010) * smoothstep(0., .18, full - max(0., grain - .30) * .9) * step(.001, c.x);
-      body = smoothstep(-.0004, .0040, b); float hb = c.x * body;
-      return vec4(ca, cb * step(.001, c.x), ca * .22 * smoothstep(0., .002, a) + step(.001, c.x) * hb, full);
+    // Ink A dries flat into the paper. Ink B stands on it with a ridge along every edge. Returns cover A, cover B, height, distance to the edge of B.
+    vec4 print(vec2 q, float grain, float soft) {
+      vec2 c = deposit(q), p = plate(q + vec2(-.003, .002)); p.x = plate(q).x; p.y = min(p.y, dots(q)); float d = max(p.y, 0.);
+      p += (grain - .45) * vec2(.0022, .0012); p.y += (c.x - 1.) * .0012;
+      float streak = strokes(q * vec2(3., 210.)) * .6 + strokes(q * vec2(2., 60.)) * .4;
+      float a = smoothstep(-soft, soft, p.x) * smoothstep(.97, .74, grain), on = step(.001, c.x);
+      float b = smoothstep(-soft, soft, p.y) * on * smoothstep(0., .16, c.x * (.8 + .4 * streak) - max(0., grain - .32) * .9);
+      float body = smoothstep(0., .006, d) * (.60 + .55 * exp(-pow((d - .0075) / .0055, 2.)));
+      return vec4(a, b, on * min(c.x, 1.7) * (body + b * .025 * (streak - .5)) + a * .12, d);
     }
 
-    // The squeegee stands on the sheet and leans into the pull. x runs along the pull, y along the blade.
-    vec3 lean(vec3 p) { p.x -= blade; p.z -= lift; return vec3(p.x * .974 + p.z * .225, p.y, p.z * .974 - p.x * .225); }
-    vec2 tool(vec3 w) {
-      vec3 p = lean(w); float ends = .715;
-      vec2 cross = vec2(p.x, p.z - .165); float wood = box(cross, vec2(.036, .085), .026);
-      vec2 e = vec2(wood, abs(p.y) - ends); wood = min(max(e.x, e.y), 0.) + length(max(e + .012, 0.)) - .012;
-      float rubber = max(box(vec2(p.x, p.z - .055), vec2(.0095, .057), .003), abs(p.y) - ends + .035);
+    // Squeegee: a wooden grip, a rubber blade that bends, and a roll of ink in front of it.
+    vec2 tool(vec3 p) {
+      float ends = abs(p.y) - .735, low = clamp(1. - p.z / .115, 0., 1.), x = p.x - .022 * (1. - low * low);
+      float rubber = max(box(vec2(x, p.z - .062), vec2(.0105, .062), .003), ends + .03) * .8;
+      float z = p.z - .092, w = .030 + .011 * smoothstep(.045, .0, z) + .010 * smoothstep(.055, .115, z);
+      vec2 cross = vec2(x, z - .072); float wood = box(cross, vec2(w, .072), .024);
+      vec2 e = vec2(wood, ends); wood = min(max(e.x + .012, e.y + .012), 0.) + length(max(e + .012, 0.)) - .012; wood *= .85;
       vec2 hit = wood < rubber ? vec2(wood, 1) : vec2(rubber, 2);
-      float fat = bead * (.0225 + .0045 * sin(w.y * 7. + blade * 5.) + .0022 * sin(w.y * 19. - blade * 14.)) * sqrt(smoothstep(.668, .56, abs(w.y)));
-      float roll = (length(vec3((w.x - blade - .010 - fat * .75) * .72, w.z - lift - fat * .25, max(abs(w.y) - .66, 0.))) - fat) * .85;
-      if (roll < hit.x) hit = vec2(roll, 3);
+      if (bead > .01) {
+        vec3 b = p * hold; float r = bead * (.030 + .007 * noise(vec2(b.y * 5. + tip.x * 4., 1.)) + .0007 * sin(b.y * 26. - tip.x * 40. + b.z * 70.)) * sqrt(smoothstep(.665, .55, abs(b.y)));
+        float roll = (length(vec3((b.x - .018 - r * .9) * .80, b.z - r * .55, max(abs(b.y) - .655, 0.))) - r) * .8;
+        if (roll < hit.x) hit = vec2(roll, 3);
+      }
       return hit;
     }
-    vec3 toolNormal(vec3 p) { vec2 e = vec2(.0008, -.0008);
-      return normalize(e.xyy * tool(p + e.xyy).x + e.yyx * tool(p + e.yyx).x + e.yxy * tool(p + e.yxy).x + e.xxx * tool(p + e.xxx).x); }
-    float shade(vec3 p, float jitter) {
-      if (abs(p.x - blade - .12) > .52 || abs(p.y) > 1.1) return 1.;
-      float lit = 1., t = .006 + .012 * jitter;
-      for (int i = 0; i < 22; i++) { float d = tool(p + L * t).x; lit = min(lit, .5 + .5 * d / (.30 * t + .002)); if (lit < .02 || t > .75) break; t += clamp(d * .8, .010, .05); }
+    bool near(vec3 a, vec3 r, float grow, out vec2 t) {
+      vec3 lo = (vec3(-.055, -.75, -.03) - grow - a) / r, hi = (vec3(.110, .75, .250) + grow - a) / r, n = min(lo, hi), f = max(lo, hi);
+      t = vec2(max(n.x, max(n.y, n.z)), min(f.x, min(f.y, f.z))); return t.y > max(t.x, 0.);
+    }
+    // Light from the whole window: sharp where the squeegee touches the sheet, soft further away.
+    float shade(vec3 w, vec3 l, float jitter) {
+      vec3 a = hold * (w - tip), r = hold * l; vec2 span; if (!near(a, r, .09, span)) return 1.;
+      float lit = 1., t = max(span.x, .004) + .008 * jitter;
+      for (int i = 0; i < 26; i++) { float d = tool(a + r * t).x; lit = min(lit, .5 + .5 * d / (.19 * t + .002)); if (lit < .01 || t > span.y) break; t += clamp(d * .8, .008, .06); }
       lit = clamp(lit, 0., 1.); return lit * lit * (3. - 2. * lit);
     }
-    // A tall window behind the table. Wet ink mirrors its panes, dry ink only its glow.
-    float glow(vec3 r) { return smoothstep(-.3, 1.1, r.y * .9 + r.z * .5 - r.x * .3); }
-    float panes(vec3 r, float rough) {
-      vec2 q = r.xy / max(r.z, .05) - vec2(-.015, .53); float s = .006 + rough * .5;
-      vec2 half_ = vec2(.115, .135), a = smoothstep(half_ + s, half_ - s, abs(q)), bar = smoothstep(.004, .006 + s, abs(vec2(q.x, abs(q.y) - .045)));
-      return a.x * a.y * mix(1., bar.x * bar.y, smoothstep(.30, .04, rough));
+
+    // Painted boards. Ink that ran over the edges of older sheets is still there.
+    vec3 studioTable(vec2 p, float stains, out float gloss) {
+      float n = floor(p.y / .47 + .28), board = abs(fract(p.y / .47 + .28) - .5) * .47; vec2 g = p + vec2(n * 3.7, n * 1.3);
+      float wave = g.y + .035 * fbm(g * vec2(1.1, 3.)), grain = fbm(vec2(g.x * 1.6, wave * 34.)), pore = strokes(vec2(g.x * 12., wave * 420.));
+      vec3 c = table * (.76 + .10 * hash(vec2(n, 3.)) + .34 * grain) * (1. - .20 * smoothstep(.62, .95, pore));
+      c = mix(c, c * vec3(1.10, .96, .80), smoothstep(.48, .8, fbm(g * vec2(1.4, 5.) + 5.)));
+      for (int i = 0; i < 3; i++) {
+        float k = float(i), a = -.045 + .06 * k; vec2 q = mat2(cos(a), sin(a), -sin(a), cos(a)) * (p - vec2(-.035 - .05 * k * k, -.035 - .045 * k));
+        float d = box(q, vec2(.51, .67), .004), rub = fbm(q * vec2(7., 8.) + k * 7.), run = smoothstep(-.002, .001, d) * smoothstep(.010 + .16 * rub * rub * rub, .0, d);
+        c = mix(c, (i == 1 ? inkA : inkB) * (.5 + .3 * grain), run * smoothstep(.30, .55, rub) * .62 * stains);
+      }
+      c *= 1. - .62 * smoothstep(.0038, .0008, board); gloss = .07 + .12 * grain; return c;
     }
-    vec3 film(vec3 x) { x = max(x, 0.); float peak = max(x.r, max(x.g, x.b)); vec3 y = x * (1. + x * .12) / (x * .22 + .90); return mix(y, vec3(1), smoothstep(1.3, 5., peak) * .7); }
 
     void main() {
       vec2 at = vec2(gl_FragCoord.x, size.y * px - gl_FragCoord.y) / px;
       float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
-      vec3 ahead = vec3(0, .454, -.891), up = vec3(0, .891, .454), eye = -ahead * D;
-      vec3 ray = normalize(ahead * unit * D + vec3(at.x - middle.x, 0, 0) + up * (middle.y - at.y));
-      mat2 turn = mat2(sheet.z, -sheet.w, sheet.w, sheet.z), hold = mat2(.9928, .1197, -.1197, .9928); // the sheet turns, the squeegee does not
-      vec3 w = eye + ray * (-eye.z / ray.z); float pixel = length(w - eye) / (unit * D * px);
-      vec3 room = vec3(.99, 1., 1.) * (1.05 - .16 * length((at - size * vec2(.30, .12)) / size.yy));   // falls off from the window
+      vec3 ray = normalize(cam * vec3(at.x - middle.x, middle.y - at.y, focal)), v = -ray;
+      vec3 w = eye - ray * eye.z / ray.z; float reach = length(w - eye), pixel = reach / (focal * px), depth = dot(w - eye, cam[2]);
+      vec3 to = win - w, l = normalize(to); float fall = dot(win, win) / dot(to, to);
+      vec2 face = normalize(win.xy); float flood = fall * dot(l.xy, face) / dot(normalize(win).xy, face);
+      float lit = shade(w, l, dither), ao = smoothstep(-.03, .13, tool(hold * (w - tip) + hold * vec3(0, 0, .02)).x);
 
-      // Table
-      vec2 q = turn * (w.xy - sheet.xy); vec3 v = -ray;
-      float edge = box(q, HALF, .004) + (fbm(q * 19.) - .5) * .019 + (noise(q * 170.) - .5) * .0028;
-      float jitter = dither, lit = 1.; vec3 frame = vec3(hold * w.xy, 0.);   // the squeegee keeps to the frame, not to the sheet
-      lit = shade(frame, jitter);
-      float ao = smoothstep(-.02, .16, tool(frame + vec3(0, 0, .02)).x);
-      float speck = fbm(w.xy * 60.);
-      vec3 table = vec3(.50, .545, .570) * (.93 + .10 * fbm(w.xy * vec2(3., 9.)) + .05 * speck);
-      vec3 col = table * (room * SKY * (.30 + .70 * lit)) * (.55 + .45 * ao);
-      float under = box(q - vec2(.010, -.012), HALF, .02); col *= 1. - .42 * smoothstep(.030, -.012, under) - .30 * smoothstep(.007, -.002, edge);
+      // Table, with the shadow that the sheet drops on it
+      float gloss; float busy = max(smoothstep(quiet.y, quiet.y - 26., at.y), smoothstep(quiet.x, quiet.x + 60., at.x)); vec3 wood = studioTable(w.xy, busy, gloss); vec2 q = onSheet(w.xy);
+      float lift = bed(clamp(q, -HALF, HALF)) + T; vec2 slip = onSheet(w.xy + l.xy / l.z * lift);
+      float covered = smoothstep(.004 + lift * .30, -.004 - lift * .30, torn(slip)), close = smoothstep(.02 + lift, -.01, box(q, HALF, .006));
+      float direct = mix(1., lit * (1. - covered), busy), open = (.5 + .5 * ao) * (1. - .55 * close);
+      vec3 col = wood * SKY * (.20 * open + .86 * direct * flood);
+      vec3 r = reflect(ray, vec3(0, 0, 1)); float f = .035 + .7 * pow(1. - v.z, 5.);
+      vec2 grit = (vec2(noise(w.xy * vec2(9., 160.)), noise(w.xy * vec2(140., 60.))) - .5) * .05;
+      col += SKY * f * (room(r) * open + 6.5 * panes(w, normalize(r + vec3(grit, 0)), gloss) * mix(.3, 1., direct));
 
-      // Paper and ink
-      float soft = max(pixel * .75, .0006), cover = smoothstep(soft, -soft, edge);
-      if (cover > 0.) {
-        vec4 fibre = texture(tooth, q * 1.6); vec2 rough = (fibre.xy - .5) * .9;
-        float e = max(pixel, .0011); float body, side; vec4 ink = print(q, fibre.b, soft, body), dx = print(q + vec2(e, 0), fibre.b, soft, side), dy = print(q + vec2(0, e), fibre.b, soft, side);
-        float wet = deposit(q).y * ink.y, peel = .10 * (noise(q * 150.) - .5);
-        vec2 slope = vec2(dx.z - ink.z, dy.z - ink.z) / e * .0021 + rough * mix(1., mix(.45, .05, wet), clamp(ink.y * ink.w, 0., 1.));
-        float curl = smoothstep(-.10, 0., edge); slope += normalize(q + 1e-4) * curl * curl * .10;
-        vec3 n = normalize(vec3(-slope, 1)); n.xy = n.xy * turn;
-        vec3 paper = vec3(.965, .905, .795) * (.97 + .05 * fibre.b) * (1. - .10 * smoothstep(-.012, 0., edge));
-        vec3 a = pow(inkA, vec3(ink.x)), b = pow(inkB, vec3(ink.y * mix(.55, 1.25, clamp(ink.w * .62, 0., 1.4)))), both = mix(vec3(1), over, ink.x * ink.y);
-        vec3 base = paper * a * b * both; base = mix(base, base * .86, wet * .6);
-        float ndl = max(dot(n, L), 0.) / L.z;
-        vec3 c = base * room * SKY * (.34 + .72 * ndl * lit) * (.55 + .45 * ao);
-        vec3 r = reflect(-v, normalize(vec3(n.xy * mix(.55, .75, wet) + peel * wet * .05, n.z))); float f = .035 + .75 * pow(1. - max(dot(n, v), 0.), 5.);
-        float shine = wet * wet * mix(.12, 1., smoothstep(.93, 1., body)), gloss = mix(.62, .02, smoothstep(.05, .75, wet)), see = smoothstep(.02, .20, tool(frame + vec3(r.xy, r.z) * .10).x);
-        c += SKY * f * mix(.45 * ink.y + .15, 18., shine) * panes(r, gloss) * mix(.4 + .6 * lit, see, wet) * mix(1., .75, wet);
-        col = mix(col, c, cover);
+      // Sheet
+      vec3 top = w, bottom = w;
+      for (int i = 0; i < 4; i++) { top = eye + ray * ((bed(onSheet(top.xy)) + T - eye.z) / ray.z); bottom = eye + ray * ((bed(onSheet(bottom.xy)) - eye.z) / ray.z); }
+      q = onSheet(top.xy); vec2 under = onSheet(bottom.xy); float soft = max(pixel * .8, .0005), edge = torn(q);
+      float side = smoothstep(soft, -soft, torn(under)), cover = smoothstep(soft, -soft, edge);
+      if (max(side, cover) > 0.) {
+        vec4 fibre = texture(tooth, q * 1.6); float layers = noise(vec2((under.x - under.y) * 260., (under.x + under.y) * 90.));
+        vec3 rag = vec3(.97, .915, .81);
+        col = mix(col, rag * SKY * (.20 + .24 * layers + .10 * direct) * (.6 + .4 * ao), side);
+        vec2 rough = (fibre.xy - .5) * .42; float e = max(pixel * 1.3, .0032), wet = deposit(q).y;
+        vec4 ink = print(q, fibre.b, soft), dx = print(q + vec2(e, 0), fibre.b, soft), dy = print(q + vec2(0, e), fibre.b, soft);
+        wet = ink.y * smoothstep(.14, .58, wet + (strokes(q * vec2(3., 80.)) - .5) * .10 * step(.001, wet)); float skin = clamp(ink.y + ink.x * .35, 0., 1.);
+        // The blade leaves fine lines along the pull, the mesh leaves soft waves.
+        vec2 drag = ink.y * vec2((noise(q * vec2(7., 9.)) - .5) * .020, (strokes(q * vec2(2.5, 40.)) - .5) * .014 + (noise(q * 5.) - .5) * .022 + (strokes(q * vec2(5., 170.)) - .5) * .004);
+        vec2 slope = vec2(dx.z - ink.z, dy.z - ink.z) / e * .0042 + rough * mix(1., mix(.5, .05, wet), skin) + drag;
+        float h0 = bed(q); slope += vec2(bed(q + vec2(.01, 0)) - h0, bed(q + vec2(0, .01)) - h0) / .01;
+        float rim = smoothstep(-.016, 0., edge); slope += normalize(q / HALF + 1e-4) * rim * (.25 + .5 * (fibre.b - .5));
+        vec3 n = normalize(vec3(-slope, 1)); n.xy = vec2(n.x * sheet.z - n.y * sheet.w, n.x * sheet.w + n.y * sheet.z);
+        vec3 paper = rag * (.95 + .09 * fibre.b) * (1. + .04 * rim), a = pow(inkA, vec3(ink.x)), b = pow(inkB, vec3(ink.y * mix(.9, 1.15, wet)));
+        vec3 base = paper * a * b * mix(vec3(1), over, ink.x * ink.y);
+        lit = shade(top, l, dither); float ndl = max(dot(n, l), 0.) / l.z;
+        vec3 c = base * SKY * (.36 * (.4 + .6 * ao) + .62 * min(ndl, 2.2) * mix(.38, 1., lit) * flood);
+        r = reflect(ray, n); f = .035 + .75 * pow(1. - max(dot(n, v), 0.), 5.);
+        float dull = mix(mix(.40, .20, ink.y), .010, smoothstep(0., .6, wet)) + .14 * ink.y * smoothstep(.030, .014, ink.w);
+        vec3 a0 = hold * (top - tip), r0 = hold * r; float free = 1.; vec2 span;
+        if (ink.y > 0. && near(a0, r0, .0, span)) { float t = max(span.x, .004); for (int i = 0; i < 14; i++) { float d = tool(a0 + r0 * t).x; free = min(free, smoothstep(0., .02 + dull * t, d)); if (free < .02 || t > span.y) break; t += max(d, .006); } }
+        c += SKY * f * (room(r) * mix(.5, 1., ink.y) + mix(1.7, 19., wet * wet) * panes(top, r, dull)) * free * mix(.15 + .15 * ink.x, 1., ink.y);
+        col = mix(col, c, cover); depth = mix(depth, dot(top - eye, cam[2]), cover);
       }
 
       // Squeegee
-      vec3 le = vec3(hold * eye.xy, eye.z), lr = vec3(hold * ray.xy, ray.z);
-      vec3 lo = (vec3(blade - .13, -.74, lift - .002) - le) / lr, hi = (vec3(blade + .09, .74, lift + .27) - le) / lr, near = min(lo, hi), far = max(lo, hi);
-      float t0 = max(near.x, max(near.y, near.z)), t1 = min(far.x, min(far.y, far.z));
-      if (t0 < t1) {
-        float t = t0, best = 1e3, bt = t0; bool hit = false;
-        for (int i = 0; i < 72; i++) { float d = tool(le + lr * t).x, k = d / pixel; if (k < best) { best = k; bt = t; } if (d < .0004) { hit = true; bt = t; break; } t += max(d * .85, .0006); if (t > t1) break; }
+      vec3 le = hold * (eye - tip), lr = hold * ray; vec2 span;
+      if (near(le, lr, .004, span)) {
+        float t = span.x, best = 1e3, bt = t; bool hit = false;
+        for (int i = 0; i < 80; i++) { float d = tool(le + lr * t).x, k = d / pixel; if (k < best) { best = k; bt = t; } if (d < .0003) { hit = true; bt = t; break; } t += max(d, .0006); if (t > span.y) break; }
         float cov = hit ? 1. : clamp(1. - best, 0., 1.);
         if (cov > 0.) {
-          vec3 p = le + lr * bt, n = toolNormal(p), l = vec3(hold * L.xy, L.z), r = reflect(lr, n), s = lean(p); float id = tool(p).y;
-          vec3 rw = vec3(r.xy * hold, r.z); float nl = max(dot(n, l), 0.), fres = pow(1. - max(dot(n, -lr), 0.), 5.), sky = .5 + .5 * n.z, c0 = 0.; vec3 c;
-          float low = smoothstep(0., .12, p.z - lift);
+          vec3 s = le + lr * bt; vec2 e = vec2(.0007, -.0007); float id = tool(s).y;
+          vec3 n = normalize(e.xyy * tool(s + e.xyy).x + e.yyx * tool(s + e.yyx).x + e.yxy * tool(s + e.yxy).x + e.xxx * tool(s + e.xxx).x);
+          vec3 p = eye + ray * bt, sun = normalize(win - p), m = n * hold, r = reflect(ray, m), c;
+          float nl = smoothstep(-.25, 1., dot(m, sun)), up = .5 + .5 * m.z, fres = pow(1. - max(dot(m, v), 0.), 5.), near_ = smoothstep(0., .16, p.z);
+          vec3 bounce = vec3(.95, .92, .86) * .20 * (1. - up);
           if (id < 1.5) {
-            float ring = fbm(vec2(s.y * 1.6, (s.x + s.z * .35) * 34.)), pore = smoothstep(.60, .85, noise(vec2(s.y * 34., (s.x * 1.3 + s.z) * 620.)));
-            vec3 wood = mix(vec3(.70, .47, .27), vec3(.52, .31, .155), smoothstep(.32, .68, ring)) * (1. - .28 * pore);
-            float stain = smoothstep(.03, -.02, s.z - .090 - .05 * fbm(vec2(s.y * 9., 3.)) ); wood = mix(wood, wood * inkB * .9, stain * .85);
-            c = wood * SKY * (.20 * sky + .16 + .95 * nl) + SKY * (.05 + .5 * fres) * (panes(rw, .30) * 2.2 + .12);
-          } else if (id < 2.5) c = mix(vec3(.62, .17, .08), inkB, .35 * (1. - low)) * SKY * (.30 + .75 * nl) + SKY * (.05 + .6 * fres) * (panes(rw, .12) * 5. + .15);
-          else { vec3 deep = pow(inkB, vec3(1.7)) * .92 + .004; c = deep * SKY * (.25 + .75 * nl) + SKY * (.045 + .8 * fres) * (panes(vec3(rw.x * .30, (rw.y - .53 * rw.z) * .4 + .53 * rw.z, rw.z), .02) * 15. + glow(rw) * 1.6 + .1); }
-          c *= mix(.62, 1., low) * room; col = mix(col, c, cov);
+            vec2 pith = vec2(s.x + .035, s.z + .19); float ring = length(pith) * 150. + 5. * fbm(vec2(s.y * 1.3, s.x * 9.)) + noise(vec2(s.y * 4., 2.));
+            float late = smoothstep(.45, .95, fract(ring)) * smoothstep(1., .96, fract(ring)), pore = smoothstep(.62, .9, noise(vec2(s.y * 26., (s.x - s.z) * 700.)));
+            vec3 beech = mix(vec3(.43, .225, .115), vec3(.25, .115, .055), late * .7) * (1. - .30 * pore) * (.85 + .3 * fbm(s.yz * vec2(5., 20.)));
+            if (abs(s.y) > .72) beech *= .72 + .1 * noise(s.xz * 900.);
+            float stain = smoothstep(.028, -.012, s.z - .100 - .035 * fbm(vec2(s.y * 11., 3.))); beech = mix(beech, pow(inkB, vec3(1.2)) * .8, stain * .9);
+            c = beech * SKY * (.24 * up + .10 + 1.15 * nl) + beech * bounce + SKY * (.045 + .5 * fres) * (room(r) + 6. * panes(p, r, .11));
+          } else if (id < 2.5) c = mix(vec3(.50, .20, .06), pow(inkB, vec3(1.2)), smoothstep(.10, .03, s.z)) * (SKY * (.22 * up + .08 + nl) + bounce) + SKY * (.05 + .6 * fres) * (room(r) + 9. * panes(p, r, .03));
+          else c = pow(inkB, vec3(1.15)) * (SKY * (.25 * up + .10 + .8 * nl) + bounce) + SKY * (.045 + .8 * fres) * (room(r) * 1.6 + 16. * panes(p, r, .008));
+          c *= mix(.55, 1., near_); col = mix(col, c, cov); depth = mix(depth, dot(p - eye, cam[2]), cov);
         }
       }
-      col = pow(film(col * .97), vec3(1. / 2.2));
-      o = vec4(col + (hash(gl_FragCoord.xy) - .5) / 110., 1);
+      o = vec4(sqrt(max(col, 0.) / 16.), depth);
+    }
+  </script>
+  <script type="x-shader" id="lens">
+    out vec4 o;
+    uniform sampler2D view; uniform vec2 texel; uniform float focus, blur; // blur in pixels
+    float circle(float d) { return clamp(blur * abs(1. - focus / d), 0., blur * .2); }
+    vec3 film(vec3 x) { x = max(x, 0.); float peak = max(x.r, max(x.g, x.b)); vec3 y = x * (1. + x * .12) / (x * .22 + .90); return mix(y, vec3(1), smoothstep(1.3, 6., peak) * .75); }
+    void main() {
+      vec2 uv = gl_FragCoord.xy * texel; vec4 c = texture(view, uv); vec3 sum = c.rgb * c.rgb; float all = 1., here = circle(c.a), wide = here;
+      if (here > .6) for (int i = 1; i < 34; i++) {
+        float k = sqrt(float(i) / 33.) * wide, a = float(i) * 2.39996 + hash(gl_FragCoord.xy) * .6; vec4 s = texture(view, uv + vec2(cos(a), sin(a)) * k * texel);
+        float m = smoothstep(k - 1., k + 1., s.a > c.a ? min(circle(s.a), here * 1.5) : circle(s.a)); sum += s.rgb * s.rgb * m; all += m; }
+      vec3 col = pow(film(sum / all * 16.), vec3(1. / 2.2));
+      o = vec4(col + (hash(gl_FragCoord.xy + .5) - .5) / 90., 1);
     }
   </script>
   <script>
     const $ = (s) => document.querySelector(s)
-    const press = $('.press'), stage = $('figure'), canvas = $('#scene'), play = $('#play'), pull = $('#pull'), reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const press = $('.press'), close = $('footer canvas'), stage = $('.stage'), canvas = $('#scene'), play = $('#play'), pull = $('#pull'), reduced = matchMedia('(prefers-reduced-motion: reduce)'), stacked = matchMedia('(max-width: 760px), (max-aspect-ratio: 1/1)')
     const lin = (hex) => [1, 3, 5].map((i) => Math.max(0.004, (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2))
     const inks = [
-      { name: 'pine on butter yellow', a: '#ffc62b', b: '#12a07c', over: [0.9, 0.62, 0.9] },
-      { name: 'blue on lilac', a: '#cf9dff', b: '#149be8', over: [0.6, 0.42, 0.8] },
-      { name: 'burgundy on pink', a: '#ff94b4', b: '#b83a62', over: [0.42, 0.5, 0.6] },
+      { name: 'pine on butter yellow', a: '#ffc62b', b: '#0f8f78', over: [0.8, 0.55, 0.7], table: '#b3a88f' },
+      { name: 'blue on lilac', a: '#cf9dff', b: '#1583e0', over: [0.42, 0.27, 0.62], table: '#a4a9b8' },
+      { name: 'burgundy on pink', a: '#ff94b4', b: '#b8324f', over: [0.42, 0.45, 0.6], table: '#b8a096' },
     ]
-    const W = 0.5, H = 0.66, N = 256, ANGLE = -0.12
+    const W = 0.5, H = 0.66, N = 256
     const coat = { thick: new Float32Array(N), wet: new Float32Array(N) }
-    let index = 0, shown = 0, progress = 0, playing = false, visible = true, held = null, swap = null, intro = 0, frame = 0, last = 0, slow = 0, chained = false, quality = 1
-    let sheet = [0, 0, 0], lift = 0, width = 1, height = 1, unit = 400, middle = [0, 0]
+    let index = 0, shown = 0, progress = 0, playing = false, visible = true, held = null, swap = null, intro = 0, rest = 0, frame = 0, last = 0, slow = 0, chained = false, quality = 1
+    let sheet = [0, 0, 0], lift = 0, width = 1, height = 1, view
 
+    // One camera for the shader, the pointer and the still.
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+    function look({ yaw, down, far, unit, middle, park, at = [0, 0], sun = [-1.9, 3.05, 2.4], focus = far - 0.42, blur = 0.085 }) {
+      const [s, c, u, d] = [Math.sin(yaw), Math.cos(yaw), Math.sin(down), Math.cos(down)]
+      const right = [c, s, 0], up = [-s * u, c * u, d], ahead = [-s * d, c * d, -u]
+      return { right, up, ahead, middle, park, sun, focus, blur: blur * unit, focal: far * unit, far, unit, eye: [at[0] - ahead[0] * far, at[1] - ahead[1] * far, -ahead[2] * far] }
+    }
+    function project(p) {
+      const d = p.map((k, i) => k - view.eye[i]), z = dot(d, view.ahead)
+      return [view.middle[0] + (view.focal * dot(d, view.right)) / z, view.middle[1] - (view.focal * dot(d, view.up)) / z]
+    }
+    // Where a point in the hero lies on the table, along the pull.
+    function along(e) {
+      const home = press.getBoundingClientRect(), x = e.clientX - home.left - view.middle[0], y = view.middle[1] - (e.clientY - home.top)
+      const ray = [0, 1, 2].map((i) => x * view.right[i] + y * view.up[i] + view.focal * view.ahead[i])
+      return view.eye[0] - (ray[0] * view.eye[2]) / Math.min(ray[2], -1) + W
+    }
+
+    // Ink dries from the side that is farthest from the blade, and stays wet next to it.
+    const damp = (i, at) => Math.max(0, 1 - Math.abs(i / (N - 1) - at) * 1.5)
     // The blade leaves more ink where it moves slowly. A pull over a printed part adds a second, thinner coat.
     function lay(from, to, speed) {
       const thick = Math.max(0.42, Math.min(2.1, (0.42 / Math.max(speed, 0.02)) ** 0.5)), a = Math.min(from, to), b = Math.max(from, to)
-      for (let i = Math.ceil(a * (N - 1)); i <= b * (N - 1); i++) { coat.thick[i] = coat.thick[i] ? Math.min(2.2, coat.thick[i] + thick * 0.25) : thick; coat.wet[i] = 1 }
-      if (reduced.matches) for (let i = 0; i < N; i++) coat.wet[i] = coat.thick[i] ? Math.max(0.15, 1 - Math.abs(i / (N - 1) - to) * 1.3) : 0
+      for (let i = a ? Math.floor(a * (N - 1)) + 1 : 0; i <= b * (N - 1); i++) { coat.thick[i] = coat.thick[i] ? Math.min(2.2, coat.thick[i] + thick * 0.25) : thick; coat.wet[i] = 1 }
+      if (reduced.matches) for (let i = 0; i < N; i++) coat.wet[i] = coat.thick[i] ? damp(i, to) : 0
     }
     function wipe() { coat.thick.fill(0); coat.wet.fill(0) }
     function move(to, speed = 0.42) {
@@ -404,22 +515,27 @@
       if (progress === 1) playing = false
       pull.value = Math.round(progress * 100); $('output').value = `${pull.value}%`
       play.textContent = playing ? 'Pause' : progress === 1 ? 'Print again' : progress ? 'Finish' : 'Pull'
+      if (reduced.matches) rest = away()
     }
+    // After the last stroke the squeegee goes back to the far side of the table.
+    const away = () => +(progress === 1 && !held)
     // Take the sheet away, change something, and lay the next one down.
     function change(then) {
       if (reduced.matches) { then(); draw(); return }
-      swap?.then?.(); swap = { t: 0, then, progress, thick: coat.thick.slice(), wet: coat.wet.slice() }; wake()
+      swap?.then?.(); swap = { t: 0, then, thick: coat.thick.slice(), wet: coat.wet.slice() }; wake()
     }
     function again() { change(() => {}); move(0) }
 
     const HEAD = '#version 300 es\nprecision highp float;\n', gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' })
-    let program, at, textures
+    let scene, lens, target
     function compile(fragment) {
-      const p = gl.createProgram()
-      for (const [type, text] of [[gl.VERTEX_SHADER, 'void main(){vec2 p=vec2(gl_VertexID==1,gl_VertexID==2)*4.-1.;gl_Position=vec4(p,0,1);}'], [gl.FRAGMENT_SHADER, $('#noise').textContent + fragment]]) {
+      const p = gl.createProgram(), at = {}
+      for (const [type, text] of [[gl.VERTEX_SHADER, 'void main(){vec2 p=vec2(gl_VertexID==1,gl_VertexID==2)*4.-1.;gl_Position=vec4(p,0,1);}'], [gl.FRAGMENT_SHADER, $('#noise').textContent + $(fragment).textContent]]) {
         const s = gl.createShader(type); gl.shaderSource(s, HEAD + text); gl.compileShader(s)
         if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s) }
-      gl.linkProgram(p); return p
+      gl.linkProgram(p); gl.useProgram(p)
+      for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const { name } = gl.getActiveUniform(p, i); at[name] = gl.getUniformLocation(p, name) }
+      return { p, at }
     }
     function texture(unit, filter, wrap) {
       const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t)
@@ -440,114 +556,146 @@
       for (let x = 0; x < w; x++) line(x, w, h)
       for (let y = 0; y < h; y++) line(y * w, 1, w)
     }
-    // What each plate carries besides the stripes. `s` pixels are one sheet width.
-    function drawing(g, plate, s) {
-      const X = (x) => (x + W) * s, Y = (y) => (H - y) * s, type = (t, x, y, size) => { g.font = `1000 ${size * s}px DM`; g.fillText(t, X(x), Y(y)) }
-      g.fillStyle = g.strokeStyle = '#000'; g.lineWidth = 0.0035 * s
-      if (plate === 0) { g.save(); g.translate(X(0.005), Y(-0.02)); g.scale(1.22, 1); g.font = `1000 ${1.08 * s}px DM`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('3', 0, 0.385 * s); g.restore(); return }
-      const mine = plate === 1 ? ['1', '+', '='] : ['+', '1', '=']
-      let x = -0.432; for (const [i, t] of ['1', '+', '1', '='].entries()) { if (mine.includes(t) && !(t === '1' && (i === 0) !== (plate === 1))) type(t, x, 0.475, 0.155); g.font = `1000 ${0.155 * s}px DM`; x += g.measureText(t).width / s + 0.022 }
-      for (const [x, y] of [[-0.462, 0.625], [0.462, 0.625], [-0.462, -0.625], [0.462, -0.625]]) {
-        g.beginPath(); g.moveTo(X(x - 0.018), Y(y)); g.lineTo(X(x + 0.018), Y(y)); g.moveTo(X(x), Y(y - 0.018)); g.lineTo(X(x), Y(y + 0.018)); g.stroke()
-        g.beginPath(); g.arc(X(x), Y(y), 0.009 * s, 0, 7); g.stroke()
+    // The first plate carries the left side of a pear, the second its right side. The fruit exists only where both print.
+    const LEFT = [[-0.2, -0.47, -0.3, -0.34, -0.29, -0.16], [-0.28, 0.02, -0.14, 0.07, -0.118, 0.21], [-0.105, 0.31, -0.06, 0.365, 0.004, 0.368], [0.01, 0.44, 0.03, 0.49, 0.075, 0.53]]
+    const RIGHT = [[0.21, -0.475, 0.31, -0.35, 0.298, -0.17], [0.286, 0, 0.15, 0.08, 0.126, 0.21], [0.115, 0.31, 0.08, 0.365, 0.024, 0.368], [0.045, 0.43, 0.062, 0.465, 0.098, 0.502]]
+    function plate(k, s) {
+      const w = s, h = Math.round(2 * H * s), c = new OffscreenCanvas(w, h), g = c.getContext('2d', { willReadFrequently: true }), far = k ? -0.425 : 0.425
+      g.setTransform(s, 0, 0, -s, W * s, H * s); g.beginPath(); g.moveTo(far, -0.585); g.lineTo(0, -0.585); g.lineTo(0, -0.448)
+      for (const curve of k ? RIGHT : LEFT) g.bezierCurveTo(...curve)
+      g.lineTo(0.075, 0.53); g.lineTo(0.075, 0.585); g.lineTo(far, 0.585); g.closePath(); g.fill()
+      if (k) { g.beginPath(); g.moveTo(0.06, 0.4); g.bezierCurveTo(0.13, 0.53, 0.29, 0.52, 0.37, 0.4); g.bezierCurveTo(0.27, 0.31, 0.13, 0.31, 0.06, 0.4); g.fill() }
+      g.lineWidth = 0.0034
+      for (const [x, y] of [[0, -0.622], [0, 0.622], [-0.4625, 0], [0.4625, 0]]) {
+        g.beginPath(); g.moveTo(x - 0.027, y); g.lineTo(x + 0.027, y); g.moveTo(x, y - 0.027); g.lineTo(x, y + 0.027); g.moveTo(x + 0.015, y); g.arc(x, y, 0.015, 0, 7); g.stroke()
       }
-      g.fillRect(X(plate === 1 ? -0.425 : -0.345), Y(-0.525), 0.16 * s, 0.05 * s)
+      return g.getImageData(0, 0, w, h)
     }
     function plates() {
-      const s = 720, w = s, h = Math.round(2 * H * s), n = w * h, data = new Float32Array(n * 4), c = new OffscreenCanvas(w, h), g = c.getContext('2d', { willReadFrequently: true })
-      for (let k = 0; k < 3; k++) {
-        g.clearRect(0, 0, w, h); drawing(g, k, s); const a = g.getImageData(0, 0, w, h).data, out = new Float64Array(n), inn = new Float64Array(n)
+      const s = 720, w = s, h = Math.round(2 * H * s), n = w * h, data = new Float32Array(n * 2)
+      for (let k = 0; k < 2; k++) {
+        const a = plate(k, s).data, out = new Float64Array(n), inn = new Float64Array(n)
         for (let i = 0; i < n; i++) { const c = a[i * 4 + 3] / 255, d = 0.5 - c; out[i] = c === 1 ? 0 : c === 0 ? 1e20 : Math.max(0, d) ** 2; inn[i] = c === 1 ? 1e20 : c === 0 ? 0 : Math.max(0, -d) ** 2 }
         transform(out, w, h); transform(inn, w, h)
-        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; data[((h - 1 - y) * w + x) * 4 + k] = (Math.sqrt(inn[i]) - Math.sqrt(out[i])) / s }
+        const edge = Float32Array.from(out, (d, i) => (Math.sqrt(inn[i]) - Math.sqrt(d)) / s)
+        for (const stride of [1, w, 1, w]) { const from = edge.slice(); for (let i = stride; i < n - stride; i++) edge[i] = (from[i - stride] + 2 * from[i] + from[i + stride]) / 4 }
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data[((h - 1 - y) * w + x) * 2 + k] = edge[y * w + x]
       }
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.FLOAT, data)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, w, h, 0, gl.RG, gl.FLOAT, data)
     }
     function build() {
-      const bake = compile($('#tooth').textContent), fb = gl.createFramebuffer(), paper = texture(1, 'LINEAR_MIPMAP_LINEAR', 'MIRRORED_REPEAT')
+      gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'); const sharp = gl.getExtension('EXT_texture_filter_anisotropic')
+      const bake = compile('#tooth'), fb = gl.createFramebuffer(), paper = texture(1, 'LINEAR_MIPMAP_LINEAR', 'MIRRORED_REPEAT')
       gl.texStorage2D(gl.TEXTURE_2D, 11, gl.RGBA8, 1024, 1024); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, paper, 0)
-      gl.viewport(0, 0, 1024, 1024); gl.useProgram(bake); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.generateMipmap(gl.TEXTURE_2D); gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+      if (sharp) gl.texParameteri(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 4)
+      gl.viewport(0, 0, 1024, 1024); gl.useProgram(bake.p); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.generateMipmap(gl.TEXTURE_2D)
       texture(0, 'LINEAR', 'CLAMP_TO_EDGE'); plates(); texture(2, 'LINEAR', 'CLAMP_TO_EDGE')
-      program = compile($('#press').textContent); gl.useProgram(program); at = {}
-      for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) { const { name } = gl.getActiveUniform(program, i); at[name] = gl.getUniformLocation(program, name) }
-      gl.uniform1i(at.art, 0); gl.uniform1i(at.tooth, 1); gl.uniform1i(at.coat, 2)
+      target = { fb: gl.createFramebuffer(), view: texture(3, 'LINEAR', 'CLAMP_TO_EDGE'), w: 0, h: 0 }
+      scene = compile('#press'); gl.uniform1i(scene.at.art, 0); gl.uniform1i(scene.at.tooth, 1); gl.uniform1i(scene.at.coat, 2)
+      lens = compile('#lens'); gl.uniform1i(lens.at.view, 3)
+    }
+    // Where the squeegee is: on the sheet, in the air, or on its side at the back.
+    function tool() {
+      const { park } = view, k = rest * rest * (3 - 2 * rest), mix = (a, b) => a + (b - a) * k, off = Math.max(0, progress - 0.94) / 0.06
+      const lean = mix(0.2, -1.47), yaw = mix(0, park[2]), [s, c, t, d] = [Math.sin(lean), Math.cos(lean), Math.sin(yaw), Math.cos(yaw)]
+      const x = [c * d, c * t, -s], y = [-t, d, 0], z = [s * d, s * t, c]
+      return { tip: [mix(-W + progress * 2 * W + off * 0.05, park[0]), mix(0, park[1]), Math.max(lift, 0) + mix(0.006, 0.026) + Math.sin(Math.PI * rest) * 0.28], hold: [0, 1, 2].flatMap((i) => [x[i], y[i], z[i]]) }
+    }
+    // One photograph: the scene, then the lens. `ink` is what the pull has left on the sheet so far.
+    function shoot(from, ink, { tip, hold }, bead, curl, [x, y, turn]) {
+      const { a, b, over, table } = inks[shown], data = new Float32Array(N * 2), { at } = scene, w = canvas.width, h = canvas.height
+      for (let i = 0; i < N; i++) { data[2 * i] = ink.thick[i]; data[2 * i + 1] = ink.wet[i] }
+      gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, N, 1, 0, gl.RG, gl.FLOAT, data)
+      gl.activeTexture(gl.TEXTURE3); gl.bindFramebuffer(gl.FRAMEBUFFER, target.fb)
+      if (target.w !== w || target.h !== h) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target.view, 0); target.w = w; target.h = h }
+      gl.viewport(0, 0, w, h); gl.useProgram(scene.p)
+      gl.uniform2f(at.size, from.width, from.height); gl.uniform2f(at.middle, ...from.middle); gl.uniform1f(at.px, w / from.width); gl.uniform1f(at.focal, from.focal)
+      gl.uniform3f(at.eye, ...from.eye); gl.uniformMatrix3fv(at.cam, false, [...from.right, ...from.up, ...from.ahead]); gl.uniform3f(at.win, ...from.sun)
+      gl.uniform3f(at.tip, ...tip); gl.uniformMatrix3fv(at.hold, false, hold); gl.uniform1f(at.bead, bead); gl.uniform1f(at.curl, curl); gl.uniform2f(at.quiet, ...from.quiet)
+      gl.uniform4f(at.sheet, x, y, Math.cos(turn - 0.02), Math.sin(turn - 0.02))
+      gl.uniform3f(at.inkA, ...lin(a)); gl.uniform3f(at.inkB, ...lin(b)); gl.uniform3f(at.over, ...over); gl.uniform3f(at.table, ...lin(table))
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(lens.p); gl.uniform2f(lens.at.texel, 1 / w, 1 / h)
+      gl.uniform1f(lens.at.focus, from.focus); gl.uniform1f(lens.at.blur, (from.blur * w) / from.width); gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
     function draw() {
       if (!gl || gl.isContextLost()) return flat()
-      const { a, b, over } = inks[shown], data = new Float32Array(N * 2)
-      const { thick, wet } = swap?.then ? swap : coat, k = swap ? Math.min(1, swap.t) : 1
-      const place = swap ? swap.progress + (progress - swap.progress) * k * k * (3 - 2 * k) : progress, off = Math.max(0, place - 0.94) / 0.06
-      for (let i = 0; i < N; i++) { data[2 * i] = thick[i]; data[2 * i + 1] = wet[i] }
-      gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, N, 1, 0, gl.RG, gl.FLOAT, data)
-      gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(at.size, width, height); gl.uniform2f(at.middle, ...middle); gl.uniform1f(at.px, canvas.width / width); gl.uniform1f(at.unit, unit)
-      gl.uniform1f(at.pitch, Math.max(1 / 78, 5.2 / unit)); gl.uniform1f(at.blade, -W + place * 2 * W + off * 0.13)
-      gl.uniform1f(at.lift, Math.max(lift, off * off * 0.03)); gl.uniform1f(at.bead, 1 - 0.55 * place)
-      const turn = ANGLE + sheet[2]; gl.uniform4f(at.sheet, sheet[0], sheet[1], Math.cos(turn), Math.sin(turn))
-      gl.uniform3f(at.inkA, ...lin(a)); gl.uniform3f(at.inkB, ...lin(b)); gl.uniform3f(at.over, ...over)
-      gl.drawArrays(gl.TRIANGLES, 0, 3); press.dataset.scene = 'ready'
+      if (!scene || !view) return
+      if (detail.due && detail.visible) zoom()
+      shoot(view, swap?.then ? swap : coat, tool(), rest ? 0 : 1 - 0.5 * progress, rest ? 1 : Math.min(1, Math.max(0, (0.8 - progress) * 4)), sheet); press.dataset.scene = 'ready'
     }
-    // Without WebGL: the same print, laid flat. Bit 1 of every pixel is the first ink, bit 2 the second.
-    let bits
+    // The close-up in the workshop section comes from the same camera and is copied to its own canvas.
+    const detail = { due: true, visible: false }
+    function zoom() {
+      const { clientWidth: w, clientHeight: h } = close, k = Math.min(devicePixelRatio, 2), hero = [canvas.width, canvas.height], g = close.getContext('2d')
+      detail.due = false; canvas.width = close.width = w * k; canvas.height = close.height = h * k
+      const from = look({ yaw: 0.30, down: 0.62, far: 2.4, unit: Math.max(w, h) * 1.9, middle: [w * 0.42, h * 0.62], at: [0, -0.40], sun: [-0.75, 3, 2.45], focus: 2.4, blur: 0.05 })
+      const ink = { thick: coat.thick.map(() => 1.1), wet: coat.wet.map((_, i) => Math.min(1, Math.max(0, (i / N - 0.50) * 5))) }
+      shoot({ ...from, width: w, height: h, quiet: [0, 0] }, ink, { tip: [9, 9, 9], hold: [1, 0, 0, 0, 1, 0, 0, 0, 1] }, 0, 0, [0, 0, 0])
+      g.drawImage(canvas, 0, 0); [canvas.width, canvas.height] = hero
+    }
+    // Without WebGL: the same table and the same print, drawn flat.
     const sheets = new Map()
-    function stencils() {
-      const s = 1000, w = s, h = Math.round(2 * H * s), c = new OffscreenCanvas(w, h), g = c.getContext('2d', { willReadFrequently: true }), pitch = 1 / 70
-      const [figure, first, second] = [0, 1, 2].map((k) => { g.clearRect(0, 0, w, h); drawing(g, k, s); return g.getImageData(0, 0, w, h).data })
-      const dot = (x, y, angle, tone) => { const c = (2 * Math.PI * Math.cos(angle)) / pitch, d = (2 * Math.PI * Math.sin(angle)) / pitch; return tone > 0.985 || 0.5 + 0.25 * (Math.cos(c * x - d * y) + Math.cos(d * x + c * y)) > 1 - tone }
-      const ramp = (a, b, y) => Math.min(1, Math.max(0, (y - a) / (b - a))); bits = new Uint8Array(w * h)
-      for (let j = 0, i = 0; j < h; j++) for (let k = 0; k < w; k++, i++) {
-        const x = k / s - W, y = H - j / s, inside = Math.abs(x) < 0.425 && Math.abs(y + 0.025) < 0.455, f = Math.hypot(x + 0.72, y + 0.98) * 15.5 + 0.55 * Math.sin(Math.atan2(y + 0.98, x + 0.72) * 5 + 0.6), on = f % 1 < 0.5
-        const a = first[i * 4 + 3] > 99 || (inside && on && dot(x, y, 0.26, 0.42 + 0.73 * ramp(-0.45, 0.3, y))), b = second[i * 4 + 3] > 99 || (inside && on === figure[i * 4 + 3] > 99 && dot(x, y, 1.05, 1.2 - 0.76 * ramp(-0.3, 0.42, y)))
-        bits[i] = a + 2 * b
-      }
-    }
-    // The sheet of one pair of inks, before and after the second one.
     function printed({ name, a, b, over }) {
       if (sheets.has(name)) return sheets.get(name)
-      const A = lin(a), B = lin(b), paper = [0.92, 0.89, 0.82], h = bits.length / 1000
-      const tones = [paper, paper.map((p, i) => p * A[i]), paper.map((p, i) => p * B[i]), paper.map((p, i) => p * A[i] * B[i] * over[i])].map((t) => t.map((v) => 255 * v ** (1 / 2.2)))
-      const pair = [1, 3].map((mask) => { const c = new OffscreenCanvas(1000, h), g = c.getContext('2d'), image = g.createImageData(1000, h), d = image.data
-        for (let i = 0; i < bits.length; i++) { const t = tones[bits[i] & mask]; d[4 * i] = t[0]; d[4 * i + 1] = t[1]; d[4 * i + 2] = t[2]; d[4 * i + 3] = 255 }
+      const A = lin(a), B = lin(b), paper = [0.92, 0.89, 0.82], [first, second] = [0, 1].map((k) => plate(k, 600)), { width: w, height: h } = first
+      const pair = [0, 1].map((both) => { const c = new OffscreenCanvas(w, h), g = c.getContext('2d'), image = g.createImageData(w, h), d = image.data
+        for (let i = 0; i < d.length; i += 4) { const x = first.data[i + 3] / 255, y = (both * second.data[i + 3]) / 255; d[i + 3] = 255
+          for (let k = 0; k < 3; k++) d[i + k] = 255 * (paper[k] * A[k] ** x * B[k] ** y * over[k] ** (x * y)) ** (1 / 2.2) }
         g.putImageData(image, 0, 0); return c })
       sheets.set(name, pair); return pair
     }
     function flat() {
-      if (!width) return
-      if (!bits) stencils()
-      const c = $('#still'), k = Math.min(devicePixelRatio, 2), { b } = inks[shown], [before, after] = printed(inks[shown]), wide = Math.round(progress * 1000), off = Math.max(0, progress - 0.94) * 2.6
+      if (!view) return
+      const c = $('#still'), k = Math.min(devicePixelRatio, 2), { b, table } = inks[shown], [before, after] = printed(inks[shown]), w = before.width, wide = Math.round(progress * w)
       canvas.hidden = true; c.hidden = false; c.width = width * k; c.height = height * k
-      const p = c.getContext('2d'), x = (progress - 0.5 + off) * unit, tall = unit * 1.32; p.scale(k, k); const light = p.createLinearGradient(0, 0, width * 0.7, height)
-      light.addColorStop(0, '#c3ced4'); light.addColorStop(1, '#aab6bd'); p.fillStyle = light; p.fillRect(0, 0, width, height)
-      p.translate(...middle); p.rotate(-ANGLE); p.scale(1, 0.93); p.shadowColor = '#1c2a3370'; p.shadowBlur = 24 * k; p.shadowOffsetX = 6 * k; p.shadowOffsetY = 12 * k
-      p.fillStyle = '#eeeae0'; p.fillRect(-unit / 2, -tall / 2, unit, tall)
-      p.shadowColor = '#0000'; p.drawImage(before, -unit / 2, -tall / 2, unit, tall); if (wide) p.drawImage(after, 0, 0, wide, after.height, -unit / 2, -tall / 2, unit * progress, tall)
-      p.shadowColor = '#1c2a3380'; p.shadowOffsetX = 18 * k
-      const wood = p.createLinearGradient(x - unit * 0.05, 0, x + unit * 0.04, 0)
-      for (const [at, tone] of [[0, '#c69a69'], [0.3, '#e0bc8e'], [0.7, '#c2976a'], [1, '#8a6442']]) wood.addColorStop(at, tone)
-      p.fillStyle = b; p.beginPath(); p.roundRect(x, -unit * 0.66, unit * 0.055, unit * 1.32, unit * 0.03); p.fill(); p.fillStyle = wood; p.beginPath()
-      p.roundRect(x - unit * 0.05, -unit * 0.74, unit * 0.085, unit * 1.48, unit * 0.02); p.fill()
+      const p = c.getContext('2d'), o = project([-W, H, 0]), x = project([W, H, 0]), y = project([-W, -H, 0]); p.scale(k, k)
+      p.fillStyle = table; p.fillRect(0, 0, width, height); const light = p.createLinearGradient(0, 0, width, height)
+      light.addColorStop(0, '#fff6'); light.addColorStop(1, '#0002'); p.fillStyle = light; p.fillRect(0, 0, width, height)
+      const path = (color, points) => { p.fillStyle = color; p.beginPath(); points.forEach((q) => p.lineTo(...project(q))); p.closePath(); p.fill() }
+      p.save(); p.transform((x[0] - o[0]) / w, (x[1] - o[1]) / w, (y[0] - o[0]) / before.height, (y[1] - o[1]) / before.height, ...o)
+      p.shadowColor = '#1b171366'; p.shadowBlur = 16 * k; p.shadowOffsetY = 8 * k; p.fillStyle = '#eeeae0'; p.fillRect(0, 0, w, before.height); p.shadowColor = '#0000'
+      p.drawImage(before, 0, 0); if (wide) p.drawImage(after, 0, 0, wide, before.height, 0, 0, wide, before.height); p.restore()
+      const { tip, hold } = tool(), at = (u, v, z) => [tip[0] + u * hold[4] + v * hold[1], tip[1] - u * hold[1] + v * hold[4], z]
+      const [from, to, foot, tall] = rest ? [-0.26, -0.09, 0, 0.09] : [0.02, 0.1, 0.09, 0.22], side = (u, low, high, v = 0.73) => [at(u, -v, low), at(u, -v, high), at(u, v, high), at(u, v, low)]
+      p.save(); p.shadowColor = '#1b171359'; p.shadowBlur = 24 * k; p.shadowOffsetX = 9999 * k; p.translate(-9999, 0) // only the soft shadow lands in the picture
+      path('#000', rest ? [at(from, -0.73, 0), at(0.04, -0.76, 0), at(0.04, 0.7, 0), at(from, 0.73, 0)] : [at(0.06, -0.73, 0), at(0.22, -0.78, 0), at(0.22, 0.68, 0), at(0.06, 0.73, 0)]); p.restore()
+      if (rest) path(b, [at(from, -0.7, 0.05), at(0, -0.7, 0.03), at(0, 0.7, 0.03), at(from, 0.7, 0.05)])
+      else path(b, [at(0, -0.73, 0), at(0.03, -0.73, 0.1), at(0.05, -0.73, 0.1), at(0.02, -0.73, 0)]), path(b, side(0.08, 0, 0.1 - 0.05 * progress, 0.65))
+      path('#7c5230', [at(from, -0.73, foot), at(to, -0.73, foot), at(to, -0.73, tall), at(from, -0.73, tall)])
+      path('#9a6a42', side(to, foot, tall))
+      path('#c89a6c', [at(from, -0.73, tall), at(to, -0.73, tall), at(to, 0.73, tall), at(from, 0.73, tall)])
+      const m = close.clientWidth, n = close.clientHeight, zoom = Math.max(m, n) / 300; close.width = m * k; close.height = n * k
+      const q = close.getContext('2d'); q.scale(k, k); q.rotate(-0.2); q.drawImage(after, m * 0.4 - 300 * zoom, n * 0.62 - 654 * zoom, 600 * zoom, before.height * zoom)
     }
+    // Both canvases of the page at their new size.
     function size() {
-      width = press.clientWidth; height = press.clientHeight; const ratio = Math.min(devicePixelRatio, 2) * quality, home = press.getBoundingClientRect(), r = stage.getBoundingClientRect()
-      canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio); unit = Math.min(r.width / (width > 760 ? 1.17 : 1.23), r.height / (width > 760 ? 1.36 : 1.52))
-      middle = [r.left - home.left + r.width / 2 + unit * 0.012, r.top - home.top + r.height * 0.52]
+      width = press.clientWidth; height = press.clientHeight; const ratio = Math.min(devicePixelRatio, 2) * quality, home = press.getBoundingClientRect(), r = stage.getBoundingClientRect(), row = $('.pull').getBoundingClientRect()
+      canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio)
+      const words = $('article p').getBoundingClientRect().right - home.left, unit = width * (0.47 + 0.06 * Math.min(1, Math.max(0, (width - 900) / 540)))
+      const box = [r.left - home.left, r.top - home.top, r.width, r.height]
+      view = { width, height, quiet: !stacked.matches ? [row.right - home.left, row.top - home.top - 8] : [1e5, box[1] + box[3] + 4], ...(!stacked.matches
+        ? look({ yaw: 0.52, down: 0.58, far: 5, unit, middle: [Math.max(width * 0.735, words + 20 + unit * 0.86), box[1] + box[3] * 0.47], park: [-0.6, 0.78, 0.05] })
+        : look({ yaw: 0.42, down: 0.72, far: 5, unit: Math.min(width * 0.95, box[3] * 0.88), sun: [-1.47, 3.29, 3.1], middle: [width * 0.52, box[1] + box[3] * 0.47], park: [0.42, 0.76, -1.5] })) }
     }
-    const resize = () => { size(); draw() }
+    const resize = () => { size(); detail.due = true; draw() }
     function step(dt) {
       let gap = 0
       if (swap) {
-        swap.t += dt / 0.75; if (swap.t >= 0.5 && swap.then) { swap.then(); swap.then = null }
-        const k = Math.min(1, swap.t), away = k < 0.5 ? (k * 2) ** 3 : (2 - 2 * k) ** 3
-        sheet = [away * 1.9, away * 1.1, away * 0.5]; lift = 0.12 * Math.min(1, Math.sin(Math.PI * k) * 1.6); if (k === 1) swap = null
+        swap.t += dt / 0.8; if (swap.t >= 0.5 && swap.then) { swap.then(); swap.then = null }
+        const k = Math.min(1, swap.t), far = k < 0.5 ? (k * 2) ** 3 : (2 - 2 * k) ** 3
+        sheet = [far * 1.9, far * 0.5, far * 0.4]; lift = 0.14 * Math.min(1, Math.sin(Math.PI * k) * 1.6); if (k === 1) swap = null
       }
-      else if (playing) move(progress + dt / 2.4)
-      else if (intro) { move(Math.min(intro, progress + dt / 2.6)); if (progress === intro) intro = 0 }
+      else if (playing) move(progress + dt / 2.6)
+      else if (intro) { move(Math.min(intro, progress + dt / 2.8)); if (progress === intro) intro = 0 }
       else if (held) {
         gap = held.to - progress; const by = Math.sign(gap) * Math.min(Math.abs(gap), dt * Math.max(0.05, Math.abs(gap) * 16))
         if (Math.abs(by) > 0.0005) move(progress + by, Math.abs(by) / dt); else gap = 0
       }
+      const to = away(); if (!reduced.matches) rest += Math.sign(to - rest) * Math.min(Math.abs(to - rest), dt / (to ? 1 : 0.45))
       let wet = 0
-      if (!reduced.matches) for (let i = 0; i < N; i++) if (coat.wet[i]) { coat.wet[i] = Math.max(0, coat.wet[i] - dt / 7); wet = Math.max(wet, coat.wet[i]) }
-      return swap || playing || intro || gap || wet
+      if (!reduced.matches) for (let i = 0; i < N; i++) { const end = damp(i, progress); if (coat.wet[i] > end + 0.001) { coat.wet[i] = Math.max(end, coat.wet[i] - (dt * Math.abs(i / (N - 1) - progress)) / 5); wet = 1 } }
+      return swap || playing || intro || gap || wet || rest !== to
     }
     function tick(now) {
       frame = 0; if (!visible || document.hidden) return
@@ -555,12 +703,12 @@
       if (slow > 12 && quality > 0.5) { quality *= 0.8; slow = 0; size() } // fewer pixels when a slow device cannot keep up
       chained = !!step(dt); draw(); if (chained) wake()
     }
-    function name(i) { index = i; $('#color').textContent = inks[i].name; document.documentElement.style.setProperty('--first', inks[i].a) }
+    function name(i) { index = i; $('#color').textContent = inks[i].name; const { style } = document.documentElement; style.setProperty('--second', inks[i].b); style.setProperty('--table', inks[i].table) }
     const wake = () => { frame ||= requestAnimationFrame(tick) }
 
     $('main button').onclick = () => {
       name((index + 1) % inks.length); const next = index
-      change(() => (shown = next))
+      change(() => { shown = next; detail.due = true })
     }
     play.onclick = () => {
       intro = 0; held = null
@@ -573,38 +721,34 @@
       if (to || !progress) move(to); else again()
       tell(); draw(); wake()
     }
-    // The pointer on the table, along the pull. The same camera as in the shader.
-    function along(e) {
-      const home = press.getBoundingClientRect(), x = (e.clientX - home.left - middle[0]) / unit, y = (middle[1] - (e.clientY - home.top)) / unit, k = 1 / (0.891 - (0.454 * y) / 4.2), c = Math.cos(ANGLE), s = Math.sin(ANGLE)
-      return (x * k * c + ((y * k) / 1) * s + W) / (2 * W)
-    }
     function follow(x) { held.to = Math.max(0.001, Math.min(1, x - held.grab)); if (reduced.matches) { move(held.to); draw() } else wake() }
     stage.onpointerdown = (e) => {
       if (!e.isPrimary || e.button || swap) return
-      stage.setPointerCapture(e.pointerId); intro = 0; playing = false; const x = along(e), grab = Math.abs(x - progress) > 0.16 ? 0 : x - progress
+      stage.setPointerCapture(e.pointerId); intro = 0; playing = false; const x = along(e), off = x - progress, grab = off > -0.24 && off < 0.09 ? off : 0 // the grip stands above the sheet, so it covers what lies behind it
       held = { id: e.pointerId, grab }; tell(); follow(x)
     }
     stage.onpointermove = (e) => {
       if (held?.id !== e.pointerId) return
       follow(along(e))
     }
-    stage.onpointerup = stage.onpointercancel = stage.onlostpointercapture = (e) => { if (held?.id === e.pointerId) held = null }
-    reduced.onchange = () => { if (reduced.matches) { if (playing) move(1); if (intro) move(intro); intro = 0; if (swap) { swap.then?.(); swap = null; sheet = [0, 0, 0]; lift = 0 } lay(progress, progress, 0.42); draw() } }
+    stage.onpointerup = stage.onpointercancel = stage.onlostpointercapture = (e) => { if (held?.id !== e.pointerId) return; held = null; tell(); if (reduced.matches) draw(); else wake() }
+    reduced.onchange = () => { if (reduced.matches) { if (playing) move(1); if (intro) move(intro); intro = 0; if (swap) { swap.then?.(); swap = null; sheet = [0, 0, 0]; lift = 0 } lay(progress, progress, 0.42); tell(); draw() } }
+    new IntersectionObserver(([e]) => { detail.visible = e.isIntersecting; if (detail.visible && detail.due) draw() }, { rootMargin: '400px' }).observe(close)
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake() }).observe(press); document.addEventListener('visibilitychange', wake)
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); flat() })
     canvas.addEventListener('webglcontextrestored', () => { build(); canvas.hidden = false; $('#still').hidden = true; resize() })
     // Where a point of the sheet appears in the window.
-    window.onScreen = (x, y) => { const c = Math.cos(ANGLE), s = Math.sin(ANGLE), u = x * c - y * s, v = x * s + y * c, k = 4.2 / (4.2 + v * 0.454), home = press.getBoundingClientRect()
-      return [home.left + middle[0] + u * k * unit, home.top + middle[1] - v * 0.891 * k * unit] }
+    window.onScreen = (x, y) => { const home = press.getBoundingClientRect(), [a, b] = project([x, y, 0.006]); return [home.left + a, home.top + b] }
     window.pose = (to, i = shown, wet = 1) => {
-      intro = 0; playing = false; name(i); shown = i; wipe(); progress = 0; for (let k = 1; k <= 50; k++) move((to * k) / 50, 0.42)
+      intro = 0; playing = false; name(i); shown = i; detail.due = true; wipe(); progress = 0; for (let k = 1; k <= 50; k++) move((to * k) / 50, 0.42)
       for (let k = 0; k < N; k++) coat.wet[k] = coat.thick[k] ? Math.max(0, wet - Math.abs(k / (N - 1) - to) * 0.8) : 0
-      tell(); draw()
+      tell(); rest = away(); draw()
     }
     window.bench = (n = 40) => { const p = new Uint8Array(4), t = performance.now(); for (let i = 0; i < n; i++) { draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p) } return +((performance.now() - t) / n).toFixed(2) }
     document.fonts.load('1000 100px DM').then(() => {
       if (gl) build()
-      if (reduced.matches || !gl) move(0.46); else { move(0.06); intro = 0.46 }
+      if (reduced.matches || !gl) move(0.72); else { move(0.06); intro = 0.72 }
+      resize()
       new ResizeObserver(resize).observe(press); wake()
     })
   </script>
