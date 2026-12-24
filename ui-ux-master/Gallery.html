@@ -5,9 +5,9 @@
   ><link rel="stylesheet" href="assets/system.css" />
   <style>
     :root {
-      --ink: #15203c;
-      --paper: #fbf7f0;
-      --line: #d6d6d4;
+      --ink: #15130f;
+      --paper: #f3f1ec;
+      --line: #d3d0c8;
     }
     body {
       margin: auto;
@@ -31,15 +31,6 @@
       letter-spacing: -0.055em;
       font-weight: 850;
     }
-    h1::before {
-      content: '';
-      width: 32px;
-      height: 32px;
-      background:
-        repeating-conic-gradient(#fa5833 0deg 18deg, transparent 18deg 36deg),
-        radial-gradient(circle, #fa5833 38%, transparent 39%);
-      border-radius: 50%;
-    }
     nav {
       display: flex;
       flex-wrap: wrap;
@@ -59,7 +50,7 @@
       background: #e9e5dc;
     }
     nav button[aria-pressed='true'] {
-      color: #fff4d6;
+      color: var(--paper);
       background: var(--ink);
     }
     select {
