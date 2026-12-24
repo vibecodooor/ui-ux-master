@@ -56,7 +56,7 @@ def encode(movie, cut):
     frames = movie / "loop"
     frames.mkdir()
     run("ffmpeg", "-loglevel", "error", "-i", master, "-t", LOOP, "-vf", "fps=10,scale=960:540:flags=lanczos", frames / "%03d.png")
-    run("img2webp", "-loop", "0", "-o", movie / "loop.webp", "-lossy", "-q", "72", "-m", "4", "-d", "100", *sorted(frames.glob("*.png")))
+    run("img2webp", "-loop", "0", "-kmin", "5", "-kmax", "10", "-o", movie / "loop.webp", "-lossy", "-q", "72", "-m", "4", "-d", "100", *sorted(frames.glob("*.png")))
 
 
 if __name__ == "__main__":
