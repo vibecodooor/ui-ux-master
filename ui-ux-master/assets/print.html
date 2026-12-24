@@ -106,14 +106,12 @@
       min-width: 136px;
       transition: none;
     }
-    .action:enabled:active {
-      transform: translateY(1px);
-    }
     .plain {
       font-weight: 750;
       text-decoration: underline 2px;
       text-underline-offset: 6px;
     }
+    .action:enabled:active,
     .plain:active {
       transform: translateY(1px);
     }
@@ -656,14 +654,15 @@
       p.save(); p.transform((x[0] - o[0]) / w, (x[1] - o[1]) / w, (y[0] - o[0]) / before.height, (y[1] - o[1]) / before.height, ...o)
       p.shadowColor = '#1b171366'; p.shadowBlur = 16 * k; p.shadowOffsetY = 8 * k; p.fillStyle = '#eeeae0'; p.fillRect(0, 0, w, before.height); p.shadowColor = '#0000'
       p.drawImage(before, 0, 0); if (wide) p.drawImage(after, 0, 0, wide, before.height, 0, 0, wide, before.height); p.restore()
-      const { tip } = tool(), at = tip[0] + 0.06, far = tip[1] + 0.73, near = tip[1] - 0.73, tall = rest ? 0.07 : 0.22, foot = rest ? 0 : 0.09, thick = rest ? 0.1 : 0.04
+      const { tip, hold } = tool(), at = (u, v, z) => [tip[0] + u * hold[4] + v * hold[1], tip[1] - u * hold[1] + v * hold[4], z]
+      const [from, to, foot, tall] = rest ? [-0.26, -0.09, 0, 0.09] : [0.02, 0.1, 0.09, 0.22], side = (u, low, high, v = 0.73) => [at(u, -v, low), at(u, -v, high), at(u, v, high), at(u, v, low)]
       p.save(); p.shadowColor = '#1b171359'; p.shadowBlur = 24 * k; p.shadowOffsetX = 9999 * k; p.translate(-9999, 0) // only the soft shadow lands in the picture
-      path('#000', [[at, near, 0], [at + 0.16, near - 0.05, 0], [at + 0.16, far - 0.05, 0], [at, far, 0]]); p.restore()
-      const bead = 0.05 * (1 - 0.5 * progress), roll = (x, z) => [x, z].flatMap((_, i) => [[at + 0.02, (i ? far : near) + (i ? -0.08 : 0.08), i ? z : x], [at + 0.02, (i ? far : near) + (i ? -0.08 : 0.08), i ? x : z]])
-      if (!rest) path(b, [[at - 0.06, near, 0], [at - 0.03, near, 0.1], [at - 0.01, near, 0.1], [at - 0.04, near, 0]]), path(b, roll(0, 2 * bead))
-      path('#9a6a42', [[at + thick, near, foot], [at + thick, near, tall], [at + thick, far, tall], [at + thick, far, foot]])
-      path('#c89a6c', [[at - thick, near, tall], [at + thick, near, tall], [at + thick, far, tall], [at - thick, far, tall]])
-      path('#7c5230', [[at - thick, near, foot], [at + thick, near, foot], [at + thick, near, tall], [at - thick, near, tall]])
+      path('#000', rest ? [at(from, -0.73, 0), at(0.04, -0.76, 0), at(0.04, 0.7, 0), at(from, 0.73, 0)] : [at(0.06, -0.73, 0), at(0.22, -0.78, 0), at(0.22, 0.68, 0), at(0.06, 0.73, 0)]); p.restore()
+      if (rest) path(b, [at(from, -0.7, 0.05), at(0, -0.7, 0.03), at(0, 0.7, 0.03), at(from, 0.7, 0.05)])
+      else path(b, [at(0, -0.73, 0), at(0.03, -0.73, 0.1), at(0.05, -0.73, 0.1), at(0.02, -0.73, 0)]), path(b, side(0.08, 0, 0.1 - 0.05 * progress, 0.65))
+      path('#7c5230', [at(from, -0.73, foot), at(to, -0.73, foot), at(to, -0.73, tall), at(from, -0.73, tall)])
+      path('#9a6a42', side(to, foot, tall))
+      path('#c89a6c', [at(from, -0.73, tall), at(to, -0.73, tall), at(to, 0.73, tall), at(from, 0.73, tall)])
       const m = close.clientWidth, n = close.clientHeight, zoom = Math.max(m, n) / 300; close.width = m * k; close.height = n * k
       const q = close.getContext('2d'); q.scale(k, k); q.rotate(-0.2); q.drawImage(after, m * 0.4 - 300 * zoom, n * 0.62 - 654 * zoom, 600 * zoom, before.height * zoom)
     }
