@@ -1,54 +1,101 @@
 <!doctype html>
 <html lang="en">
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Overprint · Print studio</title
-  ><link rel="stylesheet" href="system.css" />
+  <title>Overprint · Print studio</title>
+  <link rel="stylesheet" href="system.css" />
   <style>
     :root {
-      --ink: #23150e;
-      --paper: #faf6f0;
+      --ink: #1f1712;
+      --paper: #e3e5e4;
+      --cream: #fff6e2;
       --action: #1b4332;
-      --on-action: white;
+      --on-action: #fff;
       --focus: #933118;
-      --butter: #ffd166;
+      --first: #ffcb2e;
       --stroke: 2px solid var(--ink);
-      --shadow: 3px 3px var(--ink);
     }
-    .wrap {
-      margin: auto;
-      max-width: 1300px;
-      padding: 0 var(--gutter);
+    .press {
+      position: relative;
+      display: grid;
+      grid-template: auto 1fr auto auto / minmax(0, 11fr) minmax(0, 13fr);
+      column-gap: var(--gutter);
+      min-height: 100svh;
+      padding: 0 var(--gutter) 40px;
+      isolation: isolate;
+    }
+    .press canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
     }
     header {
+      grid-column: 1 / -1;
       padding: 24px 0;
-      border-bottom: var(--stroke);
     }
-    b {
+    header b {
       font-size: 1.5rem;
       font-weight: 870;
-      letter-spacing: -0.047em;
+      letter-spacing: -0.05em;
     }
     main {
-      display: grid;
-      grid-template-columns: 1.04fr 1fr;
-      align-items: center;
-      gap: var(--section);
-      padding: var(--section) 0;
+      display: contents;
+    }
+    article {
+      grid-area: 2 / 1;
+      align-self: center;
+      padding-bottom: 32px;
     }
     h1 {
-      font-size: clamp(3rem, 6.75vw, 7.1rem);
-      line-height: 0.98;
-      letter-spacing: -0.047em;
-      font-weight: 870;
+      font-size: clamp(3.25rem, 7.1vw, 8rem);
+      line-height: 0.92;
+      letter-spacing: -0.058em;
+      font-weight: 880;
     }
-    p {
+    article p {
       font-size: 1.25rem;
-      margin: 24px 0 32px;
-      max-width: 32ch;
+      margin-top: 24px;
+      max-width: 36ch;
+    }
+    figure {
+      grid-area: 2 / 2 / span 3;
+      min-height: 420px;
+      margin: 0 calc(-1 * var(--gutter)) 0 0;
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
+    }
+    figure:active {
+      cursor: grabbing;
+    }
+    .inks {
+      grid-area: 4 / 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      margin-top: 24px;
+    }
+    #color::first-letter {
+      text-transform: uppercase;
+    }
+    .pull {
+      grid-area: 3 / 1;
+      display: grid;
+      grid-template-columns: auto 1fr 5ch;
+      align-items: center;
+      gap: 24px;
+      max-width: 520px;
+    }
+    output {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
     }
     .action {
       border: var(--stroke);
-      box-shadow: var(--shadow);
+      box-shadow: 3px 3px var(--ink);
       transition:
         transform 120ms,
         box-shadow 120ms;
@@ -57,294 +104,508 @@
       transform: translate(2px, 2px);
       box-shadow: 1px 1px var(--ink);
     }
-    figure {
-      margin: 0 8px 8px 0;
+    .inks .action {
+      background: var(--cream);
+      color: var(--ink);
+    }
+    #play {
+      min-width: 136px;
+    }
+    input {
+      appearance: none;
+      width: 100%;
+      height: 44px;
+      margin: 0;
+      background: linear-gradient(var(--ink), var(--ink)) center / 100% 2px no-repeat;
+      cursor: ew-resize;
+    }
+    input::-webkit-slider-thumb {
+      appearance: none;
+      width: 20px;
+      height: 40px;
       border: var(--stroke);
-      border-radius: 20px;
-      box-shadow: 8px 8px var(--ink);
-      background: #f8d5c4;
-      padding: 32px;
+      border-radius: 4px;
+      background: linear-gradient(var(--first) 72%, var(--ink) 72%);
+      box-shadow: 2px 2px var(--ink);
     }
-    svg {
-      display: block;
-      width: 80%;
-      margin: auto;
-      transform: rotate(7deg);
-      background: var(--butter);
-      color: #1b4332;
-      box-shadow: 0 12px 24px #40150028;
+    footer {
+      padding: var(--section) var(--gutter);
+      background: var(--first);
+      border-top: var(--stroke);
+      transition: background 0.4s;
     }
-    svg.cool {
-      background: #e9e2ff;
-      color: #382baf;
+    footer h2 {
+      font-size: clamp(2.5rem, 7vw, 7rem);
+      line-height: 0.95;
+      letter-spacing: -0.06em;
+      font-weight: 890;
+      margin-bottom: 48px;
     }
-    svg.rose {
-      background: #ff8f99;
-      color: #61133c;
+    footer div {
+      display: grid;
+      grid-template-columns: minmax(5ch, 1fr) 3fr;
+      gap: 24px;
+      padding: 24px 0;
+      font-size: clamp(1.25rem, 2.6vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      border-top: var(--stroke);
     }
-    @media (max-width: 740px) {
-      main {
-        grid-template-columns: 1fr;
-      }
-      h1 {
-        font-size: clamp(3rem, 11.7vw, 6rem);
+    .quiet {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    @media (max-width: 760px) {
+      .press {
+        display: flex;
+        flex-direction: column;
+        padding-bottom: 24px;
       }
       header {
         padding: 16px 0;
       }
-      p {
-        margin: 16px 0 24px;
+      article {
+        align-self: start;
+        padding-bottom: 0;
+      }
+      article p {
         font-size: 1rem;
+        margin-top: 12px;
       }
-    }
-    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-      .action:hover:enabled:not(:active) {
-        transform: translate(-2px, -2px);
-        box-shadow: 5px 5px var(--ink);
+      figure {
+        flex: 1;
+        min-height: 380px;
+        margin: 0 calc(-1 * var(--gutter));
       }
-    }
-    section {
-      padding-block: var(--section);
-      border-top: var(--stroke);
-      background: #c9e6d6;
-    }
-    .press {
-      display: grid;
-      align-items: center;
-      gap: var(--section);
-      grid-template-columns: 1fr 1fr;
-    }
-    h2 {
-      font-size: clamp(2.4rem, 5.6vw, 6.4rem);
-      line-height: 1;
-      letter-spacing: -0.06em;
-      font-weight: 890;
-    }
-    small,
-    output,
-    time {
-      font:
-        700 0.875rem/1.5 ui-monospace,
-        monospace;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    small {
-      display: block;
-      margin-bottom: 16px;
-    }
-    .press svg {
-      width: 90%;
-      transform: none;
-      border: var(--stroke);
-      box-shadow: 8px 8px var(--ink);
-      background: #fff5da;
-    }
-    input {
-      width: 100%;
-      margin: 12px 0 24px;
-      min-height: 44px;
-      accent-color: var(--ink);
-      cursor: ew-resize;
-    }
-    footer {
-      padding-block: 64px;
-      background: #1b4332;
-      color: #fff4df;
-      border-top: var(--stroke);
-    }
-    footer div div {
-      padding: 24px 0;
-      font-size: clamp(1.25rem, 2.4vw, 2rem);
-      border-top: 2px solid;
-    }
-    footer h2 {
-      margin-bottom: 40px;
-    }
-    footer time {
-      color: var(--butter);
-    }
-    @media (max-width: 740px) {
-      .press {
-        grid-template-columns: 1fr;
+      .inks {
+        margin-top: 0;
+        gap: 12px;
       }
-      .press svg {
-        max-width: 380px;
+      .pull {
+        order: 1;
+        max-width: none;
+        margin-top: 16px;
+        gap: 16px;
       }
     }
   </style>
-  <div class="wrap">
-    <header class="row" data-rail="studio"><b>overprint*</b><span>Screen printing</span></header>
-    <main data-rail="studio">
-      <article>
-        <h1>Pull your<br />first print.</h1>
-        <p>Mix your own ink and screen print a poster at our Saturday workshop.</p>
-        <button data-boundary class="action">Try another ink</button>
+  <div class="press">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <canvas id="still" aria-hidden="true" hidden></canvas>
+    <header class="row"><b data-rail="studio" data-over-art>overprint</b><a href="#day" data-over-art style="color: inherit; line-height: 44px">Saturday workshop</a></header>
+    <main>
+      <article data-rail="studio">
+        <h1 data-over-art>Pull your<br />first print.</h1>
+        <p data-over-art>Each ink alone is only stripes. Drag the squeegee and see what they make together.</p>
       </article>
-      <figure>
-        <svg viewBox="0 0 360 460" role="img" aria-labelledby="color">
-          <title id="color">Flower in pine on butter yellow</title>
-          <g transform="translate(180 172)" fill="currentColor">
-            <g id="pair">
-              <ellipse cy="-84" rx="33" ry="74" />
-              <ellipse cy="84" rx="33" ry="74" />
-            </g>
-            <use href="#pair" transform="rotate(30)" />
-            <use href="#pair" transform="rotate(60)" />
-            <use href="#pair" transform="rotate(90)" />
-            <use href="#pair" transform="rotate(120)" />
-            <use href="#pair" transform="rotate(150)" />
-            <circle r="68" fill="#fff3d3" />
-            <g transform="rotate(-12)">
-              <ellipse cx="-18" cy="-12" rx="7" ry="17" />
-              <ellipse cx="18" cy="-12" rx="7" ry="17" />
-              <path
-                d="M-31 13q31 47 62 0"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="7"
-                stroke-linecap="round"
-              />
-            </g>
-          </g>
-          <text
-            fill="currentColor"
-            x="180"
-            y="426"
-            text-anchor="middle"
-            font-family="DM"
-            font-size="87"
-            font-weight="950"
-            letter-spacing="-4"
-          >
-            Bloom!
-          </text>
-        </svg>
-      </figure>
-      <span
-        role="status"
-        style="position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden"
-      ></span>
-    </main>
-  </div>
-  <section>
-    <div class="press wrap">
-      <div>
-        <small>On the press / 02</small>
-        <h2>Two inks.<br />Three colors.</h2>
-        <p>Pull yellow over blue. Where the inks meet, a green sun appears.</p>
-        <div class="row">
-          <button id="play" data-boundary class="action">Run the press</button
-          ><output for="pull">0%</output>
-        </div>
-        <input id="pull" type="range" min="0" max="100" value="0" aria-label="Second ink coverage" />
+      <figure><figcaption class="quiet">A poster in stripes. The second ink turns them into a large 3 under the line 1 + 1.</figcaption></figure>
+      <div class="inks" data-rail="studio">
+        <button data-boundary class="action">Try another ink</button>
+        <span id="color" role="status" data-over-art>pine on butter yellow</span>
       </div>
-      <svg viewBox="0 0 460 448" role="img" aria-label="A yellow disc crossing a blue wave">
-        <defs>
-          <clipPath id="window"><rect width="460" height="0" id="ink" /></clipPath>
-        </defs>
-        <g fill="#1e5ab4">
-          <path id="wave" d="M32 188 Q110 123 230 188T428 188V220Q328 286 230 220T32 220Z" />
-          <use href="#wave" y="46" />
-          <use href="#wave" y="92" />
-          <use href="#wave" y="138" />
-          <use href="#wave" y="184" />
-        </g>
-        <g clip-path="url(#window)" style="mix-blend-mode: multiply">
-          <circle cx="230" cy="176" r="141" fill="#ffdb16" />
-        </g>
-        <g id="blade">
-          <rect y="-10" x="14" width="432" height="20" rx="5" fill="#24150d" />
-          <rect y="-6" x="20" width="420" height="8" rx="4" fill="#fe9178" />
-        </g>
-      </svg>
+    </main>
+    <div class="pull" data-rail="studio">
+      <button id="play" data-boundary class="action">Pull</button>
+      <input id="pull" type="range" min="0" max="100" value="46" aria-label="Squeegee position" />
+      <output for="pull" data-over-art>46%</output>
     </div>
-  </section>
-  <footer>
-    <div class="wrap">
-      <small>Saturday / 03</small>
-      <h2>A day in the studio.</h2>
-      <div class="row"><time>10:00</time>Cut your stencil</div>
-      <div class="row"><time>11:00</time>Mix and pull both inks</div>
-      <div class="row"><time>12:30</time>Sign your edition</div>
-    </div>
+  </div>
+  <footer id="day">
+    <h2 data-rail="studio">A day in the studio.</h2>
+    <div data-rail="studio"><time>10:00</time><span>Cut your stencil</span></div>
+    <div><time>11:00</time><span>Mix and pull both inks</span></div>
+    <div><time>12:30</time><span>Sign your edition</span></div>
   </footer>
-  <script>
-    const colors = [
-      ['', 'pine on butter yellow'],
-      ['cool', 'blue on lilac'],
-      ['rose', 'burgundy on pink'],
-    ]
-    let index = 0
-    document.querySelector('button').onclick = () => {
-      index = (index + 1) % colors.length
-      const [theme, label] = colors[index]
-      document.querySelector('svg').setAttribute('class', theme)
-      document.querySelector('#color').textContent = 'Flower in ' + label
-      document.querySelector('[role=status]').textContent = label
-      const poster = document.querySelector('figure svg')
-      poster.getAnimations().forEach((a) => a.cancel())
-      if (!reduced.matches)
-        poster.animate(
-          [
-            { rotate: '-12deg', scale: 0.94 },
-            { rotate: '2deg', scale: 1.02 },
-            { rotate: '0deg', scale: 1 },
-          ],
-          { duration: 420, easing: 'ease-out' },
-        )
+  <script type="x-shader" id="noise">
+    float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+      return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
+    float fbm(vec2 p) { float a = 0., k = .5; for (int i = 0; i < 5; i++) { a += k * noise(p); p = mat2(.8, .6, -.6, .8) * p * 2.03; k *= .5; } return a; }
+  </script>
+  <script type="x-shader" id="tooth">
+    // Cotton paper: soft hills and a few crossing fibers. Slope in rg, height in b.
+    out vec4 o;
+    float sheet(vec2 p) {
+      float h = fbm(p * 34.) * .62 + noise(p * 170.) * .16;
+      for (int i = 0; i < 4; i++) { float a = float(i) * .83 + .3; vec2 q = mat2(cos(a), sin(a), -sin(a), cos(a)) * p; q.y += .012 * sin(q.x * 21. + float(i));
+        h += .12 * smoothstep(.80, .97, noise(q * vec2(16., 260.) + float(i) * 17.)); }
+      return h;
     }
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-    const play = document.querySelector('#play'),
-      pull = document.querySelector('#pull')
-    let progress = 0,
-      playing = false,
-      visible = false,
-      last = 0,
-      frame
-    function paint(value) {
-      progress = Math.min(100, value)
-      const y = 4.48 * progress
-      document.querySelector('#ink').setAttribute('height', y)
-      document.querySelector('#blade').setAttribute('transform', 'translate(0 ' + y + ')')
-      pull.value = Math.round(progress)
-      document.querySelector('output').value = pull.value + '%'
-      if (progress === 100) playing = false
-      play.textContent = playing
-        ? 'Pause'
-        : progress === 100
-          ? 'Print again'
-          : progress
-            ? 'Resume'
-            : 'Run the press'
+    void main() { vec2 p = gl_FragCoord.xy / 1024.; float e = 1. / 1024., h = sheet(p);
+      o = vec4(vec2(sheet(p + vec2(e, 0)) - h, sheet(p + vec2(0, e)) - h) * 2.2 + .5, h, 1); }
+  </script>
+  <script type="x-shader" id="press">
+    out vec4 o;
+    uniform vec2 size, middle;                 // CSS px: the canvas and the place of the sheet in it
+    uniform float px, unit, pitch, blade, lift, bead;
+    uniform vec4 sheet;                        // where the sheet lies: x, y, cos, sin
+    uniform vec3 inkA, inkB, over;             // light that each ink lets through, and what both do together
+    uniform sampler2D art, tooth, coat;        // plates, paper, and the coat that each part of the pull left behind
+    const vec2 HALF = vec2(.5, .66);
+    const vec3 SKY = vec3(.93, .965, 1.02), L = vec3(-.52, .50, .69);
+    const float D = 4.2, STRIPES = 15.5;
+
+    float box(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return min(max(q.x, q.y), 0.) + length(max(q, 0.)) - r; }
+    float stripe(float f) { return (.25 - abs(fract(f + .25) - .5)) / STRIPES; }
+    float dots(vec2 q, float angle, float tone) {
+      vec2 g = mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * q / pitch * 6.2831853;
+      return tone > .985 ? 1. : (.5 + .25 * (cos(g.x) + cos(g.y)) - (1. - tone)) * pitch * .42;
+    }
+    // Both plates as distance to the edge of the ink. Alone each is only stripes. They fall in step inside the figure.
+    float field(vec2 q) { vec2 c = q - vec2(-.72, -.98); return length(c) * STRIPES + .55 * sin(atan(c.y, c.x) * 5. + .6); }
+    float window(vec2 q) { return -box(q - vec2(0, -.025), vec2(.425, .455), .004); }
+    float plateA(vec2 q) {
+      vec3 t = texture(art, q / (2. * HALF) + .5).rgb;
+      return max(min(min(stripe(field(q)), window(q)), dots(q, .26, mix(.42, 1.15, smoothstep(-.45, .30, q.y)))), t.g);
+    }
+    float plateB(vec2 q) {
+      q += vec2(-.0042, .0030) + .0035 * vec2(-q.y, q.x);   // nobody hits the marks exactly
+      vec3 t = texture(art, q / (2. * HALF) + .5).rgb; float f = field(q);
+      float d = max(min(stripe(f), t.r), min(stripe(f + .5), -t.r));
+      return max(min(min(d, window(q)), dots(q, 1.05, mix(1.2, .44, smoothstep(-.30, .42, q.y)))), t.b);
+    }
+    vec2 deposit(vec2 q) { return texture(coat, vec2(q.x / (2. * HALF.x) + .5, .5)).rg; }  // thickness, wetness
+    // Height of the ink above the paper, and how much of the paper it covers.
+    vec4 print(vec2 q, float grain, float soft, out float body) {
+      vec2 c = deposit(q); float streak = noise(vec2(q.y * 240., q.x * 3.)) * .6 + noise(vec2(q.y * 70., q.x * 2.)) * .4;
+      float a = plateA(q), b = plateB(q) + (c.x - 1.) * .0012, full = c.x * (.82 + .36 * streak);
+      float ca = smoothstep(-soft, soft, a + (grain - .45) * .0016) * smoothstep(.95, .72, grain);
+      float cb = smoothstep(-soft, soft, b + (grain - .45) * .0010) * smoothstep(0., .18, full - max(0., grain - .30) * .9) * step(.001, c.x);
+      body = smoothstep(-.0004, .0040, b); float hb = c.x * body;
+      return vec4(ca, cb * step(.001, c.x), ca * .22 * smoothstep(0., .002, a) + step(.001, c.x) * hb, full);
+    }
+
+    // The squeegee stands on the sheet and leans into the pull. x runs along the pull, y along the blade.
+    vec3 lean(vec3 p) { p.x -= blade; p.z -= lift; return vec3(p.x * .974 + p.z * .225, p.y, p.z * .974 - p.x * .225); }
+    vec2 tool(vec3 w) {
+      vec3 p = lean(w); float ends = .715;
+      vec2 cross = vec2(p.x, p.z - .165); float wood = box(cross, vec2(.036, .085), .026);
+      vec2 e = vec2(wood, abs(p.y) - ends); wood = min(max(e.x, e.y), 0.) + length(max(e + .012, 0.)) - .012;
+      float rubber = max(box(vec2(p.x, p.z - .055), vec2(.0095, .057), .003), abs(p.y) - ends + .035);
+      vec2 hit = wood < rubber ? vec2(wood, 1) : vec2(rubber, 2);
+      float fat = bead * (.0225 + .0045 * sin(w.y * 7. + blade * 5.) + .0022 * sin(w.y * 19. - blade * 14.)) * sqrt(smoothstep(.668, .56, abs(w.y)));
+      float roll = (length(vec3((w.x - blade - .010 - fat * .75) * .72, w.z - lift - fat * .25, max(abs(w.y) - .66, 0.))) - fat) * .85;
+      if (roll < hit.x) hit = vec2(roll, 3);
+      return hit;
+    }
+    vec3 toolNormal(vec3 p) { vec2 e = vec2(.0008, -.0008);
+      return normalize(e.xyy * tool(p + e.xyy).x + e.yyx * tool(p + e.yyx).x + e.yxy * tool(p + e.yxy).x + e.xxx * tool(p + e.xxx).x); }
+    float shade(vec3 p, float jitter) {
+      if (abs(p.x - blade - .12) > .52 || abs(p.y) > 1.1) return 1.;
+      float lit = 1., t = .006 + .012 * jitter;
+      for (int i = 0; i < 22; i++) { float d = tool(p + L * t).x; lit = min(lit, .5 + .5 * d / (.30 * t + .002)); if (lit < .02 || t > .75) break; t += clamp(d * .8, .010, .05); }
+      lit = clamp(lit, 0., 1.); return lit * lit * (3. - 2. * lit);
+    }
+    // A tall window behind the table. Wet ink mirrors its panes, dry ink only its glow.
+    float glow(vec3 r) { return smoothstep(-.3, 1.1, r.y * .9 + r.z * .5 - r.x * .3); }
+    float panes(vec3 r, float rough) {
+      vec2 q = r.xy / max(r.z, .05) - vec2(-.015, .53); float s = .006 + rough * .5;
+      vec2 half_ = vec2(.115, .135), a = smoothstep(half_ + s, half_ - s, abs(q)), bar = smoothstep(.004, .006 + s, abs(vec2(q.x, abs(q.y) - .045)));
+      return a.x * a.y * mix(1., bar.x * bar.y, smoothstep(.30, .04, rough));
+    }
+    vec3 film(vec3 x) { x = max(x, 0.); float peak = max(x.r, max(x.g, x.b)); vec3 y = x * (1. + x * .12) / (x * .22 + .90); return mix(y, vec3(1), smoothstep(1.3, 5., peak) * .7); }
+
+    void main() {
+      vec2 at = vec2(gl_FragCoord.x, size.y * px - gl_FragCoord.y) / px;
+      float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
+      vec3 ahead = vec3(0, .454, -.891), up = vec3(0, .891, .454), eye = -ahead * D;
+      vec3 ray = normalize(ahead * unit * D + vec3(at.x - middle.x, 0, 0) + up * (middle.y - at.y));
+      mat2 turn = mat2(sheet.z, -sheet.w, sheet.w, sheet.z), hold = mat2(.9928, .1197, -.1197, .9928); // the sheet turns, the squeegee does not
+      vec3 w = eye + ray * (-eye.z / ray.z); float pixel = length(w - eye) / (unit * D * px);
+      vec3 room = vec3(.99, 1., 1.) * (1.05 - .16 * length((at - size * vec2(.30, .12)) / size.yy));   // falls off from the window
+
+      // Table
+      vec2 q = turn * (w.xy - sheet.xy); vec3 v = -ray;
+      float edge = box(q, HALF, .004) + (fbm(q * 19.) - .5) * .019 + (noise(q * 170.) - .5) * .0028;
+      float jitter = dither, lit = 1.; vec3 frame = vec3(hold * w.xy, 0.);   // the squeegee keeps to the frame, not to the sheet
+      lit = shade(frame, jitter);
+      float ao = smoothstep(-.02, .16, tool(frame + vec3(0, 0, .02)).x);
+      float speck = fbm(w.xy * 60.);
+      vec3 table = vec3(.50, .545, .570) * (.93 + .10 * fbm(w.xy * vec2(3., 9.)) + .05 * speck);
+      vec3 col = table * (room * SKY * (.30 + .70 * lit)) * (.55 + .45 * ao);
+      float under = box(q - vec2(.010, -.012), HALF, .02); col *= 1. - .42 * smoothstep(.030, -.012, under) - .30 * smoothstep(.007, -.002, edge);
+
+      // Paper and ink
+      float soft = max(pixel * .75, .0006), cover = smoothstep(soft, -soft, edge);
+      if (cover > 0.) {
+        vec4 fibre = texture(tooth, q * 1.6); vec2 rough = (fibre.xy - .5) * .9;
+        float e = max(pixel, .0011); float body, side; vec4 ink = print(q, fibre.b, soft, body), dx = print(q + vec2(e, 0), fibre.b, soft, side), dy = print(q + vec2(0, e), fibre.b, soft, side);
+        float wet = deposit(q).y * ink.y, peel = .10 * (noise(q * 150.) - .5);
+        vec2 slope = vec2(dx.z - ink.z, dy.z - ink.z) / e * .0021 + rough * mix(1., mix(.45, .05, wet), clamp(ink.y * ink.w, 0., 1.));
+        float curl = smoothstep(-.10, 0., edge); slope += normalize(q + 1e-4) * curl * curl * .10;
+        vec3 n = normalize(vec3(-slope, 1)); n.xy = n.xy * turn;
+        vec3 paper = vec3(.965, .905, .795) * (.97 + .05 * fibre.b) * (1. - .10 * smoothstep(-.012, 0., edge));
+        vec3 a = pow(inkA, vec3(ink.x)), b = pow(inkB, vec3(ink.y * mix(.55, 1.25, clamp(ink.w * .62, 0., 1.4)))), both = mix(vec3(1), over, ink.x * ink.y);
+        vec3 base = paper * a * b * both; base = mix(base, base * .86, wet * .6);
+        float ndl = max(dot(n, L), 0.) / L.z;
+        vec3 c = base * room * SKY * (.34 + .72 * ndl * lit) * (.55 + .45 * ao);
+        vec3 r = reflect(-v, normalize(vec3(n.xy * mix(.55, .75, wet) + peel * wet * .05, n.z))); float f = .035 + .75 * pow(1. - max(dot(n, v), 0.), 5.);
+        float shine = wet * wet * mix(.12, 1., smoothstep(.93, 1., body)), gloss = mix(.62, .02, smoothstep(.05, .75, wet)), see = smoothstep(.02, .20, tool(frame + vec3(r.xy, r.z) * .10).x);
+        c += SKY * f * mix(.45 * ink.y + .15, 18., shine) * panes(r, gloss) * mix(.4 + .6 * lit, see, wet) * mix(1., .75, wet);
+        col = mix(col, c, cover);
+      }
+
+      // Squeegee
+      vec3 le = vec3(hold * eye.xy, eye.z), lr = vec3(hold * ray.xy, ray.z);
+      vec3 lo = (vec3(blade - .13, -.74, lift - .002) - le) / lr, hi = (vec3(blade + .09, .74, lift + .27) - le) / lr, near = min(lo, hi), far = max(lo, hi);
+      float t0 = max(near.x, max(near.y, near.z)), t1 = min(far.x, min(far.y, far.z));
+      if (t0 < t1) {
+        float t = t0, best = 1e3, bt = t0; bool hit = false;
+        for (int i = 0; i < 72; i++) { float d = tool(le + lr * t).x, k = d / pixel; if (k < best) { best = k; bt = t; } if (d < .0004) { hit = true; bt = t; break; } t += max(d * .85, .0006); if (t > t1) break; }
+        float cov = hit ? 1. : clamp(1. - best, 0., 1.);
+        if (cov > 0.) {
+          vec3 p = le + lr * bt, n = toolNormal(p), l = vec3(hold * L.xy, L.z), r = reflect(lr, n), s = lean(p); float id = tool(p).y;
+          vec3 rw = vec3(r.xy * hold, r.z); float nl = max(dot(n, l), 0.), fres = pow(1. - max(dot(n, -lr), 0.), 5.), sky = .5 + .5 * n.z, c0 = 0.; vec3 c;
+          float low = smoothstep(0., .12, p.z - lift);
+          if (id < 1.5) {
+            float ring = fbm(vec2(s.y * 1.6, (s.x + s.z * .35) * 34.)), pore = smoothstep(.60, .85, noise(vec2(s.y * 34., (s.x * 1.3 + s.z) * 620.)));
+            vec3 wood = mix(vec3(.70, .47, .27), vec3(.52, .31, .155), smoothstep(.32, .68, ring)) * (1. - .28 * pore);
+            float stain = smoothstep(.03, -.02, s.z - .090 - .05 * fbm(vec2(s.y * 9., 3.)) ); wood = mix(wood, wood * inkB * .9, stain * .85);
+            c = wood * SKY * (.20 * sky + .16 + .95 * nl) + SKY * (.05 + .5 * fres) * (panes(rw, .30) * 2.2 + .12);
+          } else if (id < 2.5) c = mix(vec3(.62, .17, .08), inkB, .35 * (1. - low)) * SKY * (.30 + .75 * nl) + SKY * (.05 + .6 * fres) * (panes(rw, .12) * 5. + .15);
+          else { vec3 deep = pow(inkB, vec3(1.7)) * .92 + .004; c = deep * SKY * (.25 + .75 * nl) + SKY * (.045 + .8 * fres) * (panes(vec3(rw.x * .30, (rw.y - .53 * rw.z) * .4 + .53 * rw.z, rw.z), .02) * 15. + glow(rw) * 1.6 + .1); }
+          c *= mix(.62, 1., low) * room; col = mix(col, c, cov);
+        }
+      }
+      col = pow(film(col * .97), vec3(1. / 2.2));
+      o = vec4(col + (hash(gl_FragCoord.xy) - .5) / 110., 1);
+    }
+  </script>
+  <script>
+    const $ = (s) => document.querySelector(s)
+    const press = $('.press'), stage = $('figure'), canvas = $('#scene'), play = $('#play'), pull = $('#pull'), reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const lin = (hex) => [1, 3, 5].map((i) => Math.max(0.004, (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2))
+    const inks = [
+      { name: 'pine on butter yellow', a: '#ffc62b', b: '#12a07c', over: [0.9, 0.62, 0.9] },
+      { name: 'blue on lilac', a: '#cf9dff', b: '#149be8', over: [0.6, 0.42, 0.8] },
+      { name: 'burgundy on pink', a: '#ff94b4', b: '#b83a62', over: [0.42, 0.5, 0.6] },
+    ]
+    const W = 0.5, H = 0.66, N = 256, ANGLE = -0.12
+    const coat = { thick: new Float32Array(N), wet: new Float32Array(N) }
+    let index = 0, shown = 0, progress = 0, playing = false, visible = true, held = null, swap = null, intro = 0, frame = 0, last = 0, slow = 0, chained = false, quality = 1
+    let sheet = [0, 0, 0], lift = 0, width = 1, height = 1, unit = 400, middle = [0, 0]
+
+    // The blade leaves more ink where it moves slowly. A pull over a printed part adds a second, thinner coat.
+    function lay(from, to, speed) {
+      const thick = Math.max(0.42, Math.min(2.1, (0.42 / Math.max(speed, 0.02)) ** 0.5)), a = Math.min(from, to), b = Math.max(from, to)
+      for (let i = Math.ceil(a * (N - 1)); i <= b * (N - 1); i++) { coat.thick[i] = coat.thick[i] ? Math.min(2.2, coat.thick[i] + thick * 0.25) : thick; coat.wet[i] = 1 }
+      if (reduced.matches) for (let i = 0; i < N; i++) coat.wet[i] = coat.thick[i] ? Math.max(0.15, 1 - Math.abs(i / (N - 1) - to) * 1.3) : 0
+    }
+    function wipe() { coat.thick.fill(0); coat.wet.fill(0) }
+    function move(to, speed = 0.42) {
+      to = Math.max(0, Math.min(1, to)); if (to === progress) return
+      if (to === 0) wipe(); else lay(progress, to, speed)
+      progress = to; tell()
+    }
+    function tell() {
+      if (progress === 1) playing = false
+      pull.value = Math.round(progress * 100); $('output').value = `${pull.value}%`
+      play.textContent = playing ? 'Pause' : progress === 1 ? 'Print again' : progress ? 'Finish' : 'Pull'
+    }
+    // Take the sheet away, change something, and lay the next one down.
+    function change(then) {
+      if (reduced.matches) { then(); draw(); return }
+      swap?.then?.(); swap = { t: 0, then, progress, thick: coat.thick.slice(), wet: coat.wet.slice() }; wake()
+    }
+    function again() { change(() => {}); move(0) }
+
+    const HEAD = '#version 300 es\nprecision highp float;\n', gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' })
+    let program, at, textures
+    function compile(fragment) {
+      const p = gl.createProgram()
+      for (const [type, text] of [[gl.VERTEX_SHADER, 'void main(){vec2 p=vec2(gl_VertexID==1,gl_VertexID==2)*4.-1.;gl_Position=vec4(p,0,1);}'], [gl.FRAGMENT_SHADER, $('#noise').textContent + fragment]]) {
+        const s = gl.createShader(type); gl.shaderSource(s, HEAD + text); gl.compileShader(s)
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s) }
+      gl.linkProgram(p); return p
+    }
+    function texture(unit, filter, wrap) {
+      const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t)
+      for (const [k, v] of [['MIN_FILTER', filter], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', wrap], ['WRAP_T', wrap]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl[v]); return t
+    }
+    // Distance to the nearest edge of a drawing, exact in two passes (Felzenszwalb and Huttenlocher).
+    function transform(grid, w, h) {
+      const f = new Float64Array(Math.max(w, h)), v = new Uint16Array(f.length), z = new Float64Array(f.length + 1)
+      const line = (offset, stride, length) => {
+        v[0] = 0; z[0] = -1e20; z[1] = 1e20; f[0] = grid[offset]
+        for (let q = 1, k = 0, s = 0; q < length; q++) {
+          f[q] = grid[offset + q * stride]
+          do { const r = v[k]; s = (f[q] - f[r] + q * q - r * r) / (q - r) / 2 } while (s <= z[k] && --k > -1)
+          k++; v[k] = q; z[k] = s; z[k + 1] = 1e20
+        }
+        for (let q = 0, k = 0; q < length; q++) { while (z[k + 1] < q) k++; const r = v[k], d = q - r; grid[offset + q * stride] = f[r] + d * d }
+      }
+      for (let x = 0; x < w; x++) line(x, w, h)
+      for (let y = 0; y < h; y++) line(y * w, 1, w)
+    }
+    // What each plate carries besides the stripes. `s` pixels are one sheet width.
+    function drawing(g, plate, s) {
+      const X = (x) => (x + W) * s, Y = (y) => (H - y) * s, type = (t, x, y, size) => { g.font = `1000 ${size * s}px DM`; g.fillText(t, X(x), Y(y)) }
+      g.fillStyle = g.strokeStyle = '#000'; g.lineWidth = 0.0035 * s
+      if (plate === 0) { g.save(); g.translate(X(0.005), Y(-0.02)); g.scale(1.22, 1); g.font = `1000 ${1.08 * s}px DM`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('3', 0, 0.385 * s); g.restore(); return }
+      const mine = plate === 1 ? ['1', '+', '='] : ['+', '1', '=']
+      let x = -0.432; for (const [i, t] of ['1', '+', '1', '='].entries()) { if (mine.includes(t) && !(t === '1' && (i === 0) !== (plate === 1))) type(t, x, 0.475, 0.155); g.font = `1000 ${0.155 * s}px DM`; x += g.measureText(t).width / s + 0.022 }
+      for (const [x, y] of [[-0.462, 0.625], [0.462, 0.625], [-0.462, -0.625], [0.462, -0.625]]) {
+        g.beginPath(); g.moveTo(X(x - 0.018), Y(y)); g.lineTo(X(x + 0.018), Y(y)); g.moveTo(X(x), Y(y - 0.018)); g.lineTo(X(x), Y(y + 0.018)); g.stroke()
+        g.beginPath(); g.arc(X(x), Y(y), 0.009 * s, 0, 7); g.stroke()
+      }
+      g.fillRect(X(plate === 1 ? -0.425 : -0.345), Y(-0.525), 0.16 * s, 0.05 * s)
+    }
+    function plates() {
+      const s = 720, w = s, h = Math.round(2 * H * s), n = w * h, data = new Float32Array(n * 4), c = new OffscreenCanvas(w, h), g = c.getContext('2d', { willReadFrequently: true })
+      for (let k = 0; k < 3; k++) {
+        g.clearRect(0, 0, w, h); drawing(g, k, s); const a = g.getImageData(0, 0, w, h).data, out = new Float64Array(n), inn = new Float64Array(n)
+        for (let i = 0; i < n; i++) { const c = a[i * 4 + 3] / 255, d = 0.5 - c; out[i] = c === 1 ? 0 : c === 0 ? 1e20 : Math.max(0, d) ** 2; inn[i] = c === 1 ? 1e20 : c === 0 ? 0 : Math.max(0, -d) ** 2 }
+        transform(out, w, h); transform(inn, w, h)
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; data[((h - 1 - y) * w + x) * 4 + k] = (Math.sqrt(inn[i]) - Math.sqrt(out[i])) / s }
+      }
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.FLOAT, data)
+    }
+    function build() {
+      const bake = compile($('#tooth').textContent), fb = gl.createFramebuffer(), paper = texture(1, 'LINEAR_MIPMAP_LINEAR', 'MIRRORED_REPEAT')
+      gl.texStorage2D(gl.TEXTURE_2D, 11, gl.RGBA8, 1024, 1024); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, paper, 0)
+      gl.viewport(0, 0, 1024, 1024); gl.useProgram(bake); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.generateMipmap(gl.TEXTURE_2D); gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+      texture(0, 'LINEAR', 'CLAMP_TO_EDGE'); plates(); texture(2, 'LINEAR', 'CLAMP_TO_EDGE')
+      program = compile($('#press').textContent); gl.useProgram(program); at = {}
+      for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) { const { name } = gl.getActiveUniform(program, i); at[name] = gl.getUniformLocation(program, name) }
+      gl.uniform1i(at.art, 0); gl.uniform1i(at.tooth, 1); gl.uniform1i(at.coat, 2)
+    }
+    function draw() {
+      if (!gl || gl.isContextLost()) return flat()
+      const { a, b, over } = inks[shown], data = new Float32Array(N * 2)
+      const { thick, wet } = swap?.then ? swap : coat, k = swap ? Math.min(1, swap.t) : 1
+      const place = swap ? swap.progress + (progress - swap.progress) * k * k * (3 - 2 * k) : progress, off = Math.max(0, place - 0.94) / 0.06
+      for (let i = 0; i < N; i++) { data[2 * i] = thick[i]; data[2 * i + 1] = wet[i] }
+      gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, N, 1, 0, gl.RG, gl.FLOAT, data)
+      gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(at.size, width, height); gl.uniform2f(at.middle, ...middle); gl.uniform1f(at.px, canvas.width / width); gl.uniform1f(at.unit, unit)
+      gl.uniform1f(at.pitch, Math.max(1 / 78, 5.2 / unit)); gl.uniform1f(at.blade, -W + place * 2 * W + off * 0.13)
+      gl.uniform1f(at.lift, Math.max(lift, off * off * 0.03)); gl.uniform1f(at.bead, 1 - 0.55 * place)
+      const turn = ANGLE + sheet[2]; gl.uniform4f(at.sheet, sheet[0], sheet[1], Math.cos(turn), Math.sin(turn))
+      gl.uniform3f(at.inkA, ...lin(a)); gl.uniform3f(at.inkB, ...lin(b)); gl.uniform3f(at.over, ...over)
+      gl.drawArrays(gl.TRIANGLES, 0, 3); press.dataset.scene = 'ready'
+    }
+    // Without WebGL: the same print, laid flat. Bit 1 of every pixel is the first ink, bit 2 the second.
+    let bits
+    const sheets = new Map()
+    function stencils() {
+      const s = 1000, w = s, h = Math.round(2 * H * s), c = new OffscreenCanvas(w, h), g = c.getContext('2d', { willReadFrequently: true }), pitch = 1 / 70
+      const [figure, first, second] = [0, 1, 2].map((k) => { g.clearRect(0, 0, w, h); drawing(g, k, s); return g.getImageData(0, 0, w, h).data })
+      const dot = (x, y, angle, tone) => { const c = (2 * Math.PI * Math.cos(angle)) / pitch, d = (2 * Math.PI * Math.sin(angle)) / pitch; return tone > 0.985 || 0.5 + 0.25 * (Math.cos(c * x - d * y) + Math.cos(d * x + c * y)) > 1 - tone }
+      const ramp = (a, b, y) => Math.min(1, Math.max(0, (y - a) / (b - a))); bits = new Uint8Array(w * h)
+      for (let j = 0, i = 0; j < h; j++) for (let k = 0; k < w; k++, i++) {
+        const x = k / s - W, y = H - j / s, inside = Math.abs(x) < 0.425 && Math.abs(y + 0.025) < 0.455, f = Math.hypot(x + 0.72, y + 0.98) * 15.5 + 0.55 * Math.sin(Math.atan2(y + 0.98, x + 0.72) * 5 + 0.6), on = f % 1 < 0.5
+        const a = first[i * 4 + 3] > 99 || (inside && on && dot(x, y, 0.26, 0.42 + 0.73 * ramp(-0.45, 0.3, y))), b = second[i * 4 + 3] > 99 || (inside && on === figure[i * 4 + 3] > 99 && dot(x, y, 1.05, 1.2 - 0.76 * ramp(-0.3, 0.42, y)))
+        bits[i] = a + 2 * b
+      }
+    }
+    // The sheet of one pair of inks, before and after the second one.
+    function printed({ name, a, b, over }) {
+      if (sheets.has(name)) return sheets.get(name)
+      const A = lin(a), B = lin(b), paper = [0.92, 0.89, 0.82], h = bits.length / 1000
+      const tones = [paper, paper.map((p, i) => p * A[i]), paper.map((p, i) => p * B[i]), paper.map((p, i) => p * A[i] * B[i] * over[i])].map((t) => t.map((v) => 255 * v ** (1 / 2.2)))
+      const pair = [1, 3].map((mask) => { const c = new OffscreenCanvas(1000, h), g = c.getContext('2d'), image = g.createImageData(1000, h), d = image.data
+        for (let i = 0; i < bits.length; i++) { const t = tones[bits[i] & mask]; d[4 * i] = t[0]; d[4 * i + 1] = t[1]; d[4 * i + 2] = t[2]; d[4 * i + 3] = 255 }
+        g.putImageData(image, 0, 0); return c })
+      sheets.set(name, pair); return pair
+    }
+    function flat() {
+      if (!width) return
+      if (!bits) stencils()
+      const c = $('#still'), k = Math.min(devicePixelRatio, 2), { b } = inks[shown], [before, after] = printed(inks[shown]), wide = Math.round(progress * 1000), off = Math.max(0, progress - 0.94) * 2.6
+      canvas.hidden = true; c.hidden = false; c.width = width * k; c.height = height * k
+      const p = c.getContext('2d'), x = (progress - 0.5 + off) * unit, tall = unit * 1.32; p.scale(k, k); const light = p.createLinearGradient(0, 0, width * 0.7, height)
+      light.addColorStop(0, '#c3ced4'); light.addColorStop(1, '#aab6bd'); p.fillStyle = light; p.fillRect(0, 0, width, height)
+      p.translate(...middle); p.rotate(-ANGLE); p.scale(1, 0.93); p.shadowColor = '#1c2a3370'; p.shadowBlur = 24 * k; p.shadowOffsetX = 6 * k; p.shadowOffsetY = 12 * k
+      p.fillStyle = '#eeeae0'; p.fillRect(-unit / 2, -tall / 2, unit, tall)
+      p.shadowColor = '#0000'; p.drawImage(before, -unit / 2, -tall / 2, unit, tall); if (wide) p.drawImage(after, 0, 0, wide, after.height, -unit / 2, -tall / 2, unit * progress, tall)
+      p.shadowColor = '#1c2a3380'; p.shadowOffsetX = 18 * k
+      const wood = p.createLinearGradient(x - unit * 0.05, 0, x + unit * 0.04, 0)
+      for (const [at, tone] of [[0, '#c69a69'], [0.3, '#e0bc8e'], [0.7, '#c2976a'], [1, '#8a6442']]) wood.addColorStop(at, tone)
+      p.fillStyle = b; p.beginPath(); p.roundRect(x, -unit * 0.66, unit * 0.055, unit * 1.32, unit * 0.03); p.fill(); p.fillStyle = wood; p.beginPath()
+      p.roundRect(x - unit * 0.05, -unit * 0.74, unit * 0.085, unit * 1.48, unit * 0.02); p.fill()
+    }
+    function size() {
+      width = press.clientWidth; height = press.clientHeight; const ratio = Math.min(devicePixelRatio, 2) * quality, home = press.getBoundingClientRect(), r = stage.getBoundingClientRect()
+      canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio); unit = Math.min(r.width / (width > 760 ? 1.17 : 1.23), r.height / (width > 760 ? 1.36 : 1.52))
+      middle = [r.left - home.left + r.width / 2 + unit * 0.012, r.top - home.top + r.height * 0.52]
+    }
+    const resize = () => { size(); draw() }
+    function step(dt) {
+      let gap = 0
+      if (swap) {
+        swap.t += dt / 0.75; if (swap.t >= 0.5 && swap.then) { swap.then(); swap.then = null }
+        const k = Math.min(1, swap.t), away = k < 0.5 ? (k * 2) ** 3 : (2 - 2 * k) ** 3
+        sheet = [away * 1.9, away * 1.1, away * 0.5]; lift = 0.12 * Math.min(1, Math.sin(Math.PI * k) * 1.6); if (k === 1) swap = null
+      }
+      else if (playing) move(progress + dt / 2.4)
+      else if (intro) { move(Math.min(intro, progress + dt / 2.6)); if (progress === intro) intro = 0 }
+      else if (held) {
+        gap = held.to - progress; const by = Math.sign(gap) * Math.min(Math.abs(gap), dt * Math.max(0.05, Math.abs(gap) * 16))
+        if (Math.abs(by) > 0.0005) move(progress + by, Math.abs(by) / dt); else gap = 0
+      }
+      let wet = 0
+      if (!reduced.matches) for (let i = 0; i < N; i++) if (coat.wet[i]) { coat.wet[i] = Math.max(0, coat.wet[i] - dt / 7); wet = Math.max(wet, coat.wet[i]) }
+      return swap || playing || intro || gap || wet
     }
     function tick(now) {
-      paint(progress + Math.max(0, now - last) / 32)
-      last = now
-      if (playing) frame = requestAnimationFrame(tick)
+      frame = 0; if (!visible || document.hidden) return
+      const dt = Math.min(0.05, (now - last) / 1000 || 0.016); slow = chained && now - last > 21 ? slow + 1 : 0; last = now
+      if (slow > 12 && quality > 0.5) { quality *= 0.8; slow = 0; size() } // fewer pixels when a slow device cannot keep up
+      chained = !!step(dt); draw(); if (chained) wake()
     }
-    function sync() {
-      cancelAnimationFrame(frame)
-      if (!playing || !visible || document.hidden) return
-      if (reduced.matches) return paint(100)
-      last = performance.now()
-      frame = requestAnimationFrame(tick)
+    function name(i) { index = i; $('#color').textContent = inks[i].name; document.documentElement.style.setProperty('--first', inks[i].a) }
+    const wake = () => { frame ||= requestAnimationFrame(tick) }
+
+    $('main button').onclick = () => {
+      name((index + 1) % inks.length); const next = index
+      change(() => (shown = next))
     }
     play.onclick = () => {
-      playing = !playing
-      paint(progress === 100 ? 0 : progress)
-      sync()
+      intro = 0; held = null
+      if (progress === 1) again()
+      playing = !playing; if (playing && reduced.matches) move(1)
+      tell(); draw(); wake()
     }
     pull.oninput = () => {
-      playing = false
-      paint(Number(pull.value))
-      sync()
+      intro = 0; playing = false; const to = pull.value / 100
+      if (to || !progress) move(to); else again()
+      tell(); draw(); wake()
     }
-    document.addEventListener('visibilitychange', sync)
-    reduced.onchange = sync
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
-      sync()
-    }).observe(document.querySelector('.press'))
+    // The pointer on the table, along the pull. The same camera as in the shader.
+    function along(e) {
+      const home = press.getBoundingClientRect(), x = (e.clientX - home.left - middle[0]) / unit, y = (middle[1] - (e.clientY - home.top)) / unit, k = 1 / (0.891 - (0.454 * y) / 4.2), c = Math.cos(ANGLE), s = Math.sin(ANGLE)
+      return (x * k * c + ((y * k) / 1) * s + W) / (2 * W)
+    }
+    function follow(x) { held.to = Math.max(0.001, Math.min(1, x - held.grab)); if (reduced.matches) { move(held.to); draw() } else wake() }
+    stage.onpointerdown = (e) => {
+      if (!e.isPrimary || e.button || swap) return
+      stage.setPointerCapture(e.pointerId); intro = 0; playing = false; const x = along(e), grab = Math.abs(x - progress) > 0.16 ? 0 : x - progress
+      held = { id: e.pointerId, grab }; tell(); follow(x)
+    }
+    stage.onpointermove = (e) => {
+      if (held?.id !== e.pointerId) return
+      follow(along(e))
+    }
+    stage.onpointerup = stage.onpointercancel = stage.onlostpointercapture = (e) => { if (held?.id === e.pointerId) held = null }
+    reduced.onchange = () => { if (reduced.matches) { if (playing) move(1); if (intro) move(intro); intro = 0; if (swap) { swap.then?.(); swap = null; sheet = [0, 0, 0]; lift = 0 } lay(progress, progress, 0.42); draw() } }
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake() }).observe(press); document.addEventListener('visibilitychange', wake)
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); flat() })
+    canvas.addEventListener('webglcontextrestored', () => { build(); canvas.hidden = false; $('#still').hidden = true; resize() })
+    // Where a point of the sheet appears in the window.
+    window.onScreen = (x, y) => { const c = Math.cos(ANGLE), s = Math.sin(ANGLE), u = x * c - y * s, v = x * s + y * c, k = 4.2 / (4.2 + v * 0.454), home = press.getBoundingClientRect()
+      return [home.left + middle[0] + u * k * unit, home.top + middle[1] - v * 0.891 * k * unit] }
+    window.pose = (to, i = shown, wet = 1) => {
+      intro = 0; playing = false; name(i); shown = i; wipe(); progress = 0; for (let k = 1; k <= 50; k++) move((to * k) / 50, 0.42)
+      for (let k = 0; k < N; k++) coat.wet[k] = coat.thick[k] ? Math.max(0, wet - Math.abs(k / (N - 1) - to) * 0.8) : 0
+      tell(); draw()
+    }
+    window.bench = (n = 40) => { const p = new Uint8Array(4), t = performance.now(); for (let i = 0; i < n; i++) { draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p) } return +((performance.now() - t) / n).toFixed(2) }
+    document.fonts.load('1000 100px DM').then(() => {
+      if (gl) build()
+      if (reduced.matches || !gl) move(0.46); else { move(0.06); intro = 0.46 }
+      new ResizeObserver(resize).observe(press); wake()
+    })
   </script>
 </html>
