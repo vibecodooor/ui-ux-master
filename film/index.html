@@ -6,138 +6,95 @@
 <script src="gsap.min.js"></script>
 <style>
 @font-face{font-family:DM;src:url(dm.woff2);font-weight:100 1000}
-:root{--navy:#172040;--cream:#fff6e2;--coral:#fc6044;--butter:#ffca58;--blue:#2f54ff;--rail:240px}
+:root{--room:#17120f;--cream:#f8eddd;--ink:#1c1613;--red:#c22a1f;--coral:#ff8468;--blue:#8fa9ff;--rail:240px}
 *{box-sizing:border-box;margin:0}
-body{font:650 40px/1.2 DM,sans-serif;letter-spacing:-.035em;color:var(--navy);background:var(--navy)}
-#film{position:absolute;inset:0;overflow:hidden;background:var(--navy)}
-.scene{position:absolute;inset:0;visibility:hidden;overflow:hidden}
+body{font:650 40px/1.2 DM,sans-serif;letter-spacing:-.035em;color:var(--cream);background:var(--room)}
+#film{position:absolute;inset:0;overflow:hidden;background:var(--room)}
+.scene{position:absolute;inset:0;visibility:hidden;overflow:hidden;background:radial-gradient(1500px 900px at 50% -140px,#4d2f1f,#2a1c14 46%,var(--room))}
 /* Captions and pages share one left edge and one right edge for the whole film. */
 .line{position:absolute;left:var(--rail);right:var(--rail);top:72px;height:112px;display:flex;align-items:center;justify-content:space-between}
 h2{font-size:76px;line-height:1;font-weight:800;letter-spacing:-.042em;white-space:nowrap}
 .line .alt{position:absolute;left:0}
-.step{font-size:34px;font-variant-numeric:tabular-nums;opacity:.72;letter-spacing:-.02em}
-.frame{position:absolute;left:var(--rail);top:208px;width:1440px;height:810px;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #17204014,0 24px 64px #17204030}
+.step{font-size:36px;opacity:.8;letter-spacing:-.02em}
+.frame{position:absolute;left:var(--rail);top:208px;width:1440px;height:810px;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 32px 96px #0009}
 .frame>div,video{position:absolute;inset:0;width:100%;height:100%}
 video{object-fit:cover}
+/* Vesper's lamp opens and closes the film. */
+#title p{position:absolute;left:0;right:0;top:916px;text-align:center;font-size:64px;line-height:1.1}
 /* Brief */
-#brief{background:var(--cream)}
-#ask{position:absolute;left:var(--rail);width:1440px;top:328px;padding:56px 64px 168px;border-radius:40px;background:#fff;box-shadow:0 0 0 2px #17204018,0 24px 64px #17204018;font-size:64px;line-height:1.28;font-weight:600;letter-spacing:-.04em}
+#ask{position:absolute;left:var(--rail);width:1440px;top:296px;padding:56px 64px 168px;border-radius:40px;background:var(--cream);color:var(--ink);box-shadow:0 32px 96px #0009;font-size:64px;line-height:1.28;font-weight:600;letter-spacing:-.04em}
 #ask span{position:relative;opacity:0}
-#ask i{position:absolute;right:-5px;top:.12em;width:5px;height:1em;background:var(--coral);opacity:0}
-#skill{position:absolute;left:56px;bottom:36px;height:80px;padding:0 32px 0 16px;border-radius:40px;background:var(--coral);display:flex;align-items:center;gap:16px;font-size:40px;font-weight:750}
-#skill svg{width:56px;height:56px}
-#send{position:absolute;right:40px;bottom:36px;width:80px;height:80px;border-radius:50%;background:var(--navy);display:grid;place-items:center}
+#ask i{position:absolute;right:-5px;top:.12em;width:5px;height:1em;background:var(--red);opacity:0}
+#skill{position:absolute;left:56px;bottom:36px;height:80px;padding:0 32px 0 20px;border-radius:40px;background:var(--red);color:#fff;display:flex;align-items:center;gap:16px;font-size:40px;font-weight:750}
+#send{position:absolute;right:40px;bottom:36px;width:80px;height:80px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
 /* Three answers */
-#answers{background:#d5dcd8}
-#answers h2.long{font-size:54px;letter-spacing:-.04em}
-#bakery,#tide{position:absolute;inset:0 -400px 0 0}
-#bakery{background:#cbdcec}#tide{background:#f4d48e}
-.phone{position:absolute;left:var(--rail);top:208px;width:374px;height:810px;border-radius:40px;overflow:hidden;background:#fff;box-shadow:0 0 0 10px var(--navy),0 24px 64px #17204030}
+#answers h2.long{font-size:56px;letter-spacing:-.04em}
+#bakery,#tide{position:absolute;inset:0;background:inherit}
+.phone{position:absolute;left:var(--rail);top:208px;width:374px;height:810px;border-radius:40px;overflow:hidden;background:#fff;box-shadow:0 0 0 10px #0b0908,0 32px 96px #0009}
 #rest{position:absolute;left:740px;top:416px;width:940px;font-size:76px;line-height:1.14;font-weight:800;letter-spacing:-.045em}
-/* Title */
-.poster{background:var(--coral)}
-.poster h1{position:absolute;left:112px;top:248px;font:850 232px/.88 DM,sans-serif;letter-spacing:-.06em}
-.poster p{position:absolute;left:120px;top:752px;font-size:60px;letter-spacing:-.036em;line-height:1.16}
-.flower{position:absolute;right:64px;top:168px;width:744px;height:744px}
-.petal{position:absolute;width:142px;height:368px;background:var(--cream);border-radius:100%;top:4px;left:301px}
-.core{position:absolute;inset:29%;background:#ffaed3;border-radius:100%;display:grid;place-items:center}
-.core svg{width:64%;height:64%}
-/* Chapters */
-#looks{background:var(--butter)}
-#fold{background:#dfe6d3}
-#check{background:#e6e1ff}
-#fold .frame{background:#dfe6d3;box-shadow:none;border-radius:0}
 /* Without and with, side by side */
-#compare{background:#dfe5ff;--rail:120px}
+#compare{--rail:120px}
 .side{position:absolute;top:200px;width:820px}
 #left{left:120px}#right{left:980px}
 .side h3{font-size:48px;line-height:1;font-weight:700;letter-spacing:-.04em}
-.view{position:relative;height:461px;margin-top:28px;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #17204014,0 24px 64px #17204030}
+.view{position:relative;height:461px;margin-top:28px;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 32px 96px #0009}
 .view img{position:absolute;inset:0;width:100%;height:100%}
 .count{display:flex;align-items:baseline;gap:24px;margin-top:40px;font-size:48px;letter-spacing:-.04em}
 .count b{font-size:192px;line-height:.9;font-weight:850;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
-#left b{color:#d8442a}#right b{color:var(--blue)}
-#legend{opacity:1;font-size:44px;font-weight:700;letter-spacing:-.04em;color:var(--blue)}#legend em{font-style:normal;color:#d8442a}
+#left b{color:var(--coral)}#right b{color:var(--blue)}
+#legend{opacity:1;font-size:44px;font-weight:700;letter-spacing:-.04em;color:var(--blue)}#legend em{font-style:normal;color:var(--coral)}
 #verdict{position:absolute;left:120px;top:816px;font-size:64px;line-height:1.2;font-weight:750;letter-spacing:-.045em}
 /* Audit. Boxes come from audit/before.json at 390 x 560. */
-.card{position:absolute;left:var(--rail);top:208px;width:564px;height:810px;border-radius:24px;overflow:hidden;box-shadow:0 24px 64px #17204030}
+.card{position:absolute;left:var(--rail);top:208px;width:564px;height:810px;border-radius:24px;overflow:hidden;box-shadow:0 32px 96px #0009}
 .card img{position:absolute;inset:0;width:100%;height:100%}
-.box{position:absolute;border:5px solid var(--coral);border-radius:8px;transform-origin:center}
-#terminal{position:absolute;left:880px;top:208px;width:800px;height:228px;border-radius:24px;background:var(--navy);color:var(--cream);font:500 25px/36px ui-monospace,Menlo,monospace;letter-spacing:-.02em;overflow:hidden}
+.box{position:absolute;border:5px solid #f0402f;border-radius:8px;transform-origin:center}
+#terminal{position:absolute;left:880px;top:208px;width:800px;height:228px;border-radius:24px;background:#0b0908;box-shadow:inset 0 0 0 2px #f8eddd2e;font:500 25px/36px ui-monospace,Menlo,monospace;letter-spacing:-.02em;overflow:hidden}
 #terminal p{position:absolute;inset:24px 28px}
-#terminal u{text-decoration:none;color:var(--butter)}
-#terminal span{color:#ffb7a6}#terminal p+p span{color:#9be0b5}
+#terminal u{text-decoration:none;color:#ffc873}
+#terminal span{color:#ffb7a6}#terminal p+p span{color:#8fe0b0}
 #list{position:absolute;left:880px;top:456px;width:800px;padding:0}
-#list li{list-style:none;display:flex;align-items:center;gap:24px;height:94px;border-top:3px solid #17204026;font-size:46px;letter-spacing:-.045em}
-#list li{white-space:nowrap}#list li:first-child{border:0}
+#list li{list-style:none;display:flex;align-items:center;gap:24px;height:94px;border-top:2px solid #f8eddd2e;font-size:46px;letter-spacing:-.045em;white-space:nowrap}
+#list li:first-child{border:0}
 #list li small{margin-left:auto;display:grid;text-align:right;font-size:42px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-#list small>*{grid-area:1/1;white-space:nowrap;text-decoration:none;font-weight:inherit}#list small b{color:#0d6b40}
-.dot{width:48px;height:48px;border-radius:50%;background:var(--coral);position:relative;flex:none}
+#list small>*{grid-area:1/1;white-space:nowrap;text-decoration:none;font-weight:inherit}#list small b{color:#8fe0b0}
+.dot{width:48px;height:48px;border-radius:50%;background:#e0382b;position:relative;flex:none}
 .dot svg{position:absolute;inset:0;opacity:0}
-/* Range */
-#range{background:var(--navy);color:var(--cream)}
-#row{position:absolute;top:232px;left:var(--rail);display:flex;gap:40px;align-items:flex-start}
-#row div{position:relative;height:752px;border-radius:32px;overflow:hidden;flex:none;background:#fff}
-#row .tall{width:348px}#row .post{width:602px}#row .wide{width:1337px}
+/* Worlds fill the screen. */
+.world{position:absolute;inset:0;overflow:hidden;background:var(--room)}
+.world>div{position:absolute;inset:0}
+#fold{background:#b9bdc1;color:#17181a}
+#fold video{transform:scale(.86);transform-origin:50% 100%}
+#fold h2{position:absolute;left:0;right:0;top:80px;text-align:center}
 /* Close */
-#close h1{top:104px}
-#close p{top:596px;font-size:56px}
-#cmd{position:absolute;left:112px;top:824px;height:144px;padding:0 48px;border-radius:32px;background:var(--navy);color:var(--cream);display:flex;align-items:center;font:600 50px/1 ui-monospace,Menlo,monospace;letter-spacing:-.045em;white-space:pre}
+#end{position:absolute;left:0;right:0;top:908px;display:flex;justify-content:center;align-items:center;gap:48px}
+#cmd{height:120px;padding:0 48px;border-radius:32px;background:var(--cream);color:var(--ink);display:flex;align-items:center;font:600 44px/1 ui-monospace,Menlo,monospace;letter-spacing:-.045em;white-space:pre}
 #cmd span{opacity:0}
-#cmd span.on{opacity:1}
-#close .flower{right:-40px;top:32px;width:744px;height:744px}
+#end p{font-size:44px;line-height:1.18}
 </style>
 </head>
 <body>
 <div id="film" data-composition-id="film" data-width="1920" data-height="1080" data-start="0" data-duration="52">
 
+<section class="scene" id="title">
+  <video class="clip" data-start="0" data-duration="3.1" data-media-start="0" data-track-index="0" src="shots/title.mp4" muted playsinline></video>
+  <p>The design skill for your coding agent.</p>
+</section>
+
 <section class="scene" id="brief">
-  <div class="line"><h2>Give your coding agent a design skill.</h2></div>
+  <div class="line"><h2>Write what you need.</h2></div>
   <div id="ask"><p>Make a landing page for Hush, a quiet desk fan. Let people try the three speeds. Make it look premium.</p>
-  <div id="skill"><svg viewBox="0 0 400 400"></svg>UI/UX Master</div>
-  <div id="send"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#fff6e2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 34V7M8 18 20 6l12 12"/></svg></div></div>
+  <div id="skill"><svg width="48" height="48" viewBox="0 0 48 48" fill="#fff"><path d="M22 2h4v9h-4zM4 32a20 20 0 0 1 40 0zM17 35h14a7 7 0 0 1-14 0z"/></svg>UI/UX Master</div>
+  <div id="send"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#f8eddd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 34V7M8 18 20 6l12 12"/></svg></div></div>
 </section>
 
 <section class="scene" id="answers">
   <div class="line"><h2>Your agent builds this.</h2><span class="step">Unedited</span></div>
-  <div class="frame"><div><video class="clip" data-start="4" data-duration="4.3" data-track-index="0" src="shots/fan.mp4" muted playsinline></video></div></div>
+  <div class="frame"><div><video class="clip" data-start="7" data-duration="4" data-track-index="0" src="shots/fan.mp4" muted playsinline></video></div></div>
   <div id="bakery"><div class="line"><h2 class="long">Make a dashboard for my small bakery’s morning orders.</h2></div>
-    <div class="frame"><div><video class="clip" data-start="7.8" data-duration="3" data-track-index="1" src="shots/bakery.mp4" muted playsinline></video></div></div></div>
+    <div class="frame"><div><video class="clip" data-start="10.2" data-duration="3.2" data-track-index="1" src="shots/bakery.mp4" muted playsinline></video></div></div></div>
   <div id="tide"><div class="line"><h2 class="long">Make a tide app for my phone.</h2></div>
-    <div class="phone"><video class="clip" data-start="10.3" data-duration="2.7" data-track-index="0" src="shots/tide.mp4" muted playsinline></video></div>
+    <div class="phone"><video class="clip" data-start="12.7" data-duration="2.4" data-track-index="0" src="shots/tide.mp4" muted playsinline></video></div>
     <p id="rest">I want to know when it’s safe to walk over to the island and when I have to be back.</p></div>
-</section>
-
-<section class="scene poster" id="title">
-  <h1>UI/UX<br>Master</h1><p>The design skill for<br>your coding agent.</p><div class="flower"></div>
-</section>
-
-<section class="scene" id="compare">
-  <div class="line"><h2>Same model. Same brief.</h2><span class="step" id="legend">Blue gaps follow the scale. <em>Coral gaps miss it.</em></span></div>
-  <div class="side" id="left"><h3>Without the skill</h3><div class="view">
-    <video class="clip" data-start="24" data-duration="2.3" data-media-start="0.7" data-track-index="0" src="shots/fan-without.mp4" muted playsinline></video>
-    <img class="tide" src="shots/tide-without.png" alt=""><img class="bakery" src="shots/bakery-without.png" alt=""><img class="drawn" src="shots/bakery-without-gaps.png" alt=""></div>
-    <p class="count"><b>18</b>different gap sizes</p></div>
-  <div class="side" id="right"><h3>With the skill</h3><div class="view">
-    <video class="clip" data-start="24" data-duration="2.3" data-media-start="0.7" data-track-index="1" src="shots/fan.mp4" muted playsinline></video>
-    <img class="tide" src="shots/tide-with.png" alt=""><img class="bakery" src="shots/bakery-with.png" alt=""><img class="drawn" src="shots/bakery-with-gaps.png" alt=""></div>
-    <p class="count"><b>8</b>different gap sizes</p></div>
-  <p id="verdict">The model already designs well.<br>The skill makes it consistent.</p>
-</section>
-
-<section class="scene" id="looks">
-  <div class="line"><h2>Every product gets its own look.</h2></div>
-  <div class="frame">
-    <div class="site"><video class="clip" data-start="32" data-duration="1.8" data-media-start="0.3" data-track-index="0" src="shots/camera.mp4" muted playsinline></video></div>
-    <div class="site"><video class="clip" data-start="33.2" data-duration="2.1" data-media-start="0" data-track-index="1" src="shots/rind.mp4" muted playsinline></video></div>
-    <div class="site"><video class="clip" data-start="34.7" data-duration="2.1" data-media-start="0.3" data-track-index="0" src="shots/pinefall.mp4" muted playsinline></video></div>
-    <div class="site"><video class="clip" data-start="36.2" data-duration="2" data-media-start="0.5" data-track-index="1" src="shots/press.mp4" muted playsinline></video></div>
-  </div>
-</section>
-
-<section class="scene" id="fold">
-  <div class="line"><h2>Fold the screen. Keep typing.</h2></div>
-  <div class="frame"><div><video class="clip" data-start="38" data-duration="5.2" data-track-index="0" src="shots/fold.mp4" muted playsinline></video></div></div>
 </section>
 
 <section class="scene" id="check">
@@ -148,101 +105,74 @@ video{object-fit:cover}
   <ul id="list"></ul>
 </section>
 
-<section class="scene" id="range">
-  <div class="line"><h2>Sites, apps, foldables, posters, charts.</h2></div>
-  <div id="row">
-    <div class="tall"><video class="clip" data-start="43" data-duration="3.2" data-track-index="0" src="shots/app.mp4" muted playsinline></video></div>
-    <div class="tall"><video class="clip" data-start="43" data-duration="3.2" data-track-index="1" src="shots/phone.mp4" muted playsinline></video></div>
-    <div class="tall"><video class="clip" data-start="43" data-duration="3.2" data-track-index="2" src="shots/note.mp4" muted playsinline></video></div>
-    <div class="post"><video class="clip" data-start="43" data-duration="3.2" data-track-index="3" src="shots/post.mp4" muted playsinline></video></div>
-    <div class="wide"><video class="clip" data-start="43" data-duration="3.2" data-track-index="4" src="shots/chart.mp4" muted playsinline></video></div>
-  </div>
+<section class="scene" id="compare">
+  <div class="line"><h2>Same model. Same brief.</h2><span class="step" id="legend">Blue gaps follow the scale. <em>Coral gaps miss it.</em></span></div>
+  <div class="side" id="left"><h3>Without the skill</h3><div class="view">
+    <video class="clip" data-start="22" data-duration="2" data-media-start="0.7" data-track-index="0" src="shots/fan-without.mp4" muted playsinline></video>
+    <img class="tide" src="shots/tide-without.png" alt=""><img class="bakery" src="shots/bakery-without.png" alt=""><img class="drawn" src="shots/bakery-without-gaps.png" alt=""></div>
+    <p class="count"><b>18</b>different gap sizes</p></div>
+  <div class="side" id="right"><h3>With the skill</h3><div class="view">
+    <video class="clip" data-start="22" data-duration="2" data-media-start="0.7" data-track-index="1" src="shots/fan.mp4" muted playsinline></video>
+    <img class="tide" src="shots/tide-with.png" alt=""><img class="bakery" src="shots/bakery-with.png" alt=""><img class="drawn" src="shots/bakery-with-gaps.png" alt=""></div>
+    <p class="count"><b>8</b>different gap sizes</p></div>
+  <p id="verdict">The model already designs well.<br>The skill makes it consistent.</p>
 </section>
 
-<section class="scene poster" id="close">
-  <h1>Make it<br>yours.</h1><p>Free and open source.<br>Claude Code, Codex and more.</p>
-  <div class="flower"></div>
-  <div id="cmd">npx skills add vibecodooor/ui-ux-master</div>
+<section class="scene" id="worlds">
+  <div class="line"><h2>Every product gets its own look.</h2><span class="step">Eleven examples, refined over many rounds</span></div>
+  <div class="world" data-at="29"><div><video class="clip" data-start="29" data-duration="3.3" data-media-start="0.2" data-track-index="0" src="shots/camera.mp4" muted playsinline></video></div></div>
+  <div class="world" data-at="32"><div><video class="clip" data-start="31.7" data-duration="2.6" data-media-start="1.5" data-track-index="1" src="shots/pinefall.mp4" muted playsinline></video></div></div>
+  <div class="world" data-at="34"><div><video class="clip" data-start="33.7" data-duration="2.1" data-media-start="0.3" data-track-index="0" src="shots/rind.mp4" muted playsinline></video></div></div>
+  <div class="world" data-at="35.5"><div><video class="clip" data-start="35.2" data-duration="2.6" data-media-start="0.5" data-track-index="1" src="shots/press.mp4" muted playsinline></video></div></div>
+  <div class="world" data-at="37.5"><div><video class="clip" data-start="37.2" data-duration="2.6" data-media-start="0.5" data-track-index="0" src="shots/app.mp4" muted playsinline></video></div></div>
+  <div class="world" data-at="39.5"><div><video class="clip" data-start="39.2" data-duration="2.1" data-media-start="1.4" data-track-index="1" src="shots/mineral.mp4" muted playsinline></video></div></div>
+  <div class="world" data-at="41"><div><video class="clip" data-start="40.7" data-duration="2.6" data-media-start="6" data-track-index="0" src="shots/sky.mp4" muted playsinline></video></div></div>
+  <div class="world" data-at="43"><div id="fold"><video class="clip" data-start="42.7" data-duration="3.4" data-media-start="0.6" data-track-index="1" src="shots/fold.mp4" muted playsinline></video><h2>Fold the screen. Keep typing.</h2></div></div>
+</section>
+
+<section class="scene" id="close">
+  <video class="clip" data-start="46" data-duration="6" data-track-index="0" src="shots/close.mp4" muted playsinline></video>
+  <div id="end"><div id="cmd">npx skills add vibecodooor/ui-ux-master</div><p>Free and open source.<br>Claude Code, Codex and more.</p></div>
 </section>
 </div>
 
 <script>
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)]
 const film=gsap.timeline({paused:true})
-const SCENES=[['brief',0,4],['answers',4,13],['check',13,21],['title',21,24],['compare',24,32],
-  ['looks',32,38],['fold',38,43],['range',43,46],['close',46,52]]
-// Every cut lands on a beat and carries the movement across it.
+const SCENES=[['title',0,3],['brief',3,7],['answers',7,15],['check',15,22],['compare',22,29],['worlds',29,46],['close',46,52]]
+// Every cut lands on a beat. Between the full pictures the captions carry the movement across it.
 SCENES.forEach(([id,start,end],i)=>{
-  const scene=$('#'+id), parts=$$(':scope > *',scene)
+  const scene=$('#'+id), full=['title','worlds','close'].includes(id), parts=$$(':scope > *',scene)
   film.set(scene,{visibility:'visible'},start)
   if(i<SCENES.length-1)film.set(scene,{visibility:'hidden'},end)
-  if(!scene.classList.contains('poster'))
+  if(!full)
     film.from($('.line',scene),{x:180,opacity:0,duration:.44,ease:'power4.out'},start)
         .from(parts.slice(1),{x:230,opacity:.3,duration:.5,ease:'power4.out'},start)
-  if(i<SCENES.length-1)film.to(parts,{x:-230,duration:.24,ease:'power4.in'},end-.24)
+        .to(parts,{x:-230,duration:.24,ease:'power4.in'},end-.24)
 })
+film.from('#title p',{y:40,opacity:0,duration:.4,ease:'power4.out'},.15)
 
 // The brief types itself.
 const ask=$('#ask p'), words=ask.textContent
 ask.innerHTML=[...words].map(c=>`<span>${c}<i></i></span>`).join('')
 $$('span',ask).forEach((letter,i,all)=>{
-  const t=.45+i*.023
+  const t=3.45+i*.023
   film.set(letter,{opacity:1},t).set(letter.firstElementChild,{opacity:1},t)
-  film.set(letter.firstElementChild,{opacity:0},i<all.length-1?t+.023:3.6)
+  film.set(letter.firstElementChild,{opacity:0},i<all.length-1?t+.023:6.6)
 })
-film.from('#send',{scale:.7,opacity:.35,duration:.24},2.95).to('#send',{scale:.86,duration:.1},3.45).to('#send',{scale:1,duration:.16},3.55)
-
-$('#skill svg').innerHTML=Array.from({length:12},(_,i)=>`<ellipse cx="200" cy="96" rx="40" ry="96" fill="#fff6e2" transform="rotate(${i*30} 200 200)"/>`).join('')+'<circle cx="200" cy="200" r="80" fill="#ffaed3"/>'
-film.from('#skill',{scale:.8,opacity:0,duration:.34,ease:'back.out(1.6)'},.3)
+film.from('#skill',{scale:.8,opacity:0,duration:.34,ease:'back.out(1.6)'},3.3)
+  .from('#send',{scale:.7,opacity:.35,duration:.24},5.95).to('#send',{scale:.86,duration:.1},6.45).to('#send',{scale:1,duration:.16},6.55)
 
 // The next brief pushes the last answer out.
-for(const [id,at] of [['#bakery',8],['#tide',10.5]])
-  film.set(id,{xPercent:100},4).fromTo(id,{xPercent:100},{xPercent:0,duration:.5,ease:'power4.inOut'},at-.25)
-
-// Flowers.
-$$('.flower').forEach(flower=>{
-  const start=flower.closest('#title')?21:46
-  for(let j=0;j<12;j++){
-    const petal=document.createElement('i')
-    petal.className='petal'
-    flower.append(petal)
-    gsap.set(petal,{rotation:j*30,transformOrigin:'71px 368px'})
-  }
-  flower.insertAdjacentHTML('beforeend','<div class="core"><svg viewBox="0 0 200 200" fill="#172040"><ellipse cx="70" cy="73" rx="12" ry="27"/><ellipse cx="130" cy="73" rx="12" ry="27"/><path d="M47 122 Q100 195 153 122" stroke="#172040" stroke-width="12" stroke-linecap="round" fill="none"/></svg></div>')
-  film.from($$('.petal',flower),{scale:.2,duration:.46,stagger:.026,ease:'back.out(1.45)'},start)
-    .from($('.core',flower),{scale:0,duration:.5,ease:'back.out(1.6)'},start+.12)
-    .fromTo(flower,{rotation:-30},{rotation:start===21?14:20,duration:start===21?3:6,ease:'power2.out'},start)
-  const scene=flower.parentNode
-  film.from($('h1',scene),{y:90,opacity:0,duration:.5,ease:'power4.out'},start)
-    .from($('p',scene),{y:48,opacity:0,duration:.46,ease:'power4.out'},start+.3)
-})
-
-// Four sites pass through one frame.
-$$('.site').forEach((site,i)=>{
-  const at=32+i*1.5
-  gsap.set(site,{zIndex:i})
-  if(i)film.fromTo(site,{xPercent:100},{xPercent:0,duration:.5,ease:'power4.inOut'},at-.25)
-      .to($$('.site')[i-1],{xPercent:-30,duration:.5,ease:'power4.inOut'},at-.25)
-})
-
-// Three pairs. The last one gets its gaps drawn: blue follows the scale, coral does not.
-// build.py checks the counts against benchmark/results.json.
-const GAPS={bakery:[18,8]}
-film.set('.view img',{xPercent:100},24).set('.drawn',{xPercent:0,clipPath:'inset(0 0 100% 0)'},24)
-  .to('.tide',{xPercent:0,duration:.5,ease:'power4.inOut'},25.75).to('.bakery',{xPercent:0,duration:.5,ease:'power4.inOut'},27.5)
-  .to('.drawn',{clipPath:'inset(0 0 0% 0)',duration:.7,ease:'power2.inOut'},28.4)
-  .to('#left .bakery,#left .drawn',{scale:2.1,transformOrigin:'78% 24%',duration:1,ease:'power3.inOut'},29.3)
-  .to('#right .bakery,#right .drawn',{scale:2.1,transformOrigin:'92% 34%',duration:1,ease:'power3.inOut'},29.3)
-  .to('#verdict',{y:40,opacity:0,duration:.3,ease:'power3.in'},28.1)
-  .from('#legend',{x:80,opacity:0,duration:.4,ease:'power4.out'},28.6)
-  .from('.count',{y:60,opacity:0,duration:.46,stagger:.2,ease:'power4.out'},28.6)
+for(const [id,at] of [['#bakery',10.5],['#tide',13]])
+  film.set(id,{xPercent:100},7).fromTo(id,{xPercent:100},{xPercent:0,duration:.5,ease:'power4.inOut'},at-.25)
 
 // Values and boxes copied from the audit report.
-const FINDINGS=[['Off the shared edge','9 px','0 px',[48.6,299,302,46]],['Faint text','1.96 : 1','7.08 : 1',[39.6,349,311,23]],['Clipped status','14 px','In full',[39.6,396,311,16]],
+const FINDINGS=[['Off the shared edge','9 px','0 px',[48.6,299,302,46]],['Faint text','1.94 : 1','7.38 : 1',[39.6,349,311,23]],['Clipped status','14 px','In full',[39.6,396,311,16]],
   ['Small button','33 px','49 px',[39.6,442,145,34]],['Buttons overlap','20 px','12 px apart',[165,434,186,50]],
   ['Gaps off the scale','2','0',null]]
 FINDINGS.forEach(([name,value,fixed,area],i)=>{
-  const k=564/390, t=14.1+i*.34, done=17.3+i*.15
+  const k=564/390, t=16+i*.3, done=19+i*.15
   $('#list').insertAdjacentHTML('beforeend',`<li><span class="dot"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="m14 25 7 7 14-16"/></svg></span>${name}<small><s>${value}</s><b>${fixed}</b></small></li>`)
   const row=$('#list').lastElementChild, dot=$('.dot',row)
   if(area){
@@ -253,22 +183,46 @@ FINDINGS.forEach(([name,value,fixed,area],i)=>{
     film.from(box,{scale:1.3,opacity:0,duration:.3,ease:'power3.out'},t).to(box,{opacity:0,duration:.2},done-.1)
   }
   film.from(row,{x:70,opacity:0,duration:.36,ease:'power3.out'},t)
-    .to(dot,{backgroundColor:'#188151',duration:.2},done).to($('svg',dot),{opacity:1,duration:.12},done+.06)
+    .to(dot,{backgroundColor:'#1d8f57',duration:.2},done).to($('svg',dot),{opacity:1,duration:.12},done+.06)
     .to($('s',row),{y:-30,opacity:0,duration:.2},done).fromTo($('b',row),{y:30,opacity:0},{y:0,opacity:1,duration:.3,ease:'power3.out'},done+.12)
 })
-film.set('#after',{clipPath:'inset(0 100% 0 0)'},13).to('#after',{clipPath:'inset(0 0% 0 0)',duration:.8,ease:'power3.inOut'},16.9)
-  .set('#fixed',{opacity:0},13).to('#found',{x:-120,opacity:0,duration:.26,ease:'power3.in'},16.9)
-  .fromTo('#fixed',{x:160,opacity:0},{x:0,opacity:1,duration:.44,ease:'power4.out'},17.16)
+film.set('#after',{clipPath:'inset(0 100% 0 0)'},15).to('#after',{clipPath:'inset(0 0% 0 0)',duration:.8,ease:'power3.inOut'},18.6)
+  .set('#fixed',{opacity:0},15).to('#found',{x:-120,opacity:0,duration:.26,ease:'power3.in'},18.6)
+  .fromTo('#fixed',{x:160,opacity:0},{x:0,opacity:1,duration:.44,ease:'power4.out'},18.86)
 const [first,second]=$$('#terminal p')
-film.set(second,{opacity:0},13).from($('span',first),{opacity:0,duration:.1},13.9)
-  .to(first,{opacity:0,duration:.16},16.9).to(second,{opacity:1,duration:.16},17).from($('span',second),{opacity:0,duration:.1},17.25)
+film.set(second,{opacity:0},15).from($('span',first),{opacity:0,duration:.1},15.8)
+  .to(first,{opacity:0,duration:.16},18.6).to(second,{opacity:1,duration:.16},18.7).from($('span',second),{opacity:0,duration:.1},18.95)
 
-film.to('#row',{x:-1806,duration:2.5,ease:'power2.inOut'},43.4)
+// Three pairs. The last one gets its gaps drawn: blue follows the scale, coral does not.
+// build.py checks the counts against benchmark/results.json.
+const GAPS={bakery:[18,8]}
+film.set('.view img',{xPercent:100},22).set('.drawn',{xPercent:0,clipPath:'inset(0 0 100% 0)'},22)
+  .to('.tide',{xPercent:0,duration:.5,ease:'power4.inOut'},23.25).to('.bakery',{xPercent:0,duration:.5,ease:'power4.inOut'},24.75)
+  .to('.drawn',{clipPath:'inset(0 0 0% 0)',duration:.7,ease:'power2.inOut'},25.6)
+  .to('#left .bakery,#left .drawn',{scale:2.1,transformOrigin:'78% 24%',duration:1,ease:'power3.inOut'},26.5)
+  .to('#right .bakery,#right .drawn',{scale:2.1,transformOrigin:'92% 34%',duration:1,ease:'power3.inOut'},26.5)
+  .to('#verdict',{y:40,opacity:0,duration:.3,ease:'power3.in'},25.3)
+  .from('#legend',{x:80,opacity:0,duration:.4,ease:'power4.out'},25.8)
+  .from('.count',{y:60,opacity:0,duration:.46,stagger:.2,ease:'power4.out'},25.8)
+
+// The first example starts in the frame and grows until it fills the screen. The others wipe in.
+const worlds=$$('.world')
+film.from('#worlds .line',{x:180,opacity:0,duration:.44,ease:'power4.out'},29)
+  .fromTo(worlds[0],{scale:.75,x:230,y:73,borderRadius:32},{x:0,duration:.5,ease:'power4.out'},29)
+  .to(worlds[0],{scale:1,y:0,borderRadius:0,duration:.7,ease:'power3.inOut'},30.15)
+worlds.forEach((world,i)=>{
+  if(!i)return
+  const at=+world.dataset.at-.25
+  film.fromTo(world,{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0 0 0 0%)',duration:.5,ease:'power4.inOut'},at)
+    .fromTo(world.firstElementChild,{x:560},{x:0,duration:.5,ease:'power4.inOut'},at)
+    .to(worlds[i-1].firstElementChild,{x:-560,duration:.5,ease:'power4.inOut'},at)
+})
+film.set(worlds.slice(1),{clipPath:'inset(0 0 0 100%)'},29)
 
 // The install line types itself and stays.
 const cmd=$('#cmd')
 cmd.innerHTML=[...cmd.textContent].map(c=>`<span>${c}</span>`).join('')
-film.from(cmd,{y:70,opacity:0,duration:.46,ease:'power4.out'},46.6)
+film.from('#end',{y:70,opacity:0,duration:.46,ease:'power4.out'},46.6)
 $$('span',cmd).forEach((letter,i)=>film.set(letter,{opacity:1},47.1+i*.032))
 film.set({},{},52)
 window.__timelines={film}

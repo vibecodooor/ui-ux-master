@@ -70,7 +70,7 @@ def arrange():
     for bar in range(23):
         start = bar * 2
         bass, chord = chords[bar % 4]
-        quiet = bar in (0, 1, 10, 11)
+        quiet = bar in (0, 1, 14)  # The beat returns when the first example fills the screen.
         for i, key in enumerate(chord):
             pan = (i - 1.5) * .28
             tone(start + .017 * i, key, 1.85, .079, pan)
@@ -81,7 +81,7 @@ def arrange():
                 continue
             tone(start + offset, note, length, .162, voice='bass')
         if not quiet:
-            for offset in (0, 1, 1.75):
+            for offset in (0, .5, 1, 1.5) if bar > 14 else (0, 1, 1.75):
                 beat(start + offset, .34 if offset == 0 else .25)
             for offset in (.5, 1.5):
                 brush(start+offset, .15, .043, .08)
@@ -90,24 +90,24 @@ def arrange():
             for subdivision in range(8):
                 offbeat = subdivision % 2
                 brush(start + subdivision*.25 + offbeat*.012, .08, .015 + .011 * offbeat, .28)
-        if bar in (2, 3, 5, 6, 8, 9, 12, 13, 15, 16, 18, 19, 21, 22):
+        if bar in (2, 3, 5, 6, 8, 9, 11, 12, 15, 16, 18, 19, 21, 22):
             motif = [74, 78, 81, 83, 81] if bar % 4 != 3 else [76, 73, 69, 73, 76]
-            if bar in (3, 6, 13, 19, 22):
+            if bar in (3, 6, 12, 19, 22):
                 motif = [81, 78, 76, 73, 69]
             for i, (offset, key) in enumerate(zip((0, .375, .75, 1.25, 1.5), motif)):
                 tone(start + offset, key, .88, .082, .32 * (-1)**i, 'bell')
     # A rise leads into every cut that changes the subject.
-    for start in [4, 8, 10.5, 13, 21, 24, 32, 38, 43, 46]:
+    for start in [3, 7, 10.5, 13, 15, 22, 29, 32, 34, 35.5, 37.5, 39.5, 41, 43, 46]:
         for pan in (-.48, .48):
             brush(start-.33 + pan*.09, .61, .095, pan, rise=True)
     # Soft key taps under both typed lines and the note on the folding screen.
-    for start, count, length in [(.45, 51, 2.35), (39.0, 26, 3.1), (47.1, 37, 1.18)]:
+    for start, count, length in [(3.45, 51, 2.35), (43.1, 26, 2.6), (47.1, 37, 1.18)]:
         for n in range(count):
             brush(start + n*length/count, .036, rng.uniform(.013, .028), rng.uniform(-.35, .35))
-    for hit, key in [(3.45, 78), (4.9, 78), (6.3, 83), (8.6, 78), (9.7, 81), (11.2, 83),
-                     (14.1, 74), (14.44, 76), (14.78, 78), (15.12, 81), (15.46, 83), (15.8, 86),
-                     (17.3, 78), (17.45, 81), (17.6, 83), (17.75, 86), (17.9, 90), (18.05, 93),
-                     (26, 78), (27.75, 81), (28.6, 74), (28.8, 81), (29.0, 86), (32.6, 78), (33.7, 81), (35.2, 74), (36.7, 78), (39.95, 74), (41.4, 81)]:
+    for hit, key in [(6.45, 78), (7.9, 78), (9.3, 83), (11, 78), (12.1, 81), (13.6, 83),
+                     (16, 74), (16.3, 76), (16.6, 78), (16.9, 81), (17.2, 83), (17.5, 86),
+                     (19, 78), (19.15, 81), (19.3, 83), (19.45, 86), (19.6, 90), (19.75, 93),
+                     (23.5, 78), (25, 81), (25.8, 74), (26, 81), (26.2, 86), (31, 78), (33, 81), (40.2, 83), (43.6, 74), (44.6, 81)]:
         tone(hit, key, .26, .12, -.15, 'bell')
         tone(hit+.06, key+5, .21, .075, .15, 'bell')
     beat(46, .38)

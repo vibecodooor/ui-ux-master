@@ -20,10 +20,12 @@
     },
     "findings": [],
     "manual": [
-      "Serve linked stylesheets from the same origin to check their spacing"
+      "Serve linked stylesheets from the same origin to check their spacing",
+      "Inspect artwork and text over media"
     ],
     "browser": "159.0.8154.6",
     "motion": false,
-    "tolerance": 0
+    "tolerance": 0,
+    "overArt": []
   }
 ]

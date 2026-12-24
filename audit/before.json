@@ -37,7 +37,7 @@
         "issue": "misaligned rail",
         "rail": "data-rail:copy",
         "offset": 9,
-        "index": 4,
+        "index": 6,
         "tag": "h1",
         "box": [
           48.6,
@@ -48,9 +48,9 @@
       },
       {
         "issue": "low contrast",
-        "ratio": 1.96,
+        "ratio": 1.94,
         "min": 4.5,
-        "index": 5,
+        "index": 7,
         "tag": "p",
         "box": [
           39.6,
@@ -61,7 +61,7 @@
       },
       {
         "issue": "ancestor clips text box",
-        "index": 7,
+        "index": 9,
         "tag": "strong",
         "box": [
           39.6,
@@ -72,7 +72,7 @@
       },
       {
         "issue": "small target",
-        "index": 9,
+        "index": 11,
         "tag": "button",
         "box": [
           39.6,
@@ -83,8 +83,8 @@
       },
       {
         "issue": "overlapping controls",
-        "other": 9,
-        "index": 10,
+        "other": 11,
+        "index": 12,
         "tag": "button",
         "box": [
           165,
@@ -95,10 +95,12 @@
       }
     ],
     "manual": [
-      "Serve linked stylesheets from the same origin to check their spacing"
+      "Serve linked stylesheets from the same origin to check their spacing",
+      "Inspect artwork and text over media"
     ],
     "browser": "159.0.8154.6",
     "motion": false,
-    "tolerance": 0
+    "tolerance": 0,
+    "overArt": []
   }
 ]

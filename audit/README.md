@@ -7,9 +7,9 @@ These are hand-authored test fixtures. The buttons demonstrate layout only.
 | ![Misaligned title, faint text and clipped label](before.png) | ![Aligned card with separate actions](after.png) | ![Changes marked in pink](diff.png) |
 | [Source](before.html) · [Findings](before.json) | [Source](after.html) · [Findings](after.json) | [Pixel report](diff.json) |
 
-At 390 × 560 CSS px and 1× scale, the title was 9 px off the shared left edge. The edition label measured 1.96:1 against white. A 14 px parent cut off the review status. Revise measured 33.2 px high and overlapped Approve by 20 px. The audit returns seven findings for these five mistakes, because the 9 px margin and the −20 px margin also miss the declared spacing scale.
+At 390 × 560 CSS px and 1× scale, the title was 9 px off the shared left edge. The edition label measured 1.94:1 against white. A 14 px parent cut off the review status. Revise measured 33.2 px high and overlapped Approve by 20 px. The audit returns seven findings for these five mistakes, because the 9 px margin and the −20 px margin also miss the declared spacing scale.
 
-The repair restores the shared edge, darkens the edition label, lets the status size itself, and gives both actions a separate full-height target. All seven findings cleared. The intentional redesign changed 13,692 pixels. Two captures of the corrected card on the same machine matched exactly.
+The repair restores the shared edge, darkens the edition label, lets the status size itself, and gives both actions a separate full-height target. All seven findings cleared. The intentional redesign changed 13,698 pixels. Two captures of the corrected card on the same machine matched exactly.
 
 ## Repeat the check
 

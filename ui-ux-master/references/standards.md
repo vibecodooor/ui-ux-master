@@ -77,4 +77,4 @@ Then check the build. The [audit](finish.md) reads authored lengths from your CS
 python3 scripts/audit.py http://localhost:3000 --out checks/spacing --spacing
 ```
 
-We ran it on the examples in this folder. Ten careful designs were using 24 spacing values and 20 text sizes between them, 14.72 and 15.04 px included. They now use 10 and 5. Fluid headlines, artwork and full-screen scenes are outside that count.
+We measured the examples in this folder in a browser at two window sizes. Before they had a scale, ten careful designs used 42 different gaps and 37 text sizes up to 40 px, 14.72 and 15.04 px included. The eleven here use 18 and 9. Ten of those gaps are steps of the scale. The rest place things inside full-screen scenes.

@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 FILM = Path(__file__).resolve().parent
 ROOT = FILM.parent
 SECONDS = 52
-LOOP = 21
+LOOP = 22
 
 
 def run(*command):
