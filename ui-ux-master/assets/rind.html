@@ -412,21 +412,21 @@
       vec3 ground(vec3 q, vec3 n, bool fine) { // the painted set, also seen in reflections
         vec4 m = sunMap(q + n * .02); vec3 lit = (fine ? sunlight(m.xyz) * stain(m.xyz) : vec3(texture(shade, vec3(m.xy, m.z - .002)))) * max(dot(n, sun), 0.) * POWER;
         float ao = 1.; for (int i = 0; i < 8; i++) { vec4 b = blobs[i]; if (b.z <= 0.) continue; vec2 d = q.xz - b.xy; float k = dot(d, d) + b.w * b.w * .5; ao *= 1. - .75 * clamp(b.z * b.z * b.w * .55 / (k * sqrt(k)), 0., 1.); if (i > 0) ao *= 1. - .6 * exp(-dot(d, d) * 14. / b.z); }
-        float foot = length(q.xz) - .74; ao *= mix(1., 1. - .88 * exp(-max(foot, 0.) * 7.), step(q.y, .5));
+        float foot = length(q.xz) - .74; lit *= mix(1., 1. - .92 * exp(-max(foot - .13, 0.) * 10.), step(q.y, .5)); ao *= mix(1., 1. - .88 * exp(-max(foot, 0.) * 7.), step(q.y, .5));
         vec2 far = (q.xz - vec2(-.6, -1.)) * vec2(.085, .07); float pool = mix(1.12, .68, smoothstep(.0, 1.1, length(vec3(far, q.y * .075))));
         return setLit * lit * pool + setShade * (.55 + .45 * ao) * ao * pool * .85 + setLit * bounce(q, n) * ao * .8;
       }
       vec4 fruits(vec3 q, vec3 r) { // cut fruit, as the can and the floor see it
         for (int i = 0; i < 3; i++) { vec3 n = normalize(cross(discZ[i], discX[i])); float t = dot(discAt[i] - q, n) / dot(r, n); if (t < 0.) continue; vec3 d = q + r * t - discAt[i]; vec2 u = vec2(dot(d, discX[i]), dot(d, discZ[i]));
           if (dot(u, u) < 1.) { vec4 a = textureLod(pulpA, u * .5 + .5, 3.), b = textureLod(pulpB, u * .5 + .5, 3.); float side = -sign(dot(r, n)) * dot(n, sun);
-            return vec4(b.rgb * b.rgb * (.25 + POWER * max(side, 0.)) + exp(-absorb * a.a * 2.2) * b.a * max(-side, 0.) * 2.4, exp(-t * 3.2) * smoothstep(1., .8, dot(u, u))); } }
+            return vec4(b.rgb * b.rgb * (.25 + POWER * max(side, 0.)) + exp(-absorb * a.a * 2.2) * b.a * max(-side, 0.) * 2.4, exp(-t * 6.) * smoothstep(1., .8, dot(u, u))); } }
         return vec4(0);
       }
       vec4 mirror(vec3 q, vec3 r) { // the can, as the floor sees it
         float a = dot(r.xz, r.xz), b = dot(q.xz, r.xz), k = b * b - a * (dot(q.xz, q.xz) - .90); if (k < 0. || b > 0.) return vec4(0);
         float t = (-b - sqrt(k)) / a; vec3 h = q + r * t; if (h.y > 4.6) return vec4(0); float az = atan(h.x, h.z); vec2 st = vec2((az - angle) / (2. * PI) + .5, (h.y - .24) / 4.5);
         vec3 ink = way * az < wipe ? textureLod(labelB, st, 2.5 + t).rgb : textureLod(labelA, st, 2.5 + t).rgb; ink = mix(vec3(.25), ink * ink, smoothstep(.2, .5, h.y));
-        return vec4(ink * (.25 + 1.1 * max(dot(normalize(h.xz), sun.xz), 0.)), exp(-t * .30) * smoothstep(.0, .5, h.y) * smoothstep(0., .5, k));
+        return vec4(ink * (.25 + 1.1 * max(dot(normalize(h.xz), sun.xz), 0.)), exp(-t * 1.1) * smoothstep(.0, .4, h.y) * smoothstep(0., .5, k));
       }
       vec3 room(vec3 q, vec3 r, float rough) {
         float wide = .02 + rough * .5; vec3 c;
@@ -491,11 +491,11 @@
             float g = pow(max(dot(q, h), 0.), 420.) * 14. * smoothstep(.2, .7, bead.b); body += st3 * g + room(w, rr2, .02) * (.03 + .5 * pow(1. - max(dot(q, v), 0.), 4.));
             c = mix(c, body, bead.a);
           }
-          if (!side) { float ring = smoothstep(.0, .05, abs(length(p.xz) - .70)); c = metalC * mix(.55, 1., ring) * (y < .24 ? .6 : 1.); if (y < .24) c = mix(c, setShade * .35 + .03, .7); }
+          if (!side) { float ring = smoothstep(.0, .05, abs(length(p.xz) - .70)); c = metalC * mix(.55, 1., ring) * (y < .24 ? .6 : 1.); if (y < .24) c = mix(c, setShade * .22 + .012, .93); }
           c *= mix(.18, 1., smoothstep(.0, .42, w.y));
         }
         else if (kind == 2) {
-          float r = length(p.xz); bool face = whole < .5 && abs(ln.y) > .5 && r < .968 && p.y > -.5;
+          float r = length(p.xz); bool face = whole < .5 && abs(ln.y) > .5 && r < (abs(p.y) > .08 ? .9603 : .9703) && p.y > -.5; // where the bevel begins
           lit = sunlight(s.xyz); vec3 h = normalize(v + sun);
           if (face) {
             vec2 st = p.xz * .5 + .5, gx = dx.xz * .5, gy = dy.xz * .5; vec4 a = textureGrad(pulpA, st, gx, gy), b = textureGrad(pulpB, st, gx, gy); float meat = b.a;
@@ -518,8 +518,8 @@
             skin *= (1. - .28 * pit) * (.92 + .16 * noise(p.xy * 40.)); skin = mix(skin, skin * skin * 1.1 + rindB * .12, oil * .5);
             nl = max(dot(m, sun), 0.); float wrap = max(dot(m, sun) * .85 + .15, 0.); wrap = max(wrap, .42 * (1. - whole) * step(abs(p.y), .14) * smoothstep(.05, .5, abs(ln.y))); vec3 st3 = stain(s.xyz) * lit;
             float stem = whole * step(0., p.y) * smoothstep(.115 + .02 * cos(atan(p.x, p.z) * 5.), .095, r); skin = mix(skin * (1. - .35 * whole * smoothstep(.34, .1, r) * step(0., p.y)), vec3(.16, .17, .05) * (.6 + .8 * noise(p.xz * 60.)), stem);
-            vec3 z = reflect(-v, m); float f = .04 + .5 * pow(1. - max(dot(m, v), 0.), 5.);
-            c = skin * (st3 * wrap * POWER + setLit * .20 * (1. - .6 * n.y) + .10 + bounce(w, m) * 1.6) + f * room(w, z, .7) * .8 + st3 * nl * (ggx(max(dot(m, h), 0.), .34) * .26 + pow(max(dot(m, h), 0.), 200.) * 3.2);
+            vec3 z = reflect(-v, normalize(mix(n, m, .4))); float f = .04 + .5 * pow(1. - max(dot(m, v), 0.), 5.);
+            c = skin * (st3 * wrap * POWER + setLit * .20 * (1. - .6 * n.y) + .10 + bounce(w, m) * 1.6) + f * mix(room(w, z, .7), setLit * .4 + .1, .65) * .8 + st3 * nl * (ggx(max(dot(m, h), 0.), .34) * .26 + pow(max(dot(m, h), 0.), 200.) * 3.2);
           }
           c *= .35 + .65 * smoothstep(0., .45, w.y - base);
         }
@@ -546,11 +546,11 @@
       // cut: how the fruit is built. Lengths are in radii of the slice.
       const fruits = [
         { id: 'orange', word: 'ORANGE', name: 'Blood orange', taste: 'A juicy start with a bitter peel finish.', extra: 'blood orange juice and orange peel oil', size: 1, tall: 0.95,
-          cut: { n: 10, uneven: 0.34, torn: 0.05, long: 0.23, wide: 0.026, lean: 0.12, cover: 4.2, seeds: 2, form: [0.05, 0.045, 0.085, 0], skin: [0.8, 0.034, 0.005, 0.9], juice: [0.66, 1.5, 0.2, 0.5] },
-          flesh: '#e8421a', blot: '#6e0714', absorb: [0.14, 2.1, 3.8], pith: '#ffe6c2', rind: '#ff8a12', rindB: '#c92a10', streak: 1, set: '#ff6a10', shade: '#a3150f', letter: '#ffd9b8', can: '#f0350f', deep: '#8d0a14', cream: '#ffe9cf' },
+          cut: { n: 10, uneven: 0.34, torn: 0.05, long: 0.23, wide: 0.026, lean: 0.12, cover: 4.2, seeds: 2, form: [0.05, 0.045, 0.085, 0], skin: [0.8, 0.034, 0.005, 0.9], juice: [0.92, 1.3, 0.22, 0.45] },
+          flesh: '#dc3416', blot: '#5c0512', absorb: [0.13, 2.15, 3.8], pith: '#ffe6c2', rind: '#ff8a12', rindB: '#c92a10', streak: 1, set: '#ff6a10', shade: '#a3150f', letter: '#ffd9b8', can: '#f0350f', deep: '#8d0a14', cream: '#ffe9cf' },
         { id: 'lime', word: 'LIME', name: 'Key lime', taste: 'Tart lime with a cool hint of mint.', extra: 'key lime juice and a touch of mint', size: 0.78, tall: 1.14,
-          cut: { n: 9, uneven: 0.22, torn: 0, long: 0.42, wide: 0.036, lean: 0.08, cover: 5, seeds: 1, form: [0.03, 0.035, 0.1, 0], skin: [0, 0.03, 0.007, 0.5], juice: [0.35, 0.8, 0.3, 0.45] },
-          flesh: '#d9e88c', blot: '#9cbf3a', absorb: [0.62, 0.2, 1.9], pith: '#f7ffdc', rind: '#6ea51c', rindB: '#1f5a14', streak: 0.8, set: '#d3e01a', shade: '#4b8a12', letter: '#f6ffc4', can: '#1f8f3a', deep: '#0c4a24', cream: '#f3ffd2' },
+          cut: { n: 9, uneven: 0.22, torn: 0, long: 0.42, wide: 0.036, lean: 0.08, cover: 5, seeds: 1, form: [0.046, 0.035, 0.1, 0], skin: [0, 0.03, 0.007, 0.5], juice: [0.35, 0.8, 0.3, 0.45] },
+          flesh: '#d9e88c', blot: '#9cbf3a', absorb: [0.38, 0.16, 1.35], pith: '#f7ffdc', rind: '#6ea51c', rindB: '#1f5a14', streak: 0.8, set: '#d3e01a', shade: '#4b8a12', letter: '#f6ffc4', can: '#1f8f3a', deep: '#0c4a24', cream: '#f3ffd2' },
         { id: 'ruby', word: 'RUBY', name: 'Ruby grapefruit', taste: 'Pink grapefruit with a pinch of sea salt.', extra: 'pink grapefruit juice and sea salt', size: 1.2, tall: 0.9,
           cut: { n: 12, uneven: 0.3, torn: 0.075, long: 0.24, wide: 0.036, lean: 0.5, cover: 4, seeds: 3, form: [0.04, 0.085, 0.1, 1], skin: [0.12, 0.03, 0.004, 1], juice: [0.45, 0.5, 0.14, 0.6] },
           flesh: '#f2585a', blot: '#c3122c', absorb: [0.1, 1.9, 1.7], pith: '#fff0dc', rind: '#ffc53d', rindB: '#ff7f3a', streak: 0.7, set: '#ff8cae', shade: '#c01f5c', letter: '#fff0ea', can: '#ff5d7e', deep: '#a50f40', cream: '#fff2e4' },
@@ -690,7 +690,7 @@
       function bake(what, w, h) { const t = paper(w, h, levels(w)); into([t], w, h, () => { gl.bindTexture(gl.TEXTURE_2D, null); gl.useProgram(programs.bake.p); set(programs.bake, { what }); gl.drawArrays(gl.TRIANGLES, 0, 3) }); gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D); return t }
       // Grow one cut face: walls of uneven segments, then hundreds of juice drops that overlap like shingles.
       function grow({ id, cut, ...f }) {
-        const size = Math.min(devicePixelRatio * hero.clientWidth, 2000) > 1000 ? 1536 : 1024, TAU = 2 * Math.PI; random = 11 + cut.n
+        const size = Math.min(devicePixelRatio, 2) * hero.clientWidth > 1000 ? 1536 : 1024, TAU = 2 * Math.PI; random = 11 + cut.n
         const parts = Array.from({ length: cut.n }, () => 1 + (chance() - 0.5) * 2 * cut.uneven), all = parts.reduce((a, b) => a + b), walls = []; let turn = 0.3; for (const part of parts) { walls.push([turn, (chance() - 0.5) * 0.09]); turn += (part / all) * TAU }
         const bend = ([a, b], r) => a + b * Math.sin(r * 4 + a * 7), out = [], [rind, pith, core] = cut.form
         walls.forEach((from, i) => { const to = i + 1 < cut.n ? walls[i + 1] : [walls[0][0] + TAU, walls[0][1]], next = walls[(i + 1) % cut.n], area = ((to[0] - from[0]) / 2) * 0.86
