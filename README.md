@@ -9,7 +9,7 @@ npx skills add vibecodooor/ui-ux-master
 <a href="https://vibecodooor.github.io/ui-ux-master/watch.html">
   <picture>
     <source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="media/loop.webp">
-    <img src="media/cover.jpg" width="100%" alt="A typed brief for a desk fan, the working page an agent built from it, and an audit that finds the mistakes planted on a card and confirms the repair.">
+    <img src="media/cover.jpg" width="100%" alt="UI/UX Master in five letters of soda, a camera, a squeegee, a mountain lake and agate. Then a typed brief for a desk fan, the page an agent built from it, and an audit that finds the mistakes planted on a card and confirms the repair.">
   </picture>
 </a>
 
