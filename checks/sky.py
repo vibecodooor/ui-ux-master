@@ -39,6 +39,7 @@ def actions(page):
 
 def motion(page):
     """A sheet that is called back turns around where it is, half folded or in the air."""
+    page.emulate_media(reduced_motion="no-preference")
     visit(page, "sky")
     page.locator("#open").press("Enter")
     page.locator("#letter").fill(NOTE)

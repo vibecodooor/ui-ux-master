@@ -265,7 +265,7 @@ void main() {
   vec4 l = lamp * vec4(world, 1); vec3 q = l.xyz * .5 + .5; float open = 0., spin = grain(gl_FragCoord.xy) * 6.283; for (int i = 0; i < 8; i++) { float g = float(i) * 2.4 + spin; vec2 w = vec2(cos(g), sin(g)) * sqrt(float(i) + .5) * .0016; open += step(q.z - .006, texture(shade, q.xy + w).r); } open /= 8.;
   float s = dot(n, SUN), sheen = pow(max(dot(reflect(v, n), SUN), 0.), 18.) * .05; vec3 up = mix(vec3(.62, .60, .60), vec3(.34, .48, .76), .5 + .5 * n.y), key = SUNLIGHT * dusk;
   vec3 lit = s > 0. ? key * s * .34 * mix(.16, 1., open) : key * vec3(1., .80, .52) * -s * .30 * pow(.42, layers - 1.) * mix(.55, 1., open) * (.8 + .4 * pulp);
-  o = vec4(c * (lit + up * 2.1 + .10) + sheen * open * key * .3, 1);
+  o = vec4(c * (lit + up * 2.9 + .10) + sheen * open * key * .3, 1);
 }</script>
   <script type="x-shader" id="final">
 in vec2 uv; out vec4 o; uniform sampler2D air, near, close, plane, title; uniform vec4 box, calm; uniform float ev, said;
@@ -416,7 +416,7 @@ void main() {
     }
     const wake = () => { frame ||= requestAnimationFrame(tick) }
     function tick(time) {
-      frame = 0; const gap = time - last, dt = Math.min(0.1, gap / 1000 || 0.016); last = time
+      frame = 0; const gap = time - last, dt = Math.min(0.1, gap / 1000 || 0.016); last = time; if (!W || !H) return
       if (gpu && gap < 600 && !calm.matches) pace = mix(pace, Math.min(gap, 90), 0.05); if (pace > 21 && scale > 0.45) { scale *= gap > 60 ? 0.6 : 0.8; pace = 14; return resize() }
       if (!calm.matches) now += dt
       advance(calm.matches ? 0 : dt); if (!seen) return
