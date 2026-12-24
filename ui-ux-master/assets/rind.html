@@ -4,131 +4,94 @@
   <title>Rind · Sparkling citrus</title>
   <link rel="stylesheet" href="system.css" />
   <style>
-    :root {
-      --ink: #30160e;
-      --focus: #170d54;
-      --paper: #ffb021;
-    }
     body {
-      --bg: #ffa71e;
-      --fruit: #ff7518;
-      --edge: #fc4a03;
-      --flesh: #ff8c09;
-      --ink: #341407;
-      --light: #fff1b7;
-      --label: #ff5612;
-      --shade: #d23808;
-      --green: #1d6030;
+      --set: #ff6a13;
+      --ink: #2a0603;
+      --bright: #fff0dc;
+      --slice: #d3200f;
       color: var(--ink);
-    }
-    .hero {
-      background: radial-gradient(ellipse at 48% 42%, var(--light) -24%, var(--bg) 69%);
-      color: var(--ink);
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      background: var(--set);
+      overflow-x: clip;
     }
     body[data-flavor='lime'] {
-      --bg: #c2db37;
-      --fruit: #7ab212;
-      --edge: #438e14;
-      --flesh: #c1dd20;
-      --ink: #123617;
-      --light: #fcffc3;
-      --label: #79c119;
-      --shade: #377417;
+      --set: #c9dc1c;
+      --ink: #0c3018;
+      --bright: #fbffd9;
+      --slice: #7fae12;
     }
     body[data-flavor='ruby'] {
-      --bg: #ff98b6;
-      --fruit: #ff733a;
-      --edge: #fd4b25;
-      --flesh: #ff4740;
-      --ink: #54102b;
-      --light: #fff5cb;
-      --label: #fd3b6b;
-      --shade: #c71645;
+      --set: #ff8fb0;
+      --ink: #4f0522;
+      --bright: #fff0ea;
+      --slice: #ef3f4e;
+    }
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 100svh;
+      padding: 0 var(--gutter);
+      isolation: isolate;
+    }
+    .hero canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
     }
     header,
     footer {
-      margin: 0 var(--gutter);
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
+      pointer-events: none;
+    }
+    header > *,
+    footer > * {
+      pointer-events: auto;
     }
     header {
       padding-top: 24px;
-    }
-    .brand {
-      font-size: clamp(2.45rem, 4vw, 5rem);
-      font-weight: 1000;
-      font-style: italic;
-      letter-spacing: -0.087em;
-      line-height: 1;
-      transform: rotate(-6deg);
-    }
-    .brand sup {
-      font-size: 0.4em;
-      vertical-align: top;
-      margin-left: 0.38em;
-    }
-    #facts,
-    .close {
-      border-radius: 100px;
-      border: 2px solid;
-      font-weight: 750;
-      padding: 12px 24px;
-      letter-spacing: -0.02em;
-    }
-    #facts:hover,
-    .close:hover,
-    .arrows button:hover {
-      background: #ffffff42;
-    }
-    main {
-      position: relative;
-      display: grid;
-      place-items: center;
-      min-height: clamp(390px, 71svh, 80vw);
-      isolation: isolate;
-    }
-    body {
-      overflow-x: clip;
-    }
-    #art {
-      width: 100%;
-      height: 100%;
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: visible;
-    }
-    #big {
-      font-weight: 1000;
-      letter-spacing: -12px;
-    }
-    #product {
-      transform-origin: 700px 340px;
-      transform: translateX(var(--drag, 0px)) rotate(calc(12deg + var(--lean, 0deg)));
-    }
-    #can {
-      filter: drop-shadow(11px 20px 14px #60230050);
     }
     footer {
       padding-bottom: 32px;
       align-items: end;
     }
+    .brand {
+      font-size: 2rem;
+      font-weight: 1000;
+      letter-spacing: -0.075em;
+      line-height: 1;
+    }
+    #facts {
+      font-weight: 750;
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+    #product {
+      min-height: clamp(300px, 56svh, 900px);
+      margin: 0 calc(-1 * var(--gutter));
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
+    }
+    #product:active {
+      cursor: grabbing;
+    }
+    #product:focus-visible {
+      outline-offset: -8px;
+    }
     h1 {
-      font-size: clamp(2.1rem, 4.2vw, 5.25rem);
+      font-size: clamp(2.5rem, 4.6vw, 5.5rem);
       font-weight: 920;
       letter-spacing: -0.058em;
-      line-height: 1.04;
+      line-height: 1;
     }
     footer p {
-      font-size: clamp(1rem, 1.42vw, 1.4rem);
-      letter-spacing: -0.02em;
+      font-size: 1.25rem;
       margin-top: 8px;
       max-width: 38ch;
     }
@@ -138,35 +101,72 @@
       gap: 12px;
     }
     .arrows output {
-      font-weight: 700;
+      font-weight: 750;
       font-variant-numeric: tabular-nums;
       margin-right: 12px;
-      letter-spacing: 0.04em;
     }
     .arrows button {
       border-radius: 50%;
-      width: clamp(54px, 5vw, 82px);
+      width: 64px;
       aspect-ratio: 1;
-      border: 2px solid;
       display: grid;
       place-items: center;
+      background: var(--ink);
+      color: var(--bright);
+      transition: transform var(--time) var(--curve);
+    }
+    .arrows button:active {
+      transform: scale(0.94);
     }
     .arrows svg {
-      width: 50%;
+      width: 28px;
     }
-    #next {
-      background: var(--ink);
-      color: var(--light);
-      border-color: var(--ink);
+    .quiet {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
     }
-    #next:hover {
-      transform: scale(1.05);
+    .shelf button {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 40px;
+      width: 100%;
+      padding: 40px var(--gutter);
+      text-align: left;
+      color: var(--ink);
+      background: var(--set);
+      transition: padding 0.3s var(--curve);
+      --focus: var(--ink);
+    }
+    .shelf button:focus-visible {
+      outline-offset: -8px;
+    }
+    .shelf b {
+      font-size: clamp(2.5rem, 8vw, 8.5rem);
+      font-weight: 950;
+      letter-spacing: -0.065em;
+      line-height: 0.95;
+    }
+    .shelf span {
+      font-size: 1.25rem;
+    }
+    .shelf [aria-pressed='true'] {
+      padding-block: 96px;
+    }
+    @media (max-width: 700px) {
+      .shelf [aria-pressed='true'] {
+        padding-block: 64px;
+      }
     }
     dialog {
       width: min(90%, 420px);
       border: 0;
       color: var(--ink);
-      background: var(--light);
+      background: var(--bright);
       border-radius: 24px;
       padding: 32px;
     }
@@ -174,466 +174,560 @@
       background: #240d0c77;
     }
     dialog h2 {
-      margin: 0;
       font-size: 2rem;
       line-height: 1.05;
       letter-spacing: -0.055em;
       font-weight: 900;
     }
     dialog p {
-      line-height: 1.55;
       margin: 24px 0;
     }
     .close {
-      margin-top: 8px;
+      border-radius: 100px;
+      background: var(--ink);
+      color: var(--bright);
+      font-weight: 750;
+      padding: 12px 24px;
     }
     @media (max-width: 700px) {
-      #facts {
-        padding: 8px 16px;
-        font-size: 0.875rem;
-      }
-      main {
-        min-height: clamp(340px, 56svh, 115vw);
-      }
       footer {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
         padding-bottom: 24px;
-        gap: 24px;
-      }
-      .arrows output {
-        order: 1;
-        margin: 0 8px;
-      }
-      #next {
-        order: 2;
+        gap: 16px;
       }
       footer p {
-        max-width: 25ch;
+        font-size: 1rem;
         min-height: 2lh;
+        max-width: 24ch;
       }
-    }
-    main {
-      cursor: grab;
-      touch-action: pan-y;
-      user-select: none;
-    }
-    main:active {
-      cursor: grabbing;
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      #float {
-        animation: bob 2.4s ease-in-out 2;
+      .arrows {
+        width: 100%;
       }
-      #decor {
-        transform-origin: 700px 340px;
-        animation: orbit 2.4s ease-in-out 2;
+      .arrows output {
+        margin-right: auto;
       }
-      @keyframes bob {
-        50% {
-          transform: translateY(-13px);
-        }
+      .arrows button {
+        width: 56px;
       }
-      @keyframes orbit {
-        50% {
-          transform: translateY(12px) rotate(3deg);
-        }
-      }
-      #product {
-        transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1.3);
-      }
-      .dragging #product {
-        transition: none;
-      }
-    }
-    .tasting {
-      background: var(--ink);
-      color: var(--light);
-      padding: var(--section) var(--gutter);
-      --focus: var(--light);
-    }
-    .tasting h2 {
-      font-size: clamp(3rem, 8vw, 9rem);
-      line-height: 0.96;
-      letter-spacing: -0.07em;
-      font-weight: 950;
-      margin-bottom: 48px;
-    }
-    .tasting button {
-      display: flex;
-      align-items: center;
-      text-align: left;
-      width: 100%;
-      border-top: 2px solid;
-      gap: 24px;
-      padding: 24px 0;
-      font-size: clamp(1.25rem, 3vw, 3rem);
-      font-weight: 850;
-      letter-spacing: -0.045em;
-    }
-    .tasting button::before {
-      content: '';
-      flex: none;
-      width: 1em;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: repeating-conic-gradient(var(--slice) 0deg 32deg, #fff1ce 32deg 36deg);
-      border: 4px solid var(--slice);
-      transition: rotate 0.35s;
-    }
-    .tasting button:hover::before {
-      rotate: 70deg;
-    }
-    .tasting button[aria-pressed='true']::after {
-      content: '✓';
-      margin-left: auto;
-    }
-    .tasting p {
-      font-size: clamp(1.25rem, 2.1vw, 2.5rem);
-      max-width: 38ch;
-      min-height: 3lh;
-      margin-top: 40px;
-    }
-    .tasting a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      color: inherit;
-      font-weight: 750;
     }
   </style>
   <body data-flavor="orange">
     <div class="hero" id="range">
-      <header data-rail="hero">
-        <div class="brand">Rind<sup>✳</sup></div>
-        <button id="facts" aria-haspopup="dialog">What's inside?</button>
+      <canvas id="can" aria-hidden="true"></canvas>
+      <canvas id="still" aria-hidden="true" hidden></canvas>
+      <header>
+        <div class="brand" data-rail="hero" data-over-art>rind</div>
+        <button id="facts" aria-haspopup="dialog" data-over-art>What's inside?</button>
       </header>
-      <main>
-        <svg
-          id="art"
-          viewBox="0 0 1400 680"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-labelledby="artTitle"
-          role="img"
-        >
-          <title id="artTitle">Orange soda with fresh citrus slices</title>
-          <defs>
-            <linearGradient id="silver">
-              <stop stop-color="#6d615e" />
-              <stop offset=".09" stop-color="#e6d9c8" />
-              <stop offset=".19" stop-color="#fffdf3" />
-              <stop offset=".38" stop-color="#bdb6a9" />
-              <stop offset=".62" stop-color="#f8f6e8" />
-              <stop offset=".83" stop-color="#9a958e" />
-              <stop offset=".96" stop-color="#fef9eb" />
-              <stop offset="1" stop-color="#756e67" />
-            </linearGradient>
-            <linearGradient id="gloss">
-              <stop stop-color="#390708" stop-opacity=".39" />
-              <stop offset=".05" stop-color="#580e00" stop-opacity=".1" />
-              <stop offset=".19" stop-color="#fff" stop-opacity=".29" />
-              <stop offset=".34" stop-color="#fff" stop-opacity="0" />
-              <stop offset=".6" stop-color="#fff" stop-opacity="0" />
-              <stop offset=".91" stop-color="#360002" stop-opacity=".34" />
-              <stop offset=".98" stop-color="#ffede8" stop-opacity=".16" />
-              <stop offset="1" stop-color="#360d07" stop-opacity=".3" />
-            </linearGradient>
-            <radialGradient id="drop" cx=".28" cy=".2" r=".83">
-              <stop stop-color="#fff" stop-opacity=".82" />
-              <stop offset=".25" stop-color="#fff" stop-opacity=".06" />
-              <stop offset=".9" stop-color="#432000" stop-opacity=".28" />
-              <stop offset="1" stop-color="#fff" stop-opacity=".44" />
-            </radialGradient>
-            <g id="leaf">
-              <path d="M0 0Q41 -105 158 -67 Q130 17 0 0" fill="#11592b" />
-              <path d="M0 0Q41 -105 158 -67 Q81 -56 0 0" fill="#338734" />
-              <path d="M0 0Q42 -39 122 -56" stroke="#abd245" stroke-width="2" fill="none" />
-            </g>
-            <g id="segment">
-              <path
-                d="M-20 -82Q0 -88 20 -82Q24 -81 22 -75L4 -11Q0 -4 -4 -11L-22 -75Q-24 -81 -20 -82"
-                fill="var(--flesh)"
-              />
-              <path
-                d="M-19 -78L-5 -23L-13 -76M18 -78L6 -28L12 -78M-5 -80L-2 -26L0 -82M7 -75L2 -18L3 -78"
-                fill="var(--light)"
-                opacity=".42"
-              />
-              <path d="M-12 -76L-5 -40L-6 -73M10 -80L4 -32L13 -69" fill="var(--edge)" opacity=".45" />
-            </g>
-            <g id="slice">
-              <circle r="104" fill="var(--edge)" />
-              <circle r="101" fill="var(--fruit)" />
-              <circle r="92" fill="var(--light)" />
-              <circle r="97" stroke="#ffffff70" stroke-width="3" stroke-dasharray="1 9" fill="none" />
-              <g id="pulp"></g>
-            </g>
-            <path
-              id="body"
-              d="M568 99Q568 82 579 67L592 45H808L821 67Q832 82 832 99V576Q832 597 818 612L808 630H592L582 612Q568 597 568 576Z"
-            />
-            <clipPath id="crop"><use href="#body" /></clipPath>
-            <path id="smile" d="M580 266Q700 314 820 266" />
-          </defs>
-          <g id="back">
-            <text
-              id="big"
-              font-size="398"
-              text-anchor="middle"
-              x="700"
-              y="472"
-              textLength="1310"
-              lengthAdjust="spacingAndGlyphs"
-              fill="var(--light)"
-            >
-              ORANGE
-            </text>
-          </g>
-          <g id="decor">
-            <g transform="translate(373 485) rotate(-23)">
-              <use href="#leaf" transform="rotate(-91) scale(.93)" />
-              <use href="#leaf" transform="rotate(-140) scale(.7)" />
-              <use href="#slice" y="14" transform="scale(1.17 .99)" />
-              <use href="#slice" transform="scale(1.17 .99)" />
-            </g>
-            <g transform="translate(1051 160) rotate(25)">
-              <use href="#leaf" transform="rotate(-25) scale(.92)" />
-              <use href="#slice" y="14" transform="scale(.97 .78)" />
-              <use href="#slice" transform="scale(.97 .78)" />
-            </g>
-            <use href="#leaf" transform="translate(967 499) rotate(70) scale(.86)" />
-            <g id="bubbles" fill="url(#drop)"></g>
-          </g>
-          <g id="float">
-            <g id="product">
-              <g id="can">
-                <rect x="591" y="606" width="218" height="37" rx="14" fill="url(#silver)" />
-                <use href="#body" fill="var(--label)" />
-                <g clip-path="url(#crop)">
-                  <path d="M560 346Q678 257 844 355V669H560Z" fill="var(--light)" />
-                  <path d="M534 385Q717 232 846 367L830 406Q706 274 548 429" fill="var(--shade)" />
-                  <use href="#slice" transform="translate(725 462) rotate(-16) scale(1.06)" />
-                  <use href="#leaf" transform="translate(688 373) rotate(-116) scale(.51)" />
-                  <use href="#leaf" transform="translate(697 379) rotate(8) scale(.57)" />
-                  <g text-anchor="middle" fill="var(--light)">
-                    <text x="700" y="127" font-size="16" letter-spacing="3.2" font-weight="830">
-                      SPARKLING
-                    </text>
-                    <text
-                      x="694"
-                      y="254"
-                      font-size="137"
-                      textLength="225"
-                      lengthAdjust="spacingAndGlyphs"
-                      font-weight="1000"
-                      letter-spacing="-10"
-                      font-style="italic"
-                      transform="rotate(-8 700 209)"
-                    >
-                      Rind
-                    </text>
-                    <text font-size="17" font-weight="900" letter-spacing="2">
-                      <textPath href="#smile" startOffset="50%" id="name">BLOOD ORANGE</textPath>
-                    </text>
-                    <text
-                      x="700"
-                      y="599"
-                      font-size="16"
-                      font-weight="900"
-                      letter-spacing="2.2"
-                      fill="var(--ink)"
-                    >
-                      330 mL
-                    </text>
-                  </g>
-                  <use href="#body" fill="url(#gloss)" />
-                  <g id="dew" fill="url(#drop)"></g>
-                </g>
-                <rect
-                  x="584"
-                  y="34"
-                  width="232"
-                  height="16"
-                  rx="8"
-                  fill="url(#silver)"
-                  stroke="#766853"
-                  stroke-width="1"
-                />
-                <path d="M591 38H809" stroke="white" opacity=".82" stroke-width="3" />
-                <path d="M592 52H808" stroke="#36120c44" stroke-width="4" />
-              </g>
-            </g>
-          </g>
-        </svg>
+      <main id="product" role="slider" tabindex="0" aria-label="Turn the can" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0">
+        <span id="name" class="quiet"></span>
       </main>
-      <footer data-rail="hero">
-        <div aria-live="polite">
-          <h1>Blood orange</h1>
-          <p id="taste"></p>
+      <footer>
+        <div aria-live="polite" data-rail="hero">
+          <h1 data-over-art>Blood orange</h1>
+          <p id="taste" data-over-art></p>
         </div>
         <div class="arrows">
-          <output></output>
+          <output data-over-art></output>
           <button id="prev" aria-label="Previous flavor">
-            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5">
-              <path d="M28 16H4m11-11L4 16l11 11" />
-            </svg>
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><path d="M28 16H4m11-11L4 16l11 11" /></svg>
           </button>
           <button id="next" aria-label="Next flavor">
-            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5">
-              <path d="M4 16h24M17 5l11 11-11 11" />
-            </svg>
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 16h24M17 5l11 11-11 11" /></svg>
           </button>
         </div>
       </footer>
     </div>
-    <section class="tasting">
-      <h2>The tasting notes.</h2>
-      <button style="--slice: #ff8326">Blood orange</button>
-      <button style="--slice: #bfd83b">Key lime</button>
-      <button style="--slice: #fd6081">Ruby grapefruit</button>
-      <p aria-live="polite"></p>
-      <a href="#range">Back to the can ↑</a>
+    <section class="shelf" aria-label="All flavors">
+      <button style="--set: #ff6a13; --ink: #2a0603"><b>Blood orange</b><span>A juicy start with a bitter peel finish.</span></button>
+      <button style="--set: #c9dc1c; --ink: #0c3018"><b>Key lime</b><span>Tart lime with a cool hint of mint.</span></button>
+      <button style="--set: #ff8fb0; --ink: #4f0522"><b>Ruby grapefruit</b><span>Pink grapefruit with a pinch of sea salt.</span></button>
     </section>
     <dialog aria-labelledby="variety">
       <h2 id="variety"></h2>
       <p id="ingredients"></p>
       <form method="dialog"><button class="close">Back to flavors</button></form>
     </dialog>
+    <script type="x-shader" id="noise">
+      float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      vec2 hash2(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
+      float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
+      float fbm(vec2 p) { float a = 0., k = .5; for (int i = 0; i < 4; i++) { a += k * noise(p); p = mat2(.8, .6, -.6, .8) * p * 2.03; k *= .5; } return a; }
+    </script>
+    <script type="x-shader" id="bake">
+      in vec2 uv; out vec4 o;
+      uniform int what; uniform vec4 fruit;   // segments, rind, pith, vesicle size
+      const float TAU = 6.2831853;
+      // Water beads: slope in rg, thickness in b, coverage in a. The pattern repeats.
+      vec4 dew(vec2 p) {
+        vec4 best = vec4(0);
+        for (int layer = 0; layer < 4; layer++) {
+          vec2 n = vec2(28, 14) * vec2(exp2(float(layer))), q = p * n, c = floor(q);
+          float keep = layer == 0 ? .30 : layer == 1 ? .42 : layer == 2 ? .60 : .8;
+          for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) {
+            vec2 i = c + vec2(x, y), w = mod(i, n) + float(layer) * 71.;
+            if (hash(w + 5.) > keep) continue;
+            vec2 at = i + .5 + (hash2(w) - .5) * .7, d = q - at;
+            float r = mix(.16, .44, pow(hash(w + 9.), 1.6)), turn = atan(d.y, d.x);
+            r *= 1. + .10 * sin(turn * 2. + hash(w) * 6.) + .06 * sin(turn * 3. + hash(w + 3.) * 6.);
+            d.y *= d.y > 0. ? .92 : 1.1; float t = length(d) / r;
+            if (t < 1.) { float h = pow(1. - t * t, .62), thick = h * r / n.x * 60.; if (thick > best.b) best = vec4(d / r * mix(.35, 1., t), thick, smoothstep(1., .93, t)); }
+          }
+        }
+        return best;
+      }
+      vec4 pulp(vec2 p) {
+        float r = length(p), a = atan(p.y, p.x) / TAU + .5, n = fruit.x;
+        a += .006 * sin(a * TAU * 2. + 1.) + .004 * sin(a * TAU * 5.);
+        float s = a * n, k = floor(s), wide = .10 * (hash(vec2(mod(k, n), n)) - .5), f = fract(s);
+        float side = min(f, 1. - f) / n * TAU * r, outer = 1. - fruit.y - fruit.z + wide * .3 - r, inner = r - .085 - .02 * wide;
+        float d = -log(exp(-side * 26.) + exp(-outer * 26.) + exp(-inner * 26.)) / 26. - .013;
+        // Juice sacs are long drops that point to the middle.
+        vec2 q = vec2(a * TAU * 6.5 / fruit.w, r * 3.4 / fruit.w); q.y += noise(q * vec2(1.3, .6) + k * 9.) * 1.4; q.x += (noise(vec2(q.y * 1.4, k * 7.)) - .5) * .7;
+        vec2 c = floor(q); float one = 9., two = 9., id = 0.;
+        for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 i = c + vec2(x, y), e = i + hash2(i + k * 17.) - q; float m = dot(e, e); if (m < one) { two = one; one = m; id = hash(i + k * 31.); } else if (m < two) two = m; }
+        float wall = smoothstep(0., .22, sqrt(two) - sqrt(one)), flesh = smoothstep(0., .012, d);
+        float height = flesh * (.3 + .5 * sqrt(max(0., wall * (1. - .55 * one))) + .2 * smoothstep(0., .09, d));
+        float white = 1. - flesh, blot = fbm(p * 2.6 + n) * 1.15 + .22 * id - .26 + .22 * r * r;
+        return vec4(height, white, blot, wall);
+      }
+      // Oil glands in the peel.
+      vec3 peel(vec2 p) {
+        vec2 n = vec2(22), q = p * n, c = floor(q); float h = 0.; vec2 slope = vec2(0);
+        for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 i = c + vec2(x, y), w = mod(i, n), d = q - i - .2 - .6 * hash2(w); float r = .30 + .25 * hash(w + 3.), t = length(d) / r;
+          if (t < 1.) { float g = 1. - t * t; h += g * g; slope += -4. * g * d / r; } }
+        return vec3(slope, h);
+      }
+      void main() {
+        if (what == 0) { vec4 d = dew(uv); o = vec4(d.xy * .5 + .5, d.zw); }
+        else if (what == 1) { vec4 p = pulp(uv * 2. - 1.); o = p; }
+        else { vec3 p = peel(uv); o = vec4(p.xy * .12 + .5, p.z, 1); }
+      }
+    </script>
+    <script type="x-shader" id="vertex">
+      layout(location = 0) in vec3 at; layout(location = 1) in vec3 n;
+      uniform mat4 model, view, sunView;
+      out vec3 p, w, wn, ln; out vec4 s;
+      void main() {
+        p = at; ln = n; vec4 q = model * vec4(at, 1); w = q.xyz;
+        wn = normalize(mat3(model) * n); s = sunView * vec4(w + wn * .02, 1); s.xyz = s.xyz * .5 + .5;
+        gl_Position = view * q;
+      }
+    </script>
+    <script type="x-shader" id="solid">
+      in vec3 w; uniform float base; void main() { if (w.y < base - .01) discard; }
+    </script>
+    <script type="x-shader" id="glow">
+      in vec3 p, w, wn, ln; in vec4 s; out vec4 o;
+      uniform sampler2D pulp; uniform vec3 flesh, blot;
+      void main() { if (w.y < 0.) discard; vec4 t = texture(pulp, p.xz * .5 + .5); vec3 c = mix(flesh, blot, smoothstep(.35, .75, t.b));
+        o = vec4(mix(pow(c, vec3(.55)) * 1.05, vec3(.42, .36, .28), t.g * .75) * step(length(p.xz), .95), gl_FragCoord.z); }
+    </script>
+    <script type="x-shader" id="light">
+      in vec3 p, w, wn, ln; in vec4 s; out vec4 o;
+      uniform int kind;                 // 0 set, 1 can, 2 fruit, 3 letters, 4 tab
+      uniform vec3 eye, sun, setLit, setShade, flesh, blot, pith, rind, rindB, letter;
+      uniform float base, angle, wipe, way, lime, whole;
+      uniform vec3 discAt[3], discX[3], discZ[3]; uniform vec4 runs[10];            // angle, height of the head, radius, where the trail began
+      uniform vec4 blobs[8];            // x, z, radius, height of everything that stands on the floor
+      uniform mat4 sunView; uniform highp sampler2DShadow shade; uniform sampler2D tint, pulp, peel, dew, labelA, labelB, metalA, metalB;
+      const float PI = 3.14159265;
+
+      vec4 sunMap(vec3 q) { vec4 m = sunView * vec4(q, 1); return m * .5 + .5; }
+      float sunlight(vec3 q, float wide) {
+        float lit = 0., spin = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.283;
+        for (int i = 0; i < 9; i++) { float a = spin + float(i) * 2.4, r = sqrt((float(i) + .5) / 9.) * wide; lit += texture(shade, vec3(q.xy + r * vec2(cos(a), sin(a)), q.z - .0012)); }
+        return lit / 9.;
+      }
+      vec3 stain(vec3 q) { vec4 t = vec4(0); for (int i = 0; i < 4; i++) t += texture(tint, q.xy + (vec2(i & 1, i >> 1) - .5) * .0016) * .25; return t.a < q.z - .004 ? t.rgb : vec3(1); }
+      vec3 ground(vec3 q, vec3 n) { // the painted set, also seen in reflections
+        vec4 m = sunMap(q + n * .02); vec3 lit = sunlight(m.xyz, .0011) * stain(m.xyz) * max(dot(n, sun), 0.) * 1.5;
+        float ao = 1.; for (int i = 0; i < 8; i++) { vec4 b = blobs[i]; if (b.z <= 0.) continue; vec2 d = q.xz - b.xy; float k = dot(d, d) + b.w * b.w * .5; ao *= 1. - .75 * clamp(b.z * b.z * b.w * .55 / (k * sqrt(k)), 0., 1.); }
+        vec2 far = (q.xz - vec2(-.6, -1.)) * vec2(.085, .07); float pool = mix(1.12, .68, smoothstep(.0, 1.1, length(vec3(far, q.y * .075))));
+        return setLit * lit * pool + setShade * (.55 + .45 * ao) * ao * pool * .85;
+      }
+      vec4 fruits(vec3 q, vec3 r) { // cut fruit and peel, as the can sees them
+        for (int i = 0; i < 3; i++) { vec3 n = normalize(cross(discZ[i], discX[i])); float t = dot(discAt[i] - q, n) / dot(r, n); if (t < 0.) continue; vec3 d = q + r * t - discAt[i]; vec2 u = vec2(dot(d, discX[i]), dot(d, discZ[i]));
+          if (dot(u, u) < 1.) { vec4 c = texture(pulp, u * .5 + .5, 1.5); vec3 m = mix(mix(flesh, blot, smoothstep(.30, .72, c.b)), pith, c.g * .7); m = mix(m, rind, smoothstep(.95, .98, length(u))); return vec4(m * (.35 + 1.6 * max(sign(dot(r, n)) * -dot(n, sun) * -1., 0.) + .8 * max(dot(n, sun) * -sign(dot(r, n)), 0.)), 1); } }
+        return vec4(0);
+      }
+      vec3 room(vec3 q, vec3 r, float rough) {
+        float wide = .02 + rough * .5; vec3 c;
+        if (r.y < -.02) { float t = q.y / -r.y; vec3 g = q + r * t; g.z = max(g.z, -5.); c = length(g.xz) < 14. ? ground(vec3(g.x, 0, g.z), vec3(0, 1, 0)) : setLit * .8; }
+        else c = mix(setLit * .8, setLit * .3 + .5, smoothstep(.1, .9, r.y));
+        float az = atan(r.x, r.z), front = smoothstep(2.1, 1.1, abs(az)); // behind the camera the studio is dark
+        c = mix(c, setShade * .32 + .03 + c * .22, front * (1. - .6 * smoothstep(-.1, -.7, r.y)));
+        float card = smoothstep(.0, wide, az + 1.5) * smoothstep(.0, wide, -.72 - az), strip = smoothstep(0., wide, az - 1.15) * smoothstep(0., wide, 1.42 - az);
+        c = mix(c, vec3(2.9, 2.85, 2.8), card * smoothstep(-.62, -.35, r.y)); c = mix(c, vec3(1.9), strip * smoothstep(-.45, -.2, r.y));
+        c *= mix(1., .35, smoothstep(2.2, 2.9, abs(az)) * step(-.3, r.y));
+        vec4 f = kind == 1 ? fruits(q, r) : vec4(0); return mix(c, f.rgb, f.a);
+      }
+      float ggx(float nh, float a) { a *= a; float d = nh * nh * (a - 1.) + 1.; return a / (PI * d * d); }
+      vec3 film(vec3 x) { float peak = max(x.r, max(x.g, x.b)), y = 1. - exp(-2.1 * pow(peak, 1.15)); x *= y / max(peak, 1e-4); return mix(x, vec3(1), smoothstep(2.2, 8., peak) * .9); }
+
+      void main() {
+        if (w.y < base - .001) discard;
+        vec3 n = normalize(wn), v = normalize(eye - w), c; float nl, lit;
+        vec3 dx = dFdx(p), dy = dFdy(p); // taken here so that branches below never break the texture sharpness
+        float around = max(dot(p.xz, p.xz), 1e-4); vec2 turnXY = vec2(p.z * dx.x - p.x * dx.z, p.z * dy.x - p.x * dy.z) / around / (2. * PI);
+        if (kind == 0) {
+          c = ground(w, n);
+          if (n.y > .9 && w.z > -2.) { // water that ran off the can
+            vec2 at = w.xz * .17; float near = smoothstep(3.1, 1., length(w.xz * vec2(1, .9) - vec2(.25, .2)) + 1.6 * fbm(w.xz * 1.3)); vec4 b = texture(dew, at); vec2 e = b.xy * 2. - 1.; float wet = b.a * step(.35, near * b.b * 3.);
+            vec3 m = normalize(vec3(e.x, 1.1, e.y)), h = normalize(v + sun); lit = sunlight(s.xyz, .0009); float f = .03 + .6 * pow(1. - max(dot(m, v), 0.), 5.);
+            vec3 body = c * (.74 + 1.2 * max(dot(-e, normalize(sun.xz)), 0.) * lit) + f * room(w, reflect(-v, m), .05) + lit * pow(max(dot(m, h), 0.), 300.) * 12.;
+            c = mix(c, body, wet);
+          }
+        }
+        else if (kind == 1) {
+          float az = atan(p.x, p.z), y = p.y; vec2 st = vec2((az - angle) / (2. * PI) + .5, (y - .24) / 4.5), gx = vec2(turnXY.x, dx.y / 4.5), gy = vec2(turnXY.y, dy.y / 4.5);
+          bool side = y > .24 && y < 4.74 && ln.y < .8 && around > .5;
+          vec3 bump = vec3(0); vec4 bead = vec4(0);
+          if (side) {
+            vec2 k = vec2(2., 1.0 * 4.5 / PI);
+            bead = textureGrad(dew, st * k + vec2(.31, .16), gx * k, gy * k); bead.xy = bead.xy * 2. - 1.; bead.xy *= bead.a;
+            for (int i = 0; i < 10; i++) { vec4 r = runs[i]; float d = mod(az - r.x + PI, 2. * PI) - PI; d += .02 * sin(y * 9. + float(i)) * r.z * 10.;
+              float path = smoothstep(r.z, r.z * .7, abs(d)) * step(r.y, y) * step(y, r.w); bead *= 1. - path;
+              vec2 e = vec2(d, y - r.y) / r.z; e.y *= e.y > 0. ? .45 : 1.; float t = length(e); if (t < 1.) bead = vec4(e * mix(.4, 1., t), pow(1. - t * t, .6) * 1.7, smoothstep(1., .9, t)); }
+          }
+          bool now = way * az < wipe; // the new print arrives from the back
+          vec2 bent = st - bead.xy * bead.b * vec2(.012, .016); bent.y = clamp(bent.y, 0., .999);
+          vec3 ink = vec3(.86, .87, .88); float metal = 1.;
+          if (side) { ink = now ? textureGrad(labelB, bent, gx, gy).rgb : textureGrad(labelA, bent, gx, gy).rgb; metal = now ? textureGrad(metalB, bent, gx, gy).r : textureGrad(metalA, bent, gx, gy).r; ink *= ink; }
+          vec3 across = normalize(cross(vec3(0, 1, 0), n)), up = cross(n, across);
+          float grain = noise(vec2(az * 260., y * 5.)) - .5; vec3 m = normalize(n + across * grain * .02);
+          lit = sunlight(s.xyz, .0009); vec3 st3 = stain(s.xyz) * lit; nl = max(dot(m, sun), 0.);
+          vec3 r = reflect(-v, m), h = normalize(v + sun); float f = pow(1. - max(dot(m, v), 0.), 5.);
+          float rough = mix(.10, .22, 1. - metal);
+          vec3 seen = room(w, r, rough);
+          vec3 spec = st3 * nl * (ggx(max(dot(m, h), 0.), .16) * .55 + ggx(max(dot(m, h), 0.), .4) * .5);
+          vec3 tone = mix(ink, ink * .5 + .5, f);
+          vec3 metalC = tone * (seen * .92 + spec * 2.6), paint = ink * (st3 * nl * 1.5 + setLit * .16 + .16) + (seen * .05 + spec * .20) * (1. + 6. * f);
+          c = mix(paint, metalC, metal);
+          if (bead.a > .01) {
+            vec3 q = normalize(n + (across * bead.x + up * bead.y) * 1.15); vec3 rr2 = reflect(-v, q);
+            float edge = dot(bead.xy, bead.xy), focus = max(dot(-bead.xy, vec2(dot(sun, across), dot(sun, up))), 0.);
+            vec3 body = c * (1. - .45 * edge * smoothstep(.2, 1., edge)) + ink * st3 * focus * 1.5;
+            float g = pow(max(dot(q, h), 0.), 420.) * 26. ; body += st3 * g + room(w, rr2, .02) * (.03 + .5 * pow(1. - max(dot(q, v), 0.), 4.));
+            c = mix(c, body, bead.a);
+          }
+          if (!side) { float ring = smoothstep(.0, .05, abs(length(p.xz) - .70)); c = metalC * mix(.55, 1., ring) * (y < .24 ? .6 : 1.); }
+        }
+        else if (kind == 2) {
+          float r = length(p.xz); bool face = whole < .5 && abs(ln.y) > .5 && r < .99 && p.y > -.5;
+          lit = sunlight(s.xyz, .0009); vec3 h = normalize(v + sun);
+          if (face) {
+            vec2 st = p.xz * .5 + .5; vec2 gx = dx.xz * .5, gy = dy.xz * .5; vec4 t = textureGrad(pulp, st, gx, gy); vec2 e = vec2(.0022, 0);
+            vec2 slope = vec2(textureGrad(pulp, st + e, gx, gy).r - textureGrad(pulp, st - e, gx, gy).r, textureGrad(pulp, st + e.yx, gx, gy).r - textureGrad(pulp, st - e.yx, gx, gy).r) * sign(ln.y);
+            vec3 a = normalize(cross(n, vec3(0, 1, .01))), b = cross(n, a);
+            vec3 m = normalize(n - (a * slope.x + b * slope.y) * 1.1);
+            vec3 meat = mix(flesh, blot, smoothstep(.30, .72, t.b)); meat = mix(meat, meat * .6 + pith * .4, (1. - t.a) * .30) * (.55 + .6 * t.r);
+            vec3 white = mix(pith, rind, smoothstep(.955, .985, r));
+            vec3 base = mix(meat, white, t.g);
+            float front = max(dot(m, sun), 0.), back = max(-dot(n, sun), 0.), deep = .55 + 1.5 * t.r;
+            vec3 through = mix(pow(mix(flesh * 1.1, blot * 1.3, smoothstep(.34, .74, t.b)), vec3(deep)), white * mix(flesh, vec3(1), .35) * .42, t.g) * (1. + .7 * (1. - t.a) * (1. - t.g)) * (1.05 + .35 * dot(normalize(w - vec3(p.x, w.y - 1., p.z)), sun));
+            c = base * (front * lit * 1.35 + setLit * .14 + .10) + through * (back * 4.4 + .3 * front * lit);
+            vec3 q = reflect(-v, m); float f = .035 + .6 * pow(1. - max(dot(m, v), 0.), 5.);
+            c += f * room(w, q, .1) * (1. - .6 * t.g) + lit * step(0., dot(n, sun)) * (pow(max(dot(m, h), 0.), 260.) * 9. + pow(max(dot(m, h), 0.), 30.) * .16) * (1. - t.g * .8);
+          } else {
+            vec3 k = pow(abs(ln), vec3(4.)); k /= k.x + k.y + k.z; float z0 = mix(1.25, .9, lime); vec3 q = p * z0, gx = dx * z0, gy = dy * z0;
+            vec3 a = textureGrad(peel, q.zy, gx.zy, gy.zy).xyz, b = textureGrad(peel, q.xz, gx.xz, gy.xz).xyz, d = textureGrad(peel, q.xy, gx.xy, gy.xy).xyz; a.xy -= .5; b.xy -= .5; d.xy -= .5;
+            vec3 g = vec3(0, a.y, a.x) * k.x + vec3(b.x, 0, b.y) * k.y + vec3(d.x, d.y, 0) * k.z; float pit = dot(vec3(a.z, b.z, d.z), k);
+            vec3 m = normalize(n - (mat3(1.) * g) * .75);
+            float patchy = fbm(p.xz * 1.3 + p.y * 1.7 + 4.); vec3 skin = mix(rind, rindB, smoothstep(.42, .72, patchy + .1 * p.y)); skin *= 1. - .18 * pit;
+            nl = max(dot(m, sun), 0.); float wrap = max(dot(m, sun) * .8 + .2, 0.);
+            vec3 z = reflect(-v, m); float f = .04 + .5 * pow(1. - max(dot(m, v), 0.), 5.);
+            vec4 bead = textureGrad(dew, vec2(atan(p.x, p.z) / (2. * PI) + .5, p.y * .28), vec2(turnXY.x, dx.y * .28), vec2(turnXY.y, dy.y * .28)); vec2 e = (bead.xy * 2. - 1.) * bead.a; vec3 east = normalize(cross(vec3(0, 1, 0), n)); m = normalize(mix(m, normalize(n + east * e.x + cross(n, east) * e.y), bead.a)); skin *= 1. - .3 * bead.a * dot(e, e);
+            c = skin * (lit * wrap * 1.35 + setLit * .16 * (1. - .5 * n.y) + .09) + f * room(w, z, .35) + lit * nl * (ggx(max(dot(m, h), 0.), .32) * .10 + pow(max(dot(m, h), 0.), 300.) * 1.2);
+          }
+          c *= .45 + .55 * smoothstep(0., .5, w.y);
+        }
+        else if (kind == 3) {
+          lit = sunlight(s.xyz, .0011); nl = max(dot(n, sun), 0.); vec3 z = reflect(-v, n);
+          c = letter * (stain(s.xyz) * lit * nl * 1.5 + setLit * .16 * (1. - .4 * n.y) + setShade * .2 + .26) + (.03 + .3 * pow(1. - max(dot(n, v), 0.), 5.)) * room(w, z, .3) * .6;
+          c *= .6 + .4 * smoothstep(0., .8, w.y);
+        }
+        else { vec3 r = reflect(-v, n); lit = sunlight(s.xyz, .0009); c = vec3(.86, .87, .88) * room(w, r, .12) + lit * ggx(max(dot(n, normalize(v + sun)), 0.), .2) * .9; }
+        c = pow(clamp(film(c), 0., 1.), vec3(1. / 2.2));
+        o = vec4(c + (hash(gl_FragCoord.xy) - .5) / 128., 1);
+      }
+    </script>
     <script>
       const $ = (s) => document.querySelector(s)
-      let seed = 173
-      const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-      function shape(group, tag, attributes) {
-        const node = document.createElementNS('http://www.w3.org/2000/svg', tag)
-        for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value)
-        $(group).append(node)
-      }
-      for (let i = 0; i < 10; i++)
-        shape('#pulp', 'use', { href: '#segment', transform: 'rotate(' + 36 * i + ')' })
-      for (let i = 0; i < 220; i++)
-        shape('#dew', 'circle', {
-          cx: 568 + random() * 264,
-          cy: 60 + random() * 550,
-          r: 1 + random() ** 3 * 5,
-        })
-      for (let i = 0; i < 40; i++)
-        shape('#bubbles', 'circle', {
-          cx: 700 + (i % 2 ? 1 : -1) * (190 + random() * 320),
-          cy: 42 + random() * 566,
-          r: 3 + random() ** 2 * 14,
-        })
+      const hero = $('.hero'), stage = $('#product'), canvas = $('#can'), reduce = matchMedia('(prefers-reduced-motion: reduce)')
+      const lin = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2)
       const fruits = [
-        {
-          id: 'orange',
-          name: 'Blood orange',
-          taste: 'A juicy start with a bitter peel finish.',
-          extra: 'blood orange juice and orange peel oil',
-        },
-        {
-          id: 'lime',
-          name: 'Key lime',
-          taste: 'Tart lime with a cool hint of mint.',
-          extra: 'key lime juice and a touch of mint',
-        },
-        {
-          id: 'ruby',
-          name: 'Ruby grapefruit',
-          taste: 'Pink grapefruit with a pinch of sea salt.',
-          extra: 'pink grapefruit juice and sea salt',
-        },
+        { id: 'orange', word: 'ORANGE', name: 'Blood orange', taste: 'A juicy start with a bitter peel finish.', extra: 'blood orange juice and orange peel oil',
+          size: 1, tall: 0.97, pulp: [10, 0.03, 0.035, 0.8], flesh: '#ff5a12', blot: '#8e0412', pith: '#ffe0b0', rind: '#ff7a0a', rindB: '#e8360c', set: '#ff6a10', shade: '#a3150f', letter: '#ffd9b8',
+          can: '#f0350f', deep: '#8d0a14', cream: '#ffe9cf' },
+        { id: 'lime', word: 'LIME', name: 'Key lime', taste: 'Tart lime with a cool hint of mint.', extra: 'key lime juice and a touch of mint',
+          size: 0.8, tall: 1.1, pulp: [9, 0.022, 0.018, 1.05], flesh: '#c6e052', blot: '#8fbf2c', pith: '#f4ffd0', rind: '#5f9f12', rindB: '#2f7010', set: '#d3e01a', shade: '#4b8a12', letter: '#f6ffc4',
+          can: '#1f8f3a', deep: '#0c4a24', cream: '#f3ffd2' },
+        { id: 'ruby', word: 'RUBY', name: 'Ruby grapefruit', taste: 'Pink grapefruit with a pinch of sea salt.', extra: 'pink grapefruit juice and sea salt',
+          size: 1.18, tall: 0.92, pulp: [12, 0.028, 0.075, 0.75], flesh: '#ff4a4a', blot: '#e0203c', pith: '#ffeccf', rind: '#ffc23a', rindB: '#ff8a4a', set: '#ff8cae', shade: '#c01f5c', letter: '#fff0ea',
+          can: '#ff5d7e', deep: '#a50f40', cream: '#fff2e4' },
       ]
-      const tastes = document.querySelectorAll('.tasting button')
-      tastes.forEach((b, i) => (b.onclick = () => show(i - index)))
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-      const stage = $('main')
-      let drag = null
-      function tilt(dx) {
-        const x = Math.max(-120, Math.min(120, dx))
-        stage.style.setProperty('--drag', x + 'px')
-        stage.style.setProperty('--lean', x / 7 + 'deg')
+
+      // Small matrix kit, column major.
+      const mul = (a, b) => Float32Array.from({ length: 16 }, (_, i) => { let t = 0; for (let k = 0; k < 4; k++) t += a[(i & 3) + 4 * k] * b[(i & 12) + k]; return t })
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+      const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l) }
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+      const look = (from, to) => { const z = unit(from.map((x, i) => x - to[i])), x = unit(cross([0, 1, 0], z)), y = cross(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, from), -dot(y, from), -dot(z, from), 1] }
+      // Stand an object at a place, its own y axis along `up`, rolled around it.
+      const stand = (at, up, roll, scale) => { const y = unit(up), z0 = Math.abs(y[1]) > 0.99 ? [0, 0, 1] : [0, 1, 0], x0 = unit(cross(y, z0)), z1 = cross(x0, y), c = Math.cos(roll), s = Math.sin(roll)
+        const x = x0.map((v, i) => v * c + z1[i] * s), z = cross(x, y), [a, b, d] = scale; return [...x.map((v) => v * a), 0, ...y.map((v) => v * b), 0, ...z.map((v) => v * d), 0, ...at, 1] }
+
+      const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' })
+      const HEAD = '#version 300 es\nprecision highp float; precision highp sampler2DShadow;\n'
+      let programs, meshes, textures, targets, words = new Map(), sets = new Map(), labels = new Map(), pulps = new Map()
+
+      function program(vertex, fragment) {
+        const p = gl.createProgram()
+        for (const [type, text] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) { const s = gl.createShader(type); gl.shaderSource(s, HEAD + text); gl.compileShader(s)
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s) }
+        gl.linkProgram(p); const at = {}
+        for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const u = gl.getActiveUniform(p, i), name = u.name.replace('[0]', ''); at[name] = [gl.getUniformLocation(p, u.name), u.type] }
+        return { p, at }
       }
-      stage.onpointerdown = (e) => {
-        if (!e.isPrimary || e.button !== 0) return
-        stage.setPointerCapture(e.pointerId)
-        drag = { id: e.pointerId, x: e.clientX }
-        stage.classList.add('dragging')
+      const send = { [0x8b5c]: (l, v) => gl.uniformMatrix4fv(l, false, v), [0x8b52]: (l, v) => gl.uniform4fv(l, v), [0x8b51]: (l, v) => gl.uniform3fv(l, v), [0x8b50]: (l, v) => gl.uniform2fv(l, v), [0x1406]: (l, v) => gl.uniform1f(l, v) }
+      function set(prog, values) { for (const key in values) { const u = prog.at[key]; if (u) (send[u[1]] || ((l, v) => gl.uniform1i(l, v)))(u[0], values[key]) } }
+      function mesh(data) { const vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW)
+        for (const i of [0, 1]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, i * 12) } return { vao, count: data.length / 6 } }
+      function texture(filter = gl.LINEAR_MIPMAP_LINEAR, wrap = gl.REPEAT) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE === wrap ? wrap : gl.REPEAT); return t }
+      function sharp() { const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameteri(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8) }
+
+      // Add normals to a line of points. A repeated point keeps a crisp edge.
+      const outline = (profile) => profile.map(([r, y], i) => { const a = profile[Math.max(0, i - 1)], b = profile[Math.min(profile.length - 1, i + 1)]
+          let d = [b[0] - a[0], b[1] - a[1]]; if (a[0] === r && a[1] === y) d = [b[0] - r, b[1] - y]; else if (b[0] === r && b[1] === y) d = [r - a[0], y - a[1]]; const l = Math.hypot(...d) || 1; return [r, y, d[1] / l, -d[0] / l] })
+      // Spin a profile of [radius, height] points.
+      function turn(profile, sides) {
+        const out = [], ring = outline(profile)
+        const put = ([r, y, nr, ny], k) => { const a = (k / sides) * 2 * Math.PI, s = Math.sin(a), c = Math.cos(a); out.push(r * s, y, r * c, nr * s, ny, nr * c) }
+        for (let i = 0; i + 1 < ring.length; i++) if (ring[i][0] !== ring[i + 1][0] || ring[i][1] !== ring[i + 1][1]) for (let k = 0; k < sides; k++) { put(ring[i], k); put(ring[i], k + 1); put(ring[i + 1], k + 1); put(ring[i], k); put(ring[i + 1], k + 1); put(ring[i + 1], k) }
+        return mesh(out)
       }
-      stage.onpointermove = (e) => {
-        if (reduce.matches) return
-        if (drag?.id === e.pointerId) tilt(e.clientX - drag.x)
-        else if (!drag && e.pointerType === 'mouse') tilt((e.clientX / stage.clientWidth - 0.5) * 36)
+      const arc = (cx, cy, r, from, to, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const a = ((from + ((to - from) * i) / n) * Math.PI) / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)] })
+      // Distance to the nearest edge of a drawing, exact in two passes (Felzenszwalb and Huttenlocher).
+      function transform(grid, w, h) {
+        const f = new Float64Array(Math.max(w, h)), v = new Uint16Array(f.length), z = new Float64Array(f.length + 1)
+        const line = (offset, stride, length) => { v[0] = 0; z[0] = -1e20; z[1] = 1e20; f[0] = grid[offset]
+          for (let q = 1, k = 0, s = 0; q < length; q++) { f[q] = grid[offset + q * stride]; do { const r = v[k]; s = (f[q] - f[r] + q * q - r * r) / (q - r) / 2 } while (s <= z[k] && --k > -1); k++; v[k] = q; z[k] = s; z[k + 1] = 1e20 }
+          for (let q = 0, k = 0; q < length; q++) { while (z[k + 1] < q) k++; const r = v[k], d = q - r; grid[offset + q * stride] = f[r] + d * d } }
+        for (let x = 0; x < w; x++) line(x, w, h)
+        for (let y = 0; y < h; y++) line(y * w, 1, w)
       }
-      stage.onpointerleave = () => {
-        if (!drag) tilt(0)
-      }
-      stage.onpointerup =
-        stage.onpointercancel =
-        stage.onlostpointercapture =
-          (e) => {
-            if (drag?.id !== e.pointerId) return
-            const dx = e.clientX - drag.x
-            drag = null
-            stage.classList.remove('dragging')
-            tilt(0)
-            if (e.type === 'pointerup' && Math.abs(dx) > 48) show(dx < 0 ? 1 : -1)
-          }
-      reduce.onchange = () => {
-        if (reduce.matches) {
-          tilt(0)
-          stage.getAnimations({ subtree: true }).forEach((a) => a.cancel())
+      // Turn a drawing into a solid with a rounded front edge. `unitPx` pixels are one unit.
+      function extrude(w, h, paint, unitPx, depth, round) {
+        const c = new OffscreenCanvas(w, h), g = c.getContext('2d', { willReadFrequently: true }); paint(g)
+        const a = g.getImageData(0, 0, w, h).data, n = w * h, outer = new Float64Array(n), inner = new Float64Array(n), f = new Float32Array(n)
+        for (let i = 0; i < n; i++) { const k = a[i * 4 + 3] / 255, d = 0.5 - k; outer[i] = k === 1 ? 0 : k === 0 ? 1e20 : Math.max(0, d) ** 2; inner[i] = k === 1 ? 1e20 : k === 0 ? 0 : Math.max(0, -d) ** 2 }
+        transform(outer, w, h); transform(inner, w, h); for (let i = 0; i < n; i++) f[i] = Math.sqrt(inner[i]) - Math.sqrt(outer[i])
+        for (const stride of [1, w, 1, w]) { const from = f.slice(); for (let i = stride; i < n - stride; i++) f[i] = (from[i - stride] + 2 * from[i] + from[i + stride]) / 4 }
+        const out = [], S = 2, at = (x, y) => f[Math.min(h - 1, y) * w + Math.min(w - 1, x)], X = (x) => (x - w / 2) / unitPx, Y = (y) => (h - y) / unitPx, b = round * unitPx
+        const slope = (x, y) => { x = Math.round(x); y = Math.round(y); return unit([at(Math.max(0, x - 2), y) - at(x + 2, y), at(x, y + 2) - at(x, Math.max(0, y - 2)), 0]) }
+        const cell = (x, y, iso, face, z) => {
+          const q = [[x, y], [x + S, y], [x + S, y + S], [x, y + S]], v = q.map(([i, j]) => at(i, j) - iso), poly = [], cut = []
+          if (v.every((k) => k <= 0)) return
+          for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; if (v[i] > 0) poly.push(q[i]); if (v[i] > 0 !== v[j] > 0) { const t = v[i] / (v[i] - v[j]), p = [q[i][0] + (q[j][0] - q[i][0]) * t, q[i][1] + (q[j][1] - q[i][1]) * t]; poly.push(p); cut.push(p) } }
+          if (face) { for (let i = 1; i + 1 < poly.length; i++) for (const p of [poly[0], poly[i + 1], poly[i]]) out.push(X(p[0]), Y(p[1]), z, 0, 0, 1); return }
+          if (cut.length < 2) return
+          const ends = cut.slice(0, 2).map((p) => [p, slope(...p)]), rings = [[0, 0, 0], ...[0, 22, 45, 68, 90].map((k) => { const r = (k * Math.PI) / 180; return [round * (1 - Math.cos(r)), depth - round * (1 - Math.sin(r)), r] })]
+          const put = ([p, m], [inset, z, r]) => out.push(X(p[0]) - m[0] * inset, Y(p[1]) - m[1] * inset, z, m[0] * Math.cos(r), m[1] * Math.cos(r), Math.sin(r))
+          for (let i = 0; i + 1 < rings.length; i++) for (const [e, r] of [[0, i], [1, i], [1, i + 1], [0, i], [1, i + 1], [0, i + 1]]) put(ends[e], rings[r])
         }
+        for (let y = 0; y < h - 1; y += S) for (let x = 0; x < w - 1; x += S) { cell(x, y, 0, false); cell(x, y, b * 0.9, true, depth); cell(x, y, 0, true, depth - round) }
+        return mesh(out)
       }
-      let index = 0
+
+      // The label. The second drawing says how much metal shows through the ink.
+      const LW = 2048, LH = 1467
+      function label(fruit, metal) {
+        const c = new OffscreenCanvas(LW, LH), g = c.getContext('2d')
+        const ink = (color, shine) => (g.fillStyle = g.strokeStyle = metal ? `rgb(${shine * 255} 0 0)` : color)
+        const text = (s, x, y, size, weight = 900, gap = '0px') => { g.font = `${weight} ${size}px DM`; g.letterSpacing = gap; g.fillText(s, x, y) }
+        ink(fruit.can, 0.62); g.fillRect(0, 0, LW, LH)
+        for (const x of [LW / 4, (LW * 3) / 4]) { // a cut fruit on each side of the name
+          g.save(); g.translate(x, LH * 0.56)
+          ink('#e3e4e6', 1); g.beginPath(); g.arc(0, 0, 286, 0, 7); g.fill()
+          const n = fruit.pulp[0]
+          for (let i = 0; i < n; i++) { g.save(); g.rotate(((i + 0.5) / n) * 2 * Math.PI); const a = Math.PI / n
+            ink(i % 3 ? fruit.deep : fruit.cream, i % 3 ? 0.35 : 0); g.lineJoin = 'round'; g.lineWidth = 26; g.beginPath(); g.moveTo(0, -70); g.arc(0, 0, 252, -Math.PI / 2 - a + 0.085, -Math.PI / 2 + a - 0.085); g.closePath(); g.fill(); g.stroke(); g.restore() }
+          g.restore()
+        }
+        for (const x of [0, LW / 2, LW]) { g.save(); g.translate(x, LH / 2); g.textAlign = 'center'
+          ink(fruit.cream, 0); g.save(); g.rotate(-Math.PI / 2); text('rind', -14, 118, 520, 1000, '-38px'); g.restore()
+          text('Sparkling', 0, -520, 50, 800, '-1px'); text(fruit.name, 0, 582, 50, 800, '-1px'); g.restore() }
+        return c
+      }
+
+      function build() {
+        const vertex = $('#vertex').textContent, noise = $('#noise').textContent
+        programs = { light: program(vertex, noise + $('#light').textContent), solid: program(vertex, $('#solid').textContent), glow: program(vertex, $('#glow').textContent),
+          bake: program('out vec2 uv; void main() { uv = vec2(gl_VertexID == 1, gl_VertexID == 2) * 2.; gl_Position = vec4(uv * 2. - 1., 0, 1); }', noise + $('#bake').textContent) }
+        const edge = 0.13
+        meshes = {
+          set: (step) => { const out = [], line = outline([[9, 0], [-2.05, 0], ...arc(-2.05, 0.05, 0.05, -90, -180, 4), [-2.1, step - 0.06], ...arc(-2.16, step - 0.06, 0.06, 0, 90, 4), [-7, step], ...arc(-7, step + 5, 5, -90, -180, 16), [-12, 30]])
+            for (let i = 0; i + 1 < line.length; i++) { const a = line[i], b = line[i + 1]; for (const [x, [z, y, nz, ny]] of [[-40, a], [40, a], [40, b], [-40, a], [40, b], [-40, b]]) out.push(x, y, z, 0, ny, nz) } return mesh(out) },
+          can: turn([[0, 0.3], [0.55, 0.26], [0.7, 0.03], [0.74, 0], [0.78, 0.03], ...arc(0.86, 0.38, 0.14, -60, 0, 5), [1, 0.4], [1, 4.12], ...arc(0.7, 4.12, 0.3, 0, 42, 7), [0.835, 4.46], [0.815, 4.58], ...arc(0.845, 4.72, 0.055, -150, 150, 10), [0.79, 4.7], [0.76, 4.5], [0.72, 4.47], [0.69, 4.5], [0.68, 4.58], [0.66, 4.6], [0.66, 4.6], [0, 4.6]], 160),
+          fruit: turn([...Array.from({ length: 37 }, (_, i) => { const a = (i / 36) * Math.PI, nub = 0.05 * Math.exp(-((Math.PI - a) ** 2) * 60) - 0.06 * Math.exp(-(a ** 2) * 40); return [Math.sin(a), -Math.cos(a) * (1 + nub)] })], 96),
+          half: turn([...Array.from({ length: 25 }, (_, i) => { const a = (i / 24) * 0.5 * Math.PI; return [Math.sin(a) * 0.985 + 0.015 * Math.sin(a), -Math.cos(a) - 0.03] }), ...arc(0.97, 0, 0.03, 0, 90, 4), [0.97, 0.03], [0, 0.03]], 112),
+          slice: turn([[0, -edge], [0.96, -edge], [0.96, -edge], ...arc(0.96, -edge + 0.04, 0.04, -90, 0, 4), ...arc(0.96, edge - 0.04, 0.04, 0, 90, 4), [0.96, edge], [0, edge]], 128),
+          tab: extrude(200, 320, (g) => { g.beginPath(); g.roundRect(40, 20, 120, 270, 58); g.roundRect(68, 44, 64, 92, 30); g.roundRect(84, 190, 32, 44, 14); g.fill('evenodd') }, 300, 0.05, 0.03),
+        }
+        textures = { dew: bake(0, 1536, 768), peel: bake(2, 512, 512) }
+        targets = { shade: gl.createFramebuffer(), tint: gl.createFramebuffer(), size: 2048 }
+        for (const key of ['shade', 'tint']) { gl.bindFramebuffer(gl.FRAMEBUFFER, targets[key]); const depth = texture(gl.LINEAR, gl.CLAMP_TO_EDGE); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, targets.size, targets.size)
+          if (key === 'shade') { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); textures.shade = depth } else { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST) }
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0) }
+        textures.tint = texture(gl.LINEAR, gl.CLAMP_TO_EDGE); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, targets.size, targets.size); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, textures.tint, 0)
+        words.clear(); sets.clear(); labels.clear(); pulps.clear()
+      }
+      function bake(what, w, h, fruit = [0, 0, 0, 0]) {
+        const t = texture(), fb = gl.createFramebuffer(); gl.texStorage2D(gl.TEXTURE_2D, 1 + Math.floor(Math.log2(Math.max(w, h))), gl.RGBA8, w, h); sharp()
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST)
+        gl.useProgram(programs.bake.p); set(programs.bake, { what, fruit }); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.generateMipmap(gl.TEXTURE_2D); gl.deleteFramebuffer(fb); return t
+      }
+      const keep = (map, key, make) => (map.has(key) || map.set(key, make()), map.get(key))
+      const printed = (i) => keep(labels, i, () => [false, true].map((metal) => { const t = texture(); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, label(fruits[i], metal)); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); sharp(); return t }))
+      const cut = (i) => keep(pulps, i, () => bake(1, 1024, 1024, fruits[i].pulp))
+      const word = (i) => keep(words, i + '-' + narrow, () => { // the name of the fruit, with room for the can in the middle on wide screens
+        const s = fruits[i].word, px = 200, half = s.length / 2, gap = half > 2 ? 205 : 170
+        return extrude(1800, 200, (g) => { g.font = '1000 250px DM'; g.letterSpacing = '-6px'; g.textBaseline = 'alphabetic'
+          if (narrow) { g.textAlign = 'center'; g.fillText(s, 900, 190) } else { g.textAlign = 'right'; g.fillText(s.slice(0, half), 900 - gap, 190); g.textAlign = 'left'; g.fillText(s.slice(half), 900 + gap, 190) } }, px, 0.45, 0.018) })
+
+      // Everything that moves.
+      let index = 0, before = 0, change = 1, way = -1, angle = -0.2, spin = 0, goal = 0, visible = true, quality = 1, seenAt = 0, unitPx = 100, held = null, narrow = false, W = 1, H = 1, ratio = 1, frame = 0, last = 0, slow = 0
+      let random = 7; const chance = () => (random = (random * 16807) % 2147483647) / 2147483647
+      const runs = Array.from({ length: 10 }, (_, i) => ({ a: 0.75 + chance() * 1.7 + (i % 2) * Math.PI, y: 0.8 + chance() * 3, r: 0.035 + chance() * 0.035, top: 0 })); for (const r of runs) r.top = r.y + 0.3 + chance() * 1.2
+      const ease = (t) => t * t * (3 - 2 * t), blend = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t)
+      const placesWide = [ // kind, place, axis, roll, scale, how far it turns
+        ['half', [-3.95, 0.92, 1.7], [0.12, 0.5, 0.85], 0.3, 1.05],
+        ['slice', [-2.3, 1.02, -0.5], [0.8, 0.06, 0.6], 0.2, 1.02],
+        ['slice', [2.4, 1.05, 1.5], [0.8, 0.12, 0.6], 0.9, 1.05],
+        ['fruit', [3.95, 1.0, -0.65], [0.3, 0.9, 0.3], 0.4, 1.05],
+      ]
+      const placesTall = [
+        ['half', [-1.5, 0.86, 1.7], [-0.02, 0.5, 0.86], 0.3, 0.84],
+        ['slice', [1.5, 0.92, 1.0], [0.7, 0.1, 0.7], 0.9, 0.95],
+      ]
+      function scene() {
+        const t = ease(change), a = fruits[before], b = fruits[index], list = []
+        const ledge = narrow ? 4.5 : 1.5; list.push({ ledge, kind: 0, m: stand([0, 0, 0], [0, 1, 0], 0, [1, 1, 1]) })
+        const lift = 4 * t * (1 - t)
+        const canM = stand([0, lift * 0.25, 0], [0, 1, 0], 0, [1, 1, 1]); list.push({ mesh: 'can', kind: 1, m: canM })
+        list.push({ mesh: 'tab', kind: 4, m: mul(stand([0, 4.62 + lift * 0.25, 0], [0, 1, 0], angle, [1, 1, 1]), [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0.62, 1]) })
+        const sink = t < 0.5 ? a : b, down = 1 - Math.abs(2 * t - 1), letters = sink.word.length, wide = narrow ? (letters > 4 ? 0.78 : 1.25) : letters > 4 ? 1.3 : 1.62, tall = narrow ? wide * 1.35 : 2.35
+        list.push({ floor: ledge, solid: t < 0.5 ? before : index, kind: 3, m: stand([0, ledge - down * 1.02 * tall, -3.4], [0, 1, 0], 0, [wide, tall, 1.3]) })
+        const places = narrow ? placesTall : placesWide
+        for (const [i, [shape, at, up, roll, k]] of places.entries()) {
+          const u = Math.min(1, Math.max(0, change * 1.35 - i * 0.09)), e = ease(u), flip = e * Math.PI * 2 * (change < 1 ? 1 : 0), f = e < 0.25 + 0.02 * i ? a : b, size = k * (a.size + (b.size - a.size) * e), y = unit(up)
+          const s = Math.sin(flip), c = Math.cos(flip), axis = shape === 'fruit' ? y : [y[0] * c + y[2] * s, y[1], y[2] * c - y[0] * s]
+          list.push({ mesh: shape, kind: 2, f, i: f === a ? before : index, m: stand([at[0] * (0.86 + 0.14 * size), at[1] * size * 0.97 + 1.5 * 4 * u * (1 - u), at[2]], axis, roll + e * 2 * way, [size, shape === 'slice' ? size : size * f.tall, size]) })
+        }
+        return { list, t, a, b }
+      }
+      // Without WebGL: the same set as a flat, finished picture.
+      function flat() {
+        const c = $('#still'), g = c.getContext('2d'), f = fruits[index], box = stage.getBoundingClientRect(), top = box.top - hero.getBoundingClientRect().top; W = hero.clientWidth; H = hero.clientHeight; narrow = W < 700
+        const k = Math.min(devicePixelRatio, 2), h = Math.min(box.height * 0.86, narrow ? W * 1.05 : W * 0.5), r = h * 0.208, y0 = top + (box.height - h) / 2 + (narrow ? h * 0.07 : 0), x0 = W / 2; canvas.hidden = true; c.hidden = false; unitPx = r
+        c.width = W * k; c.height = H * k; g.scale(k, k); const back = g.createRadialGradient(W * 0.4, H * 0.5, 0, W * 0.4, H * 0.5, W * 0.9)
+        back.addColorStop(0, f.set); back.addColorStop(1, `color-mix(in srgb, ${f.set} 82%, ${f.shade})`); g.fillStyle = back; g.fillRect(0, 0, W, H)
+        const word = f.word, big = narrow ? (W * 1.12) / word.length : h * 0.52; g.font = `1000 ${big}px DM`; g.fillStyle = f.letter; g.textAlign = 'center'; const base = narrow ? y0 + big * 0.1 : y0 + h * 0.62
+        if (narrow) g.fillText(word, x0, base); else { const n = word.length / 2; g.textAlign = 'right'; g.fillText(word.slice(0, n), x0 - r * 1.25, base); g.textAlign = 'left'; g.fillText(word.slice(n), x0 + r * 1.25, base) }
+        const shadow = (x, y, s, l) => { g.fillStyle = f.shade; g.globalAlpha = 0.8; g.beginPath(); g.ellipse(x + l, y - l * 0.09, l + s * 0.6, s * 0.2, -0.09, 0, 7); g.fill(); g.globalAlpha = 1 }
+        const round = (x, y, s) => { shadow(x, y + s * 0.95, s, s * 1.1); g.save(); g.translate(x, y); g.fillStyle = f.rind; g.beginPath(); g.arc(0, 0, s, 0, 7); g.fill(); g.fillStyle = f.pith; g.beginPath(); g.arc(0, 0, s * 0.95, 0, 7); g.fill(); const n = f.pulp[0], a = Math.PI / n
+          for (let i = 0; i < n; i++) { g.rotate(2 * a); const s1 = s * (0.95 - f.pulp[2] * 1.6), m = g.createRadialGradient(0, -s * 0.3, 0, 0, -s * 0.5, s * 0.8); m.addColorStop(0, f.flesh); m.addColorStop(1, i % 3 ? f.flesh : f.blot); g.fillStyle = g.strokeStyle = m; g.lineJoin = 'round'; g.lineWidth = s * 0.07; g.beginPath(); g.moveTo(0, -s * 0.18); g.arc(0, 0, s1 - s * 0.04, -Math.PI / 2 - a + 0.09, -Math.PI / 2 + a - 0.09); g.closePath(); g.fill(); g.stroke() } g.restore() }
+        const s = r * 0.98 * f.size, floor = y0 + h; shadow(x0, floor - r * 0.12, r, r * 2); if (!narrow) round(x0 - r * 3.4, floor - s * 0.7, s); round(x0 + r * (narrow ? 1.7 : 3.1), floor - s * 0.75, s * 0.94)
+        g.save(); g.beginPath(); g.roundRect(x0 - r, y0 + h * 0.03, 2 * r, h * 0.97, [r * 0.3, r * 0.3, r * 0.22, r * 0.22]); g.clip(); const art = keep(labels, f.id, () => label(f, false))
+        for (let x = -r; x < r; x += 1) { const u = (((Math.asin(Math.max(-1, Math.min(1, x / r))) - angle) / (2 * Math.PI) + 0.5) % 1 + 1) % 1; g.drawImage(art, u * (LW - 2), 0, 2, LH, x0 + x, y0, 1.6, h) }
+        const shine = g.createLinearGradient(x0 - r, 0, x0 + r, 0); for (const [at, tone] of [[0, '#0006'], [0.1, '#0002'], [0.16, '#fff9'], [0.3, '#fff5'], [0.34, '#fff0'], [0.72, '#0002'], [0.82, '#fff5'], [0.86, '#0003'], [1, '#0008']]) shine.addColorStop(at, tone)
+        g.fillStyle = shine; g.fillRect(x0 - r, y0, 2 * r, h); g.restore()
+        const rim = g.createLinearGradient(x0 - r, 0, x0 + r, 0); for (const [at, tone] of [[0.1, '#888'], [0.3, '#fff'], [0.55, '#999'], [0.8, '#eee'], [0.9, '#777']]) rim.addColorStop(at, tone); g.fillStyle = rim; g.beginPath(); g.ellipse(x0, y0 + h * 0.03, r * 0.88, r * 0.14, 0, 0, 7); g.fill(); g.fillStyle = '#0004'; g.beginPath(); g.ellipse(x0, y0 + h * 0.032, r * 0.78, r * 0.1, 0, 0, 7); g.fill()
+        if (narrow) round(x0 - r * 1.75, floor - s * 0.55, s * 0.95)
+      }
+      const SUN = unit([-0.68, 0.62, 0.36])
+      function draw() {
+        if (!gl || gl.isContextLost()) return flat()
+        const { list, t, a, b } = scene(), box = stage.getBoundingClientRect(), home = hero.getBoundingClientRect()
+        // Frame the can in the space the page leaves for it.
+        const cy = box.top - home.top + box.height / 2, D = 24, up = 0.21; unitPx = Math.min(box.height / (narrow ? 7.7 : 6.1), box.width / (narrow ? 4.9 : 11))
+        const focus = [0, narrow ? 2.85 : 2.25, 0], eye = [0, focus[1] + D * Math.sin(up), D * Math.cos(up)], F = unitPx * D
+        const lens = [(2 * F) / W, 0, 0, 0, 0, (2 * F) / H, 0, 0, 0, (2 * cy) / H - 1, -1.0408, -1, 0, 0, -0.408 * 10, 0]
+        lens[10] = -(80 + 8) / (80 - 8); lens[14] = (-2 * 80 * 8) / (80 - 8)
+        const view = mul(lens, look(eye, focus)), mid = [0.3, 1.8, -1], S = narrow ? 6.4 : 8.6
+        const sunView = mul([1 / S, 0, 0, 0, 0, 1 / S, 0, 0, 0, 0, -1 / 15, 0, 0, 0, 0, 1], look(mid.map((x, i) => x + SUN[i] * 0.001), mid))
+        for (const o of list) { o.mesh = o.ledge ? keep(sets, o.ledge, () => meshes.set(o.ledge)) : o.solid === undefined ? meshes[o.mesh] : word(o.solid); if (o.kind === 2) o.pulp = cut(o.i) }
+        const A = printed(before), B = printed(index)
+        const each = (prog, filter, extra) => { gl.useProgram(prog.p); for (const o of list) if (filter(o)) { extra?.(o); set(prog, { model: o.m, base: o.solid === undefined ? 0 : o.floor }); gl.bindVertexArray(o.mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, o.mesh.count) } }
+        const bind = (unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t) }
+        gl.enable(gl.DEPTH_TEST); gl.viewport(0, 0, targets.size, targets.size)
+        const thin = (o) => o.mesh === meshes.slice
+        gl.bindFramebuffer(gl.FRAMEBUFFER, targets.shade); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(programs.solid.p); set(programs.solid, { view: sunView, sunView }); each(programs.solid, (o) => o.kind && !thin(o))
+        gl.bindFramebuffer(gl.FRAMEBUFFER, targets.tint); gl.clearColor(1, 1, 1, 1); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT); gl.useProgram(programs.glow.p); set(programs.glow, { view: sunView, sunView, pulp: 0 })
+        each(programs.glow, thin, (o) => { bind(0, o.pulp); set(programs.glow, { flesh: lin(o.f.flesh), blot: lin(o.f.blot) }) })
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT)
+        const light = programs.light; gl.useProgram(light.p)
+        for (const [i, t] of [textures.shade, textures.tint, cut(index), textures.peel, textures.dew, A[0], B[0], A[1], B[1]].entries()) bind(i, t)
+        const cutFaces = list.filter((o) => o.mesh === meshes.slice || o.mesh === meshes.half), inverse = (o, k) => { const v = [o.m[k], o.m[k + 1], o.m[k + 2]], l = dot(v, v); return v.map((x) => x / l) }
+        const discs = { discAt: [0, 1, 2].flatMap((i) => { const o = cutFaces[i]; return o ? [o.m[12], o.m[13], o.m[14]] : [0, -99, 0] }), discX: [0, 1, 2].flatMap((i) => inverse(cutFaces[i % cutFaces.length], 0)), discZ: [0, 1, 2].flatMap((i) => inverse(cutFaces[i % cutFaces.length], 8)) }
+        const lit = blend(lin(a.set), lin(b.set), t), dark = blend(lin(a.shade), lin(b.shade), t)
+        set(light, { view, sunView, eye, sun: SUN, setLit: lit, setShade: dark, letter: lin((t < 0.5 ? a : b).letter), angle, way, wipe: change < 1 ? 2 * Math.PI * t - Math.PI : 9,
+          shade: 0, tint: 1, pulp: 2, peel: 3, dew: 4, labelA: 5, labelB: 6, metalA: 7, metalB: 8, runs: runs.flatMap((r) => [r.a + angle, r.y, r.r, r.top]),
+          ...discs, flesh: lin(b.flesh), blot: lin(b.blot), pith: lin(b.pith), rind: lin(b.rind),
+          blobs: list.filter((o) => o.kind === 1 || o.kind === 2).slice(0, 8).flatMap((o) => (o.kind === 1 ? [0, 0, 1, 1.2] : [o.m[12], o.m[14], Math.hypot(o.m[0], o.m[1], o.m[2]) * (thin(o) ? 0.5 : 0.95), o.m[13]])).concat(Array(32).fill(0)).slice(0, 32) })
+        each(light, () => true, (o) => { set(light, { kind: o.kind }); if (o.kind === 2) { bind(2, o.pulp); set(light, { flesh: lin(o.f.flesh), blot: lin(o.f.blot), pith: lin(o.f.pith), rind: lin(o.f.rind), rindB: lin(o.f.rindB), whole: o.mesh === meshes.fruit ? 1 : 0, lime: o.f.id === 'lime' ? 1 : 0 }) } })
+        $('.hero').dataset.scene = 'ready'
+      }
+      function step(dt) {
+        if (change < 1) { const was = ease(change); change = Math.min(1, change + dt / 1.05); turnBy((ease(change) - was) * goal, dt) }
+        if (!held && spin) { turnBy(spin * dt, dt); spin *= Math.exp(-2.1 * dt); if (Math.abs(spin) < 0.02) spin = 0 }
+      }
+      // Turning shakes the beads. Some let go and run.
+      function turnBy(by, dt) { angle += by; const rush = Math.min(1, Math.abs(by) / (dt || 0.016) / 9)
+        for (const [i, r] of runs.entries()) { r.y -= rush * (0.5 + (i % 4) * 0.55) * dt * 1.6; if (r.y < 0.32) { r.y = r.top = 3.4 + chance() * 1.1; r.a = chance() * 2 * Math.PI } } }
+      function tick(now) { frame = 0; const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; if (!visible || document.hidden) return
+        // Fewer pixels when a slow device cannot keep up.
+        slow = now - seenAt > 21 ? slow + 1 : 0; seenAt = now; if (slow > 12 && quality > 0.5) { quality *= 0.8; slow = 0; size() }
+        step(dt); draw(); tell(); if (spin || change < 1) wake() }
+      const wake = () => { frame ||= requestAnimationFrame(tick) }
+      const tell = () => { const d = Math.round((((angle * 180) / Math.PI) % 360 + 360) % 360) % 360; stage.setAttribute('aria-valuenow', d); stage.setAttribute('aria-valuetext', `${d}° turned`) }
+      function size() { W = hero.clientWidth; H = hero.clientHeight; narrow = W < 700; ratio = Math.min(devicePixelRatio, 2) * quality; canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio) }
+      const resize = () => { size(); draw() }
+
       function show(step) {
-        index = (index + step + fruits.length) % fruits.length
-        const fruit = fruits[index]
+        before = index; index = (index + step + fruits.length) % fruits.length; const fruit = fruits[index]
         document.body.dataset.flavor = fruit.id
-        $('#big').textContent = fruit.id.toUpperCase()
-        $('#name').textContent = fruit.name.toUpperCase()
-        $('h1').textContent = $('#variety').textContent = fruit.name
-        $('#artTitle').textContent = fruit.name + ' soda with fresh citrus slices'
-        $('#taste').textContent = fruit.taste
-        $('output').textContent = '0' + (index + 1) + ' / 03'
-        $('#ingredients').textContent = 'Sparkling water, ' + fruit.extra + '. Each can holds 330 mL.'
-        tastes.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)))
-        $('.tasting p').textContent = fruit.taste + ' Sparkling water, ' + fruit.extra + '.'
-        if (step && !reduce.matches) {
-          for (const selector of ['#can', '#back']) {
-            $(selector)
-              .getAnimations()
-              .forEach((a) => a.cancel())
-          }
-          $('#back').animate(
-            [
-              { transform: 'translateY(42px)', opacity: 0.46 },
-              { transform: 'none', opacity: 1 },
-            ],
-            { duration: 480, easing: 'ease-out' },
-          )
-          $('#can').animate(
-            [
-              { transform: 'translateY(25px)' },
-              { transform: 'translateY(-13px)' },
-              { transform: 'translateY(0)' },
-            ],
-            { duration: 420, easing: 'ease-out' },
-          )
-        }
+        $('#name').textContent = fruit.name.toUpperCase(); $('h1').textContent = $('#variety').textContent = fruit.name; $('#taste').textContent = fruit.taste
+        document.querySelectorAll('.shelf button').forEach((b, i) => b.setAttribute('aria-pressed', i === index))
+        $('output').textContent = `${index + 1} of 3`; $('#ingredients').textContent = `Sparkling water, ${fruit.extra}. Each can holds 330 ml.`
+        if (!step) return
+        way = -Math.sign(step); spin = 0; change = reduce.matches || !gl ? 1 : 0
+        const front = way * Math.ceil((way * (angle + 0.2)) / Math.PI + 1.5) * Math.PI - 0.2; goal = front - angle; if (change) angle = front
+        change ? (draw(), tell()) : wake()
       }
-      $('#prev').onclick = () => show(-1)
-      $('#next').onclick = () => show(1)
-      $('#facts').onclick = () => $('dialog').showModal()
+      const shelf = document.querySelectorAll('.shelf button')
+      $('#prev').onclick = () => show(-1); $('#next').onclick = () => show(1); $('#facts').onclick = () => $('dialog').showModal()
+      for (const [i, b] of shelf.entries()) b.onclick = () => { show(i - index); $('#range').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth' }) }
+      // Drag to turn. A quick drag moves to the next flavor.
+      stage.onpointerdown = (e) => { if (!e.isPrimary || e.button) return; stage.setPointerCapture(e.pointerId); held = { id: e.pointerId, from: e.clientX, x: e.clientX, began: e.timeStamp, at: e.timeStamp, v: 0 }; spin = 0 }
+      stage.onpointermove = (e) => { if (held?.id !== e.pointerId) return; const by = (e.clientX - held.x) / unitPx, dt = Math.max(1, e.timeStamp - held.at) / 1000
+        held.v += (by / dt - held.v) * 0.5; held.x = e.clientX; held.at = e.timeStamp; turnBy(by, dt); wake() }
+      const release = (e) => { if (held?.id !== e.pointerId) return; const { from, began, at, v } = held, moved = e.clientX - from; held = null; if (e.type !== 'pointerup') return
+        if (Math.abs(moved) > 48 && Math.abs(moved) / (e.timeStamp - began) > 0.3) show(moved < 0 ? 1 : -1)
+        else if (!reduce.matches && e.timeStamp - at < 90) { spin = Math.max(-14, Math.min(14, v)); wake() } }
+      stage.onpointerup = stage.onpointercancel = stage.onlostpointercapture = release
+      stage.onkeydown = (e) => { const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!by && e.key !== 'Home') return
+        e.preventDefault(); if (by) turnBy((by * Math.PI) / 12, 0.05); else angle = 0; draw(); tell() }
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake() }).observe(hero); document.addEventListener('visibilitychange', wake)
+      reduce.onchange = () => { if (reduce.matches) { spin = 0; if (change < 1) angle += (1 - ease(change)) * goal; change = 1; draw(); tell() } }
+      canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); flat() }); canvas.addEventListener('webglcontextrestored', () => { build(); resize() })
       show(0)
-      const narrow = matchMedia('(max-width:700px)')
-      function compose() {
-        $('#art').setAttribute('viewBox', narrow.matches ? '285 -42 830 764' : '0 0 1400 680')
-        $('#product').style.scale = narrow.matches ? '1.16' : '1'
-        $('#big').setAttribute('textLength', narrow.matches ? '800' : '1310')
-        $('#big').setAttribute('font-size', narrow.matches ? '328' : '398')
-      }
-      compose()
-      narrow.onchange = compose
+      document.fonts.load('1000 100px DM').then(() => { if (gl) build(); new ResizeObserver(resize).observe(hero)
+        if (gl && !reduce.matches) { angle = -2.1; spin = 4; wake() } })
+      window.pose = (i, c = 1, a = -0.2, from = i) => { show(0); spin = 0; index = i; show(0); before = from; change = c; angle = a; resize() }
+      window.bench = (n = 60) => { const p = new Uint8Array(4), t = performance.now(); for (let i = 0; i < n; i++) { angle += 0.02; draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p) } return +((performance.now() - t) / n).toFixed(2) }
     </script>
   </body>
 </html>

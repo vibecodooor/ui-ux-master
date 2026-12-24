@@ -1,6 +1,8 @@
 """Rind"""
+from io import BytesIO
+from PIL import Image, ImageChops, ImageStat
 from playwright.sync_api import expect
-from . import visit
+from . import contrast_over_art, visit
 
 LANDMARK = "#product"
 
@@ -8,6 +10,18 @@ LANDMARK = "#product"
 def actions(page):
     visit(page, "rind", (1280, 720))
     controls(page)
+    for name in ["Key lime", "Blood orange", "Ruby grapefruit"]:
+        choice = page.locator(".shelf button", has_text=name)
+        choice.click()
+        expect(page.locator("h1")).to_have_text(name)
+        expect(choice).to_have_attribute("aria-pressed", "true")
+        expect(page.locator(".shelf [aria-pressed=true]")).to_have_count(1)
+    can = page.locator("#product")
+    before = int(can.get_attribute("aria-valuenow"))
+    can.press("ArrowRight")
+    expect(can).to_have_attribute("aria-valuenow", str((before + 15) % 360))
+    can.press("Home")
+    expect(can).to_have_attribute("aria-valuenow", "0")
 
 
 def controls(page):
@@ -23,20 +37,60 @@ def controls(page):
         expect(page.locator("dialog")).not_to_be_visible()
 
 
-def motion(page):
-    visit(page,'rind')
-    page.mouse.move(510,330)
+def drag(page, by, steps=6, pause=0):
+    box = page.locator("#product").bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    page.mouse.move(x, y)
     page.mouse.down()
-    page.mouse.move(360,330,steps=6)
+    for i in range(steps):
+        page.mouse.move(x + by * (i + 1) / steps, y)
+        page.wait_for_timeout(pause)
     page.mouse.up()
-    expect(page.locator('h1')).to_have_text('Key lime')
-    assert page.locator('#can').evaluate('el=>el.getAnimations().length===1')
-    page.locator('#next').click()
-    expect(page.locator('h1')).to_have_text('Ruby grapefruit')
-    page.emulate_media(reduced_motion='reduce')
-    page.wait_for_function('document.getAnimations().length===0')
-    page.locator('#prev').click()
-    assert not page.evaluate('document.getAnimations().length')
+
+
+def motion(page):
+    visit(page, "rind")
+    turned = page.locator("#product")
+    drag(page, -150)
+    expect(page.locator("h1")).to_have_text("Key lime")
+    page.locator("#next").click()
+    expect(page.locator("h1")).to_have_text("Ruby grapefruit")
+    # A slow drag only turns the can, and reduced motion stops it where it is.
+    drag(page, 90, 6, 90)
+    expect(page.locator("h1")).to_have_text("Ruby grapefruit")
+    page.emulate_media(reduced_motion="reduce")
+    page.wait_for_timeout(60)
+    angle = turned.get_attribute("aria-valuenow")
+    page.wait_for_timeout(120)
+    assert turned.get_attribute("aria-valuenow") == angle
+    page.locator("#prev").click()
+    expect(page.locator("h1")).to_have_text("Key lime")
+    assert not page.evaluate("document.getAnimations().length")
+
+
+def picture(page):
+    return Image.open(BytesIO(page.locator("#product").screenshot())).convert("RGB")
+
+
+def scene(page):
+    """Each flavor has its own set, the can turns with its print, and the text stays readable."""
+    sets = []
+    for name in ["Key lime", "Ruby grapefruit", "Blood orange"]:
+        page.locator("#next").click()
+        expect(page.locator("h1")).to_have_text(name)
+        page.wait_for_timeout(200)
+        contrast_over_art(page)
+        sets.append(picture(page).getpixel((12, 40)))
+    assert all(max(abs(a - b) for a, b in zip(sets[i], sets[i - 1])) > 60 for i in range(3)), sets
+    front = picture(page)
+    for _ in range(4):
+        page.locator("#product").press("ArrowRight")
+    turned = picture(page)
+    middle = (front.width // 2 - 40, front.height // 3, front.width // 2 + 40, front.height * 2 // 3)
+    change = ImageStat.Stat(ImageChops.difference(front.crop(middle), turned.crop(middle))).mean
+    assert max(change) > 8, change
+    edge = (40, 40, 100, front.height // 3)
+    assert max(ImageStat.Stat(ImageChops.difference(front.crop(edge), turned.crop(edge))).mean) < 2
 
 
 def gallery(frame, page):
