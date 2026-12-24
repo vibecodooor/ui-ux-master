@@ -83,10 +83,12 @@
       font-size: 0.875rem;
     }
     button {
+      border-radius: 8px;
       font-weight: 680;
     }
     .filters button {
       border-bottom: 2px solid transparent;
+      border-radius: 0;
       color: var(--quiet);
     }
     .filters button[aria-pressed='true'] {
@@ -410,7 +412,7 @@ void main() {
     ]
     const WIDE = 1024, HIGH = 1448
     function page(paint) {
-      const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = WIDE; c.height = HIGH; paint(g); return c
+      const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = WIDE; c.height = HIGH; paint(g); return c
     }
     let seed = 7
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
@@ -438,13 +440,13 @@ void main() {
       return (at(i, j) * (1 - s) + at(i + 1, j) * s) * (1 - t) + (at(i, j + 1) * (1 - s) + at(i + 1, j + 1) * s) * t
     }
     function relief(g) {
-      const w = 512, h = 724, up = new Float32Array(w * h), c = document.createElement('canvas'), k = c.getContext('2d'), image = k.createImageData(w, h); c.width = w; c.height = h
+      const w = 512, h = 724, up = new Float32Array(w * h), c = document.createElement('canvas'), k = c.getContext('2d', { willReadFrequently: true }), image = k.createImageData(w, h); c.width = w; c.height = h
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         let e = 0, a = 0.5, f = 1 / 150; for (let o = 0; o < 6; o++) { const n = value(x * f + o * 9.1, y * f + o * 4.7); e += a * (o ? n : 1 - Math.abs(2 * n - 1)); a *= 0.46; f *= 2.05 }
         const lake = Math.hypot((x - 285) / 1.05, (y - 420) / 1.5) / 118; up[y * w + x] = e * Math.min(1, 0.25 + lake * 0.62) }
       const tint = [[0, [74, 120, 92]], [0.4, [126, 160, 104]], [0.58, [205, 188, 128]], [0.72, [178, 122, 84]], [1, [248, 240, 228]]]
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const i = y * w + x, e = up[i], dx = (up[i + 1] ?? e) - (up[i - 1] ?? e), dy = (up[i + w] ?? e) - (up[i - w] ?? e), wet = e < 0.262
+        const i = y * w + x, e = up[i], dx = x % (w - 1) ? up[i + 1] - up[i - 1] : 0, dy = (up[i + w] ?? e) - (up[i - w] ?? e), wet = e < 0.262
         const sun = Math.max(0.12, Math.min(1.5, 0.92 + (dx + dy) * 22)), n = Math.max(0, Math.min(0.999, (e - 0.26) / 0.52)), j = tint.findIndex(([at]) => at > n), [a, from] = tint[j - 1], [b, to] = tint[j], t = (n - a) / (b - a)
         const step = (e * 34) % 1, near = Math.hypot(dx, dy) * 17 + 0.001, ring = Math.min(step, 1 - step) < near * 0.55 ? (Math.floor(e * 34 + 0.5) % 5 ? 0.86 : 0.68) : 1
         for (let p = 0; p < 3; p++) image.data[i * 4 + p] = wet ? [28, 104, 128][p] * (0.8 + (0.262 - e) * 1.6) : (from[p] + (to[p] - from[p]) * t) * sun * ring
@@ -668,7 +670,8 @@ void main() {
       if (step) { event.preventDefault(); const k = event.shiftKey ? 20 : 1; move(step[0] * k, step[1] * k) } }
 
     refresh()
-    Promise.all([300, 600, 850, 900].map((weight) => document.fonts.load(`${weight} 100px DM`))).then(() => {
+    async function open() {
+      await Promise.all([300, 600, 850, 900].map((weight) => document.fonts.load(`${weight} 100px DM`)))
       for (const job of jobs) { job.art = page(job.paint)
         const small = document.createElement('canvas'), g = small.getContext('2d'); small.width = 120; small.height = 168; g.imageSmoothingQuality = 'high'; g.drawImage(job.art, 0, 0, 120, 168); job.row.style.setProperty('--cover', `url(${small.toDataURL()})`) }
       gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' })
@@ -676,9 +679,9 @@ void main() {
       ready = true
       canvas.addEventListener('webglcontextlost', () => { const spare = canvas.cloneNode(); canvas.replaceWith(spare); canvas = spare; gl = null; resize() })
       new ResizeObserver(resize).observe(table)
-      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake() }).observe(table)
-      resize()
-    })
+    }
+    let opened = false
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible && !opened) { opened = true; open() } else wake() }).observe(table)
     window.pose = (i, spot) => { select(jobs[i]); if (spot) lens.spot = spot; for (const job of jobs) job.now = { ...job.goal }; carry(); [lens.x, lens.y] = lens.goal; draw() }
   </script>
 </html>
