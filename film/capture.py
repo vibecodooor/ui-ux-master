@@ -1,5 +1,6 @@
 """Record real Chromium input. The arrow cursor is the only thing added to a page."""
 import base64
+import json
 import re
 import subprocess
 import sys
@@ -30,20 +31,35 @@ if (top === self) addEventListener('DOMContentLoaded', () => {
 """
 
 
-def open_browser(pw):
-    """The scenes need a real GPU on a Mac. Elsewhere Chromium decides."""
+# Vesper presses any headline into its wall. The title cards change the words and hide the rest of the page.
+HEADLINE = """
+new MutationObserver((_, watch) => {
+  const headline = document.querySelector('h1')
+  if (!headline?.nextElementSibling) return
+  watch.disconnect()
+  headline.innerHTML = WORDS
+  document.head.append(Object.assign(document.createElement('style'), {
+    textContent: '.panel, .hero header { visibility: hidden } * { cursor: none !important }' }))
+}).observe(document, { childList: true, subtree: true })
+"""
+
+
+def open_browser(pw, scale=None):
+    """The scenes need a real GPU on a Mac. Elsewhere Chromium decides. A recording has full size only with a forced scale."""
     metal = ["--use-angle=metal", "--ignore-gpu-blocklist"] if sys.platform == "darwin" else []
-    return pw.chromium.launch(channel="chromium", args=["--mute-audio", *metal])
+    size = [f"--force-device-scale-factor={scale}"] if scale else []
+    return pw.chromium.launch(channel="chromium", args=["--mute-audio", *metal, *size])
 
 
 class Take:
     """One page, one clock. Every action names the second it happens."""
 
-    def __init__(self, browser, url, width, height):
-        self.page = browser.new_page(viewport=dict(width=width, height=height), device_scale_factor=1920 / width if width > 900 else 1.5,
-                                     offline=True)
+    def __init__(self, pw, url, width, height, headline=None):
+        scale = 1920 / width if width > 900 else 1.5
+        self.browser = open_browser(pw, scale)
+        self.page = self.browser.new_page(viewport=dict(width=width, height=height), device_scale_factor=scale, offline=True)
         self.page.set_default_timeout(4000)
-        self.page.add_init_script(CURSOR)
+        self.page.add_init_script(HEADLINE.replace("WORDS", json.dumps(headline)) if headline else CURSOR)
         self.frames = []
         self.at = (width * .62, height + 40)
         self.session = self.page.context.new_cdp_session(self.page)
@@ -107,8 +123,8 @@ class Take:
     def save(self, path, seconds):
         self.until(seconds + .15)
         self.session.send("Page.stopScreencast")
-        self.page.close()
-        assert len(self.frames) > 1, path
+        self.browser.close()
+        assert len(self.frames) > 20 * seconds, (path, len(self.frames))
         command = ["ffmpeg", "-loglevel", "error", "-n", "-f", "image2pipe", "-vcodec", "mjpeg", "-framerate", "30",
                    "-i", "-", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2:out_range=tv,setsar=1,format=yuv420p",
                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-g", "15", str(path)]
@@ -141,67 +157,117 @@ def tide(t):
     t.click(.9, "text=I’m walking over")
 
 
+def drag(t, end, seconds):
+    """Press, move and let go while the hand is still moving, so the page feels the speed."""
+    t.page.mouse.down()
+    t.glide(*end, seconds)
+    t.page.mouse.up()
+
+
+def swing(t):
+    """Pull the lamp aside and let it go."""
+    t.point(690, 120)
+    t.until(.1)
+    drag(t, (330, 190), .5)
+
+
+def lamp(t):
+    t.until(.3)
+    t.glide(690, 130, .4)
+    drag(t, (420, 260), .8)
+
+
 def camera(t):
-    t.click(.8, "#moss")
-    t.click(1.7, "#ember")
-    t.scroll(2.3, t.top("#lens"), .8)
-    t.click(3.9, '[data-stop="11"]')
-    t.click(5.0, '[data-stop="2.8"]')
+    t.until(.2)
+    t.glide(900, 300, .35)
+    drag(t, (660, 300), 1.0)
+    t.click(2.2, "#moss")
+    t.click(3.2, "#ember")
 
 
-def rind(t):
-    t.until(.35)
-    t.glide(760, 380, .35)
-    t.page.mouse.down()
-    t.glide(560, 372, .5)
-    t.page.mouse.up()
-    t.until(1.9)
-    t.glide(780, 380, .4)
-    t.page.mouse.down()
-    t.glide(560, 372, .5)
-    t.page.mouse.up()
+def app(t):
+    figure = t.box("figure")
+    y = figure["y"] + figure["height"] * .6
+    t.until(.2)
+    t.glide(figure["x"] + figure["width"] * .62, y, .35)
+    drag(t, (figure["x"] + figure["width"] * .96, y), 1.8)
+    t.until(2.6)
+    t.glide(860, 360, .4)
+    drag(t, (660, 360), 1.2)
 
 
 def pinefall(t):
-    t.click(.7, "#night")
-    t.click(2.3, "#dawn")
+    t.until(.2)
+    t.glide(500, 420, .35)
+    drag(t, (760, 420), 1.4)
+    t.click(2.8, "#dawn")
+
+
+def rind(t):
+    for start in (.3, 1.9):
+        t.until(start)
+        t.glide(800, 380, .35)
+        drag(t, (600, 372), .3)
+
+
+def sky(t):
+    t.click(.6, "#open")
+    t.until(1.1)
+    for letter in "See you on Sunday.":
+        t.page.keyboard.type(letter)
+        t.page.wait_for_timeout(45)
+    t.click(2.6, "#send")
 
 
 def press(t):
-    t.page.evaluate("document.querySelector('.press').scrollIntoView({block: 'center'})")
-    t.click(.6, "#play")
+    pull = t.box("#pull")
+    t.until(.2)
+    t.glide(pull["x"] + 4, pull["y"] + pull["height"] / 2, .35)
+    drag(t, (pull["x"] + pull["width"] - 4, pull["y"] + pull["height"] / 2), 2.0)
+
+
+def mineral(t):
+    t.page.locator("nav button").nth(1).click()
+    t.until(.2)
+    t.glide(900, 330, .35)
+    drag(t, (840, 330), .8)
+    t.click(2.4, "nav button:nth-of-type(3)", .5, .6)
+
+
+def proof(t):
+    b = t.box("#loupe")
+    t.until(.2)
+    t.glide(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2, .35)
+    drag(t, (b["x"] - 130, b["y"] + 200), 1.2)
+    t.click(2.4, "button:has-text('Approve') >> nth=1")
+
+
+def chart(t):
+    t.until(.2)
+    t.glide(260, 420, .3)
+    t.glide(1060, 420, 2.4)
+
+
+def post(t):
+    t.until(.1)
+    t.glide(120, 300, .4)
+    t.glide(680, 420, 1.1)
+    t.glide(300, 760, 1.1)
 
 
 def fold(t):
     inner = t.page.frame_locator("iframe")
-    inner.get_by_text("Lavender").click()
+    inner.locator("nav button").nth(1).click()
     t.click(.6, inner.locator("textarea"), .55, .6)
+    t.page.keyboard.press("End")
     t.until(.8)
-    line = "The bees found it before I did."
-    for i, letter in enumerate(line):
-        if i == 10:
+    for i, letter in enumerate(" Found it below the bridge."):
+        if i == 8:
             t.page.evaluate("document.querySelector('#device').classList.add('closed')")
-        if i == 23:
+        if i == 19:
             t.page.evaluate("document.querySelector('#device').classList.remove('closed')")
         t.page.keyboard.type(letter)
-        t.page.wait_for_timeout(98)
-
-
-def app(t):
-    t.click(1.0, "button")
-
-
-def phone(t):
-    t.click(.8, "#next", .5, .8)
-
-
-def note(t):
-    t.click(.8, "#back")
-    t.click(1.6, "text=Oxeye daisy")
-
-
-def still(t):
-    pass
+        t.page.wait_for_timeout(80)
 
 
 BRIEFS = ROOT / "benchmark"
@@ -211,16 +277,20 @@ SHOTS = {
     "fan-without": (fan_without, BRIEFS / "fan/without.html", 1280, 720, 5),
     "bakery": (bakery, BRIEFS / "bakery/with.html", 1280, 720, 4),
     "tide": (tide, BRIEFS / "tide/with.html", 390, 844, 4),
-    "camera": (camera, STUDIES / "camera.html", 1280, 720, 6),
+    "title": (swing, STUDIES / "lamp.html", 1280, 720, 4, "UI/UX<br>Master"),
+    "close": (swing, STUDIES / "lamp.html", 1280, 720, 7, "Make it<br>yours."),
+    "lamp": (lamp, STUDIES / "lamp.html", 1280, 720, 4),
+    "camera": (camera, STUDIES / "camera.html", 1280, 720, 4),
+    "app": (app, STUDIES / "app.html", 1280, 720, 4),
+    "pinefall": (pinefall, STUDIES / "pinefall.html", 1280, 720, 5),
     "rind": (rind, STUDIES / "rind.html", 1280, 720, 4),
-    "pinefall": (pinefall, STUDIES / "pinefall.html", 1280, 720, 4),
+    "sky": (sky, STUDIES / "sky.html", 1280, 720, 9),
     "press": (press, STUDIES / "print.html", 1280, 720, 4),
-    "fold": (fold, ROOT / "film/fold.html", 1280, 720, 6),
-    "app": (app, STUDIES / "app.html", 390, 844, 5),
-    "phone": (phone, STUDIES / "rind.html", 390, 844, 5),
-    "note": (note, STUDIES / "duo.html", 390, 844, 5),
-    "post": (still, STUDIES / "post.html", 800, 1000, 5),
-    "chart": (still, STUDIES / "chart.html", 1280, 720, 5),
+    "mineral": (mineral, STUDIES / "duo.html", 1280, 720, 4),
+    "proof": (proof, STUDIES / "queue.html", 1280, 720, 4),
+    "chart": (chart, STUDIES / "chart.html", 1280, 720, 4),
+    "post": (post, STUDIES / "post.html", 800, 1000, 4),
+    "fold": (fold, ROOT / "film/fold.html", 1280, 720, 5),
 }
 
 
@@ -245,12 +315,12 @@ if __name__ == "__main__":
     dest = Path(sys.argv[1])
     dest.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
-        browser = open_browser(pw)
         for name in sys.argv[2:] or SHOTS:
-            act, path, width, height, seconds = SHOTS[name]
-            take = Take(browser, path.as_uri(), width, height)
+            act, path, width, height, seconds, *headline = SHOTS[name]
+            take = Take(pw, path.as_uri(), width, height, *headline)
             act(take)
             take.save(dest / f"{name}.mp4", seconds)
         if not sys.argv[2:]:
+            browser = open_browser(pw)
             pairs(browser, dest)
-        browser.close()
+            browser.close()
