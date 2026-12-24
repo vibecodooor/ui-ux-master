@@ -582,7 +582,7 @@
     stage.onpointerup = stage.onpointercancel = stage.onlostpointercapture = (e) => { if (held?.id === e.pointerId) held = null }
     reduced.onchange = () => { if (reduced.matches) { if (playing) move(1); if (intro) move(intro); intro = 0; if (swap) { swap.then?.(); swap = null; sheet = [0, 0, 0]; lift = 0 } lay(progress, progress, 0.42); draw() } }
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake() }).observe(press); document.addEventListener('visibilitychange', wake)
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); flat() }); canvas.addEventListener('webglcontextrestored', () => { build(); resize() })
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); flat() }); canvas.addEventListener('webglcontextrestored', () => { build(); canvas.hidden = false; $('#still').hidden = true; resize() })
     // Where a point of the sheet appears in the window.
     window.onScreen = (x, y) => { const c = Math.cos(ANGLE), s = Math.sin(ANGLE), u = x * c - y * s, v = x * s + y * c, k = 4.2 / (4.2 + v * 0.454), home = press.getBoundingClientRect()
       return [home.left + middle[0] + u * k * unit, home.top + middle[1] - v * 0.891 * k * unit] }
