@@ -150,14 +150,17 @@
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 0 16px;
-      padding-top: 8px;
+      padding: 8px 12px;
+      background: #15191c;
       font-variant-numeric: tabular-nums;
     }
     .settings {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      margin: 16px 0;
-      border-radius: 48px;
+      gap: 8px;
+      margin: 16px -8px;
+      padding: 8px;
+      border-radius: 32px;
       background: #15191c;
     }
     .settings button {
@@ -183,7 +186,7 @@
     }
     #specs > div {
       align-self: center;
-      width: min(420px, 38vw);
+      width: min(380px, 36vw);
       padding: 40px 0;
     }
     dl {
@@ -272,7 +275,7 @@
           <h2 data-over-art>Let the<br />light in.</h2>
           <figure>
             <canvas id="photo" role="img" aria-label="Five numbered film cartridges on a table at dusk, focused on number 3"></canvas>
-            <figcaption data-over-art><span>Opening <b id="iris" data-opening="12.5">12.5 mm</b></span><span>Sharp for <b id="depth">8 cm</b></span></figcaption>
+            <figcaption><span>Opening <b id="iris" data-opening="12.5">12.5 mm</b></span><span>Sharp for <b id="depth">8 cm</b></span></figcaption>
           </figure>
           <div class="settings" role="group" aria-label="Aperture">
             <button data-boundary aria-pressed="true" data-stop="2.8">ƒ/2.8</button>
@@ -376,6 +379,7 @@ vec3 room(vec3 d, float rough) {
   c += vec3(.55, .60, .64) * smoothstep(.2, 1.1, d.y - .25 * d.x) * (.4 + .6 * rough);
   vec2 p = across(d, SUN), bar = 1. - smoothstep(vec2(thin - blur * .4), vec2(thin + blur * .4), vec2(abs(p.x), abs(abs(p.y) - .25)));
   c += pane(d, SUN, vec2(.52, .74), blur) * (1. - min(bar.x + bar.y, 1.) * thin / (thin + blur * .7)) * vec3(5.2, 5.9, 6.5) / (1. + rough * 1.6);
+  c += pane(d, normalize(vec3(-.40, .78, -.55)), vec2(.30, .5), blur + .12) * vec3(1.5, 1.62, 1.72);
   c += pane(d, normalize(vec3(.8, .5, -.55)), vec2(.10, .9), blur) * vec3(3., 3.1, 3.2) / (1. + rough * 5.);
   return c;
 }
@@ -419,7 +423,7 @@ vec3 blades(vec2 p, vec3 d, out float open) {
 vec3 coat(vec3 p, vec3 d, float z, float R, float reach, vec3 tint) { // one reflection from one buried surface
   vec3 c = vec3(0, 0, z - R), q = p - c; float b = dot(q, d), h = b * b - dot(q, q) + R * R; if (h < 0.) return vec3(0);
   vec3 at = p + d * (-b - sign(R) * sqrt(h)); float r = length(at.xy) / reach; if (r > 1.) return vec3(0);
-  vec3 m = reflect(d, (at - c) / R); m.xy *= 1.5; m.z = sqrt(max(.02, 1. - dot(m.xy, m.xy)));
+  vec3 m = reflect(d, (at - c) / R); m.xy *= 2.; m.z = sqrt(max(.02, 1. - dot(m.xy, m.xy)));
   return room(normalize(m), .05) * tint * smoothstep(1., .88, r) * (.35 + .65 * smoothstep(.1, .9, r));
 }
 vec3 optics(vec3 p, vec3 ray) {
@@ -431,8 +435,9 @@ vec3 optics(vec3 p, vec3 ray) {
   b = mix(b, behind + vec3(.010, .016, .024) * smoothstep(.95, .2, length(deep)), open);
   vec3 tube = room(reflect(d, normalize(vec3(-at / max(r, .01), .8))), .5) * .028 * (.35 + .9 * smoothstep(.25, .75, fract(r * 11.)));
   b = mix(b, tube, smoothstep(1.008, 1.032, r)) * (.4 + .6 * smoothstep(1.34, 1., r));
-  b += coat(q, d, 1.45, -1.35, 1.2, vec3(.006, .020, .013)) + coat(q, d, 1.2, .95, 1., vec3(.026, .007, .020)) + coat(q, d, 1., -.62, .9, vec3(.008, .011, .030));
-  return room(reflect(ray, n), .015) * mix(vec3(.75, .85, 1.2), vec3(1), f) * f + b * (1. - f);
+  b += coat(q, d, 1.45, -1.35, 1.2, vec3(.005, .014, .010)) + coat(q, d, 1.2, .95, 1., vec3(.026, .007, .020)) + coat(q, d, 1., -.62, .9, vec3(.008, .011, .030));
+  vec3 bent = normalize(vec3(n.xy * 1.5, n.z));
+  return room(reflect(ray, bent), .015) * mix(vec3(.75, .85, 1.2), vec3(1), f) * f + b * (1. - f);
 }
 vec3 film(vec3 x) { // highlights lose their hue on the way to white
   x = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * x;
@@ -452,7 +457,7 @@ void main() {
   from.xz = vec2(turn.x * from.x - turn.y * from.z, turn.x * from.z + turn.y * from.x);
   ray.xz = vec2(turn.x * ray.x - turn.y * ray.z, turn.x * ray.z + turn.y * ray.x);
   vec3 sun = vec3(turn.x * SUN.x - turn.y * SUN.z, SUN.y, turn.x * SUN.z + turn.y * SUN.x);
-  vec3 col = mix(vec3(.82, .89, .94), vec3(.52, .595, .65), smoothstep(-1.1, 1.2, uv.x * size.y / size.x + .25 * uv.y));
+  vec3 col = mix(vec3(.88, .95, 1.), vec3(.56, .64, .70), smoothstep(-1.1, 1.2, uv.x * size.y / size.x + .25 * uv.y));
   float ground = ray.y < -.001 ? -from.y / ray.y : 1e4;
   vec3 a = (vec3(-5.9, 0, -1.7) - from) / ray, b = (vec3(5.9, 7.3, 3.9) - from) / ray, lo = min(a, b), hi = max(a, b);
   float t = max(max(lo.x, lo.y), max(lo.z, .01)), end = min(min(hi.x, hi.y), hi.z); bool hit = false;
@@ -478,8 +483,8 @@ void main() {
     } else if (m == s) {
       vec2 fine = vec2(noise(p.xy * 90. + p.z * 70.), noise(p.zy * 90. + p.x * 70.)) - .5;
       col = metal(p, normalize(n + vec3(fine, fine.x) * .05), ray, plate, .30, ao) * .92 + plate * lit * .34;
-      float word = n.z > .7 ? mark(vec4(0, .5, .25, .125), (p.xy - vec2(-4.55, 5.18)) / vec2(1.9, .95)) : n.y > .7 ? mark(vec4(.25, .5, .5, .125), (vec2(p.x, -p.z) - vec2(-.6, -.42)) / vec2(3.36, .84)) : 0.;
-      col = mix(col, vec3(.015), word * .92);
+      float word = n.z > .7 ? mark(vec4(0, .5, .25, .125), (p.xy - vec2(-4.75, 5.28)) / vec2(3., .75)) : n.y > .7 ? mark(vec4(.25, .5, .5, .125), (vec2(p.x, -p.z) - vec2(-.9, -.30)) / vec2(4.8, .60)) : 0.;
+      col = mix(col, plate.g < .4 ? vec3(.55, .57, .56) * (.5 + lit) : vec3(.015), word * .92);
     } else if (m == c) {
       vec2 b = p.xz - vec2(p.x > 0. ? 4.05 : p.x < -3.2 ? -4.05 : -2.15, 0);
       float turned = n.y > .6 ? noise(vec2(length(b) * 90., 0)) - .5 : 0.;
@@ -498,15 +503,15 @@ void main() {
   } else if (ground < 60.) {
     vec3 p = from + ray * ground; vec2 at = vec2(turn.x * p.x + turn.y * p.z, turn.x * p.z - turn.y * p.x) - vec2(1.6, -1.2);
     // The window falls across the paper.
-    at = vec2(at.x + at.y * .62, at.y * .86 - at.x * .35); vec2 e = smoothstep(vec2(1.3), vec2(-1.3), abs(at) - vec2(8.6, 6.2));
+    at = vec2(at.x + at.y * .62, at.y * .86 - at.x * .35); vec2 e = smoothstep(vec2(.9), vec2(-.9), abs(at) - vec2(8.6, 6.2));
     float bar = max(smoothstep(.75, 0., abs(at.x)), smoothstep(.75, 0., abs(abs(at.y) - 2.1))), near = length(p.xz / vec2(9, 7));
-    col *= mix(.90, 1.13, e.x * e.y * (1. - .5 * bar));
+    col *= mix(1., mix(.88, 1.20, e.x * e.y * (1. - .6 * bar)), smoothstep(55., 24., ground));
     if (near < 1.6) { float lit = shade(p, sun, .42, 9., .3), ao = 1.;
       for (int i = 1; i < 5; i++) { float h = .35 * float(i); ao -= (h - map(p + vec3(0, h, 0))) * .30 / float(i); }
       col *= mix(1., mix(.42, 1., lit) * mix(.30, 1., clamp(ao, 0., 1.)), smoothstep(1.6, .9, near)); }
   }
   // Close to the glass the room goes dark around the lens.
-  col *= mix(1., mix(1., .08, smoothstep(1.75, 2.9, length(uv - shift) / zoom * 11.6)), dusk);
+  col *= mix(1., mix(1., .08, smoothstep(1.4, 2.6, length(uv - shift) / zoom * 11.6)), dusk);
   o = vec4(pow(film(col * 1.15), vec3(1. / 2.2)), 1);
 }</script>
   <script type="x-shader" id="evening">#version 300 es
@@ -542,7 +547,7 @@ vec3 air(vec3 d) { return mix(vec3(.030, .042, .062), vec3(.075, .125, .19), smo
 vec3 tin(vec3 n, vec3 d, float y, int who) {
   vec2 m = normalize(reflect(d, n).xz + 1e-4); vec3 warm = vec3(1.9, 1.35, .85), cool = vec3(.30, .48, .72);
   float key = max(dot(n, normalize(vec3(-.75, .45, -.5))), 0.), back = pow(max(dot(n, normalize(vec3(.8, .3, .55))), 0.), 1.5);
-  float card = smoothstep(.55, .75, dot(m, normalize(vec2(-.9, -.35)))), slit = smoothstep(.93, .97, dot(m, normalize(vec2(.95, .2))));
+  float card = smoothstep(.1, .95, dot(m, normalize(vec2(-.9, -.35)))), slit = smoothstep(.86, .995, dot(m, normalize(vec2(.95, .2))));
   if (y < .36 || y > 4.02) return vec3(.05, .055, .06) + (n.y > .5 ? vec3(.16, .18, .21) : warm * card * .42 + cool * slit * 1.2);
   float u = atan(n.x, -n.z) / 1.75 + .5, v = (y - .62) / 3.1, ink = u > 0. && u < 1. && v > 0. && v < 1. ? textureLod(marks, vec2((float(who) + u) / 5., 1. - v), 1.).r : 0.;
   vec3 c = mix(dye(who), who == 0 || who == 3 ? vec3(.02) : vec3(.86, .82, .72), ink);
@@ -575,9 +580,9 @@ void main() {
     float far = 380. + 700. * hash(vec2(i, 5)), coc = open * (far - FOCUS) / (far * FOCUS), l = length(q);
     float R = coc * edge(atan(q.y, q.x) / 6.2831853 + 1.), px = 1.4 * WIDE / size.x;
     vec3 hue = h.x < .16 ? vec3(.35, .9, .85) : h.x > .86 ? vec3(1, .30, .16) : vec3(1, .62, .26);
-    col += hue * clear_ * smoothstep(R + px, R - px, l) * (.8 + .35 * smoothstep(.6, 1., l / R)) * (.35 + .65 * h.y) * .16 * pow(.0062 / max(coc, .001), 1.25);
+    col += hue * clear_ * smoothstep(R + px, R - px, l) * (.8 + .35 * smoothstep(.6, 1., l / R)) * (.35 + .65 * h.y) * .55 * pow(.0062 / max(coc, .001), 1.1);
   }
-  col *= 1.55 - .55 * dot(uv, uv); col = clamp((col * (2.51 * col + .03)) / (col * (2.43 * col + .59) + .14), 0., 1.);
+  col *= 1.2 - .5 * dot(uv, uv); col = clamp((col * (2.51 * col + .03)) / (col * (2.43 * col + .59) + .14), 0., 1.);
   o = vec4(pow(col, vec3(1. / 2.2)), 1);
 }</script>
   <script type="x-shader" id="show">#version 300 es
@@ -597,9 +602,16 @@ void main() { vec2 p = gl_FragCoord.xy; float d = fract(52.9829189 * fract(dot(p
     const studio = { eye: [0, 9, 25], aim: [0, 3.4, 0], yaw: -0.5, focus: 22.6, blur: 0.17, dusk: 0, give: 1 }
     const close = { eye: [0.95, 2.9, 14], aim: [0.95, 2.9, 0], yaw: 0, focus: 11, blur: 0.06, dusk: 1, give: 0.16 }
     const above = { eye: [0, 24, 12], aim: [0, 5, 0], yaw: 0.32, focus: 20.5, blur: 0.2, dusk: 0, give: 1 }
-    const SHOTS = {
-      wide: [{ ...studio, zoom: 3.8, shift: [0.36, 0.26] }, { ...close, zoom: 7.7, shift: [-0.62, 0] }, { ...above, zoom: 4.3, shift: [0.52, 0.06] }],
-      tall: [{ ...studio, zoom: 2.02, shift: [0, 0.42] }, { ...close, zoom: 2.5, shift: [0, 0.62] }, { ...above, zoom: 1.96, shift: [0, 0.5] }],
+    // Each shot is framed around the words beside it. Heights run from -1 to 1, like the shader's.
+    function shots() {
+      const W = innerWidth, H = innerHeight, tall = W < 800 || W <= H, top = $('.hero').getBoundingClientRect().top, box = (s) => $(s).getBoundingClientRect()
+      const floor = Math.max(-1, 1 - (2 * (box(tall ? 'h1' : '.hero p').top - top)) / H), side = (x) => (2 * x - W) / H
+      const zoom = Math.max(1, Math.min((0.84 - floor) / 0.327, tall ? (4.2 * W) / H : 3.8)), base = 1 - (2 * (box('#specs h2').top - box('#specs').top)) / H
+      return [
+        { ...studio, zoom, shift: tall ? [-0.01, (0.84 + floor) / 2 + 0.0115 * zoom] : [W / H - 0.37 - 0.228 * zoom, 0.84 - 0.152 * zoom] },
+        tall ? { ...close, zoom: 2.6, shift: [0, 0.75] } : { ...close, zoom: 7.7, shift: [side(box('#lens h2').left) - 0.88, 0] },
+        tall ? { ...above, zoom: Math.min((4.24 * W) / H, (0.9 - base) / 0.37), shift: [0, (0.9 + base) / 2] } : { ...above, zoom: 4.1, shift: [side(box('dl').right) + 1.19, 0.06] },
+      ]
     }
     const view = { iris: 1, ...FINISH.Ember }
     const mix = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i], t)) : a + (b - a) * t)
@@ -681,7 +693,7 @@ void main() { vec2 p = gl_FragCoord.xy; float d = fract(52.9829189 * fract(dot(p
       write('650 44px', 'center', [['STILL OPTICS', 1536, 32], ['35 mm  1:2.8', 512, 32]])
       write('650 46px', 'center', [['2.8', 1331, 160], ['4', 1434, 160], ['5.6', 1536, 160], ['8', 1638, 160], ['11', 1741, 160]])
       write('850 130px', 'left', [['still', 0, 570]]); write('600 76px', 'left', [['Pocket 35', 530, 576]])
-      ;['1000', '500', '250', '125', '60', '30', '15', '8', '4', '2', '1', 'B'].forEach((t, i) => { g.save(); g.translate(1664, 640); g.rotate((i / 6) * Math.PI); write('700 25px', 'center', [[t, 0, -98]]); g.restore() })
+      ;['1000', '250', '60', '15', '4', '1', 'B'].forEach((t, i) => { g.save(); g.translate(1664, 640); g.rotate((i / 3.5) * Math.PI); write('700 34px', 'center', [[t, 0, -92]]); g.restore() })
       return c
     }
     function numbers() {
@@ -711,10 +723,9 @@ void main() { vec2 p = gl_FragCoord.xy; float d = fract(52.9829189 * fract(dot(p
 
     // Scrolling walks from the studio to the glass and back out to the top plate.
     function walk() {
-      const shots = SHOTS[innerWidth < 800 || innerWidth <= innerHeight ? 'tall' : 'wide']
       let [a, b] = ['#lens', '#specs'].map((s) => Math.min(1, Math.max(0, 1 - $(s).getBoundingClientRect().top / innerHeight)))
       if (still.matches) [a, b] = [Math.round(a), Math.round(b)]
-      const [from, to, t] = b > 0 ? [shots[1], shots[2], ease(b)] : [shots[0], shots[1], ease(a)]
+      const [first, second, third] = shots(), [from, to, t] = b > 0 ? [second, third, ease(b)] : [first, second, ease(a)]
       for (const key in from) view[key] = mix(from[key], to[key], t)
       view.zoom = from.zoom * (to.zoom / from.zoom) ** t // equal ratios, so the approach feels steady
       view.yaw += turn.at * view.give
@@ -738,13 +749,13 @@ void main() { vec2 p = gl_FragCoord.xy; float d = fract(52.9829189 * fract(dot(p
       if (performance.now() - last > 100) last = performance.now()
       frame = requestAnimationFrame(tick)
     }
-    const limit = (v) => Math.min(1.22, Math.max(-1.22, v))
-    function face(goal) { turn.goal = limit(goal); stage.setAttribute('aria-valuenow', Math.round((turn.goal * 180) / Math.PI)); wake() }
+    const degree = Math.PI / 180, limit = (v) => Math.min(70 * degree, Math.max(-70 * degree, v))
+    function face(goal) { turn.goal = limit(goal); stage.setAttribute('aria-valuenow', Math.round(turn.goal / degree)); wake() }
     stage.onpointerdown = (e) => { if (e.button) return; stage.setPointerCapture(e.pointerId); turn.held = { x: e.clientX, from: turn.goal } }
     stage.onpointermove = (e) => { if (!turn.held) return
       const to = turn.held.from + ((e.clientX - turn.held.x) / Math.min(innerWidth, 1000)) * 2.6; face(to); turn.goal += Math.atan(to - limit(to)) * 0.16 }
     stage.onpointerup = stage.onpointercancel = () => { if (!turn.held) return; turn.held = null; face(turn.goal + turn.speed * 0.12) }
-    stage.onkeydown = (e) => { const step = { ArrowLeft: -0.175, ArrowDown: -0.175, ArrowRight: 0.175, ArrowUp: 0.175, Home: -9, End: 9 }[e.key]; if (step) { e.preventDefault(); face(turn.goal + step) } }
+    stage.onkeydown = (e) => { const step = { ArrowLeft: -10, ArrowDown: -10, ArrowRight: 10, ArrowUp: 10, Home: -999, End: 999 }[e.key]; if (step) { e.preventDefault(); face(turn.goal + step * degree) } }
     addEventListener('scroll', wake, { passive: true }); addEventListener('resize', wake)
 
     const swatches = document.querySelectorAll('.swatch')
@@ -776,7 +787,7 @@ void main() { vec2 p = gl_FragCoord.xy; float d = fract(52.9829189 * fract(dot(p
       for (const other of stops) other.setAttribute('aria-pressed', String(other === button))
       $('#description').textContent = captions[index]; aperture(index)
     }))
-    still.onchange = () => aperture(chosen)
+    still.onchange = () => still.matches && aperture(chosen)
 
     // Without WebGL: the same camera from the front, drawn again whenever something changes.
     const css = (c, k = 1) => `rgb(${c.map((v) => Math.min(255, 255 * (v * k) ** 0.4545)).join(' ')})`
