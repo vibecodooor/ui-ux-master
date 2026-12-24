@@ -19,11 +19,11 @@ Click a picture to use the page. Phone views are beside each file.
 | Audit findings, without → with | 3 → 0 | 0 → 0 | 0 → 0 |
 | Task completed | both | both | both |
 
-At 390 × 844 the gap counts are 30 → 19, 17 → 5 and 13 → 6. The audit findings there are 2 → 0, 2 → 0 and 0 → 0.
+At 390 × 844 the gap counts are 30 → 19, 17 → 5 and 13 → 6. The audit findings there are 2 → 0, 0 → 0 and 0 → 0.
 
 A gap is any padding, margin or grid gap the browser computed for a visible element. The skill asks for one declared scale, so a lower count is what it should produce. Fewer gap sizes make a page consistent. They don't make it beautiful. The fan page made with the skill uses more text sizes, because it sets each sound's name in a size that matches its loudness.
 
-The findings without the skill are three controls lower than 44 px on the fan page and a pair of overlapping controls in the bakery's phone view.
+All findings are controls lower than 44 px on the fan page made without the skill. The audit first reported overlapping buttons on both bakery pages as well. Those were lists passing under a fixed tab bar, which is normal on a phone. We corrected the audit and measured all six pages again.
 
 ## What two blind reviewers said
 
@@ -50,7 +50,7 @@ We ran the tide review twice. The first time our fixed clock put one app in its 
 
 ## What we ran
 
-Claude Opus 5.6 at high effort, in separate sessions with the same tools and folder rules. The request in the table was the whole brief. Every session was asked for one self-contained English HTML file for phone and desktop, with invented, location-neutral content. The sessions with the skill read a preview of version 2.1 and could embed its typeface.
+Claude Opus 5.6 at high effort, in separate sessions with the same tools and folder rules. The request in the table was the whole brief. Every session was asked for one self-contained English HTML file for phone and desktop, with invented, location-neutral content. The sessions with the skill read a preview of version 2.1 and could embed its typeface. Version 2.1 differs from that preview in three files. The [critique guide](../ui-ux-master/references/critique.md) gained three checks for the faults the reviewers found. The audit no longer counts a fixed bar as an overlap, and the [finish guide](../ui-ux-master/references/finish.md) gained a sentence about it. We did not repeat the trials with these changes.
 
 [replay.py](replay.py) opens all six pages offline, tries the three fan speeds, marks an order ready and takes it back, starts a bake, slows down the walk to the island, and writes the [results](results.json).
 

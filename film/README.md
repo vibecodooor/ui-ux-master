@@ -8,7 +8,7 @@ The trailer runs for 52 seconds. A brief is typed, and the page that came back i
 
 [capture.py](capture.py) opens each page in Chromium, moves a real mouse, presses real keys and saves the browser's own frames. The arrow cursor is the only thing added to a page. [fold.html](fold.html) puts Field notes in a device that changes width while the typing continues. The spacing lines come from [the skill's own script](../ui-ux-master/scripts/spacing.js). Both bakery pages are measured against the same scale, although only one of them was asked to use it. The terminal shows what the audit prints for [the worked example](../audit/), with the output folder and window size left out of the command. We planted those mistakes and corrected the card by hand. The gap counts come from [the trial results](../benchmark/results.json), and the build stops if they differ.
 
-We showed two earlier cuts to a model that knew nothing about the project. It understood the first one only at second 15 and asked for a side-by-side comparison. It understood the second at once, called the repair the best part and wanted it sooner. This is the third cut.
+We showed each cut to a model that knew nothing about the project. It understood the first one only at second 15 and asked for a side-by-side comparison. It understood the second at once, called the repair the best part and wanted it sooner. It understood this third cut at second 0 and named the install command. It still wants to see one unbroken agent session, from the prompt to a repaired defect. That would be the next film.
 
 The ten example designs took many rounds of work. The film never presents them as the result of one prompt.
 

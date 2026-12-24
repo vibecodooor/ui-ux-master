@@ -1,4 +1,5 @@
 """Build the film from this repository: record, score, render and encode. Nothing is played."""
+import argparse
 import json
 import re
 import shutil
@@ -59,8 +60,10 @@ def encode(movie, cut):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("movie", type=Path, help="New folder for the clips and the finished film")
+    movie = parser.parse_args().movie.resolve()
     check_counts()
-    movie = Path(sys.argv[1]).resolve()
     cut = movie / "cut"
     cut.mkdir(parents=True)
     collect(cut)

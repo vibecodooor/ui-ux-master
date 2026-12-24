@@ -65,6 +65,17 @@ def check_geometry(page):
     page.set_content("<style>p{padding:13px;font-size:15px}</style><p>Text")
     result = page.evaluate(PROBE)
     assert not result["findings"] and result["authored"] == {"spacing":{"13":1},"type":{"15":1}}, result
+    # A list may pass under a fixed bar. A button that no scroll position uncovers is a defect.
+    page.set_viewport_size(dict(width=390,height=500))
+    for bar, end, stuck in [("bottom:0",80,False), ("bottom:0",0,True), ("top:0",80,True)]:
+        page.set_content(f"""<style>body{{margin:0}} button{{display:block;width:100%;height:60px}}
+          nav{{position:fixed;{bar};width:100%}}</style><nav><button>Orders</button></nav>
+          <main style="padding-bottom:{end}px">{"<button>Bake</button>"*20}</main>""")
+        seen = set()
+        for y in [0,30,5000]:
+            page.evaluate("y => scrollTo(0,y)", y)
+            seen |= {item["issue"] for item in page.evaluate(PROBE)["findings"]}
+        assert seen == ({"overlapping controls"} if stuck else set()), (bar, end, seen)
     page.set_content("<p>Shared rules")
     page.add_style_tag(path=ROOT / "assets/system.css")
     assert not page.evaluate(PROBE)["findings"]

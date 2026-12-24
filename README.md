@@ -9,7 +9,7 @@ npx skills add vibecodooor/ui-ux-master
 <a href="https://vibecodooor.github.io/ui-ux-master/watch.html">
   <picture>
     <source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="media/loop.webp">
-    <img src="media/cover.png" width="100%" alt="A typed brief for a desk fan, the working page an agent built from it, and an audit that finds and clears six kinds of layout mistake.">
+    <img src="media/cover.png" width="100%" alt="A typed brief for a desk fan, the working page an agent built from it, and an audit that finds the mistakes planted on a card and confirms the repair.">
   </picture>
 </a>
 
@@ -51,7 +51,8 @@ Blue gaps follow the scale. Coral gaps miss it. We gave three briefs to six fres
 
 - Two AI reviewers compared the pairs without knowing which was which. Both picked the skill’s page all three times. Four of those six wins were slight.
 - Pages made with the skill used fewer gap sizes every time: 21 instead of 32, 8 instead of 18, 7 instead of 14.
-- The audit found small or overlapping controls on two pages made without the skill and on none made with it.
+- Text sizes fell on two briefs and rose from 9 to 13 on the fan page.
+- The audit found controls lower than 44 px on one page made without the skill. It found nothing on the other five pages.
 
 The model designs well on its own, and three briefs are a small sample. [Open all six pages, the reviews and the limits](benchmark/).
 
@@ -86,10 +87,14 @@ We checked our own examples first. Ten careful designs used 24 spacing values an
 | --- | --- | --- |
 | ![Review card with five mistakes](audit/before.png) | ![The corrected card](audit/after.png) | ![Changed pixels in pink](audit/diff.png) |
 
-We planted five mistakes in this card and the [audit](audit/) found all five. It can also compare a page with a screenshot you approved earlier. Composition, balance and taste still need an eye, and the [finish guide](ui-ux-master/references/finish.md) says where to look.
+We planted five mistakes in this card. The [audit](audit/) found all five and reports them as seven findings. It can also compare a page with a screenshot you approved earlier. Composition, balance and taste still need an eye, and the [finish guide](ui-ux-master/references/finish.md) says where to look.
+
+Your agent runs the audit for you. To run it by hand, open a terminal in the installed skill folder, for example `~/.claude/skills/ui-ux-master`.
 
 ```sh
-python3 ui-ux-master/scripts/audit.py http://localhost:3000 --out checks/first --spacing
+python3 -m pip install playwright "Pillow>=13"
+python3 -m playwright install chromium
+python3 scripts/audit.py http://localhost:3000 --out ~/ui-checks/first --spacing
 ```
 
 ## What is inside
@@ -103,7 +108,7 @@ python3 ui-ux-master/scripts/audit.py http://localhost:3000 --out checks/first -
 | Behavior | [Product UX](ui-ux-master/references/interaction.md) · [Motion](ui-ux-master/references/motion.md) · [Interactive storytelling](ui-ux-master/references/story.md) |
 | Finish | [Pixel audit](ui-ux-master/references/finish.md) · [Critique](ui-ux-master/references/critique.md) · [Practice briefs](ui-ux-master/references/briefs.md) |
 
-Everything works offline, typeface included. The browser audit needs Python and Playwright.
+The guides and examples work offline, typeface included.
 
 <details>
 <summary><strong>Install by hand, or download the files</strong></summary>

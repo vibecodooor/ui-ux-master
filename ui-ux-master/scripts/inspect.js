@@ -21,6 +21,24 @@
     }
     return 1
   }
+  function pinned(node) {
+    for (let ancestor = node; ancestor; ancestor = ancestor.parentElement)
+      if (['fixed', 'sticky'].includes(getComputedStyle(ancestor).position)) return true
+    return false
+  }
+  function scrollsClear(node, rect, bar) {
+    let view = node.parentElement
+    while (
+      view !== document.body &&
+      !(['auto', 'scroll'].includes(getComputedStyle(view).overflowY) && view.scrollHeight > view.clientHeight)
+    )
+      view = view.parentElement
+    if (view === document.body) view = document.scrollingElement
+    const left = view.scrollHeight - view.clientHeight - view.scrollTop
+    const above = rect.height <= bar.top + 1 && rect.bottom - left <= bar.top + 1
+    const below = bar.bottom + rect.height <= innerHeight + 1 && rect.top + view.scrollTop >= bar.bottom - 1
+    return above || below
+  }
   // Authored lengths, read from CSS rules. Tokens resolve on :root. Fluid functions and em stay out.
   const authored = { spacing: {}, type: {} }
   const steps = {}
@@ -112,13 +130,18 @@
           if (ratio < 3) flag('low boundary contrast', { ratio: +ratio.toFixed(2), min: 3 })
         }
       }
+      const held = pinned(node)
       for (const other of controls) {
         if (other.node.contains(node)) continue
         const x = Math.min(other.rect.right, rect.right) - Math.max(other.rect.left, rect.left)
         const y = Math.min(other.rect.bottom, rect.bottom) - Math.max(other.rect.top, rect.top)
-        if (x > 1 && y > 1) flag('overlapping controls', { other: other.index })
+        if (x <= 1 || y <= 1) continue
+        const [bar, item] = held ? [rect, other] : [other.rect, { node, rect }]
+        if (held !== other.held && scrollsClear(item.node, item.rect, bar))
+          manual.add('Scroll controls clear of the fixed bar')
+        else flag('overlapping controls', { other: other.index })
       }
-      controls.push({ node, rect, index })
+      controls.push({ node, rect, index, held })
       if (node === document.activeElement && style.outlineStyle === 'none' && style.boxShadow === 'none')
         manual.add('Inspect focus indicator')
     }
