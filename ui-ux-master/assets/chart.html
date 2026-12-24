@@ -1,101 +1,511 @@
 <!doctype html>
 <html lang="en">
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>The Lake Loop · Elevation profile</title
+  <title>The Lake Loop · The walk cut open</title
   ><link rel="stylesheet" href="system.css" />
   <style>
     :root {
-      --ink: #09272c;
-      --paper: #f4f4e8;
+      --ink: #f6f1e4;
+      --paper: #2b4244;
+      --focus: #f6f1e4;
       --type-scale: initial;
     }
+    body {
+      display: grid;
+      align-content: center;
+      min-height: 100svh;
+      overflow-x: clip;
+    }
+    canvas,
     svg {
-      width: 100%;
+      grid-area: 1 / 1;
       display: block;
+      width: 100%;
       max-width: 1600px;
-      margin: auto;
-      font-size: 34px;
-      letter-spacing: -1px;
-      font-weight: 580;
-      fill: var(--ink);
+      margin: 0 auto;
+    }
+    canvas {
+      height: 100%;
+    }
+    svg {
+      position: relative;
+      font-size: 30px;
+      letter-spacing: -0.02em;
+      font-weight: 600;
+      fill: currentColor;
       font-variant-numeric: tabular-nums;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: ew-resize;
+    }
+    svg:focus-visible {
+      outline-offset: -8px;
+    }
+    #name {
+      font-size: 108px;
+      font-weight: 830;
+      letter-spacing: -0.06em;
+    }
+    #lead {
+      font-size: 40px;
+      font-weight: 560;
+    }
+    #brand {
+      font-size: 40px;
+      font-weight: 850;
+      letter-spacing: -0.05em;
+    }
+    #place,
+    #value {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+    #value {
+      font-weight: 600;
+    }
+    #note {
+      font-size: 26px;
+      font-weight: 500;
+    }
+    #lines {
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
     }
     #profile {
-      animation: trace 0.95s var(--curve);
+      fill: none;
+      stroke: #ff5426;
+      stroke-width: 6;
+      stroke-linejoin: round;
     }
-    @keyframes trace {
-      from {
-        clip-path: inset(0 100% 0 0);
-      }
-      to {
-        clip-path: inset(0);
-      }
+    [data-scene] ~ svg #profile {
+      stroke: none;
+    }
+    .tall #name {
+      font-size: 104px;
+    }
+    .tall :is(#lead, #place, #value) {
+      font-size: 42px;
     }
   </style>
-  <svg viewBox="0 0 1600 900" role="img" aria-labelledby="name desc">
-    <title id="name">The Lake Loop elevation profile</title>
-    <desc id="desc">
-      The 8.4 km loop climbs from 980 m to 1,400 m after 5.2 km. The return is 3.2 km. Illustrative route.
-    </desc>
-    <rect width="1600" height="900" fill="var(--paper)" />
-    <text x="84" y="145" font-size="104" letter-spacing="-7" font-weight="830">The Lake Loop</text>
-    <text x="1512" y="138" text-anchor="end" font-size="44" font-weight="800" letter-spacing="-2.6">
-      westward
-    </text>
-    <text data-rail="notes" x="88" y="212" font-size="40">8.4 km loop · 420 m ascent</text>
-    <g stroke="#99a9a0" stroke-width="2" stroke-dasharray="7 7">
-      <path d="M231 341H1500M231 521H1500" />
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <canvas id="plain" aria-hidden="true" hidden></canvas>
+  <svg
+    viewBox="0 0 1600 900"
+    role="slider"
+    tabindex="0"
+    aria-label="The Lake Loop, height along the walk. The 8.4 km loop climbs from 980 m to 1,400 m in 5.2 km, then falls all the way back in 3.2 km. Heights are drawn 4 times. Illustrative route."
+    aria-valuemin="0"
+    aria-valuemax="8.4"
+    aria-valuenow="5.2"
+    aria-valuetext="High pass, 5.2 km, 1,400 m"
+  >
+    <text data-over-art data-rail="notes" id="name">The Lake Loop</text>
+    <text data-over-art data-rail="notes" id="lead"></text>
+    <text data-over-art id="brand" text-anchor="end">westward</text>
+    <path id="lines" />
+    <path id="profile" />
+    <g id="levels"></g>
+    <g id="distances"></g>
+    <g id="reading" text-anchor="middle">
+      <text data-over-art id="place">High pass</text>
+      <text data-over-art id="value">1,400 m</text>
     </g>
-    <g text-anchor="end">
-      <text x="207" y="352">1,400 m</text>
-      <text x="207" y="532">1,200 m</text>
-      <text x="207" y="730">980 m</text>
-    </g>
-    <defs>
-      <linearGradient id="tint" x2="0" y2="1">
-        <stop stop-color="#128373" />
-        <stop offset="1" stop-color="#ade2c5" />
-      </linearGradient>
-    </defs>
-    <path id="profile" fill="url(#tint)" stroke="#0f564d" stroke-width="7" stroke-linejoin="round" />
-    <path d="M231 719H1500" stroke="#09272c" stroke-width="3" />
-    <path d="M1016.57 341V719" stroke="#09272c" stroke-width="3" stroke-dasharray="7 7" />
-    <circle cx="1016.57" cy="341" r="15" fill="#ff8756" stroke="#09272c" stroke-width="6" />
-    <g text-anchor="middle">
-      <text x="1016.57" y="292" font-weight="800" font-size="42">High pass</text>
-      <text x="231" y="775">0</text>
-      <text x="533" y="775">2</text>
-      <text x="835" y="775">4</text>
-      <text x="1016.57" y="775" font-weight="850">5.2</text>
-      <text x="1290" y="775">7</text>
-    </g>
-    <text x="1512" text-anchor="end" y="775">8.4 km</text>
-    <text data-rail="notes" x="88" y="857" font-size="28">Illustrative route</text>
+    <text data-over-art id="note"></text>
   </svg>
+  <script type="x-shader" id="lens">
+uniform vec4 frame, eyes; uniform vec2 unit;   // frame: canvas size, x and y of 0 km and BASE. eyes: vanishing point, distance
+// The cut lies in the picture plane, so kilometres and metres stay exact there. Everything behind it recedes.
+vec4 lens(vec3 p) { float far = 1. + p.z / eyes.z; vec2 q = eyes.xy + (vec2(frame.z + p.x, frame.w - p.y) - eyes.xy) / far;
+  return vec4((q / frame.xy * 2. - 1.) * vec2(1, -1) * far, (p.z / 700. - .2) * far, far); }
+</script>
+  <script type="x-shader" id="bake">
+uniform sampler2D roof; uniform vec3 toSun; uniform vec2 room, unit; uniform float open; uniform vec4 span; in vec2 at; out vec4 o;
+float top(vec2 p) { return all(greaterThan(p, vec2(0))) && all(lessThan(p, room)) ? texture(roof, p / room).r * 300. : 0.; }
+void main() {
+  vec2 p = mix(span.xy, span.zw, at * .5 + .5); float z = top(p);
+  if (open > .5) { float sky = 0.;
+    for (int i = 0; i < 12; i++) { float a = float(i) * .5236 + .2, rise = 0.; vec2 d = vec2(cos(a), sin(a));
+      for (int k = 1; k < 8; k++) { float t = 1.6 * pow(1.7, float(k)); rise = max(rise, (top(p + d * t) - z) / t); }
+      sky += 1. - rise / sqrt(1. + rise * rise); }
+    o = vec4(sky / 12.); return; }
+  float slope = toSun.y / length(toSun.xz), lit = 1.; vec2 d = normalize(toSun.xz);
+  vec2 a = (vec2(0) - p) / d, b = (room - p) / d; float near = max(max(min(a.x, b.x), min(a.y, b.y)), 0.), far = min(min(max(a.x, b.x), max(a.y, b.y)), (470. - z) / slope);
+  for (int i = 0; i < 110; i++) { if (far <= near) break; float t = .8 + mix(near, far, pow((float(i) + .5) / 110., 1.5)); lit = min(lit, .5 + (z + .5 + t * slope - top(p + d * t)) / (.8 + t * .09)); }
+  o = vec4(smoothstep(0., 1., lit));
+}</script>
+  <script type="x-shader" id="shape">
+uniform sampler2D land; uniform vec2 room, mesh; uniform float part; out vec3 at;
+void main() {
+  int v = gl_VertexID; float s = float(v >> 1) / mesh.x, d = part > .5 ? 0. : float(gl_InstanceID + (v & 1)) / mesh.y; vec2 size = vec2(textureSize(land, 0));
+  float h = max(texture(land, (vec2(s, d) * (size - 1.) + .5) / size).r * 500. + 1200., LAKE); if (part > .5 && (v & 1) == 0) h = BASE - PLINTH / unit.y;
+  at = vec3(s * room.x, h, d * room.y); gl_Position = lens(vec3(at.x, (h - BASE) * unit.y, at.z));
+}</script>
+  <script type="x-shader" id="look">
+uniform sampler2D land, skin, shade, sky, roof, route; uniform vec2 room; uniform vec3 toSun, sun, air; uniform float part, mask; in vec3 at; out vec4 o;
+float top(vec2 p) { return texture(roof, p / room).r * 300.; }
+void main() {
+  float s = at.x / unit.x, d = at.z / unit.x / 2., m = at.y; vec2 uv = at.xz / room; vec4 here = texture(route, vec2(s / 8.4, .5)); vec2 q = here.xy + here.zw * d; vec3 n, c, col; 
+  if (mask > .5) { o = vec4(part > .5 ? vec3(1) : vec3(0), 1); return; }
+  vec3 look = normalize(vec3(eyes.x - frame.z - at.x, frame.w - eyes.y - (m - BASE) * unit.y, -eyes.z - at.z));
+  float lit = 1., open = 1.;
+  if (part > .5) {
+    float under = texture(land, vec2(uv.x, 0)).r * 500. + 1200. - m, e = 1.1 / unit.y, k = .9 / unit.x;
+    // A fault runs down from the pass. The rock beyond it has slipped.
+    float slip = (s - 5.2) * unit.x + (m - 1400.) * unit.y * .28 + (texture(grain, vec2(m * .0009, .2)).b - .5) * 22., m2 = m + 52. * step(0., slip); vec2 p = vec2(s * unit.x, m2 * unit.y);
+    vec4 r = strata(q, m2), g = texture(grain, p / 150.), f = texture(grain, p / 34. + .3); float layer = bed(q, m2).x, kind = hash(layer + SEED);
+    vec2 q2 = texture(route, vec2((s + k) / 8.4, .5)).xy, cut = vec2(strata(q2, m2).w, strata(q, m2 + e).w) - r.w; float crack = 0.;
+    if (kind < .26) { float course = floor(p.y / 7. + hash(layer) * 3.), x = p.x / 26. + hash(course + layer * 7.) * 9. + (f.b - .5) * .3, w = fract(x) + .25 * hash(floor(x)); crack = smoothstep(.055, .0, abs(w - .5) * 1.) * .9; }
+    else if (kind < .5) { float x = sin((p.x * .42 + p.y * 1.0 + g.b * 7.) * .85); cut += vec2(.10, .16) * x; r.rgb *= 1. + .10 * x; }
+    else if (kind < .68) cut += vec2(0, .5) * (texture(grain, vec2(p.x / 700., p.y / 26.)).g - .5);
+    else { vec2 c2 = p / 6.5, i = floor(c2); float best = 9.; vec2 to; for (int a = 0; a < 9; a++) { vec2 o = i + vec2(a % 3, a / 3) - 1., x = o + .5 + .7 * (vec2(hash(o.x + o.y * 57.), hash(o.x * 31. + o.y)) - .5) - c2; x.x *= .72; if (dot(x, x) < best) { best = dot(x, x); to = x; } }
+      float stone = smoothstep(.17, .10, best); cut += to * stone * .9; r.rgb *= mix(.82, 1.12 + .35 * (hash(dot(floor(c2 + to), vec2(3., 17.))) - .5), stone); }
+    crack = max(crack, smoothstep(1.7, .4, abs(slip)));
+    n = normalize(vec3(-cut * .95 - (g.rg - .5) * .9 - (f.rg - .5) * .75, -1)); c = r.rgb * (.50 + .3 * f.b + .34 * g.b) * mix(.72, 1.06, smoothstep(870., 1250., m)) * (1. - .62 * crack);
+    float soil = smoothstep(13., 9., under + (g.b - .5) * 12.), dust = smoothstep(46., 8., under + (f.b - .5) * 46.); c = mix(c, vec3(.17, .115, .065), dust * .6); c = mix(c, vec3(.040, .028, .016), soil);
+    open = .78 + .22 * smoothstep(0., 70., (m - BASE) * unit.y); lit = 1.;
+  } else {
+    vec4 L = texture(land, uv), S = texture(skin, uv); vec2 bump; float h = L.r * 500. + 1200.;
+    c = cover(vec3(q, h), S.xy, S.z, L.a, bump); vec2 tilt = L.gb; float wall = smoothstep(.6, 1., length(S.xy)); vec2 lie = vec2(at.x + at.z * .6, h * unit.y); vec4 g = texture(grain, lie / vec2(70., 130.)), f = texture(grain, lie / vec2(26., 60.) + .4);
+    n = normalize(vec3(-(tilt.x + bump.x) * STRETCH, 1, -(tilt.y + bump.y) * STRETCH * .5)); n = normalize(n + wall * vec3((g.r - .5) * 1.5 + (f.r - .5) * 1.1, (g.g - .5) * 1. + (f.g - .5) * .7, 0)); c *= 1. - wall * (.55 - g.b * .55 - f.b * .35);
+    lit = texture(shade, uv).r; open = texture(sky, uv).r; float deep = LAKE - h, wet = smoothstep(-.4, .4, deep);
+    c = mix(c, vec3(.36, .32, .24), smoothstep(6., 2., h - LAKE) * (1. - wet)); c = mix(c, vec3(.42, .36, .26), smoothstep(.022, .016, d) * .8);
+    if (deep > -1.) { vec4 g = texture(grain, q * 9.), k = texture(grain, q * 23. + .4); vec3 f = normalize(vec3((g.r - .5) * .05 + (k.r - .5) * .05, 1, (g.g - .5) * .05 + (k.g - .5) * .05)), r = reflect(-look, f); float hit = 0., t = 2.;
+      for (int i = 0; i < 26; i++) { vec3 p = vec3(at.x, (LAKE - BASE) * unit.y, at.z) + r * t; if (p.z > room.y) break; if (top(p.xz) > p.y) { hit = 1.; break; } t *= 1.17; }
+      float fres = .04 + .96 * pow(1. - max(dot(look, f), 0.), 4.); vec3 bed = mix(vec3(.12, .17, .13), vec3(.012, .075, .092), smoothstep(0., 22., deep));
+      col = bed * (sun * .7 * lit * toSun.y + air) + mix(vec3(.10, .24, .27), vec3(.08, .08, .06) * (sun * .3 + air), hit) * (fres + .06) + sun * lit * pow(max(dot(r, toSun), 0.), 240.) * 2.; o.a = wet; }
+  }
+  float near = 1.5 / (1. + pow(length(vec2(at.x - room.x * .22, (m - 1100.) * unit.y)) / (room.x * .55), 2.) * 1.1); vec3 sun = sun * near;
+  vec3 seen = c * (sun * max(dot(n, toSun), 0.) * lit + air * open * (.62 + .38 * n.y) + sun * .05 * open);
+  col = part < .5 && texture(land, uv).r * 500. + 1200. < LAKE + 1. ? mix(seen, col, o.a) : seen;
+  if (part > .5 && m < BASE) { float y = (BASE - m) * unit.y, tick = smoothstep(1.4, .8, abs(at.x - round(s) * unit.x)) * step(4., y); col = mix(vec3(.022, .023, .022) + sun * .05 * smoothstep(2.2, .6, y) * near, vec3(.55, .52, .45) * near, tick); }
+  o = vec4(film(col * 1.25) + (texture(grain, gl_FragCoord.xy / 256.).a - .5) / 200., 1);
+}</script>
+  <script type="x-shader" id="tree">
+uniform sampler2D land, shade, sky; uniform vec2 room; uniform vec3 toSun, sun, air; layout(location = 0) in vec4 stem; out vec3 c;
+void main() {
+  int k = gl_VertexID % 3; float a = (float(gl_VertexID / 3) + float(k & 1)) * 1.0472 + stem.w * 6.3, tip = float(k >> 1), r = stem.z * unit.x * .0085 * (1. - tip); vec2 d = vec2(cos(a), sin(a)), uv = stem.xy / room;
+  gl_Position = lens(vec3(stem.x + d.x * r, (texture(land, uv).r * 500. + 1200. - BASE) * unit.y + stem.z * STRETCH * unit.x * .0105 * tip, stem.y + d.y * r));
+  vec3 n = normalize(vec3(d.x, .3, d.y)); float lit = texture(shade, uv).r;
+  vec3 leaf = mix(vec3(.040, .068, .024), vec3(.10, .115, .032), fract(stem.w * 7.7)) * (.45 + .9 * tip);
+  c = leaf * (sun * lit * (max(dot(n, toSun), 0.) + .12) * 1.25 + air * (.7 + .8 * tip) * mix(.4, 1., texture(sky, uv).r));
+}</script>
+  <script type="x-shader" id="cord">
+uniform sampler2D land; uniform vec2 room, mesh; uniform float thick; uniform vec4 bead; uniform vec3 toSun, sun, air; out vec3 n;
+// A red thread on the cut edge, and the bead that rides on it.
+void main() {
+  int v = gl_VertexID, i = gl_InstanceID; float a = float(i + (v & 1)) / 16. * 6.2831853; vec3 p;
+  if (bead.w > 0.) { float b = float(v >> 1) / 32. * 6.2831853; a *= .5; n = vec3(sin(a) * cos(b), cos(a), sin(a) * sin(b)); p = bead.xyz - vec3(0, 0, bead.w * (1. + n.z * -.5)); }
+  else { float s = float(v >> 1) / mesh.x, w = float(textureSize(land, 0).x), h = texture(land, vec2((s * (w - 1.) + .5) / w, 0)).r * 500. + 1200.; n = vec3(0, cos(a), sin(a)); p = vec3(s * room.x, (h - BASE) * unit.y, 0) + n * thick; }
+  gl_Position = lens(p); gl_Position.z -= .01;
+  if (bead.w > 0.) gl_Position.xy = lens(bead.xyz).xy * gl_Position.w + n.xy * bead.w / frame.xy * 2. * gl_Position.w; // stays round at the edge of a wide view
+}</script>
+  <script type="x-shader" id="wall">
+uniform sampler2D table; uniform vec3 paper, toSun; uniform vec2 room; in vec2 at; out vec4 o;
+void main() {
+  vec2 q = vec2(at.x * .5 + .5, .5 - at.y * .5) * frame.xy; float drop = (frame.w - eyes.y) / max(q.y - eyes.y, 1.), z = (drop - 1.) * eyes.z, x = eyes.x + (q.x - eyes.x) * drop - frame.z;
+  vec2 uv = (vec2(x, z) + vec2(200, 260)) / vec2(room.x + 900., 900.); float lit = z < 600. ? texture(table, uv).r : 1.; lit = mix(1., lit, smoothstep(620., 380., z) * step(0., uv.y));
+  vec2 lamp = (q - vec2(frame.x * .30, frame.y * .30)) / vec2(frame.x * .75, frame.y * .85); float pool = exp(-dot(lamp, lamp) * 1.4);
+  float inside = step(0., x) * step(x, room.x), touch = 1. - .6 * exp(min(z, 0.) / 12.) * step(z, 40.) * smoothstep(-14., 10., x) * smoothstep(room.x + 14., room.x - 10., x);
+  vec4 g = texture(grain, q / 420.); vec2 rim = min(q, frame.xy - q) / frame.xy; if (frame.y > frame.x) rim.x = 1.; float edge = smoothstep(0., .3, rim.x) * smoothstep(0., .22, rim.y);
+  vec3 c = paper * (1. + edge * pool * 1.5) * mix(vec3(.42, .46, .55), vec3(1), mix(1., lit, smoothstep(0., .06, min(rim.x, rim.y)))) * touch * (1. + (g.r - .5) * .04);
+  o = vec4(pow(c, vec3(1. / 2.2)) + (texture(grain, gl_FragCoord.xy / 256.).a - .5) / 200., 1);
+}</script>
   <script>
-    const samples = [
-      [0, 980],
-      [0.6, 1010],
-      [1.3, 1107.5],
-      [2, 1122.5],
-      [2.5, 1197.5],
-      [3.3, 1220],
-      [4, 1295],
-      [4.5, 1317.5],
-      [5.2, 1400],
-      [5.6, 1332.5],
-      [6, 1325],
-      [6.6, 1205],
-      [7, 1175],
-      [7.6, 1047.5],
-      [8.4, 980],
-    ]
-    document
-      .querySelector('#profile')
-      .setAttribute(
-        'd',
-        'M' +
-          samples.map(([km, m]) => [231 + (1269 * km) / 8.4, 719 - (m - 980) * 0.9].join(' ')).join('L'),
-      )
+    // One invented hike, the same code in app.html and chart.html. Map units are kilometres, heights are metres.
+    const LAND = (() => {
+      const HIKE = [[0,980],[.6,1010],[1.3,1107.5],[2,1122.5],[2.5,1197.5],[3.3,1220],[4,1295],[4.5,1317.5],[5.2,1400],[5.6,1332.5],[6,1325],[6.6,1205],[7,1175],[7.6,1047.5],[8.4,980]]
+      const LENGTH = 8.4, LAKE = 973, HALF = 1.8, N = 512, STEPS = 1680
+      const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t
+      const ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+      // Monotone cubic (Fritsch and Carlson): exact at every reading, and it never climbs above the pass.
+      const rise = HIKE.slice(1).map(([s, h], i) => (h - HIKE[i][1]) / (s - HIKE[i][0]))
+      const lean = HIKE.map((_, i) => { const a = rise[i - 1], b = rise[i]; return !i ? b : b === undefined ? a : a * b <= 0 ? 0 : 2 * a * b / (a + b) })
+      function height(s) {
+        s = clamp(s, 0, LENGTH); let i = 0; while (i < HIKE.length - 2 && s > HIKE[i + 1][0]) i++
+        const [a, p] = HIKE[i], [b, q] = HIKE[i + 1], w = b - a, t = (s - a) / w, u = 1 - t
+        return p * u * u * (1 + 2 * t) + q * t * t * (3 - 2 * t) + w * t * u * (lean[i] * u - lean[i + 1] * t)
+      }
+      // The loop on the map, resampled to equal steps and scaled to its true length.
+      const bends = [[.1,-1.06],[.44,-1.2],[.86,-1.14],[1.13,-.88],[1.12,-.52],[1.3,-.3],[1.38,.04],[1.22,.34],[1.02,.44],[1.0,.72],[.74,1.0],[.36,1.02],[.14,.86],[-.14,.9],[-.4,1.16],[-.74,1.08],[-.98,.84],[-1.02,.5],[-1.3,.26],[-1.36,-.1],[-1.14,-.36],[-1.16,-.68],[-.9,-.98],[-.5,-1.04],[-.2,-1.12]]
+      const fine = []
+      for (let i = 0; i < bends.length; i++) for (let k = 0; k < 40; k++) { const t = k / 40, p = [0, 1, 2, 3].map((j) => bends[(i + j - 1 + bends.length) % bends.length])
+        fine.push([0, 1].map((c) => .5 * (2 * p[1][c] + (p[2][c] - p[0][c]) * t + (2 * p[0][c] - 5 * p[1][c] + 4 * p[2][c] - p[3][c]) * t * t + (3 * p[1][c] - p[0][c] - 3 * p[2][c] + p[3][c]) * t * t * t))) }
+      fine.push(fine[0])
+      const run = [0]; for (let i = 1; i < fine.length; i++) run.push(run[i - 1] + Math.hypot(fine[i][0] - fine[i - 1][0], fine[i][1] - fine[i - 1][1]))
+      const total = run[run.length - 1], route = new Float64Array(2 * STEPS + 2)
+      for (let i = 0, k = 0; i <= STEPS; i++) { const at = i / STEPS * total; while (k < run.length - 2 && run[k + 1] < at) k++
+        const t = (at - run[k]) / (run[k + 1] - run[k]); for (const c of [0, 1]) route[2 * i + c] = mix(fine[k][c], fine[k + 1][c], t) * LENGTH / total }
+      const spot = (s) => { const x = clamp(s / LENGTH, 0, 1) * STEPS, i = Math.min(STEPS - 1, x | 0); return [0, 1].map((c) => mix(route[2 * i + c], route[2 * i + 2 + c], x - i)) }
+
+      const hash = (x, y) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296 }
+      const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y); x -= i; y -= j; x *= x * (3 - 2 * x); y *= y * (3 - 2 * y)
+        return mix(mix(hash(i, j), hash(i + 1, j), x), mix(hash(i, j + 1), hash(i + 1, j + 1), x), y) }
+      const sample = (f, n, u, v) => { u = clamp(u, 0, n - 1.001); v = clamp(v, 0, n - 1.001); const i = u | 0, j = v | 0, k = j * n + i; u -= i; v -= j
+        return mix(mix(f[k], f[k + 1], u), mix(f[k + n], f[k + n + 1], u), v) }
+      const grow = (f, n, m) => { const out = new Float32Array(m * m), k = (n - 1) / (m - 1); for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) out[j * m + i] = sample(f, n, i * k, j * k); return out }
+
+      // Ridges as lines with a height at each end. A mountain is the highest of them.
+      const RIDGES = [[-.02,.3,1640,-.42,.58,1540],[-.42,.58,1540,-.86,.93,1408],[-.86,.93,1408,-1.2,1.3,1600],[-1.2,1.3,1600,-.6,1.72,1520],[-1.2,1.3,1600,-1.75,.95,1430],[-.02,.3,1640,.42,.3,1520],[.42,.3,1520,.72,-.08,1370],[.42,.3,1520,.62,.6,1400],[-.02,.3,1640,-.12,-.12,1420],[-.42,.58,1540,-.72,.14,1390],[1.5,.95,1400,.95,1.6,1420],[.95,1.6,1420,.2,1.75,1380],[1.75,-.9,1190,1.7,.1,1230]]
+      function rough(m) { // a first shape, then water does the rest
+        const f = new Float32Array(m * m)
+        for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
+          const x = (i / (m - 1) * 2 - 1) * HALF, y = (j / (m - 1) * 2 - 1) * HALF
+          let w = 0, sum = 0, near = 9
+          for (let k = 0; k <= STEPS; k += 12) { const dx = x - route[2 * k], dy = y - route[2 * k + 1], d = dx * dx + dy * dy, q = 1 / (d * d + 1e-6); w += q; sum += q * way[k]; if (d < near) near = d }
+          near = Math.sqrt(near)
+          const wx = x + .3 * (noise(x * 2.6 + 9, y * 2.6) - .5) + .12 * (noise(x * 7, y * 7 + 5) - .5), wy = y + .3 * (noise(x * 2.6, y * 2.6 + 31) - .5) + .12 * (noise(x * 7 + 3, y * 7) - .5)
+          let top = 900
+          for (const [ax, ay, a, bx, by, b] of RIDGES) { const ux = bx - ax, uy = by - ay, t = clamp(((wx - ax) * ux + (wy - ay) * uy) / (ux * ux + uy * uy), 0, 1), d = Math.hypot(wx - ax - ux * t, wy - ay - uy * t)
+            top = Math.max(top, mix(a, b, t) - 760 * d / (1 + .55 * d)) }
+          const bowl = Math.hypot((x + .1) / .82, (y + .66) / .42) + .3 * (noise(x * 5, y * 5 + 3) - .5)
+          let h = Math.max(top, 985) + 80 * (noise(x * 3 + 2, y * 3) - .5) + 24 * (noise(x * 9, y * 9 + 8) - .5)
+          h = mix(h, 935, 1 - ease(.6, 1.15, bowl))
+          f[j * m + i] = mix(sum / w, h, ease(0, mix(.42, .16, 1 - ease(.9, 1.3, bowl)), near))
+        }
+        return f
+      }
+      // Rain, one drop at a time: it takes soil on steep ground and leaves it where it slows down.
+      function rain(f, n, drops, radius, seed) {
+        const cell = 2 * HALF * 1000 / (n - 1), brush = []; let total = 0, r = seed
+        const dice = () => (r = Math.imul(r ^ r >>> 15, 2246822519) + 0x9e3779b9 | 0, ((r ^ r >>> 13) >>> 0) / 4294967296)
+        for (let y = -radius; y <= radius; y++) for (let x = -radius; x <= radius; x++) { const w = radius + .5 - Math.sqrt(x * x + y * y); if (w > 0) { brush.push([y * n + x, w]); total += w } }
+        for (const b of brush) b[1] /= total
+        for (let d = 0; d < drops; d++) {
+          let x = radius + 1 + dice() * (n - 2 * radius - 4), y = radius + 1 + dice() * (n - 2 * radius - 4), dx = 0, dy = 0, speed = 1, water = 1, load = 0
+          for (let life = 0; life < 44; life++) {
+            const i = x | 0, j = y | 0, k = j * n + i, u = x - i, v = y - j, a = f[k], b = f[k + 1], c = f[k + n], e = f[k + n + 1]
+            const gx = (b - a) * (1 - v) + (e - c) * v, gy = (c - a) * (1 - u) + (e - b) * u, h = a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + e * u * v
+            dx = dx * .08 - gx * .92; dy = dy * .08 - gy * .92; const l = Math.sqrt(dx * dx + dy * dy); if (l < 1e-6) break
+            dx /= l; dy /= l; x += dx; y += dy
+            if (x < radius + 1 || y < radius + 1 || x > n - radius - 3 || y > n - radius - 3) break
+            const drop = sample(f, n, x, y) - h, room = Math.max(-drop / cell, .02) * speed * water * 3.2
+            flow[(j * N / n | 0) * N + (i * N / n | 0)] += water
+            if (load > room || drop > 0) { const give = drop > 0 ? Math.min(drop, load) : (load - room) * .3; load -= give
+              f[k] += give * (1 - u) * (1 - v); f[k + 1] += give * u * (1 - v); f[k + n] += give * (1 - u) * v; f[k + n + 1] += give * u * v }
+            else { const take = Math.min((room - load) * .34, -drop); load += take; for (const [o, w] of brush) f[k + o] -= take * w }
+            speed = Math.sqrt(Math.max(.05, speed * speed - drop / cell * 3)); water *= .982
+          }
+        }
+      }
+      const way = Float32Array.from({ length: STEPS + 1 }, (_, i) => height(i / STEPS * LENGTH)), flow = new Float32Array(N * N)
+      const side = new Float32Array(N * N).fill(9), along = new Float32Array(N * N) // signed distance to the trail (inside is positive), distance walked
+      const cell = 2 * HALF / (N - 1)
+      let ground
+      function trail(reach, bench) { // bring the ground to the readings, and cut a narrow path into the slope
+        const miss = way.map((h, i) => h - sample(ground, N, (route[2 * i] + HALF) / cell, (route[2 * i + 1] + HALF) / cell))
+        for (let k = 0; k < N * N; k++) { const d = Math.abs(side[k]); if (d >= reach) continue; const i = Math.round(along[k] / LENGTH * STEPS)
+          ground[k] = mix(ground[k] + miss[i] * (1 - ease(0, reach, d)), way[i], bench * (1 - ease(.006, .02, d))) }
+      }
+      function build() {
+        for (let i = 0; i < STEPS; i++) { const x = route[2 * i], y = route[2 * i + 1], ux = route[2 * i + 2] - x, uy = route[2 * i + 3] - y, l = ux * ux + uy * uy, r = 26
+          const ci = Math.round((x + HALF) / cell), cj = Math.round((y + HALF) / cell)
+          for (let j = Math.max(0, cj - r); j <= Math.min(N - 1, cj + r); j++) for (let c = Math.max(0, ci - r); c <= Math.min(N - 1, ci + r); c++) {
+            const px = c * cell - HALF - x, py = j * cell - HALF - y, t = clamp((px * ux + py * uy) / l, 0, 1), d = Math.hypot(px - ux * t, py - uy * t), k = j * N + c
+            if (d < Math.abs(side[k])) { side[k] = ux * py - uy * px > 0 ? d : -d; along[k] = (i + t) / STEPS * LENGTH } } }
+        for (let k = 0, sign = -1; k < N * N; k++) { if (k % N === 0) sign = -1; if (side[k] === 9) side[k] = .5 * sign; else sign = Math.sign(side[k]) || 1 }
+        ground = rough(256); rain(ground, 256, 60000, 3, 7); ground = grow(ground, 256, N)
+        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) ground[j * N + i] += 9 * (noise(i / 11, j / 11) - .5) + 5 * (noise(i / 4.3, j / 4.3) - .5)
+        rain(ground, N, 90000, 2, 11); for (let k = 0; k < N * N; k++) if (side[k] < 0 && ground[k] < LAKE + 3) ground[k] = LAKE + 3 + (LAKE + 3 - ground[k]) * .2
+        trail(.14, 0); trail(.05, .9); trail(.03, .9)
+      }
+      const at = (x, y) => sample(ground, N, (x + HALF) / cell, (y + HALF) / cell)
+      // Where trees stand: gentle ground below the tree line, clear of the trail, the shore and the gullies.
+      function woods(x, y) { const e = .012, h = at(x, y), gx = at(x + e, y) - at(x - e, y), gy = at(x, y + e) - at(x, y - e), u = (x + HALF) / cell, v = (y + HALF) / cell
+        if (h < LAKE + 5 || Math.abs(sample(side, N, u, v)) < .03) return 0
+        return ease(.34, .56, noise(x * 3.1 + 40, y * 3.1) * .62 + noise(x * 9, y * 9 + 70) * .38) * ease(1330, 1200, h + 90 * noise(x * 6, y * 6)) * ease(.95, .62, Math.sqrt(gx * gx + gy * gy) / (2000 * e)) }
+
+      // A small WebGL layer: programs whose uniforms are set by name, and float textures that every device can filter.
+      function program(gl, vertex, fragment) {
+        const p = gl.createProgram()
+        for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) { const s = gl.createShader(type); gl.shaderSource(s, '#version 300 es\n' + GLSL + source); gl.compileShader(s); gl.attachShader(p, s)
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(s)) }
+        gl.linkProgram(p)
+        const set = {}
+        for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i--;) { const { name, type } = gl.getActiveUniform(p, i), at = gl.getUniformLocation(p, name)
+          set[name.replace('[0]', '')] = type === gl.FLOAT ? (v) => gl.uniform1f(at, v) : type === gl.SAMPLER_2D ? (v) => gl.uniform1i(at, v) : type === gl.FLOAT_MAT4 ? (v) => gl.uniformMatrix4fv(at, false, v)
+            : (v) => gl[`uniform${{ [gl.FLOAT_VEC2]: 2, [gl.FLOAT_VEC3]: 3, [gl.FLOAT_VEC4]: 4 }[type]}fv`](at, v) }
+        return (values) => { gl.useProgram(p); for (const k in values) set[k]?.(values[k]) }
+      }
+      function texture(gl, unit, format, w, h, data, repeat) {
+        const t = gl.createTexture(), [layout, type] = { RGBA16F: ['RGBA', 'FLOAT'], R16F: ['RED', 'FLOAT'], RGBA8: ['RGBA', 'UNSIGNED_BYTE'] }[format]
+        gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl[format], w, h, 0, gl[layout], gl[type], data)
+        for (const k of ['WRAP_S', 'WRAP_T']) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, repeat ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR)
+        if (repeat) gl.generateMipmap(gl.TEXTURE_2D)
+        return t
+      }
+      function grain() { // tiling noise with its slope, so fine relief costs one lookup
+        const n = 256, f = new Float32Array(n * n), out = new Uint8Array(n * n * 4), wrap = (x, y, p) => { const i = Math.floor(x), j = Math.floor(y); x -= i; y -= j; x *= x * (3 - 2 * x); y *= y * (3 - 2 * y)
+          const q = (a, b) => hash(a % p + 17 * p, b % p + 5 * p); return mix(mix(q(i, j), q(i + 1, j), x), mix(q(i, j + 1), q(i + 1, j + 1), x), y) }
+        for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let a = .5, v = 0; for (let p = 4; p < 200; p *= 2) { v += a * wrap(i / n * p, j / n * p, p); a *= .56 } f[j * n + i] = v }
+        for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const g = (a, b) => f[(j + b & 255) * n + (i + a & 255)], v = [128 + 760 * (g(1, 0) - g(-1, 0)), 128 + 760 * (g(0, 1) - g(0, -1)), 255 * (f[j * n + i] - .1) / .95, 255 * hash(i, j)]
+          for (let c = 0; c < 4; c++) out[(j * n + i) * 4 + c] = clamp(v[c], 0, 255) }
+        return out
+      }
+      const GLSL = `precision highp float; precision highp sampler2D;
+uniform sampler2D grain;
+const float SEED = 5.;
+float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+vec3 film(vec3 x) {
+  x = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * x;
+  x = (x * (x + .0245786) - .000090537) / (x * (.983729 * x + .432951) + .238081);
+  return pow(clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * x, 0., 1.), vec3(1. / 2.2));
+}
+// Layered rock at a place (km) and height (m): which bed, where in it, and how far it stands proud of the cut.
+vec3 bed(vec2 q, float m) {
+  float u = (m + 34. * sin(q.x * 1.9 + q.y * 1.1 + 1.) + 90. * (texture(grain, q * .13).b - .5) + 24. * q.x) / 58.;
+  u += .45 * sin(u * 1.7) + .3 * sin(u * .63 + 2.) + (texture(grain, q * 1.3).b - .5) * .10;
+  float i = floor(u), f = u - i, cut = .28 + .44 * hash(i); return vec3(i * 2. + step(cut, f), f < cut ? f / cut : (f - cut) / (1. - cut), u);
+}
+vec4 strata(vec2 q, float m) {
+  vec3 b = bed(q, m); float id = b.x, g = b.y, u = b.z, k = hash(id + SEED);
+  vec3 c; float up;
+  if (k < .26) { c = vec3(.46, .405, .315); up = 1.; }
+  else if (k < .5) { c = vec3(.47, .30, .155); up = .55; }
+  else if (k < .68) { c = vec3(.17, .175, .18); up = 0.; }
+  else if (k < .84) { c = vec3(.27, .155, .105); up = .3; }
+  else { c = vec3(.37, .36, .27); up = .6; }
+  float fine = texture(grain, vec2(q.x * .5 + q.y * .3, u * .9 + hash(id))).b, line = sin((g + fine * .12) * (18. + 26. * hash(id + 9.)));
+  c *= .80 + .34 * fine + .07 * line;
+  c *= mix(.62, 1., smoothstep(0., .07, g) * smoothstep(1., .95, g));
+  return vec4(c, up * smoothstep(0., .1, g) * smoothstep(1., .92, g) + .12 * line * .5);
+}
+// What the land is made of. s: slope and flow, bump: fine relief added to the slope.
+vec3 cover(vec3 p, vec2 slope, float flow, float forest, out vec2 bump) {
+  vec4 a = texture(grain, p.xy * 1.7), b = texture(grain, p.yx * 6.3 + .37); float steep = length(slope), n = a.b * .6 + b.b * .4;
+  vec4 r = strata(p.xy, p.z); float bare = smoothstep(.62, .92, steep + (n - .5) * .55 + smoothstep(1330., 1640., p.z) * .32);
+  float scree = smoothstep(.40, .62, steep + (n - .5) * .5) * (1. - bare) * smoothstep(1040., 1240., p.z);
+  vec3 low = mix(vec3(.080, .092, .036), vec3(.165, .150, .062), smoothstep(.35, .7, a.b)), high = mix(vec3(.215, .180, .088), vec3(.27, .24, .16), b.b);
+  vec3 c = mix(low, high, smoothstep(1060., 1370., p.z + (n - .5) * 190.));
+  c = mix(c, vec3(.075, .115, .03), clamp(flow * .8, 0., .7) * (1. - smoothstep(1250., 1450., p.z)));
+  c = mix(c, vec3(.34, .32, .28) * (.7 + .6 * b.b), scree);
+  c = mix(c, mix(r.rgb, vec3(.33, .315, .285), .72) * (.45 + .6 * a.b + .5 * b.b) * mix(.72, 1., smoothstep(.30, .46, texture(grain, vec2(p.x * 3.1 + p.y, p.z * .004 + p.y * 2.)).b)), bare);
+  c = mix(c, vec3(.045, .06, .022), forest * (1. - bare) * .85);
+  float snow = smoothstep(1500., 1570., p.z + (a.b - .5) * 170.) * smoothstep(.95, .6, steep + (n - .5) * .3) ;
+  c = mix(c, vec3(.80, .83, .88), snow);
+  bump = ((a.rg - .5) * vec2(1) + (b.gr - .5) * .8) * mix(.35, 2.1, max(bare, scree * .6)) * (1. - snow * .8) + slope * (r.w - .5) * .22 * bare;
+  return c;
+}
+`
+      return { HIKE, LENGTH, LAKE, HALF, N, height, spot, noise, hash, build, at, woods, side, along, flow, sample, clamp, mix, ease, program, texture, grain, get ground() { return ground } }
+    })()
+    const $ = (s) => document.querySelector(s), { clamp, mix, ease, LENGTH, HALF, N, HIKE } = LAND
+    const svg = $('svg'), canvas = $('#scene'), plain = $('#plain'), DEEP = .52, FAR = 2, BASE = 850
+    const WIDE = { size: [1600, 900], left: 176, km: 150, stretch: 4, ground: 700, eyes: [800, -300, 1080], name: [84, 150], lead: ['Up for 5.2 km, then down all the way.'], brand: [1516, 104], note: [84, 876], notes: ['420 m of ascent. Heights drawn 4 times. Illustrative route.'], labels: 32 }
+    const TALL = { size: [780, 1500], left: 48, km: 81.4, stretch: 8, ground: 1150, eyes: [390, -300, 900], name: [48, 190], lead: ['Up for 5.2 km,', 'then down all the way.'], brand: [732, 80], note: [48, 1424], notes: ['420 m of ascent. Heights drawn 8 times.', 'Illustrative route.'], labels: 36 }
+    let form, unit, at = 5.2, draw = () => {}
+    const foot = () => form.ground + (980 - BASE) * unit[1], X = (s) => form.left + s * form.km, Y = (m) => form.ground - (m - 980) * unit[1]
+    LAND.build()
+
+    // The trail, straightened. Behind every step lies the ground on its inner side.
+    const W = 2048, D = 230, walk = new Float32Array(W * 4), land = new Float32Array(W * D * 4), skin = new Float32Array(W * D * 4)
+    const wrap = (s) => LAND.spot((s + LENGTH) % LENGTH)
+    for (let i = 0; i < W; i++) { const s = i / (W - 1) * LENGTH, a = wrap(s - .45), b = wrap(s + .45), l = Math.hypot(b[0] - a[0], b[1] - a[1]); walk.set([...LAND.spot(s), (a[1] - b[1]) / l, (b[0] - a[0]) / l], i * 4) }
+    const place = (s, d) => { const i = Math.round(s / LENGTH * (W - 1)) * 4; return [walk[i] + walk[i + 2] * d, walk[i + 1] + walk[i + 3] * d] }
+    for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) { const k = (j * W + i) * 4, d = j / (D - 1) * DEEP, x = walk[i * 4] + walk[i * 4 + 2] * d, y = walk[i * 4 + 1] + walk[i * 4 + 3] * d, h = LAND.at(x, y), e = .006
+      land[k] = (mix(LAND.height(i / (W - 1) * LENGTH), h, ease(0, .02, d)) - 1200) / 500
+      skin[k] = (LAND.at(x + e, y) - LAND.at(x - e, y)) / (2000 * e); skin[k + 1] = (LAND.at(x, y + e) - LAND.at(x, y - e)) / (2000 * e)
+      skin[k + 2] = clamp(Math.log(1 + LAND.sample(LAND.flow, N, (x / HALF + 1) / 2 * (N - 1), (y / HALF + 1) / 2 * (N - 1))) / 6 - .25, 0, 1) }
+    for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) { const k = j * W + i, l = i ? k - 1 : k, r = i < W - 1 ? k + 1 : k, u = j ? k - W : k, v = j < D - 1 ? k + W : k
+      land[k * 4 + 1] = (land[r * 4] - land[l * 4]) * 500 / ((r - l) * LENGTH / (W - 1) * 1000); land[k * 4 + 2] = (land[v * 4] - land[u * 4]) * 500 / ((v - u) / W * DEEP / (D - 1) * 1000) }
+    const stems = []
+    for (let j = 2; j < 60; j++) for (let i = 0; i < 700; i++) { const s = (i + LAND.hash(i, j)) / 700 * LENGTH, d = (j + LAND.hash(i + 99, j)) / 60 * DEEP; if (LAND.hash(i, j + 77) < LAND.woods(...place(s, d)) * .8) stems.push(s, d, 1.2 + .9 * LAND.hash(i + 7, j), LAND.hash(i, j + 5)) }
+
+    function scene() {
+      const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' }); if (!gl) return sketch()
+      plain.hidden = true; canvas.hidden = false
+      const lens = $('#lens').textContent, code = (id) => `const float BASE = ${BASE}., PLINTH = 14., LAKE = ${LAND.LAKE}.; uniform float STRETCH;\n` + lens + $('#' + id).textContent
+      const flat = 'out vec2 at; void main() { at = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; gl_Position = vec4(at, 0, 1); }', lit = 'in vec3 c; out vec4 o; void main() { o = vec4(film(c * 1.25), 1); }'
+      const bake = LAND.program(gl, flat, $('#bake').textContent), wall = LAND.program(gl, flat, code('wall')), ground = LAND.program(gl, code('shape'), code('look')), tree = LAND.program(gl, code('tree'), lit)
+      const cord = LAND.program(gl, code('cord'), 'uniform vec3 toSun, sun, air; in vec3 n; out vec4 o; void main() { vec3 m = normalize(n), h = normalize(toSun + vec3(0, .3, -1)); o = vec4(film(1.25 * (vec3(.78, .055, .008) * (sun * max(dot(m, toSun), 0.) + air * 1.3) + sun * .5 * pow(max(dot(m, h), 0.), 50.))), 1); }')
+      LAND.texture(gl, 0, 'RGBA8', 256, 256, LAND.grain(), true); LAND.texture(gl, 1, 'RGBA16F', W, D, land); LAND.texture(gl, 2, 'RGBA16F', W, D, skin); LAND.texture(gl, 7, 'RGBA16F', W, 1, walk)
+      const shots = [[4, 2048, 230], [5, 1024, 115], [6, 2048, 1024]].map(([unit, w, h]) => { const t = LAND.texture(gl, unit, 'RGBA8', w, h, null), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return [f, w, h] })
+      const units = { grain: 0, land: 1, skin: 2, roof: 3, shade: 4, sky: 5, table: 6, route: 7 }, buffer = gl.createBuffer(), len = Math.hypot(.78, .60, .46), toSun = [-.78 / len, .60 / len, -.46 / len]
+      let made
+      function prepare(room) { // shadows belong to one drawing size
+        const roof = new Float32Array(W * D), own = new Float32Array(stems); made = form
+        for (let k = 0; k < W * D; k++) roof[k] = (Math.max(land[k * 4] * 500 + 1200, LAND.LAKE) - BASE) * unit[1] / 300
+        for (let k = 0; k < own.length; k += 4) { const u = own[k] / LENGTH * W, v = own[k + 1] / DEEP * D, r = own[k + 2] * .0085 / LENGTH * W, tall = own[k + 2] * form.stretch * form.km * .0105 / 300, z = roof[(v | 0) * W + (u | 0)], rv = r / W * LENGTH / DEEP / FAR * D
+          for (let j = Math.max(0, Math.ceil(v - rv - .5)); j <= Math.min(D - 1, v + rv + .5); j++) for (let i = Math.max(0, Math.ceil(u - r - .5)); i <= Math.min(W - 1, u + r + .5); i++) roof[j * W + i] = Math.max(roof[j * W + i], z + tall * Math.max(0, 1 - Math.hypot((i - u) / (r + .6), (j - v) / (rv + .6)) ))
+          own[k] *= form.km; own[k + 1] *= form.km * FAR }
+        LAND.texture(gl, 3, 'R16F', W, D, roof); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, own, gl.STATIC_DRAW); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(0, 1)
+        gl.disable(gl.DEPTH_TEST); gl.disableVertexAttribArray(0)
+        for (const [i, open, span] of [[0, 0, [0, 0, ...room]], [1, 1, [0, 0, ...room]], [2, 0, [-200, -260, room[0] + 700, 640]]]) { const [f, w, h] = shots[i]; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); bake({ ...units, open, span, room, toSun, unit }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4) }
+      }
+      draw = (mask = 0) => {
+        if (gl.isContextLost()) return
+        const box = svg.getBoundingClientRect(), dpr = clamp(devicePixelRatio, 1.5, 2), room = [LENGTH * form.km, DEEP * FAR * form.km], mesh = [1200, 170]
+        const w = Math.round(box.width * dpr), h = Math.round(box.height * dpr); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
+        if (made !== form) prepare(room)
+        const all = { ...units, frame: [...form.size, form.left, foot()], eyes: [...form.eyes, 0], unit, room, mesh, toSun, sun: [3.5, 3.05, 2.45], air: [.36, .41, .48], STRETCH: form.stretch, mask }
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+        if (!mask) { wall({ ...all, paper: [.020, .050, .054] }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4) }
+        gl.enable(gl.DEPTH_TEST)
+        ground({ ...all, part: 1 }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, mesh[0] * 2 + 2)
+        ground({ part: 0 }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, mesh[0] * 2 + 2, mesh[1])
+        if (mask) return
+        tree(all); gl.enableVertexAttribArray(0); gl.drawArraysInstanced(gl.TRIANGLES, 0, 18, stems.length / 4); gl.disableVertexAttribArray(0)
+        cord({ ...all, thick: 3, bead: [0, 0, 0, 0] }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, mesh[0] * 2 + 2, 16)
+        cord({ bead: [at * form.km, (LAND.height(at) - BASE) * unit[1], 0, 12] }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 66, 16)
+      }
+      canvas.dataset.scene = 'ready'
+    }
+    // Without WebGL: the same cut and the land behind it, drawn flat from back to front.
+    function sketch() {
+      plain.hidden = false; canvas.hidden = true
+      const pen = plain.getContext('2d'), bands = ['#a99f8b', '#7d5a48', '#a99f8b', '#77797a', '#8d8a78', '#a99f8b', '#7d5a48', '#a99f8b']
+      const lens = (s, m, d) => { const far = 1 + d * FAR * form.km / form.eyes[2]; return [form.eyes[0] + (X(s) - form.eyes[0]) / far, form.eyes[1] + (Y(m) - form.eyes[1]) / far] }
+      draw = () => {
+        plain.width = form.size[0]; plain.height = form.size[1]
+        for (let j = D - 7; j >= 0; j -= 6) for (let i = 0; i < W - 9; i += 8) {
+          const q = [[i, j], [i + 9, j], [i + 9, j + 6], [i, j + 6]].map(([a, b]) => lens(a / (W - 1) * LENGTH, Math.max(land[(b * W + a) * 4] * 500 + 1200, LAND.LAKE), b / (D - 1) * DEEP))
+          const k = (j * W + i) * 4, h = land[k] * 500 + 1200, sx = land[k + 1] * form.stretch, sy = land[k + 2] * form.stretch / 2, rock = ease(.5, .9, Math.hypot(skin[k], skin[k + 1]))
+          const lit = clamp(.42 + .68 * (.78 * sx + .6 + .46 * sy) / Math.hypot(sx, sy, 1), .3, 1.15)
+          pen.fillStyle = h < LAND.LAKE ? '#4d7883' : `rgb(${[126, 128, 82].map((v, c) => mix(v, [204, 196, 180][c], rock) * lit | 0)})`
+          pen.beginPath(); for (const p of q) pen.lineTo(...p); pen.fill() }
+        pen.save(); pen.beginPath(); pen.moveTo(X(0), foot()); for (let s = 0; s <= LENGTH; s += .02) pen.lineTo(X(s), Y(LAND.height(s))); pen.lineTo(X(LENGTH), foot()); pen.clip()
+        for (let b = 0; b < 12; b++) { pen.fillStyle = bands[b % 8]; pen.beginPath(); pen.moveTo(X(0), foot()); for (let s = 0; s <= 8.5; s += .1) pen.lineTo(X(s), Y(1420 - b * 48 + 22 * Math.sin(s * 1.4) - 10 * s)); pen.lineTo(X(8.5), foot()); pen.fill() }
+        pen.restore(); pen.fillStyle = '#1b1c1b'; pen.fillRect(X(0), foot(), LENGTH * form.km, 14)
+        pen.fillStyle = '#ff5426'; pen.beginPath(); pen.arc(X(at), Y(LAND.height(at)), 12, 0, 7); pen.fill()
+      }
+    }
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); delete canvas.dataset.scene; sketch(); draw() })
+    canvas.addEventListener('webglcontextrestored', () => { scene(); draw() })
+    const metres = (m) => Math.round(m).toLocaleString('en') + ' m'
+    const put = (id, [x, y]) => { const el = $(id); el.setAttribute('x', x); el.setAttribute('y', y); return el }
+    function read() {
+      const top = Math.abs(at - 5.2) < .026, m = LAND.height(at), y = form.reading, x = clamp(X(at), form.left + 40, form.size[0] - 120)
+      put('#place', [x, y]).textContent = top ? 'High pass' : at.toFixed(1) + ' km'; put('#value', [x, y + form.labels + 8]).textContent = metres(m)
+      const levels = [[1400, 5.2], [1200, 2.55]].map(([h, s]) => `M${form === TALL ? form.left : form.left - 12} ${Y(h)}H${X(s)}`)
+      $('#lines').setAttribute('d', `M${X(at)} ${y + form.labels + 24}V${foot() + 14}` + levels.join(''))
+      svg.setAttribute('aria-valuenow', at); svg.setAttribute('aria-valuetext', `${top ? 'High pass, ' : ''}${at.toFixed(1)} km, ${metres(m)}`)
+    }
+    function layout() {
+      form = innerWidth < 700 ? TALL : WIDE; unit = [form.km, form.km * form.stretch / 1000]; svg.classList.toggle('tall', form === TALL)
+      svg.setAttribute('viewBox', `0 0 ${form.size.join(' ')}`); form.reading = form === TALL ? 480 : 166
+      put('#name', form.name); put('#brand', form.brand); $('#note').innerHTML = form.notes.map((t, i) => `<tspan x="${form.note[0]}" y="${form.note[1] + i * 38}">${t}</tspan>`).join('')
+      $('#lead').innerHTML = form.lead.map((t, i) => `<tspan x="${form.name[0]}" y="${form.name[1] + 62 + i * 50}">${t}</tspan>`).join('')
+      const base = foot() + 14
+      const tall = form === TALL, text = (words, x, y, anchor) => `<text data-over-art x="${x}" y="${y}" text-anchor="${anchor}">${words}</text>`
+      $('#levels').innerHTML = [1400, 1200, 980].map((h) => tall ? (h > 980 ? text(metres(h), 48, Y(h) - 12, 'start') : '') : text(metres(h), form.left - 24, Y(h) + 10, 'end')).join('')
+      $('#distances').innerHTML = (tall ? [0, 2, 4, 5.2, 8.4] : [0, 2, 4, 5.2, 7, 8.4]).map((s) => text(s === 8.4 ? '8.4 km' : s, X(s), base + form.labels, !tall ? 'middle' : s === 8.4 ? 'end' : s ? 'middle' : 'start')).join('')
+        + (tall ? text('980 m', 48, base + 78, 'start') + text('980 m', 732, base + 78, 'end') : '')
+      let d = ''; for (let s = 0; s < LENGTH; s += .02) d += `${d ? 'L' : 'M'}${X(s).toFixed(1)} ${Y(LAND.height(s)).toFixed(2)}`
+      $('#profile').setAttribute('d', d); read(); draw()
+    }
+    let wide = innerWidth
+    scene(); layout()
+    new ResizeObserver(() => { if (wide !== innerWidth) { wide = innerWidth; requestAnimationFrame(layout) } }).observe(svg)
+    let frame = 0
+    const go = (s) => { at = Math.round(clamp(s, 0, LENGTH) * 20) / 20; read(); frame ||= requestAnimationFrame(() => { frame = 0; draw() }) }
+    const point = (e) => { const b = svg.getBoundingClientRect(); go(((e.clientX - b.left) / b.width * form.size[0] - form.left) / form.km) }
+    svg.onpointerdown = (e) => { svg.setPointerCapture(e.pointerId); point(e) }
+    svg.onpointermove = (e) => { if (svg.hasPointerCapture(e.pointerId) || e.pointerType === 'mouse') point(e) }
+    svg.onkeydown = (e) => { const d = { ArrowLeft: -.1, ArrowDown: -.1, ArrowRight: .1, ArrowUp: .1, PageDown: -1, PageUp: 1, Home: -9, End: 9 }[e.key]; if (d) { go(at + d); e.preventDefault() } }
+    window.pose = (s = 5.2, mask) => { at = s; read(); draw(mask) }
   </script>
 </html>
