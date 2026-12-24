@@ -254,6 +254,8 @@
       float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
         return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
       float fbm(vec2 p) { float a = 0., k = .5; for (int i = 0; i < 4; i++) { a += k * noise(p); p = mat2(.8, .6, -.6, .8) * p * 2.03; k *= .5; } return a; }
+      vec2 disc(int i, float n, float turn) { float a = turn + float(i) * 2.39996; return sqrt((float(i) + .5) / n) * vec2(cos(a), sin(a)); }
+      vec3 film(vec3 x) { float peak = max(x.r, max(x.g, x.b)), y = 1. - exp(-2.1 * pow(peak, 1.15)); x *= y / max(peak, 1e-4); return mix(x, vec3(1), smoothstep(1.8, 8., peak) * .92); }
     </script>
     <script type="x-shader" id="bake">
       in vec2 uv; layout(location = 0) out vec4 o; layout(location = 1) out vec4 o2;
@@ -367,9 +369,20 @@
         vec3 juice = exp(-absorb * a.a * 1.5) * (.45 + 1.9 * a.b * a.b);
         o = vec4(mix(pith * pith * .22, juice, b.a) * step(r, .95) * step(.5, abs(ln.y)) * .5, gl_FragCoord.z); }
     </script>
+    <script type="x-shader" id="near">
+      // A slice right in front of the lens, far out of focus. Every point of it spreads into the shape of the aperture.
+      in vec2 uv; out vec4 o; uniform sampler2D pulpA, pulpB; uniform vec4 spot; uniform vec3 absorb; const float WIDE = .075;
+      void main() {
+        vec2 u = (gl_FragCoord.xy - spot.xy) / spot.z * vec2(1.1, 1.); if (length(u) > 1. + WIDE) discard; vec4 sum = vec4(0); float turn = hash(gl_FragCoord.xy) * .25;
+        for (int i = 0; i < 48; i++) { vec2 q = u + disc(i, 48., turn) * WIDE; float r = length(q); if (r > 1.) continue; vec2 st = mat2(.9, .43, -.43, .9) * q * .5 + .5; vec4 a = textureLod(pulpA, st, 3.), b = textureLod(pulpB, st, 3.);
+          vec3 c = mix(b.rgb * b.rgb * .85, exp(-absorb * a.a * 2.4) * (.55 + 1.1 * a.b) * 1.35, b.a); sum += vec4(c * (.8 + .5 * dot(q, vec2(-.5, .8))), 1); }
+        vec3 c = sum.rgb / max(sum.a, 1.);
+        float k = sum.a / 48.; o = vec4(pow(film(c), vec3(1. / 2.2)) * k, k);
+      }
+    </script>
     <script type="x-shader" id="light">
       in vec3 p, w, wn, ln; in vec4 s; out vec4 o;
-      uniform int kind;                 // 0 set, 1 can, 2 fruit, 3 letters, 4 tab
+      uniform int kind;                 // 0 set, 1 can, 2 fruit, 3 letters, 4 tab, 5 leaf
       uniform vec3 eye, sun, setLit, setShade, absorb, pith, rind, rindB, letter, canTint;
       uniform float base, angle, wipe, way, whole, streak;
       uniform vec3 discAt[3], discX[3], discZ[3]; uniform vec4 runs[12];            // angle, height of the head, radius, where the trail began
@@ -379,7 +392,6 @@
 
       vec4 sunMap(vec3 q) { vec4 m = sunView * vec4(q, 1); return m * .5 + .5; }
       float spin() { return fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.283; }
-      vec2 disc(int i, float n, float turn) { float a = turn + float(i) * 2.39996; return sqrt((float(i) + .5) / n) * vec2(cos(a), sin(a)); }
       // The shadow is sharp where it touches its object and opens with distance.
       float sunlight(vec3 q) {
         float turn = spin(), gap = 0., n = 0., lit = 0.;
@@ -407,14 +419,14 @@
       vec4 fruits(vec3 q, vec3 r) { // cut fruit, as the can and the floor see it
         for (int i = 0; i < 3; i++) { vec3 n = normalize(cross(discZ[i], discX[i])); float t = dot(discAt[i] - q, n) / dot(r, n); if (t < 0.) continue; vec3 d = q + r * t - discAt[i]; vec2 u = vec2(dot(d, discX[i]), dot(d, discZ[i]));
           if (dot(u, u) < 1.) { vec4 a = textureLod(pulpA, u * .5 + .5, 3.), b = textureLod(pulpB, u * .5 + .5, 3.); float side = -sign(dot(r, n)) * dot(n, sun);
-            return vec4(b.rgb * b.rgb * (.25 + POWER * max(side, 0.)) + exp(-absorb * a.a * 2.2) * b.a * max(-side, 0.) * 2.4, exp(-t * .9) * smoothstep(1., .86, dot(u, u))); } }
+            return vec4(b.rgb * b.rgb * (.25 + POWER * max(side, 0.)) + exp(-absorb * a.a * 2.2) * b.a * max(-side, 0.) * 2.4, exp(-t * 3.2) * smoothstep(1., .8, dot(u, u))); } }
         return vec4(0);
       }
       vec4 mirror(vec3 q, vec3 r) { // the can, as the floor sees it
         float a = dot(r.xz, r.xz), b = dot(q.xz, r.xz), k = b * b - a * (dot(q.xz, q.xz) - .90); if (k < 0. || b > 0.) return vec4(0);
         float t = (-b - sqrt(k)) / a; vec3 h = q + r * t; if (h.y > 4.6) return vec4(0); float az = atan(h.x, h.z); vec2 st = vec2((az - angle) / (2. * PI) + .5, (h.y - .24) / 4.5);
         vec3 ink = way * az < wipe ? textureLod(labelB, st, 2.5 + t).rgb : textureLod(labelA, st, 2.5 + t).rgb; ink = mix(vec3(.25), ink * ink, smoothstep(.2, .5, h.y));
-        return vec4(ink * (.25 + 1.1 * max(dot(normalize(h.xz), sun.xz), 0.)), exp(-t * .30) * smoothstep(.0, .5, h.y) * smoothstep(0., .18, k));
+        return vec4(ink * (.25 + 1.1 * max(dot(normalize(h.xz), sun.xz), 0.)), exp(-t * .30) * smoothstep(.0, .5, h.y) * smoothstep(0., .5, k));
       }
       vec3 room(vec3 q, vec3 r, float rough) {
         float wide = .02 + rough * .5; vec3 c;
@@ -428,7 +440,6 @@
         vec4 f = kind == 1 ? fruits(q, r) : vec4(0); return mix(c, f.rgb, f.a);
       }
       float ggx(float nh, float a) { a *= a; float d = nh * nh * (a - 1.) + 1.; return a / (PI * d * d); }
-      vec3 film(vec3 x) { float peak = max(x.r, max(x.g, x.b)), y = 1. - exp(-2.1 * pow(peak, 1.15)); x *= y / max(peak, 1e-4); return mix(x, vec3(1), smoothstep(1.8, 8., peak) * .92); }
 
       void main() {
         if (w.y < base - .001) discard;
@@ -480,11 +491,11 @@
             float g = pow(max(dot(q, h), 0.), 420.) * 14. * smoothstep(.2, .7, bead.b); body += st3 * g + room(w, rr2, .02) * (.03 + .5 * pow(1. - max(dot(q, v), 0.), 4.));
             c = mix(c, body, bead.a);
           }
-          if (!side) { float ring = smoothstep(.0, .05, abs(length(p.xz) - .70)); c = metalC * mix(.55, 1., ring) * (y < .24 ? .6 : 1.); }
+          if (!side) { float ring = smoothstep(.0, .05, abs(length(p.xz) - .70)); c = metalC * mix(.55, 1., ring) * (y < .24 ? .6 : 1.); if (y < .24) c = mix(c, setShade * .35 + .03, .7); }
           c *= mix(.18, 1., smoothstep(.0, .42, w.y));
         }
         else if (kind == 2) {
-          float r = length(p.xz); bool face = whole < .5 && abs(ln.y) > .5 && r < .99 && p.y > -.5;
+          float r = length(p.xz); bool face = whole < .5 && abs(ln.y) > .5 && r < .968 && p.y > -.5;
           lit = sunlight(s.xyz); vec3 h = normalize(v + sun);
           if (face) {
             vec2 st = p.xz * .5 + .5, gx = dx.xz * .5, gy = dy.xz * .5; vec4 a = textureGrad(pulpA, st, gx, gy), b = textureGrad(pulpB, st, gx, gy); float meat = b.a;
@@ -492,11 +503,11 @@
             vec2 in2 = vec2(dot(v, X), dot(v, Z)) / max(dot(v, n), .35) * .022 * meat; vec4 deep = textureGrad(pulpB, st - in2, gx * 2.5, gy * 2.5), a2 = textureGrad(pulpA, st - in2, gx * 2.5, gy * 2.5); // a second look, below the surface
             vec3 skin = mix(b.rgb * b.rgb, deep.rgb * deep.rgb, .42 * meat);
             float front = max(dot(m, sun), 0.) * step(0., dot(n, sun)), back = max(-dot(n, sun), 0.), thick = mix(a.a, a2.a, .4);
-            vec3 through = mix(pith * pith * mix(vec3(1), exp(-absorb * .5), .6) * .30 * (.7 + .5 * smoothstep(.75, .95, r)), exp(-absorb * thick * 2.3) * (.30 + 1.25 * a.b * a.b), meat);
+            vec3 through = mix(b.rgb * b.rgb * mix(vec3(1), exp(-absorb * .4), .7) * .62, exp(-absorb * thick * 2.6) * (.62 + .75 * a.b), meat) * (.72 + .5 * dot(normalize(w - model[3].xyz), sun) + .25 * r);
             c = skin * (front * lit * POWER * 1.1 + setLit * .20 + .12 + bounce(w, m) * 1.4) + through * lit * (back * 3.3 + .30 * front * meat);
             float f = .03 + .6 * pow(1. - max(dot(m, v), 0.), 5.); vec3 film2 = normalize(n + (X * e.x + Z * e.y) * .45);
-            c += f * room(w, reflect(-v, m), .06) * mix(.35, 1., meat);
-            c += lit * step(0., dot(n, sun)) * mix(.12, 1., meat) * (pow(max(dot(m, h), 0.), 420.) * 12. + pow(max(dot(film2, h), 0.), 60.) * .30);
+            vec3 z = reflect(-v, m); c += f * room(w, z, .06) * mix(.35, 1., meat) * .7 + back * lit * pow(max(dot(z, vec3(.955, .25, -.16)), 0.), 70.) * mix(.1, .8, meat);
+            c += lit * step(0., dot(n, sun)) * mix(.12, 1., meat) * (pow(max(dot(m, h), 0.), 420.) * 12. + pow(max(dot(film2, h), 0.), 60.) * .13);
           } else {
             vec3 k = pow(abs(ln), vec3(4.)); k /= k.x + k.y + k.z; float z0 = 1.15; vec3 q = p * z0, gx = dx * z0, gy = dy * z0;
             vec4 a = textureGrad(peel, q.zy, gx.zy, gy.zy), b = textureGrad(peel, q.xz, gx.xz, gy.xz), d = textureGrad(peel, q.xy, gx.xy, gy.xy); a.xy = a.xy * 5. - 2.5; b.xy = b.xy * 5. - 2.5; d.xy = d.xy * 5. - 2.5;
@@ -505,17 +516,23 @@
             // Blush lies in streaks that follow the fruit from stem to tip.
             vec2 lay = vec2(p.x * 1.1 + p.y * .7, p.z * 1.1 - p.y * .5); float blush = fbm(lay * 1.2 + 3.) * .75 + fbm(vec2(lay.x * 7., lay.y * 2.5)) * .35; vec3 skin = mix(rind, rindB, smoothstep(.42, .80, blush + .12 * p.y) * streak);
             skin *= (1. - .28 * pit) * (.92 + .16 * noise(p.xy * 40.)); skin = mix(skin, skin * skin * 1.1 + rindB * .12, oil * .5);
-            nl = max(dot(m, sun), 0.); float wrap = max(dot(m, sun) * .85 + .15, 0.); vec3 st3 = stain(s.xyz) * lit;
+            nl = max(dot(m, sun), 0.); float wrap = max(dot(m, sun) * .85 + .15, 0.); wrap = max(wrap, .42 * (1. - whole) * step(abs(p.y), .14) * smoothstep(.05, .5, abs(ln.y))); vec3 st3 = stain(s.xyz) * lit;
             float stem = whole * step(0., p.y) * smoothstep(.115 + .02 * cos(atan(p.x, p.z) * 5.), .095, r); skin = mix(skin * (1. - .35 * whole * smoothstep(.34, .1, r) * step(0., p.y)), vec3(.16, .17, .05) * (.6 + .8 * noise(p.xz * 60.)), stem);
             vec3 z = reflect(-v, m); float f = .04 + .5 * pow(1. - max(dot(m, v), 0.), 5.);
-            c = skin * (st3 * wrap * POWER + setLit * .20 * (1. - .6 * n.y) + .10 + bounce(w, m) * 1.6) + f * room(w, z, .35) * .8 + st3 * nl * (ggx(max(dot(m, h), 0.), .34) * .26 + pow(max(dot(m, h), 0.), 200.) * 3.2);
+            c = skin * (st3 * wrap * POWER + setLit * .20 * (1. - .6 * n.y) + .10 + bounce(w, m) * 1.6) + f * room(w, z, .7) * .8 + st3 * nl * (ggx(max(dot(m, h), 0.), .34) * .26 + pow(max(dot(m, h), 0.), 200.) * 3.2);
           }
           c *= .35 + .65 * smoothstep(0., .45, w.y - base);
         }
         else if (kind == 3) {
           lit = sunlight(s.xyz); nl = max(dot(n, sun), 0.); vec3 z = reflect(-v, n); float up = w.y - base;
-          c = letter * (stain(s.xyz) * lit * nl * POWER * 1.25 + setLit * (.40 * exp(-up * 1.1) * (1. - .7 * n.y) + .05) + setShade * .18 + .045) * (.95 + .1 * fbm(w.xy * 9.)) + (.03 + .3 * pow(1. - max(dot(n, v), 0.), 5.)) * room(w, z, .3) * .6;
+          c = letter * (stain(s.xyz) * lit * nl * POWER * 1.5 + setLit * (.45 * exp(-up * 1.1) * (1. - .7 * n.y) + .05) + setShade * .18 + .045) * (.95 + .1 * fbm(w.xy * 9.)) + (.03 + .3 * pow(1. - max(dot(n, v), 0.), 5.)) * room(w, z, .3) * .6;
           c *= .35 + .65 * smoothstep(0., .35, up);
+        }
+        else if (kind == 5) { // a leaf, waxy on top, green light through it
+          if (dot(n, v) < 0.) n = -n; float d = abs(p.z), rib = smoothstep(.022, .006, d) * step(p.x, 1.45), row = abs(fract((p.x - d * .85 + .02 * sin(d * 9.)) * 6.5) - .5), vein = smoothstep(.07, .0, row) * smoothstep(.42, .1, d), puff = row * row * 4.;
+          vec3 m = normalize(n + normalize(model[0].xyz) * (fract((p.x - d * .85) * 6.5) - .5) * -.30 * smoothstep(.02, .1, d)), h = normalize(v + sun), leaf = mix(vec3(.030, .135, .014), vec3(.075, .21, .03), puff) * (.8 + .4 * fbm(p.xz * 7.)); leaf = mix(leaf, vec3(.30, .42, .10), max(rib, vein * .45));
+          lit = sunlight(s.xyz); float f = .04 + .5 * pow(1. - max(dot(m, v), 0.), 5.);
+          c = leaf * (max(dot(m, sun), 0.) * lit * POWER * 1.3 + setLit * .3 + .16) + vec3(.22, .50, .02) * max(-dot(m, sun), 0.) * lit * (1.1 - .5 * vein) + f * room(w, reflect(-v, m), .8) * .5 + lit * step(0., dot(n, sun)) * (ggx(max(dot(m, h), 0.), .42) * .06 + pow(max(dot(m, h), 0.), 90.) * .5);
         }
         else { vec3 r = reflect(-v, n); lit = sunlight(s.xyz); c = vec3(.86, .87, .88) * room(w, r, .12) + lit * ggx(max(dot(n, normalize(v + sun)), 0.), .2) * .9; }
         c = pow(clamp(film(c), 0., 1.), vec3(1. / 2.2));
@@ -530,7 +547,7 @@
       const fruits = [
         { id: 'orange', word: 'ORANGE', name: 'Blood orange', taste: 'A juicy start with a bitter peel finish.', extra: 'blood orange juice and orange peel oil', size: 1, tall: 0.95,
           cut: { n: 10, uneven: 0.34, torn: 0.05, long: 0.23, wide: 0.026, lean: 0.12, cover: 4.2, seeds: 2, form: [0.05, 0.045, 0.085, 0], skin: [0.8, 0.034, 0.005, 0.9], juice: [0.66, 1.5, 0.2, 0.5] },
-          flesh: '#e8421a', blot: '#6e0714', absorb: [0.14, 1.75, 3.6], pith: '#ffe6c2', rind: '#ff8a12', rindB: '#c92a10', streak: 1, set: '#ff6a10', shade: '#a3150f', letter: '#ffd9b8', can: '#f0350f', deep: '#8d0a14', cream: '#ffe9cf' },
+          flesh: '#e8421a', blot: '#6e0714', absorb: [0.14, 2.1, 3.8], pith: '#ffe6c2', rind: '#ff8a12', rindB: '#c92a10', streak: 1, set: '#ff6a10', shade: '#a3150f', letter: '#ffd9b8', can: '#f0350f', deep: '#8d0a14', cream: '#ffe9cf' },
         { id: 'lime', word: 'LIME', name: 'Key lime', taste: 'Tart lime with a cool hint of mint.', extra: 'key lime juice and a touch of mint', size: 0.78, tall: 1.14,
           cut: { n: 9, uneven: 0.22, torn: 0, long: 0.42, wide: 0.036, lean: 0.08, cover: 3.4, seeds: 1, form: [0.03, 0.035, 0.1, 0], skin: [0, 0.03, 0.007, 0.5], juice: [0.35, 0.4, 0.1, 0.35] },
           flesh: '#d9e88c', blot: '#9cbf3a', absorb: [0.75, 0.16, 2.2], pith: '#f7ffdc', rind: '#6ea51c', rindB: '#1f5a14', streak: 0.8, set: '#d3e01a', shade: '#4b8a12', letter: '#f6ffc4', can: '#1f8f3a', deep: '#0c4a24', cream: '#f3ffd2' },
@@ -550,6 +567,7 @@
         const x = x0.map((v, i) => v * c + z1[i] * s), z = cross(x, y), [a, b, d] = scale; return [...x.map((v) => v * a), 0, ...y.map((v) => v * b), 0, ...z.map((v) => v * d), 0, ...at, 1] }
 
       const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' })
+      const FULL = 'out vec2 uv; void main() { uv = vec2(gl_VertexID == 1, gl_VertexID == 2) * 2.; gl_Position = vec4(uv * 2. - 1., 0, 1); }'
       const HEAD = '#version 300 es\nprecision highp float; precision highp sampler2DShadow;\n'
       let programs, meshes, textures, targets, words = new Map(), sets = new Map(), labels = new Map(), pulps = new Map()
 
@@ -577,6 +595,12 @@
         const out = [], ring = outline(profile)
         const put = ([r, y, nr, ny], k) => { const a = (k / sides) * 2 * Math.PI, s = Math.sin(a), c = Math.cos(a); out.push(r * s, y, r * c, nr * s, ny, nr * c) }
         for (let i = 0; i + 1 < ring.length; i++) if (ring[i][0] !== ring[i + 1][0] || ring[i][1] !== ring[i + 1][1]) for (let k = 0; k < sides; k++) { put(ring[i], k); put(ring[i], k + 1); put(ring[i + 1], k + 1); put(ring[i], k); put(ring[i + 1], k + 1); put(ring[i + 1], k) }
+        return mesh(out)
+      }
+      function leaf() { // a curved blade, 1.5 long
+        const out = [], at = (u, v) => { const wide = 0.4 * Math.sin(Math.PI * u ** 0.8) ** 0.85; return [u * 1.5, 0.34 * Math.sin(u * 2.5) - 0.2 * u * u + Math.abs(v) * wide * 0.32 + 0.022 * Math.sin(u * 24) * v * v, v * wide] }
+        const put = (u, v) => { const e = 1e-3, k = Math.min(0.998, Math.max(e * 2, u)), p = at(u, v), s = v < 0 ? -1 : 1, c = Math.max(0.02, Math.abs(v)) * s, [a, b, l, r] = [at(k - e, c), at(k + e, c), at(k, c - e * 5), at(k, c + e * 5)]; out.push(...p, ...unit(cross(r.map((x, i) => x - l[i]), b.map((x, i) => x - a[i])))) }
+        for (let i = 0; i < 40; i++) for (let j = -8; j < 8; j++) for (const [x, y] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) put(((i + x) / 40) ** 1.7, (j + y) / 8)
         return mesh(out)
       }
       const arc = (cx, cy, r, from, to, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const a = ((from + ((to - from) * i) / n) * Math.PI) / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)] })
@@ -637,7 +661,8 @@
         const vertex = $('#vertex').textContent, noise = $('#noise').textContent
         programs = { light: program(vertex, noise + $('#light').textContent), solid: program(vertex, $('#solid').textContent), glow: program(vertex, $('#glow').textContent),
           drop: program($('#dropvertex').textContent, noise + $('#drop').textContent),
-          bake: program('out vec2 uv; void main() { uv = vec2(gl_VertexID == 1, gl_VertexID == 2) * 2.; gl_Position = vec4(uv * 2. - 1., 0, 1); }', noise + $('#bake').textContent) }
+          near: program(FULL, noise + $('#near').textContent),
+          bake: program(FULL, noise + $('#bake').textContent) }
         const edge = 0.13
         meshes = {
           set: (step) => { const out = [], line = outline([[9, 0], [-2.05, 0], ...arc(-2.05, 0.05, 0.05, -90, -180, 4), [-2.1, step - 0.06], ...arc(-2.16, step - 0.06, 0.06, 0, 90, 4), [-7, step], ...arc(-7, step + 5, 5, -90, -180, 16), [-12, 30]])
@@ -646,6 +671,7 @@
           fruit: turn([...Array.from({ length: 37 }, (_, i) => { const a = (i / 36) * Math.PI, nub = 0.05 * Math.exp(-((Math.PI - a) ** 2) * 60) - 0.06 * Math.exp(-(a ** 2) * 40); return [Math.sin(a), -Math.cos(a) * (1 + nub)] })], 96),
           half: turn([...Array.from({ length: 25 }, (_, i) => { const a = (i / 24) * 0.5 * Math.PI; return [Math.sin(a) * 0.985 + 0.015 * Math.sin(a), -Math.cos(a) - 0.03] }), ...arc(0.97, 0, 0.03, 0, 90, 4), [0.97, 0.03], [0, 0.03]], 112),
           slice: turn([[0, -edge], [0.96, -edge], [0.96, -edge], ...arc(0.96, -edge + 0.04, 0.04, -90, 0, 4), ...arc(0.96, edge - 0.04, 0.04, 0, 90, 4), [0.96, edge], [0, edge]], 128),
+          leaf: leaf(),
           tab: extrude(200, 320, (g) => { g.beginPath(); g.roundRect(40, 20, 120, 270, 58); g.roundRect(68, 44, 64, 92, 30); g.roundRect(84, 190, 32, 44, 14); g.fill('evenodd') }, 300, 0.05, 0.03),
         }
         textures = { dew: bake(0, 1536, 768), peel: bake(2, 1024, 1024) }
@@ -678,7 +704,7 @@
         const loose = [paper(size, size, 1), paper(size, size, 6)], done = [paper(size, size, levels(size)), paper(size, size, levels(size))], depth = gl.createRenderbuffer()
         gl.bindTexture(gl.TEXTURE_2D, loose[0]); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.bindTexture(gl.TEXTURE_2D, null)
         into(loose, size, size, () => { gl.bindRenderbuffer(gl.RENDERBUFFER, depth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, size, size); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth)
-          gl.clearBufferfv(gl.COLOR, 0, [0.5, 0.5, 0, 0.2]); gl.clearBufferfv(gl.COLOR, 1, [...color.blot.map((x) => Math.sqrt(x * 0.5)), 1]); gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT)
+          gl.clearBufferfv(gl.COLOR, 0, [0.5, 0.5, 0, 0.55]); gl.clearBufferfv(gl.COLOR, 1, [...color.blot.map((x) => Math.sqrt(x * 0.5)), 1]); gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT)
           gl.useProgram(programs.drop.p); set(programs.drop, color); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, data.length / 12) })
         into(done, size, size, () => { gl.useProgram(programs.bake.p); loose.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); if (i) gl.generateMipmap(gl.TEXTURE_2D) }); set(programs.bake, { ...color, what: 1, dropA: 0, dropB: 1 }); gl.drawArrays(gl.TRIANGLES, 0, 3) })
         gl.activeTexture(gl.TEXTURE0); for (const t of done) { gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D) }
@@ -693,18 +719,18 @@
           if (narrow) { g.textAlign = 'center'; g.fillText(s, 900, 190) } else { g.textAlign = 'right'; g.fillText(s.slice(0, half), 900 - gap, 190); g.textAlign = 'left'; g.fillText(s.slice(half), 900 + gap, 190) } }, px, 0.45, 0.018) })
 
       // Everything that moves.
-      let index = 0, before = 0, change = 1, way = -1, angle = -0.2, spin = 0, goal = 0, visible = true, quality = 1, seenAt = 0, unitPx = 100, held = null, narrow = false, W = 1, H = 1, ratio = 1, frame = 0, last = 0, slow = 0, chained = false
+      let index = 0, before = 0, change = 1, way = -1, angle = -0.2, spin = 0, goal = 0, visible = true, quality = 1, seenAt = 0, unitPx = 100, held = null, narrow = false, W = 1, H = 1, ratio = 1, spot = null, frame = 0, last = 0, slow = 0, chained = false
       let random = 7; const chance = () => (random = (random * 16807) % 2147483647) / 2147483647
-      const runs = Array.from({ length: 12 }, (_, i) => ({ a: 0.75 + chance() * 1.7 + (i % 2) * Math.PI, y: 0.8 + chance() * 3, r: 0.035 + chance() * 0.035, top: 0 })); for (const r of runs) r.top = r.y + 0.3 + chance() * 1.2
+      const runs = Array.from({ length: 12 }, (_, i) => ({ a: [-0.62, 0.72, 1.05, 0.38][i] ?? 0.75 + chance() * 1.7 + (i % 2) * Math.PI, y: 0.8 + chance() * 3, r: 0.035 + chance() * 0.035, top: 0 })); for (const r of runs) r.top = r.y + 0.3 + chance() * 1.2
       const ease = (t) => t * t * (3 - 2 * t), blend = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t)
       const placesWide = [ // kind, place, axis, roll, scale, how far it turns
-        ['half', [-2.3, 0, 1.7], [-0.2, 0.5, 0.84], 0.3, 0.92],
+        ['half', [-2.95, 0, 1.75], [-0.2, 0.5, 0.84], 0.3, 0.92],
         ['slice', [2.3, 0, 1.3], [0.8, 0.1, 0.62], 0.9, 1.22],
-        ['slice', [-5.05, 1.5, -2.75], [0.84, 0.12, 0.55], 0.2, 0.72],
-        ['fruit', [-3.75, 0, -0.35], [0.42, 0.86, 0.3], 0.4, 1.06],
+        ['slice', [-5.25, 1.5, -2.75], [0.84, 0.12, 0.55], 0.2, 0.72],
+        ['fruit', [-4.15, 0, -0.75], [0.42, 0.86, 0.3], 0.4, 1.06],
       ]
       const placesTall = [
-        ['half', [-1.45, 0, 1.7], [-0.2, 0.5, 0.84], 0.3, 0.76],
+        ['half', [-1.55, 0, 2.15], [-0.2, 0.5, 0.84], 0.3, 0.74],
         ['slice', [1.5, 0, 1.0], [0.78, 0.1, 0.62], 0.9, 1],
       ]
       function scene() {
@@ -720,35 +746,56 @@
           const u = Math.min(1, Math.max(0, change * 1.35 - i * 0.09)), e = ease(u), flip = e * Math.PI * 2 * (change < 1 ? 1 : 0), f = e < 0.25 + 0.02 * i ? a : b, size = k * (a.size + (b.size - a.size) * e), y = unit(up)
           const flat = Math.hypot(up[0], up[2]) / Math.hypot(...up), s = Math.sin(flip), c = Math.cos(flip), rest = shape === 'slice' ? size * (flat + 0.13 * y[1]) : size * Math.hypot(flat, f.tall * y[1]), axis = shape === 'fruit' ? y : [y[0] * c + y[2] * s, y[1], y[2] * c - y[0] * s]
           list.push({ mesh: shape, kind: 2, f, i: f === a ? before : index, floor: at[1], m: stand([at[0] * (0.86 + 0.14 * size), at[1] + rest - 0.02 + 1.5 * 4 * u * (1 - u), at[2]], axis, roll + e * 2 * way, [size, shape === 'slice' ? size : size * f.tall, size]) })
+          if (shape === 'fruit') { const { m } = list.at(-1), top = [0, 1, 2].map((i) => m[12 + i] + m[4 + i] * 0.93); list.push({ mesh: 'leaf', kind: 5, floor: at[1], m: stand(top, [axis[0] - 0.35, axis[1] - 0.1, axis[2] + 0.25], 0.6, [0.9, 0.9, 0.9]) }) }
         }
         return { list, t, a, b }
       }
-      // Without WebGL: the same set as a flat, finished picture.
+      // Without WebGL: the same set, painted once in two dimensions.
+      const UP = 0.27 // the camera looks down a little
+      function framing() { const box = stage.getBoundingClientRect(), top = box.top - hero.getBoundingClientRect().top; return { cy: top + box.height / 2, scale: Math.min(box.height / (narrow ? 7.7 : 6.1), box.width / (narrow ? 4.9 : 11)), high: narrow ? 2.85 : 2.25 } }
+      function cutFace(g, f, s, glow) { // drops of juice inside every segment
+        const { n, form, uneven } = f.cut, step = (2 * Math.PI) / n, ink = (k) => (glow ? `rgb(${f.absorb.map((x) => 255 * Math.exp(-x * (0.5 + 0.8 * k)) ** 0.6)})` : `color-mix(in oklab, ${f.flesh}, ${f.blot} ${k * 90}%)`)
+        const fill = (color, r) => { g.fillStyle = color; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill() }; random = 11 + n
+        fill(f.rind, s); fill(f.pith, s * (1 - form[0]))
+        for (let i = 0; i < n; i++) { const a = (i + (chance() - 0.5) * uneven * 0.6) * step, r = s * (1 - form[0] - form[1] * 1.1), core = s * form[2]; g.save(); g.rotate(a); g.beginPath(); g.moveTo(core, 0); g.arc(0, 0, r - s * 0.05, -step / 2 + 0.05, step / 2 - 0.05); g.closePath()
+          g.lineJoin = 'round'; g.lineWidth = s * 0.055; g.fillStyle = g.strokeStyle = ink(0.8); g.fill(); g.stroke(); g.clip()
+          for (let k = 0; k < 70; k++) { const at = core + (r - core) * Math.sqrt(chance()), b = (chance() - 0.5) * step, long = s * f.cut.long * 0.42, wide = s * f.cut.wide * 0.9
+            g.save(); g.rotate(b); g.translate(at, 0); g.rotate(b * f.cut.lean); g.fillStyle = ink(chance()); g.beginPath(); g.ellipse(0, 0, long, wide, 0, 0, 7); g.fill(); if (k % 3 === 0) { g.fillStyle = '#fff9'; g.beginPath(); g.ellipse(long * 0.2, -wide * 0.4, long * 0.3, wide * 0.16, 0, 0, 7); g.fill() } g.restore() }
+          g.restore() }
+      }
       function flat() {
-        const c = $('#still'), g = c.getContext('2d'), f = fruits[index], box = stage.getBoundingClientRect(), top = box.top - hero.getBoundingClientRect().top; W = hero.clientWidth; H = hero.clientHeight; narrow = W < 700
-        const k = Math.min(devicePixelRatio, 2), h = Math.min(box.height * 0.86, narrow ? W * 1.05 : W * 0.5), r = h * 0.208, y0 = top + (box.height - h) / 2 + (narrow ? h * 0.07 : 0), x0 = W / 2; canvas.hidden = true; c.hidden = false; unitPx = r
-        c.width = W * k; c.height = H * k; g.scale(k, k); const back = g.createRadialGradient(W * 0.4, H * 0.5, 0, W * 0.4, H * 0.5, W * 0.9)
-        back.addColorStop(0, f.set); back.addColorStop(1, `color-mix(in srgb, ${f.set} 82%, ${f.shade})`); g.fillStyle = back; g.fillRect(0, 0, W, H)
-        const word = f.word, big = narrow ? (W * 1.12) / word.length : h * 0.52; g.font = `1000 ${big}px DM`; g.fillStyle = f.letter; g.textAlign = 'center'; const base = narrow ? y0 + big * 0.1 : y0 + h * 0.62
-        if (narrow) g.fillText(word, x0, base); else { const n = word.length / 2; g.textAlign = 'right'; g.fillText(word.slice(0, n), x0 - r * 1.25, base); g.textAlign = 'left'; g.fillText(word.slice(n), x0 + r * 1.25, base) }
-        const shadow = (x, y, s, l) => { g.fillStyle = f.shade; g.globalAlpha = 0.8; g.beginPath(); g.ellipse(x + l, y - l * 0.09, l + s * 0.6, s * 0.2, -0.09, 0, 7); g.fill(); g.globalAlpha = 1 }
-        const round = (x, y, s) => { shadow(x, y + s * 0.95, s, s * 1.1); g.save(); g.translate(x, y); g.fillStyle = f.rind; g.beginPath(); g.arc(0, 0, s, 0, 7); g.fill(); g.fillStyle = f.pith; g.beginPath(); g.arc(0, 0, s * 0.95, 0, 7); g.fill(); const n = f.cut.n, a = Math.PI / n
-          for (let i = 0; i < n; i++) { g.rotate(2 * a); const s1 = s * (0.95 - f.cut.form[1] * 1.3), m = g.createRadialGradient(0, -s * 0.3, 0, 0, -s * 0.5, s * 0.8); m.addColorStop(0, f.flesh); m.addColorStop(1, i % 3 ? f.flesh : f.blot); g.fillStyle = g.strokeStyle = m; g.lineJoin = 'round'; g.lineWidth = s * 0.07; g.beginPath(); g.moveTo(0, -s * 0.18); g.arc(0, 0, s1 - s * 0.04, -Math.PI / 2 - a + 0.09, -Math.PI / 2 + a - 0.09); g.closePath(); g.fill(); g.stroke() } g.restore() }
-        const s = r * 0.98 * f.size, floor = y0 + h; shadow(x0, floor - r * 0.12, r, r * 2); if (!narrow) round(x0 - r * 3.4, floor - s * 0.7, s); round(x0 + r * (narrow ? 1.7 : 3.1), floor - s * 0.75, s * 0.94)
-        g.save(); g.beginPath(); g.roundRect(x0 - r, y0 + h * 0.03, 2 * r, h * 0.97, [r * 0.3, r * 0.3, r * 0.22, r * 0.22]); g.clip(); const art = keep(labels, f.id, () => label(f, false))
-        for (let x = -r; x < r; x += 1) { const u = (((Math.asin(Math.max(-1, Math.min(1, x / r))) - angle) / (2 * Math.PI) + 0.5) % 1 + 1) % 1; g.drawImage(art, u * (LW - 2), 0, 2, LH, x0 + x, y0, 1.6, h) }
-        const shine = g.createLinearGradient(x0 - r, 0, x0 + r, 0); for (const [at, tone] of [[0, '#0006'], [0.1, '#0002'], [0.16, '#fff9'], [0.3, '#fff5'], [0.34, '#fff0'], [0.72, '#0002'], [0.82, '#fff5'], [0.86, '#0003'], [1, '#0008']]) shine.addColorStop(at, tone)
-        g.fillStyle = shine; g.fillRect(x0 - r, y0, 2 * r, h); g.restore()
-        const rim = g.createLinearGradient(x0 - r, 0, x0 + r, 0); for (const [at, tone] of [[0.1, '#888'], [0.3, '#fff'], [0.55, '#999'], [0.8, '#eee'], [0.9, '#777']]) rim.addColorStop(at, tone); g.fillStyle = rim; g.beginPath(); g.ellipse(x0, y0 + h * 0.03, r * 0.88, r * 0.14, 0, 0, 7); g.fill(); g.fillStyle = '#0004'; g.beginPath(); g.ellipse(x0, y0 + h * 0.032, r * 0.78, r * 0.1, 0, 0, 7); g.fill()
-        if (narrow) round(x0 - r * 1.75, floor - s * 0.55, s * 0.95)
+        const c = $('#still'), g = c.getContext('2d'), f = fruits[index], k = Math.min(devicePixelRatio, 2); W = hero.clientWidth; H = hero.clientHeight; narrow = W < 700; canvas.hidden = true; c.hidden = false; c.width = W * k; c.height = H * k; g.scale(k, k)
+        const { cy, scale: u, high } = framing(), X = (x) => W / 2 + x * u, Y = (y, z) => cy - (y - high) * u * Math.cos(UP) + z * u * Math.sin(UP), ledge = narrow ? 4.5 : 1.5; unitPx = u
+        const light = g.createRadialGradient(W * 0.4, H * 0.5, 0, W * 0.4, H * 0.5, W * 0.9); light.addColorStop(0, f.set); light.addColorStop(1, `color-mix(in srgb, ${f.set} 90%, ${f.shade})`); g.fillStyle = light; g.fillRect(0, 0, W, H)
+        g.globalAlpha = 0.16; g.fillStyle = f.shade; g.fillRect(0, Y(ledge, -2.1), W, Y(0, -2.1) - Y(ledge, -2.1)); g.globalAlpha = 1
+        const shadow = (x, y, z, wide, long, color = f.shade) => { g.save(); g.translate(X(x), Y(y, z)); g.rotate(-0.1); g.fillStyle = color; g.beginPath(); g.ellipse(long * u * 0.5, 0, (long / 2 + wide * 0.3) * u, wide * u * 0.24, 0, 0, 7); g.fill(); g.restore() }
+        shadow(0, 0, -0.4, 2, 7)
+        for (const [shape, [x, y, z], , , k2] of narrow ? placesTall : placesWide) { const s = k2 * f.size; shadow(x, y, z, s * 1.5, s * 3); if (shape === 'slice') { g.globalAlpha = 0.75; shadow(x + s * 0.55, y, z - 0.1, s, s * 2.4, f.flesh); g.globalAlpha = 1 } }
+        // Letters: the back first, then the face.
+        const size = narrow ? (f.word.length > 4 ? 0.78 : 1.25) : f.word.length > 4 ? 1.3 : 1.62, half = f.word.length / 2, gap = half > 2 ? 205 : 170
+        for (let i = 10; i >= 0; i--) { g.save(); g.translate(X(0), Y(ledge, -2.9 - i * 0.045)); g.scale((u * size) / 200, (u * (narrow ? size * 1.35 : 2.35)) / 200); g.font = '1000 250px DM'; g.letterSpacing = '-6px'; g.fillStyle = i ? `color-mix(in srgb, ${f.letter} 55%, ${f.shade})` : f.letter
+          if (narrow) { g.textAlign = 'center'; g.fillText(f.word, 0, 0) } else { g.textAlign = 'right'; g.fillText(f.word.slice(0, half), -gap, 0); g.textAlign = 'left'; g.fillText(f.word.slice(half), gap, 0) } g.restore() }
+        const can = () => { const x0 = X(0), y0 = Y(4.72, 0), h = Y(0, 0.4) - y0, r = u, art = keep(labels, f.id, () => label(f, false))
+          g.save(); g.beginPath(); g.roundRect(x0 - r, y0, 2 * r, h, [r * 0.3, r * 0.3, r * 0.3, r * 0.3]); g.clip()
+          for (let x = -r; x < r; x += 1) { const v = (((Math.asin(Math.max(-1, Math.min(1, x / r))) - angle) / (2 * Math.PI) + 0.5) % 1 + 1) % 1; g.drawImage(art, v * (LW - 2), 0, 2, LH, x0 + x, y0, 1.6, h) }
+          const shine = g.createLinearGradient(x0 - r, 0, x0 + r, 0); for (const [at, tone] of [[0, '#0005'], [0.1, '#0001'], [0.16, '#fff8'], [0.3, '#fff4'], [0.34, '#fff0'], [0.72, '#0002'], [0.82, '#fff5'], [0.86, '#0003'], [1, '#0008']]) shine.addColorStop(at, tone)
+          g.fillStyle = shine; g.fillRect(x0 - r, y0, 2 * r, h); g.fillStyle = '#0006'; g.fillRect(x0 - r, y0 + h * 0.955, 2 * r, h); g.restore()
+          const rim = g.createLinearGradient(x0 - r, 0, x0 + r, 0); for (const [at, tone] of [[0.1, '#888'], [0.3, '#fff'], [0.55, '#999'], [0.8, '#eee'], [0.9, '#777']]) rim.addColorStop(at, tone)
+          g.fillStyle = rim; g.beginPath(); g.ellipse(x0, y0 + h * 0.03, r * 0.9, r * 0.24, 0, 0, 7); g.fill(); g.fillStyle = f.can; g.beginPath(); g.ellipse(x0, y0 + h * 0.034, r * 0.8, r * 0.19, 0, 0, 7); g.fill() }
+        const items = (narrow ? placesTall : placesWide).map((place) => [place[1][2], () => { const [shape, [x, y, z], up, roll, k2] = place, s = k2 * f.size, n = unit(up), px = X(x * (0.86 + 0.14 * s)), py = Y(y + s, z), R = s * u, face = Math.max(0.3, n[1] * Math.sin(UP) + n[2] * Math.cos(UP));
+          g.save(); g.translate(px, py)
+          if (shape === 'fruit') { const skin = g.createRadialGradient(-R * 0.4, -R * 0.35, 0, 0, 0, R * 1.05); skin.addColorStop(0, '#fff'); skin.addColorStop(0.14, `color-mix(in srgb, ${f.rind} 70%, white)`); skin.addColorStop(0.4, f.rind); skin.addColorStop(1, f.rindB); g.fillStyle = skin; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill()
+            g.translate(R * 0.3, -R * 0.78); g.fillStyle = '#3f8f3c'; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-R * 0.1, -R * 0.75, -R * 0.8, -R * 0.7, -R * 1.1, -R * 0.45); g.bezierCurveTo(-R * 0.8, -R * 0.1, -R * 0.4, R * 0.1, 0, 0); g.fill(); g.strokeStyle = '#a5cf73'; g.lineWidth = R * 0.03; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-R * 0.5, -R * 0.45, -R * 1.1, -R * 0.45); g.stroke() }
+          else { g.save(); if (shape === 'half') { g.fillStyle = f.rindB; g.beginPath(); g.arc(R * 0.08, R * 0.06, R, 0, 7); g.fill() } g.scale(face, 1); if (shape === 'slice') for (let i = 12; i > 0; i--) { g.fillStyle = f.rind; g.beginPath(); g.arc((-i / 12) * n[0] * R * 0.26 / face, 0, R, 0, 7); g.fill() } g.rotate(roll); cutFace(g, f, R, shape === 'slice'); g.restore() }
+          g.restore() }])
+        for (const [, paint] of [...items, [0, can]].sort((a, b) => a[0] - b[0])) paint()
       }
       const SUN = unit([-0.8, 0.5, 0.3])
       function draw() {
         if (!gl || gl.isContextLost()) return flat()
-        const { list, t, a, b } = scene(), box = stage.getBoundingClientRect(), home = hero.getBoundingClientRect()
+        const { list, t, a, b } = scene()
         // Frame the can in the space the page leaves for it.
-        const cy = box.top - home.top + box.height / 2, D = 24, up = 0.27; unitPx = Math.min(box.height / (narrow ? 7.7 : 6.1), box.width / (narrow ? 4.9 : 11))
-        const focus = [0, narrow ? 2.85 : 2.25, 0], eye = [0, focus[1] + D * Math.sin(up), D * Math.cos(up)], F = unitPx * D
+        const { cy, scale: px, high } = framing(), D = 24, focus = [0, high, 0], eye = [0, high + D * Math.sin(UP), D * Math.cos(UP)], F = px * D; unitPx = px
         const lens = [(2 * F) / W, 0, 0, 0, 0, (2 * F) / H, 0, 0, 0, (2 * cy) / H - 1, -1.0408, -1, 0, 0, -0.408 * 10, 0]
         lens[10] = -(80 + 8) / (80 - 8); lens[14] = (-2 * 80 * 8) / (80 - 8)
         const view = mul(lens, look(eye, focus)), mid = [0.3, 1.8, -1], S = narrow ? 6.4 : 8.6
@@ -775,6 +822,8 @@
           ...discs, absorb: b.absorb,
           blobs: list.filter((o) => o.kind === 1 || o.kind === 2).slice(0, 8).flatMap((o) => (o.kind === 1 ? [0, 0, 1, 1.2] : [o.m[12], o.m[14], Math.hypot(o.m[0], o.m[1], o.m[2]) * (thin(o) ? 0.5 : 0.95), o.m[13] - o.floor])).concat(Array(32).fill(0)).slice(0, 32) })
         each(light, () => true, (o) => { set(light, { kind: o.kind }); if (o.kind === 2) { o.pulp.forEach((t, i) => bind(2 + i, t)); set(light, { absorb: o.f.absorb, pith: lin(o.f.pith), rind: lin(o.f.rind), rindB: lin(o.f.rindB), streak: o.f.streak, whole: o.mesh === meshes.fruit ? 1 : 0 }) } })
+        if (spot) { const sink = 4 * t * (1 - t) * spot[2] * 1.5, f = t < 0.5 ? a : b; gl.useProgram(programs.near.p); cut(t < 0.5 ? before : index).forEach((p, i) => bind(2 + i, p)); set(programs.near, { pulpA: 2, pulpB: 3, absorb: f.absorb, spot: [spot[0], spot[1] - sink, spot[2], 0].map((x) => x * ratio) })
+          gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND) }
         $('.hero').dataset.scene = 'ready'
       }
       function step(dt) {
@@ -790,7 +839,10 @@
         step(dt); draw(); tell(); chained = !!spin || change < 1; if (chained) wake() }
       const wake = () => { frame ||= requestAnimationFrame(tick) }
       const tell = () => { const d = Math.round((((angle * 180) / Math.PI) % 360 + 360) % 360) % 360; stage.setAttribute('aria-valuenow', d); stage.setAttribute('aria-valuetext', `${d}° turned`) }
-      function size() { W = hero.clientWidth; H = hero.clientHeight; narrow = W < 700; ratio = Math.min(devicePixelRatio, 2) * quality; canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio) }
+      function size() { W = hero.clientWidth; H = hero.clientHeight; narrow = W < 700; ratio = Math.min(devicePixelRatio, 2) * quality; canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio)
+        // The blurred slice in front stands where no words are: between them on wide screens, beside the name on a phone.
+        const from = hero.getBoundingClientRect(), left = $('h1').getBoundingClientRect().left - from.left + Math.max(parseFloat(getComputedStyle($('h1')).fontSize) * 7.4, narrow ? 0 : 400), free = (narrow ? W : $('output').getBoundingClientRect().left - 24) - left, r = narrow ? free * 1.25 : Math.min(free * 0.56, 270)
+        spot = free < 60 ? null : narrow ? [W + r * 0.3, H - (stage.getBoundingClientRect().bottom - from.top) - r * 0.5, r] : [left + free / 2, 146 - r, r] }
       const resize = () => { size(); draw() }
 
       function show(step) {
