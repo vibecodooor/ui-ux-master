@@ -54,7 +54,7 @@ To call it by name, type `/ui-ux-master` in Claude Code or `$ui-ux-master` in Co
 | **Airletter** · Write a note and let it fly | **Overprint** · Print a pear from two inks |
 | [![Field notes, an agate beside a list of minerals](media/field-notes.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/duo.html) | [![Proof, a print queue beside a light table](media/proof.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/queue.html) |
 | **Field notes** · Turn a stone, then fold the phone | **Proof** · Move the loupe |
-| [![Vesper, a red reading lamp shining on a raised headline](media/vesper.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/lamp.html) | [![The Lake Loop, a mountain cut open along a hike](media/lake-loop.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/chart.html) |
+| [![Vesper, a red lamp above an open book in a blue room](media/vesper.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/lamp.html) | [![The Lake Loop, a mountain cut open along a hike](media/lake-loop.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/chart.html) |
 | **Vesper** · Pull the lamp closer | **The Lake Loop** · A chart you can read as a mountain |
 
 The eleventh is [After Hours](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/post.html), a poster lit by one lamp.
@@ -66,14 +66,14 @@ When the agent builds something like this, the [light guide](ui-ux-master/refere
 | Without the skill | With the skill |
 | --- | --- |
 | ![A bakery dashboard with its gaps drawn, many of them coral](media/gaps-without.png) | ![A bakery dashboard with every gap drawn in blue](media/gaps-with.png) |
-| 17 different gap sizes | 7 different gap sizes |
+| 17 different gap sizes | 6 different gap sizes |
 
 Blue gaps follow the scale. Coral gaps miss it. We gave three briefs to six fresh sessions of Claude Opus 5.6, half of them with the skill, and published every page unedited.
 
-- Pages made with the skill used fewer gap sizes every time: 9 instead of 32, 7 instead of 17, 11 instead of 14.
-- The audit found controls lower than 44 px on one page made without the skill. It found nothing on the other five pages.
-- Two AI reviewers compared the pairs without knowing which was which. Both preferred the page made **without** the skill for the fan (slightly) and the bakery (clearly), and the skill’s page for the tide app. One version earlier they had picked the skill’s page all three times.
-- What they criticized is now a check in the skill. We have not repeated the test since.
+- Pages made with the skill used fewer gap sizes every time: 11 instead of 32, 6 instead of 17, 7 instead of 14.
+- The audit found controls lower than 44 px on one page made without the skill, and a button that moves when you press it on another. It found nothing on the three pages made with it.
+- Two AI reviewers compared the pairs without knowing which was which. The skill’s page won **two of the six** comparisons, both by a slight margin. The reviewers split on the fan and on the tide app, and both preferred the bakery page made without the skill.
+- What both of them criticized is now a check in the skill. We have not repeated the test since.
 
 The model designs well on its own. The skill makes the result consistent and checked. Three briefs are a small sample. [Open all six pages, the reviews and the limits](benchmark/).
 
@@ -85,7 +85,7 @@ Press **Show spacing** in the gallery, or add `--spacing` to the audit, and ever
 
 The scale starts from six public design systems. Carbon, Atlassian and Fluent publish different steps, and nine of them appear in all three: 2, 4, 8, 12, 16, 24, 32, 40 and 48. Apple publishes no general spacing scale. Five of the six publish breakpoints, and no two sets match. So the [layout standards guide](ui-ux-master/references/standards.md) helps your agent pick one system for the project and stay with it.
 
-We measured our own examples in a browser at two window sizes. The ten in version 2.0 used 40 different gaps and 37 text sizes up to 40 px. The eleven here use 18 and 9. Ten of those gaps are steps of the scale. The others place things inside full-screen scenes.
+We measured our own examples in a browser at two window sizes. The ten in version 2.0 used 40 different gaps and 37 text sizes up to 40 px. The eleven here use 19 and 9. Ten of those gaps are steps of the scale. The others place things inside full-screen scenes.
 
 ## An audit you can repeat
 

@@ -20,6 +20,9 @@ Look at the rendered work before reading your design rationale. In a brief glanc
 | A picture says three and its label says two | Draw the real number, or draw one and write the number beside it. | At the narrowest width every picture still agrees with its label. |
 | A count stands alone in a tab or badge | Say what it counts, such as “3 to pack”. | Someone new can say what the number asks of them. |
 | The moment to act is smaller than the facts around it | Give the time or limit the person controls the largest size. Let the rest explain it. | Asked “when do I have to move?”, a reader points at the biggest number. |
+| The largest number has already passed | Show the next time the person can still act on at that size. When it passes, the one after it takes its place. | Set the clock an hour later. The largest number still lies ahead. |
+| A picture pushes a running timer or its button off the first screen | Fit everything that is running or due now first. Then size the picture. | At 390 × 844 and at 1280 × 720 nobody scrolls to learn what needs them now. |
+| Things to compare run into each other | Give each one its own row on the same scale. In an opened-up view, name every part you show. | With the labels covered, someone can still say which is which. |
 | A chart or scene stops where the window happens to end | Give it a finished edge, or let it continue below the fold on purpose. | Three window heights each show a deliberate bottom edge. |
 | The screen looks finished only with ideal data | Try zero, one, many, slow, offline and unusually long content. | Nothing critical moves out of reach. |
 

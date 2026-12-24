@@ -1,13 +1,13 @@
 # Real light and material
 
-Use a live scene when the person is judging light, material, movement or space. A lamp, a cold drink, a hillside. A queue, a form or a table needs speed, so give it one lit object at most.
+Use a live scene when the person is judging light, material, movement or space. A lamp, a cold drink, a hillside. A queue, a form or a table needs speed, so give it one lit object at most and size it last. On a baker's screen the timer that is about to ring comes before the picture of the tray.
 
 ## Find the picture
 
-1. Pick the one thing the visitor can move and what it changes. In [Vesper](../assets/lamp.html) you pull the lamp and the shadows of the headline follow. If nothing changes, use a still image.
+1. Pick the one thing the visitor can move and what it changes. In [Vesper](../assets/lamp.html) you pull the lamp, and the pool of light and every shadow follow. If nothing changes, use a still image.
 2. Place one main light and make everything obey it. The object, the wall, the headline and the edge glow share its direction and color. Two light directions read as a collage.
 3. Look at photographs of the real object. List three things they show that yours lacks. Fix the largest one, render and list again. Usual candidates are contact shadows, color bouncing off the nearest surface, brighter reflections at grazing angles, and soft shadows that sharpen near the object.
-4. Let the headline sit in the scene once. Press it into the wall, print it on the can or let the light cross it. The scene moves around it. Its letters keep their size, weight and place, and every other word stays plain.
+4. Let the headline sit in the scene once. Print it on the page of a book or on the can, or let the light cross it. The scene moves around it. Its letters keep their size, weight and place, and every other word stays plain.
 
 | Looks dated | Do this |
 | --- | --- |

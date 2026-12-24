@@ -35,7 +35,7 @@ For a new website read direction, standards, CSS and product UX. Add motion and 
 3. For sample content, use fictional, location-neutral details. Never seed examples with personal context, inferred locations, account names, machine paths, private files, or unrelated work. Use supplied identity details only when explicitly intended for this output. Keep sample figures separate from factual claims.
 4. For an open brief, sketch two different compositions using the same content. Change the focal point, reading path, or interaction. Choose the one that best expresses the subject and supports the task. Recoloring a template counts as one composition. Keep exploration internal unless options are requested.
 5. Declare one spacing scale and one set of text sizes before the first component. A request to look “premium” or “clean” becomes these numbers. Use [layout standards](references/standards.md) to pick the authority. The type holds in every state. A choice changes the thing it controls. The headline, the labels and the controls keep their size, weight and place.
-6. Plan every section before you polish the first. For a product, write one line per section saying what it shows that the last one did not. Closer, opened up, in use, from behind. For a tool, write what the first panel answers at a glance, then give each state its own mark. A strong first screen above a long table is half a page.
+6. Plan every section before you polish the first. For a product, write one line per section saying what it shows that the last one did not. Closer, opened up, in use, from behind. For a tool, list everything that is running or due now, each with its button, and fit that list into the first screen at 390 × 844 and at 1280 × 720. A picture gets the room that is left. The largest number is the next one the person can still act on. Then give each state its own mark. A strong first screen above a long table is half a page.
 7. Give one detail a clear job. A trail profile explains the climb. A stone someone turned by hand marks their note in a list. Ask what would break if you swapped in a different product name. If the screen would still fit any business, revise the main idea.
 
 ## Choose a working example
@@ -52,7 +52,7 @@ Open [the interactive collection](Gallery.html) or read the closest source. The 
 | Workshop or craft | [Overprint](assets/print.html) | Put the tool in the visitor's hand. The picture exists only where both inks meet. |
 | Duo or foldable | [Field notes](assets/duo.html) | Share selection and drafts between list and detail as space changes. |
 | Desktop workflow | [Proof](assets/queue.html) | Keep the table fast and plain. Put the one rich picture beside it, where it helps the decision. |
-| Product in real light | [Vesper](assets/lamp.html) | Let one light shape the object, the wall and the headline, and let the visitor move it. |
+| Product in real light | [Vesper](assets/lamp.html) | Let one light shape the lamp, the page and the glass, print the headline where it falls, and let the visitor move it. |
 | Social post | [After Hours](assets/post.html) | Let one colored light draw the subject and keep the event details readable. |
 | Data graphic | [The Lake Loop](assets/chart.html) | Draw the data line exactly, then build the picture up to it. State units and exaggeration on the graphic. |
 

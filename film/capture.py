@@ -164,16 +164,8 @@ def bakery(t):
 
 
 def tide(t):
-    """Move the day forward in two pulls until the sea covers the path."""
-    b = t.box("#scrub")
-    y = b["y"] + b["height"] / 2
-    t.glide(b["x"] + b["width"] * .479, y, .3)
-    t.until(.6)
-    t.page.mouse.down()
-    t.glide(b["x"] + b["width"] * .6, y, .5)
-    t.until(1.5)
-    t.glide(b["x"] + b["width"] * .73, y, .4)
-    t.page.mouse.up()
+    """Say that you have reached the island. The app answers with the time to leave."""
+    t.click(1.1, "#far label", .92, .6)
 
 
 def drag(t, end, seconds):
