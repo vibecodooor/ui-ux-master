@@ -267,7 +267,7 @@
       vec4 dew(vec2 p) {
         vec4 best = vec4(0);
         for (int layer = 0; layer < 4; layer++) {
-          vec2 n = vec2(12, 6) * exp2(float(layer)), q = p * n, c = floor(q);
+          vec2 n = vec2(12) * exp2(float(layer)), q = p * n, c = floor(q);
           float keep = layer == 0 ? .16 : layer == 1 ? .30 : layer == 2 ? .52 : .62;
           for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) {
             vec2 i = c + vec2(x, y), w = mod(i, n) + float(layer) * 71.;
@@ -451,7 +451,7 @@
           if (n.y > .9 && w.z > -2.) { // painted board with a satin varnish
             vec3 r = reflect(-v, n); float f = .03 + .75 * pow(1. - max(dot(n, v), 0.), 5.); vec4 can = mirror(w, r), cut = fruits(w, r);
             c = mix(c, can.rgb, min(can.a * f * 1.7, .5)); c = mix(c, cut.rgb, min(cut.a * f * 1.2, .4) * (1. - can.a));
-            vec2 at = w.xz * .17; float near = smoothstep(3.1, 1., length(w.xz * vec2(1, .9) - vec2(.25, .2)) + 1.6 * fbm(w.xz * 1.3)); vec4 b = texture(dew, at); vec2 e = b.xy * 2. - 1.; float wet = b.a * step(.35, near * b.b * 3.);
+            vec2 at = w.xz * vec2(.17, .085); float near = smoothstep(3.1, 1., length(w.xz * vec2(1, .9) - vec2(.25, .2)) + 1.6 * fbm(w.xz * 1.3)); vec4 b = texture(dew, at); vec2 e = b.xy * 2. - 1.; float wet = b.a * step(.35, near * b.b * 3.);
             if (wet > .01) { // water that ran off the can
               vec3 m = normalize(vec3(e.x, 1.1, e.y)), h = normalize(v + sun); lit = sunlight(s.xyz); float g = .03 + .6 * pow(1. - max(dot(m, v), 0.), 5.);
               c = mix(c, c * (.74 + 1.2 * max(dot(-e, normalize(sun.xz)), 0.) * lit) + g * room(w, reflect(-v, m), .05) + lit * pow(max(dot(m, h), 0.), 300.) * 12., wet); }
@@ -462,11 +462,11 @@
           bool side = y > .24 && y < 4.74 && ln.y < .8 && around > .5;
           vec4 bead = vec4(0); float mist = 0.;
           if (side) {
-            vec2 k = vec2(2., 1.0 * 4.5 / PI);
+            vec2 k = vec2(2., 2.25 / PI);
             bead = textureGrad(dew, st * k + vec2(.31, .16), gx * k, gy * k); bead.xy = bead.xy * 2. - 1.; bead.xy *= bead.a;
             mist = smoothstep(.25, .75, fbm(vec2(az * 1.6, y * .9)) + .12) * smoothstep(.3, .9, y) * (1. - smoothstep(4.1, 4.5, y));
             for (int i = 0; i < 12; i++) { vec4 r = runs[i]; float d = mod(az - r.x + PI, 2. * PI) - PI; d += .02 * sin(y * 9. + float(i)) * r.z * 10.;
-              float path = smoothstep(r.z, r.z * .7, abs(d)) * step(r.y, y) * smoothstep(r.w, r.w - .15, y); bead *= 1. - path; mist *= 1. - path;
+              float trail = r.z * mix(1., .3, clamp((y - r.y) / (r.w - r.y + .01), 0., 1.)), path = smoothstep(trail, trail * .6, abs(d)) * step(r.y, y) * smoothstep(r.w, r.w - .15, y); bead *= 1. - path; mist *= 1. - path;
               vec2 e = vec2(d, y - r.y) / r.z; e.y *= e.y > 0. ? .45 : 1.; float t = length(e); if (t < 1.) bead = vec4(e * mix(.4, 1., t), pow(1. - t * t, .6) * 1.5, smoothstep(1., .9, t)); }
           }
           bool now = way * az < wipe; // the new print arrives from the back
@@ -529,9 +529,9 @@
           c *= .35 + .65 * smoothstep(0., .35, up);
         }
         else if (kind == 5) { // a leaf, waxy on top, green light through it
-          if (dot(n, v) < 0.) n = -n; float d = abs(p.z), rib = smoothstep(.022, .006, d) * step(p.x, 1.45), row = abs(fract((p.x - d * .85 + .02 * sin(d * 9.)) * 6.5) - .5), vein = smoothstep(.07, .0, row) * smoothstep(.42, .1, d), puff = row * row * 4.;
-          vec3 m = normalize(n + normalize(model[0].xyz) * (fract((p.x - d * .85) * 6.5) - .5) * -.30 * smoothstep(.02, .1, d)), h = normalize(v + sun), leaf = mix(vec3(.030, .135, .014), vec3(.075, .21, .03), puff) * (.8 + .4 * fbm(p.xz * 7.)); leaf = mix(leaf, vec3(.30, .42, .10), max(rib, vein * .45));
-          lit = sunlight(s.xyz); float f = .04 + .5 * pow(1. - max(dot(m, v), 0.), 5.);
+          if (dot(n, v) < 0.) n = -n; float d = abs(p.z), rib = smoothstep(.022, .006, d) * step(p.x, 1.45), turn = fract((p.x - d * .85 + .02 * sin(d * 9.)) * 6.5) - .5, row = abs(turn), vein = smoothstep(.07, .0, row) * smoothstep(.42, .1, d), puff = row * row * 4.;
+          vec3 m = normalize(n + normalize(model[0].xyz) * turn * smoothstep(.5, .3, row) * -.45 * smoothstep(.02, .1, d)), h = normalize(v + sun), leaf = mix(vec3(.030, .135, .014), vec3(.075, .21, .03), puff) * (.8 + .4 * fbm(p.xz * 7.)); leaf = mix(leaf, vec3(.30, .42, .10), max(rib, vein * .45));
+          lit = sunlight(sunMap(w + n * .07).xyz); float f = .04 + .5 * pow(1. - max(dot(m, v), 0.), 5.);
           c = leaf * (max(dot(m, sun), 0.) * lit * POWER * 1.3 + setLit * .3 + .16) + vec3(.22, .50, .02) * max(-dot(m, sun), 0.) * lit * (1.1 - .5 * vein) + f * room(w, reflect(-v, m), .8) * .5 + lit * step(0., dot(n, sun)) * (ggx(max(dot(m, h), 0.), .42) * .06 + pow(max(dot(m, h), 0.), 90.) * .5);
         }
         else { vec3 r = reflect(-v, n); lit = sunlight(s.xyz); c = vec3(.86, .87, .88) * room(w, r, .12) + lit * ggx(max(dot(n, normalize(v + sun)), 0.), .2) * .9; }
@@ -549,8 +549,8 @@
           cut: { n: 10, uneven: 0.34, torn: 0.05, long: 0.23, wide: 0.026, lean: 0.12, cover: 4.2, seeds: 2, form: [0.05, 0.045, 0.085, 0], skin: [0.8, 0.034, 0.005, 0.9], juice: [0.66, 1.5, 0.2, 0.5] },
           flesh: '#e8421a', blot: '#6e0714', absorb: [0.14, 2.1, 3.8], pith: '#ffe6c2', rind: '#ff8a12', rindB: '#c92a10', streak: 1, set: '#ff6a10', shade: '#a3150f', letter: '#ffd9b8', can: '#f0350f', deep: '#8d0a14', cream: '#ffe9cf' },
         { id: 'lime', word: 'LIME', name: 'Key lime', taste: 'Tart lime with a cool hint of mint.', extra: 'key lime juice and a touch of mint', size: 0.78, tall: 1.14,
-          cut: { n: 9, uneven: 0.22, torn: 0, long: 0.42, wide: 0.036, lean: 0.08, cover: 3.4, seeds: 1, form: [0.03, 0.035, 0.1, 0], skin: [0, 0.03, 0.007, 0.5], juice: [0.35, 0.4, 0.1, 0.35] },
-          flesh: '#d9e88c', blot: '#9cbf3a', absorb: [0.75, 0.16, 2.2], pith: '#f7ffdc', rind: '#6ea51c', rindB: '#1f5a14', streak: 0.8, set: '#d3e01a', shade: '#4b8a12', letter: '#f6ffc4', can: '#1f8f3a', deep: '#0c4a24', cream: '#f3ffd2' },
+          cut: { n: 9, uneven: 0.22, torn: 0, long: 0.42, wide: 0.036, lean: 0.08, cover: 5, seeds: 1, form: [0.03, 0.035, 0.1, 0], skin: [0, 0.03, 0.007, 0.5], juice: [0.35, 0.8, 0.3, 0.45] },
+          flesh: '#d9e88c', blot: '#9cbf3a', absorb: [0.62, 0.2, 1.9], pith: '#f7ffdc', rind: '#6ea51c', rindB: '#1f5a14', streak: 0.8, set: '#d3e01a', shade: '#4b8a12', letter: '#f6ffc4', can: '#1f8f3a', deep: '#0c4a24', cream: '#f3ffd2' },
         { id: 'ruby', word: 'RUBY', name: 'Ruby grapefruit', taste: 'Pink grapefruit with a pinch of sea salt.', extra: 'pink grapefruit juice and sea salt', size: 1.2, tall: 0.9,
           cut: { n: 12, uneven: 0.3, torn: 0.075, long: 0.24, wide: 0.036, lean: 0.5, cover: 4, seeds: 3, form: [0.04, 0.085, 0.1, 1], skin: [0.12, 0.03, 0.004, 1], juice: [0.45, 0.5, 0.14, 0.6] },
           flesh: '#f2585a', blot: '#c3122c', absorb: [0.1, 1.9, 1.7], pith: '#fff0dc', rind: '#ffc53d', rindB: '#ff7f3a', streak: 0.7, set: '#ff8cae', shade: '#c01f5c', letter: '#fff0ea', can: '#ff5d7e', deep: '#a50f40', cream: '#fff2e4' },
@@ -674,7 +674,7 @@
           leaf: leaf(),
           tab: extrude(200, 320, (g) => { g.beginPath(); g.roundRect(40, 20, 120, 270, 58); g.roundRect(68, 44, 64, 92, 30); g.roundRect(84, 190, 32, 44, 14); g.fill('evenodd') }, 300, 0.05, 0.03),
         }
-        textures = { dew: bake(0, 1536, 768), peel: bake(2, 1024, 1024) }
+        textures = { dew: bake(0, 1536, 1536), peel: bake(2, 1024, 1024) }
         textures.raw = gl.createSampler(); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.samplerParameteri(textures.raw, k, gl.NEAREST) // reads the shadow map as plain distance
         targets = { shade: gl.createFramebuffer(), tint: gl.createFramebuffer(), size: 2048 }
         for (const key of ['shade', 'tint']) { gl.bindFramebuffer(gl.FRAMEBUFFER, targets[key]); const depth = texture(gl.LINEAR, gl.CLAMP_TO_EDGE); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, targets.size, targets.size)
@@ -842,7 +842,7 @@
       function size() { W = hero.clientWidth; H = hero.clientHeight; narrow = W < 700; ratio = Math.min(devicePixelRatio, 2) * quality; canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio)
         // The blurred slice in front stands where no words are: between them on wide screens, beside the name on a phone.
         const from = hero.getBoundingClientRect(), left = $('h1').getBoundingClientRect().left - from.left + Math.max(parseFloat(getComputedStyle($('h1')).fontSize) * 7.4, narrow ? 0 : 400), free = (narrow ? W : $('output').getBoundingClientRect().left - 24) - left, r = narrow ? free * 1.25 : Math.min(free * 0.56, 270)
-        spot = free < 60 ? null : narrow ? [W + r * 0.3, H - (stage.getBoundingClientRect().bottom - from.top) - r * 0.5, r] : [left + free / 2, 146 - r, r] }
+        spot = free < 44 ? null : narrow ? [W + r * 0.3, H - (stage.getBoundingClientRect().bottom - from.top) - r * 0.5, r] : [left + free / 2, 146 - r, r] }
       const resize = () => { size(); draw() }
 
       function show(step) {
