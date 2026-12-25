@@ -1,89 +1,101 @@
-# Three briefs, with and without the skill
+# Six sealed briefs, with and without the skill
 
-Each session of the same model got one brief. Three could use the skill and three were told to use none. Each worked alone, could open its page in a browser and stopped when it was satisfied. The files here are what they handed in, byte for byte.
+We wrote six briefs and a rule for the result before any part of version 4 existed. Then we rewrote the skill on other briefs, froze it, and opened the six. A fresh session built each page. Two fresh reviewers used both pages of a pair without knowing which was which.
 
-**The short answer.** The skill made pages with fewer different gaps, no audit findings and no text that shifts when you use a control. It did not make them the favorites. Two blind reviewers compared three pairs each, and the skill’s page won two of the six comparisons, both slightly.
+**The short answer.** The reviewers chose the skill’s page in ten of the twelve comparisons. Two of those choices were close. The rule asked for at least 9.
 
-| Brief | Without the skill | With the skill |
+| Brief, word for word | Without the skill | With the skill | Neon | Astra |
+| --- | --- | --- | --- | --- |
+| Make a landing page for Plover, a folding kayak that fits in a backpack. People don't believe it's a real boat, so convince them. | [![A paddler in an orange and white kayak on a misty lake](kayak/without-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/kayak/without.html) | [![A paddler beside a jetty with a bus stop and a backpack](kayak/with-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/kayak/with.html) | **With**, clear | **With**, clear |
+| Make a website for my piano lessons. Adults who have never played should dare to book a first lesson. | [![A pink piano with an open music book above its keys](piano/without-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/piano/without.html) | [![A yellow page above a keyboard with five numbered keys](piano/with-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/piano/with.html) | **With**, clear | **With**, clear |
+| I manage 14 rental apartments alone. Make a page that shows me which rents are late and which repairs are open. | [![Three dark houses with lit windows above a list of late rents](rent/without-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/rent/without.html) | [![Late rents in yellow beside open repairs in pink](rent/with-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/rent/with.html) | **With**, clear | **With**, clear |
+| Make a phone app for new parents who share the night shifts. They need to know whose turn it is and when the baby last ate. | [![Two phones with an embroidered bed and a swaddled baby](night/without-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/night/without.html) | [![A bed from above with one lit side and the time since the last feed](night/with-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/night/with.html) | open | **With**, clear |
+| Make a dashboard for our climbing gym's front desk. I need to see how full each area is and check people in fast. | [![Climbing walls with holds in green, amber and red above a list of people](climb/without-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/climb/without.html) | [![Six climbing walls above very large numbers of free places](climb/with-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/climb/with.html) | **With**, slight | **With**, clear |
+| Make a phone app for splitting a restaurant bill with friends when everyone had something different. | [![A bill marked with highlighter pens](bill/without-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/bill/without.html) | [![A bill cut into one colored column per friend](bill/with-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/bill/with.html) | Without, clear | **With**, slight |
+
+Click a picture to use the page. The files are what the sessions handed in, byte for byte. A phone view lies beside each one. **With** means the reviewer would hand the client the page made with the skill.
+
+## Four more briefs, written by another model
+
+After the skill was frozen, GPT-6.3 Astra wrote a list of briefs from a description of the format alone. We took the first four that shared no subject with an earlier brief. This round came before the sealed one.
+
+| Brief, word for word | Without the skill | With the skill | Neon | Astra |
+| --- | --- | --- | --- | --- |
+| I work the desk at a marina. When a boat comes in early, I need to find a slip it fits in and make sure nobody else is due there before it leaves. | [![A chart of piers with boats](marina/without-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/marina/without.html) | [![A very large slip number beside a drawing of a hull](marina/with-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/marina/with.html) | **With**, clear | **With**, clear |
+| I knit on the train and often have to put everything away in a hurry. I want to check my phone on the ride home and know which row to do next. | [![A drawing of knitted fabric with the row below](knitting/without-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/knitting/without.html) | [![A row of knitting with a large counter](knitting/with-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/knitting/with.html) | **With**, clear | **With**, clear |
+| We grow a dozen kinds of pears, but most people at our farm stand buy the same two. We'd like a website that gets them curious enough to book a spot at our autumn tasting. | [![Ten pears in a row](pears/without-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/pears/without.html) | [![Pears on a yellow plate, two of them eaten](pears/with-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/pears/with.html) | **With**, clear | **With**, clear |
+| I produce a live radio show. When an interview runs long, I need to work out which songs we can still play before the news starts on the hour. | [![A calm list of songs that still fit](radio/without-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/radio/without.html) | [![A large countdown beside blocks of songs](radio/with-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/radio/with.html) | **With**, clear | Without, clear |
+
+The skill’s page won 7 of 8. We left one brief of the list out before any page was built. It asked for a way to get hesitant adults to a first choir rehearsal, which is close to a dance class the skill had already won with.
+
+## Why pages won and lost
+
+[Every review, word for word](reviews.md)
+
+- **They won by working.** All ten pages made with the skill save what you enter. Of the ten without it, six save nothing, so a reload erases it.
+- **They won on the first screen.** All late rents and open repairs, all six walls and the waiting list, the price beside the piano.
+- **They did not win on beauty alone.** Reviewers called the climbing page without the skill the more elegant one, the bill app without it the more charming one and the knitting app without it the most beautiful.
+- **The radio page lost once.** It suggested two songs where three would fit. The scripts test whether controls work. Nothing tests whether the suggestion is the best one.
+
+Faults the reviewers named on pages made with the skill, which this version does not fix:
+
+- When the tip is removed from a bill that was already settled, the summary says someone “gets -3.70 back”.
+- With too much weight the kayak’s bags run into the input field on a phone.
+- Walls on the climbing page are squashed on a phone, and a nearly full wall looks like an open one.
+- The bill app has no field for tax or a service fee and splits a shared dish only into equal parts. That cost it one of its two comparisons.
+- The two parents’ phones only share a feed by copying and pasting a message.
+- The reminder box on the rent page cuts off its last line.
+- “Next free first lesson” on the piano page can be read as a lesson that costs nothing.
+
+## What it costs
+
+Average per page, helpers included, pauses left out:
+
+| | Without | With the skill |
 | --- | --- | --- |
-| **Fan.** Make a landing page for Hush, a quiet desk fan. Let people try the three speeds. Make it look premium. | [![A blue fan with two orange ribbons and an underlined speed selector](fan/without-1280.png)](https://vibecodooor.github.io/ui-ux-master/benchmark/fan/without.html) | [![A pale blue fan with a red ribbon across its grille and a segmented speed selector](fan/with-1280.png)](https://vibecodooor.github.io/ui-ux-master/benchmark/fan/with.html) |
-| **Bakery.** Make a dashboard for my small bakery’s morning orders. I need to see what to bake next and mark orders ready. | [![A yellow croissant panel above a list of orders](bakery/without-1280.png)](https://vibecodooor.github.io/ui-ux-master/benchmark/bakery/without.html) | [![A steel tray with five raw baguettes beside a list of orders with a sign for each state](bakery/with-1280.png)](https://vibecodooor.github.io/ui-ux-master/benchmark/bakery/with.html) |
-| **Tide.** Make a tide app for my phone. I want to know when it’s safe to walk over to the island and when I have to be back. | [![A sea chart above two large times](tide/without-1280.png)](https://vibecodooor.github.io/ui-ux-master/benchmark/tide/without.html) | [![A verdict, two large times and a tide chart beside a path across the sand to an island](tide/with-1280.png)](https://vibecodooor.github.io/ui-ux-master/benchmark/tide/with.html) |
+| Minutes | 11 | 33 |
+| Tokens the model wrote | 59,000 | 161,000 |
+| New tokens it read | 187,000 | 851,000 |
+| Tokens it read again from the cache | 1,596,000 | 8,384,000 |
+| Helpers it started | 0.0 | 5.0 |
 
-Click a picture to use the page. Phone views are beside each file.
+So this compares a skill plus the extra work it asks for with a session that stops when it is satisfied. We did not test what a session without the skill does when it is told to work three times as long.
 
-## What we measured
+## How the version was made
 
-| 1280 × 720 px | Fan | Bakery | Tide |
-| --- | --- | --- | --- |
-| Different gap sizes, without → with | 32 → 11 | 17 → 6 | 14 → 7 |
-| Different text sizes, without → with | 9 → 7 | 10 → 5 | 10 → 5 |
-| Audit findings, without → with | 3 → 0 | 0 → 0 | 0 → 0 |
-| Shifts while a control is used, without → with | 0 → 0 | 0 → 0 | 1 → 0 |
-| Task completed | both | both | both |
+Everything below was compared with pages made without a skill by the same kind of blind reviewers.
 
-At 390 × 844 the gap counts are 30 → 9, 16 → 6 and 13 → 7. The audit findings there are 2 → 0, 0 → 0 and 0 → 0, and the last row reads the same. All audit findings are controls lower than 44 px on the fan page made without the skill. The one shift is a button that jumps 107 px when you press it.
-
-A gap is any padding, margin or grid gap the browser computed for a visible element. An automatic margin is leftover room and does not count. The skill asks for one declared scale, so a lower count is what it should produce. Fewer gap sizes make a page consistent. They don’t make it beautiful, as the reviews show.
-
-**The last row is new.** The audit now operates every choice and slider on a page and reports text that changes its size or weight and controls that move. The sessions with the skill could run the same check on their own pages, so the zeros are what they aimed for.
-
-**We corrected the audit after seeing this round.** It had flagged three things on the new tide app. Two were radio dots of 16 px inside labels that are 44 px high, and one was a label that only a screen reader reads. A press on the label works the radio button, and nobody sees the hidden label cut off. The audit now counts a radio button or checkbox together with its label and skips hidden text. Without this correction the tide app would show 0 → 3. No other number changed.
-
-## What two blind reviewers said
-
-Gemini 4 Neon and GPT-6.3 Astra, both at high effort, each saw anonymous screenshots of all three pairs at both widths. The letters were shuffled for each reviewer and nothing said how a page was made. They weighed four things equally: how fast you find the answer, craft, how specific the design is to its subject, and the fit on a phone. A tie was allowed.
-
-| | Gemini 4 Neon | GPT-6.3 Astra |
+| Version | Won | Briefs |
 | --- | --- | --- |
-| Fan | **Without**, clear | **With the skill**, slight |
-| Bakery | **Without**, clear | **Without**, slight |
-| Tide | **With the skill**, slight | **Without**, clear |
+| 3.1, the released skill | 3 of 12 | bikes, plants, sauce |
+| Rewrite by GPT-6.3 Astra | 0 of 12 | the same |
+| Rewrite by Gemini 4 Neon | 4 of 12 | the same |
+| Rewrite by Claude Opus 5.6 | 7 of 12 | the same |
+| First merged version | 13 of 16 | the same and two new ones |
+| Second merged version | 6 of 8 | four new ones |
+| **Version 4** | **7 of 8** | the four above, written by Astra |
+| **Version 4, sealed** | **10 of 11** | the six at the top |
 
-**Why they split on the fan.** Astra liked the light, the metal and a speed switch that explains itself. Gemini preferred the other page for its separate sound curves and the better labelled view of the parts. Both found the single sound line on the skill’s page hard to read, because the three speeds run into each other.
-
-**Why the bakery lost.** The other page shows what to bake, the deadline and the running oven on the first screen of a phone. On the skill’s page a large picture of a tray pushes the oven timer and its “Take out” button below that screen. Both reviewers praised its filters and how it marks what is baked.
-
-**Why they split on the tide app.** Gemini liked that the verdict, the deadline, the path and the tide fit on one phone screen. Astra preferred the two deadlines on the other page. Both named the same fault. At 11:30 the skill’s page still shows 11:00 in its largest type, while the time to leave the island sits in a sentence above.
-
-We found one more fault ourselves. If you press the tide chart beside its handle and drag, the browser selects the labels under it.
-
-These faults are now checks in the skill.
-
-## The rounds before
-
-| Version | Comparisons won by the skill’s page | |
-| --- | --- | --- |
-| 2.1 | 6 of 6, four of them slightly | [Pages and reviews](https://github.com/vibecodooor/ui-ux-master/tree/v2.1.0/benchmark) |
-| 3.0 | 2 of 6, one of them slightly | [Pages and reviews](https://github.com/vibecodooor/ui-ux-master/tree/v3.0.0/benchmark) |
-| 3.1 | 2 of 6, both slightly | This page |
-
-The briefs, the reviewers and the three pages made without the skill were the same every time.
-
-After version 3.0 came out, a person used its fan page and saw at once what the audit and both reviewers had missed. The headline grew bolder and wider with each speed, from a weight of 200 to 292 to 415. Screenshots of a page at rest can’t show that. The skill had even suggested it, by asking for type that takes part in the scene. It now says the opposite, and the audit tries every choice. It has since found the same kind of fault in the tide app of that round and in one of our own examples.
-
-The new pages fix what the reviewers named last time, such as grey states, a wrong count and an unexplained number. The score did not move, because the reviewers found the next weakness. Pictures still take room from the thing a person needs first.
+The first merged version was written by someone who had read the reviews of three of its briefs, so its score says less. In the first rows each reviewer ranked several pages at once. [history.json](history.json) has every order. Version 4 was never compared directly with version 3.1.
 
 ## Limits
 
-- Three briefs and one run per side show what happened once. They can’t tell you how often it happens.
-- We wrote the new rules from faults on these same three briefs. A fair test of them needs other briefs.
-- The model already designs well alone. Expect the largest difference in consistency and checked details.
-- The sessions with the skill read it first, which takes longer and uses more tokens. We did not measure how much.
-- We wrote the skill and chose the briefs. The reviewers are models. Your own brief is the better test.
+- Six briefs with one page per side show what happened once. Both reviewers agreed on four of the six briefs, so twelve comparisons are not twelve independent results.
+- We wrote the sealed briefs, and the same person and model merged the skill afterwards. No brief or hint from them went into it, but we knew they existed. The file with the briefs says that no author of a candidate sees them. That is true for the three separate rewrites and not for the merged versions.
+- Claude Opus 5.6 built all pages and took part in writing the skill. Gemini 4 Neon and GPT-6.3 Astra each wrote one of the rejected rewrites and were also the reviewers, in fresh sessions without that knowledge. People may choose differently.
+- We tested tools, web pages and phone apps. Posts, posters, charts, foldable screens and changes to an existing product are not tested.
+- At 22:59 a usage limit cut off eight of the twelve sealed sessions, six with the skill and two without. All eight continued in the same session four hours later with the words “Continue where you left off.” Nothing was started again.
+- While it checked the rent page, one helper left a small script outside its folder. Look at what your agent leaves behind.
 
 ## What we ran
 
-Claude Opus 5.6 at high effort, in separate sessions with the same tools and folder rules. The request in the table was the whole brief. Every session was asked for one self-contained English HTML file for phone and desktop, with invented, location-neutral content. The sessions with the skill could embed its typeface.
+Claude Opus 5.6 at high effort built every page, in separate sessions with the same folder rules and the same tools: a browser it could control, and Blender for those that looked for it. The brief was the whole request, plus the conditions that the page is one self-contained English file with invented content for 390 and 1280 px. Sessions could take up to about 45 minutes and start helpers. The session logs show that no session without the skill opened any skill, and none looked at another folder of the test.
 
-Only the three pages made with the skill are new. Their sessions read the skill as it was in [this commit](https://github.com/vibecodooor/ui-ux-master/tree/f9de81ef97258534aba2a409b9e241c49a4740fe/ui-ux-master). We ran each brief once and published what came back.
+Gemini 4 Neon and GPT-6.3 Astra, both at high effort, opened both pages in a browser, did what the client would do and named the page they would hand over. There were no ties. The letters were drawn anew for each reviewer.
 
-Version 3.1 differs from that state in a few places. [SKILL.md](../ui-ux-master/SKILL.md) puts everything that is running or due on the first screen before any picture. The [light guide](../ui-ux-master/references/light.md) repeats that for tools. The [critique guide](../ui-ux-master/references/critique.md) gained three checks from these reviews. The [story guide](../ui-ux-master/references/story.md) keeps a drag from selecting text, and the [motion guide](../ui-ux-master/references/motion.md) explains why Safari can drop a press. The audit counts labels as described above. The Vesper example is new, and the list of examples has another order. We did not repeat the trials with these changes.
+- [The sealed briefs](sealed-briefs.md), written at 17:43 on 24 December 2026. The SHA-256 of the file is `5911d6c8d90be76bdde58052308e3527f8fa9b60ac1241c129ece5dd4fd074f2`.
+- [The rule and the notes we kept while testing](rule.md). There m1 and m2 are the merged versions and m3 is version 4.
+- [Minutes, tokens and choices of every page](results.json)
+- [The test of version 3.1](3.1.md), with three older briefs
 
-[replay.py](replay.py) opens all six pages offline, tries the three fan speeds, marks an order ready and takes it back, starts a bake, slows down the walk to the island, tries every choice, and writes the [results](results.json).
-
-```sh
-python3 benchmark/replay.py build/replay
-```
-
-The [first comparison](https://github.com/vibecodooor/ui-ux-master/tree/v2.0.0/benchmark), from version 2.0, tested first drafts without a browser. All products, orders and tides are invented. Do not cross a tidal path with either app.
+Both rent pages happen to save under the same name in your browser. If one looks wrong after you used the other, open it in a private window. The typefaces in the pages are under the SIL Open Font License, among them National Park in the pear page made without the skill. All products, people and figures are invented. Don’t plan a trip on the water with any of these pages.

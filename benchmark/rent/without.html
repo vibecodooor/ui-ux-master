@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Late rents and open repairs</title>
+<style>
+:root{
+  --sky:#b3c2f0; --ink:#1b1e3d; --soft:#545a7d; --line:#dce1f1; --wash:#e8edfb; --paper:#fff;
+  --rent:#cf3518; --fix:#ffc533; --pane:#3b4170;
+  --num:"DIN Alternate","Bahnschrift","D-DIN","Roboto Condensed","Arial Narrow",sans-serif;
+  --text:"Avenir Next","Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --gut:max(16px,env(safe-area-inset-left));
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:500 16px/1.4 var(--text);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+h1,h2,h3{font-family:var(--num);font-weight:700;line-height:1.1;text-wrap:balance}
+ul{list-style:none;padding:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:4px}
+h2:focus{outline:none}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:var(--gut)}
+.nw{white-space:nowrap}
+.num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ---------- street ---------- */
+.top{background:linear-gradient(var(--sky) calc(100% - 36px),var(--ink) 0)}
+.top .wrap{display:grid;gap:24px;padding-top:18px}
+.when{display:flex;flex-wrap:wrap;gap:0 14px;align-items:center;font-size:15px;min-height:28px}
+.when button{background:none;border:0;padding:10px 0;margin:-6px 0;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+h1{font-size:30px;display:grid;gap:12px;margin-top:12px}
+h1 a{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;color:inherit;text-decoration:none;justify-self:start}
+h1 a:hover .say{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.count{min-width:54px;height:54px;padding:0 10px;display:grid;place-items:center;border-radius:6px;font-size:38px;line-height:1}
+.count.r{background:var(--rent);color:#fff}.count.f{background:var(--fix)}
+.count.zero{background:none;box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}
+.say small{display:block;font:500 15px/1.35 var(--text);margin-top:2px}
+
+.street{flex-wrap:wrap;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.house{position:relative;text-align:center}
+.house.flat{margin-top:16px}
+.flats{position:relative;display:flex;flex-direction:column;gap:2px;padding:12px 5px 8px}
+.flats::before{content:"";position:absolute;inset:0 0 -2px;background:var(--ink);z-index:0}
+.house.flat .flats::after{content:"";position:absolute;right:16%;top:-15px;width:15px;height:16px;background:var(--ink)}
+.house.gable .flats{padding-top:46px}
+.house.gable .flats::before{clip-path:polygon(50% 0,100% 74px,100% 100%,0 100%,0 74px)}
+.house.shed .flats{padding-top:30px}
+.house.shed .flats::before{clip-path:polygon(0 24px,100% 0,100% 100%,0 100%)}
+.floor{position:relative;z-index:1;display:flex;justify-content:center}
+.win{background:none;border:0;padding:5px 4px 2px;width:min(50px,11.8vw);color:#ccd4f5;font:700 14px/1 var(--num);display:grid;gap:4px;justify-items:center}
+.win i{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%;max-width:38px;height:34px}
+.win b{background:var(--pane);transition:background-color .5s}
+.win.late b:first-child{background:#ff5a36}
+.win.fix b:last-child{background:var(--fix)}
+.win:hover{color:#fff}.win:hover b{box-shadow:inset 0 0 0 2px #ccd4f5}
+.win:focus-visible{outline-color:#fff;outline-offset:-1px}
+.house p{background:var(--ink);height:36px;line-height:34px;font-size:13px;color:#dfe5fb;white-space:nowrap}
+
+/* ---------- lists on one time axis ---------- */
+section{padding-top:38px}
+h2{font-size:28px}
+.head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px}
+.head .t{grid-column:1/-1;grid-row:2;height:26px}
+.head .btn{grid-column:2;grid-row:1}
+.head .cap{display:none}
+.row{display:grid;grid-template-columns:auto 1fr auto;column-gap:12px;border-top:1px solid var(--line);padding:16px 0}
+.no{min-width:44px;height:44px;padding:0 6px;display:grid;place-items:center;border-radius:5px;background:var(--ink);color:#fff;font-size:24px;line-height:1}
+.who h3{font:600 17px/1.3 var(--text);text-wrap:pretty}
+.who p,.val p{font-size:15px;line-height:1.4;color:var(--soft)}
+.val{text-align:right;max-width:120px}
+.val .num{font-size:24px;line-height:1.2}
+.val strong{font-weight:600;font-size:15px;line-height:1.35;display:block}
+.tag{display:inline-block;background:var(--ink);color:#fff;font:600 13px/1 var(--text);padding:4px 7px;border-radius:4px;vertical-align:2px;margin-left:4px}
+.acts{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{min-height:44px;border:0;border-radius:6px;padding:0 14px;background:var(--wash);font-weight:600;font-size:15px;white-space:nowrap;text-decoration:none;color:var(--ink);display:inline-grid;place-items:center;transition:background-color .15s}
+.btn:hover{background:#d3dcf8}.btn:active{background:#c0ccf3}
+.btn.quiet{background:none;box-shadow:inset 0 0 0 1.5px #c5cde8}
+.btn.quiet:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.main{background:var(--ink);color:#fff}.btn.main:hover{background:#343a6b}
+
+.t{position:relative}
+.row .t{grid-column:1/-1;height:30px;margin:12px 0 14px}
+.t .g{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.t .now{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink);left:var(--now);z-index:2}
+.head .t .now{top:21px}
+.t .d{position:absolute;top:0;font-size:13px;line-height:20px;color:var(--soft);white-space:nowrap;transform:translateX(-50%)}
+
+.t .d.today{left:var(--now);color:var(--ink);font-weight:700}
+.head .t .g{top:21px}
+.bar{position:absolute;top:50%;height:28px;margin-top:-14px;border-radius:4px 0 0 4px;z-index:1;font-size:14px;font-weight:600;line-height:28px;white-space:nowrap}
+.bar.r{background:var(--rent);color:#fff}.bar.f{background:var(--fix)}
+.bar .in{padding-left:10px}
+.bar .out{position:absolute;right:calc(100% + 7px);color:var(--ink);background:var(--paper);padding:0 3px}
+.bar u{position:absolute;top:0;bottom:0;width:2px;background:var(--paper)}
+.visit{position:absolute;top:50%;height:0;border-top:2px dotted var(--ink)}
+.visit::after{content:"";position:absolute;right:-6px;top:-7px;width:12px;height:12px;background:var(--fix);box-shadow:inset 0 0 0 2px var(--ink);transform:rotate(45deg)}
+.after{border-top:1px solid var(--line);padding-top:14px;color:var(--soft);font-size:15px}
+.none{border-top:1px solid var(--line);padding:26px 0;font-size:18px}
+
+/* ---------- all apartments ---------- */
+.all{padding-bottom:72px}
+.cols{display:grid;gap:30px;margin-top:18px}
+.cols h3{font:600 17px/1.3 var(--text);padding-bottom:8px}
+.flatrow{display:grid;grid-template-columns:34px 1fr auto;gap:0 10px;align-items:center;width:100%;min-height:52px;padding:7px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left}
+.flatrow:hover{background:var(--wash)}
+.flatrow .num{font-size:20px;text-align:center}
+.flatrow .nm{font-weight:600;line-height:1.3}
+.flatrow small{font-size:14px;color:var(--soft);font-weight:500;display:block}
+.flatrow .st{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:14px;color:var(--soft)}
+.chip{display:block;padding:3px 7px;border-radius:4px;font-weight:600;line-height:1.25}
+.chip.r{background:var(--rent);color:#fff}.chip.f{background:var(--fix);color:var(--ink)}
+.own{background:var(--wash);border-radius:8px;padding:18px}
+.own p{font-size:15px;margin:4px 0 14px;text-wrap:pretty}
+.own h3{padding:0}
+.own .btn.quiet{background:var(--paper)}
+.own div{display:flex;flex-wrap:wrap;gap:8px}
+
+/* ---------- dialog ---------- */
+dialog{border:0;border-radius:10px;padding:0;margin:auto;width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ink);background:var(--paper);overscroll-behavior:contain}
+dialog::backdrop{background:rgb(27 30 61/.55)}
+dialog form{padding:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+dialog h2{font-size:26px}
+dialog h2+p{margin-top:-10px;color:var(--soft)}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+label{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;font-weight:600;font-size:15px;align-content:start}
+label small{font-weight:500;color:var(--soft);font-size:14px}
+input,select,textarea{width:100%;min-width:0;min-height:46px;border:1.5px solid #8b92b5;border-radius:6px;padding:9px 11px;background:#fff;font-size:16px;font-weight:500}
+textarea{resize:vertical;line-height:1.45}
+label.tick{display:flex;align-items:center;gap:10px;min-height:44px}
+.tick input{width:22px;min-height:22px;height:22px;accent-color:var(--ink);flex:none}
+.foot{display:flex;flex-wrap:wrap;gap:8px}
+.foot .end{margin-left:auto}
+.err{color:#b3260d;font-weight:600;font-size:15px}
+.facts{display:grid;gap:8px;padding:12px 0;border-block:1px solid var(--line)}
+.facts li{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
+
+.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;visibility:hidden;transition:.2s;z-index:9;background:var(--ink);color:#fff;border-radius:8px;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 16px;width:max-content;max-width:calc(100vw - 24px);font-size:15px;min-height:52px}
+.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+.toast button{background:none;border:0;min-height:40px;padding:0 12px;font-weight:700;color:var(--fix)}
+.toast button:focus-visible{outline-color:#fff}
+.toast span{padding:6px 10px 6px 0}
+
+@media (min-width:640px){
+  .cols{grid-template-columns:1fr 1fr}
+  .cols.one{grid-template-columns:1fr}
+  .cols.one ul{columns:2;column-gap:40px}.cols.one li{break-inside:avoid}.cols.one .own{max-width:470px}
+  .acts{display:flex}.row .acts .btn{min-width:150px}
+}
+@media (min-width:740px){
+  .top .wrap{grid-template-columns:1fr auto}
+  .lead{padding-bottom:56px}
+  .street{gap:12px;justify-content:flex-end}
+}
+@media (max-width:350px){.bar{font-size:13px}.bar .in{padding-left:6px}.house p{font-size:11px}.street{gap:6px}}
+@media (min-width:1140px){
+  :root{--gut:32px}
+  .top .wrap{grid-template-columns:1fr auto;gap:40px;padding-top:24px}
+  .lead{padding-bottom:64px}
+  h1{font-size:46px;gap:18px;margin-top:26px}
+  h1 a{column-gap:18px}
+  .count{min-width:76px;height:76px;font-size:56px}
+  .say small{font-size:17px}
+  .street{gap:26px;max-width:720px}
+  .cols.one ul{columns:3}
+  .row .acts .btn{min-width:0}
+  .win{width:82px;font-size:16px;padding-top:7px}
+  .win i{max-width:62px;height:42px}
+  .flats{padding-inline:8px}
+  .house p{font-size:14px}
+  .house.gable .flats{padding-top:62px}
+  .house.gable .flats::before{clip-path:polygon(50% 0,100% 94px,100% 100%,0 100%,0 94px)}
+
+  section{padding-top:34px}
+  .head,.row{grid-template-columns:56px minmax(0,1.15fr) minmax(0,1.75fr) 148px 262px;gap:0;align-items:stretch;padding:0}
+  .head h2{grid-column:1/3;align-self:end;padding-bottom:9px}
+  .head>*{grid-row:1}
+  .head .t{grid-column:3;grid-row:1;height:44px}
+  .head .t .d{top:14px}
+  .head .t .now,.head .t .g{top:36px}
+  .head .cap{display:block;grid-column:4;text-align:right;align-self:end;padding-bottom:9px;font-size:13px;color:var(--soft)}
+  .head .btn{grid-column:5;justify-self:end;align-self:center}
+  .row>*{align-self:center;grid-row:1}
+  .row .who{padding:13px 20px 13px 0}
+  .row .t{grid-column:3;height:auto;align-self:stretch;margin:0;min-height:64px}
+  .val{grid-column:4;max-width:none;padding-left:14px}
+  .acts{grid-column:5;display:flex;justify-content:flex-end;gap:6px}
+  .btn{min-height:40px;padding:0 12px}
+  .no{justify-self:start}
+  .cols{grid-template-columns:repeat(3,1fr);gap:40px}
+  .flatrow{min-height:56px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{.acts,.head .btn,.own,.toast,.when button{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="lead"><div class="when" id="when"></div><h1 id="h1"></h1></div>
+  <nav class="street" id="street" aria-label="Apartments by building"></nav>
+</div></header>
+<main class="wrap">
+  <section id="rents" aria-labelledby="hr"></section>
+  <section id="repairs" aria-labelledby="hf"></section>
+  <section id="all" class="all" aria-labelledby="ha"></section>
+</main>
+<dialog id="dlg" aria-labelledby="dh"></dialog>
+<div class="toast" id="toast"><span role="status" id="tmsg"></span><button type="button" data-act="undo" id="undo">Undo</button></div>
+<input type="file" id="file" accept="application/json,.json" hidden>
+<noscript><p class="wrap">This page needs JavaScript to work out which rents are late.</p></noscript>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s), KEY = 'rent-and-repairs-1', DAY = 864e5;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- dates are plain YYYY-MM-DD strings ---------- */
+const ms = d => Date.parse(d + 'T00:00:00Z'), iso = n => new Date(n).toISOString().slice(0, 10);
+const add = (d, n) => iso(ms(d) + n * DAY), diff = (a, b) => Math.round((ms(b) - ms(a)) / DAY);
+const fmt = (d, o) => new Intl.DateTimeFormat('en-US', {timeZone:'UTC', ...o}).format(ms(d));
+const md = d => fmt(d, {month:'short', day:'numeric'}), wmd = d => fmt(d, {weekday:'short', month:'short', day:'numeric'});
+const month = m => fmt(m + '-01', {month:'long'});
+const nextM = m => { const [y, n] = m.split('-').map(Number); return n === 12 ? `${y+1}-01` : `${y}-${String(n+1).padStart(2,'0')}`; };
+const prevM = m => { const [y, n] = m.split('-').map(Number); return n === 1 ? `${y-1}-12` : `${y}-${String(n-1).padStart(2,'0')}`; };
+const localToday = () => { const n = new Date(); return iso(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())); };
+const today = () => S.sample ? S.today : localToday();
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+const span = o => o.length > 2 ? `${month(o[0].m)} to ${month(o.at(-1).m)}` : list(o.map(x => month(x.m)));
+const money = n => S.cur + n.toLocaleString('en-US', {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+/* ---------- sample ---------- */
+function sample() {
+  const L = 'Lantern House', Q = 'Quarry House', X = 'The Annex';
+  const rows = [
+    ['1',L,'Tobin Marrow',1120,1,'01'],['2',L,'Celia Van Oost',1180,1,'02'],['3',L,'Ines Caldoro',1180,1,null],
+    ['4',L,'Ruben Asker',1240,1,'01'],['5',L,'Mina Halloran',1090,1,'03'],['6',L,'Joss Penhale',1240,1,'01'],
+    ['7',Q,'Dario Finch',1350,1,null],['8',Q,'Lotte Brandal',1310,1,'01'],['9',Q,'Amara Quill',1350,1,'02'],
+    ['10',Q,'Felix Ostrander',1280,20,null],['11',Q,'Nora Sandvik',960,1,'01'],
+    ['12',X,'Hugo Tamsin',1420,1,'01'],['13',X,'Petra Lindqvale',980,15,null],['14',X,'Isaac Wren',1020,15,'14']];
+  const apts = rows.map(([no,house,tenant,rent,due,on], i) => {
+    const pay = {};
+    if (no !== '3') pay['2026-11'] = {amt: rent, on: '2026-11-' + String(due).padStart(2,'0')};
+    if (on) pay['2026-12'] = {amt: rent, on: '2026-12-' + on};
+    return {id:'a'+no, no, house, tenant, rent, due, start:'2026-11', pay, phone:`(555) 555-01${String(i+20)}`, reminded:''};
+  });
+  apts[6].pay['2026-12'] = {amt:600, on:'2026-12-04'};
+  apts[2].reminded = '2026-12-08'; apts[6].reminded = '2026-12-11';
+  const r = (id,apt,title,since,visit,who,urgent) => ({id,apt:'a'+apt,title,since,visit,who,urgent:!!urgent,done:''});
+  return {v:1, sample:true, today:'2026-12-17', cur:'$', apts, repairs:[
+    r('r1',9,'Bedroom radiator is cold','2026-12-15','','',true),
+    r('r2',4,'Water stain on bathroom ceiling','2026-12-03','',''),
+    r('r3',12,'Front door lock sticks','2026-12-11','2026-12-17','Locksmith, 2 pm'),
+    r('r4',2,'Kitchen tap drips','2026-11-24','2026-12-21','Plumber, 9 am'),
+    r('r5',7,'Oven door hinge broken','2026-11-13','2026-12-23','Fitter, with part')]};
+}
+const valid = s => s && s.v === 1 && Array.isArray(s.apts) && Array.isArray(s.repairs) && typeof s.cur === 'string' && (!s.sample || s.today)
+  && s.apts.every(a => a.id && typeof a.pay === 'object' && a.pay && /^\d{4}-\d\d$/.test(a.start)) && s.repairs.every(r => r.id && r.apt && /^\d{4}-\d\d-\d\d$/.test(r.since));
+let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch {} if (!valid(S)) S = sample();
+let before = null;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch { return false; } };
+
+/* ---------- rent rules ---------- */
+const dueOn = (a, m) => { const [y, n] = m.split('-').map(Number); return `${m}-${String(Math.min(a.due, new Date(Date.UTC(y, n, 0)).getUTCDate())).padStart(2,'0')}`; };
+const rentFor = (a, m) => a.pay[m]?.rent ?? a.rent;
+const paid = (a, m) => a.pay[m]?.amt || 0;
+function rentState(a) {
+  const t = today(), cur = t.slice(0, 7), open = [];
+  if (!a.rent) return {open, late:false, empty:true};
+  for (let m = a.start; m <= cur; m = nextM(m)) {
+    const left = rentFor(a, m) - paid(a, m);
+    if (left > .004) open.push({m, due:dueOn(a, m), left});
+  }
+  const lateM = open.filter(o => o.due < t), next = open.find(o => o.due >= t);
+  return {open, lateM, next, late: lateM.length > 0, owed: lateM.reduce((s, o) => s + o.left, 0),
+    since: lateM[0]?.due, days: lateM[0] ? diff(lateM[0].due, t) : 0, lastPaid: a.pay[cur]?.on};
+}
+function pay(a, amt, on) {
+  for (let m = a.start; amt > .004; m = nextM(m)) {
+    const left = rentFor(a, m) - paid(a, m);
+    if (left <= .004) continue;
+    const x = Math.min(left, amt);
+    a.pay[m] = {rent: rentFor(a, m), amt: Math.round((paid(a, m) + x) * 100) / 100, on};
+    amt = Math.round((amt - x) * 100) / 100;
+  }
+}
+const apt = id => S.apts.find(a => a.id === id), openFix = () => S.repairs.filter(r => !r.done);
+const booked = r => r.visit && r.visit >= today();
+const byNo = (a, b) => String(a.no).localeCompare(String(b.no), 'en', {numeric:true});
+const houses = () => { const m = new Map(); [...S.apts].sort(byNo).forEach(a => { const h = a.house || 'My building'; m.has(h) ? m.get(h).push(a) : m.set(h, [a]); }); return [...m]; };
+
+/* ---------- drawing ---------- */
+let axis;
+function setAxis(late, fixes) {
+  const t = today(), starts = [...late.map(l => l.s.since), ...fixes.map(r => r.since)].filter(d => d <= t).sort();
+  let from = add(t, -28);
+  if (starts[0] && starts[0] < from) from = starts[0];
+  if (from < add(t, -90)) from = add(t, -90);
+  const v = fixes.filter(booked).map(r => diff(t, r.visit));
+  const ahead = Math.min(21, Math.max(7, ...v.map(n => n + 2)));
+  const to = add(t, ahead), span = diff(from, to);
+  axis = {from, to, p: d => Math.max(0, Math.min(100, diff(from, d) / span * 100))};
+  document.documentElement.style.setProperty('--now', axis.p(t) + '%');
+}
+function grid(labels) {
+  let h = ''; const t = today();
+  for (let d = axis.from; d < t; d = add(d, 1)) {
+    const n = d.slice(8);
+    if (n !== '01' && (n !== '15' || diff(axis.from, t) > 65)) continue;
+    h += `<span class="g" style="left:${axis.p(d)}%"></span>`;
+    if (labels && axis.p(t) - axis.p(d) > 15) h += `<span class="d" style="left:${axis.p(d)}%${axis.p(d) < 5 ? ';transform:none' : ''}">${md(d)}</span>`;
+  }
+  return h + (labels ? '<span class="d today">Today</span>' : '') + '<span class="now"></span>';
+}
+function bar(kind, since, words, marks = [], visit) {
+  const t = today(), l = axis.p(since), w = axis.p(t) - l;
+  return `<div class="t">${grid()}<div class="bar ${kind}" style="left:${l}%;width:${Math.max(w, .6)}%">${marks.map(d => `<u style="left:${(axis.p(d) - l) / w * 100}%"></u>`).join('')}<span class="${w > 27 ? 'in' : 'out'}">${words}</span></div>${
+    visit && visit > t ? `<span class="visit" style="left:${axis.p(t)}%;width:${axis.p(visit) - axis.p(t)}%"></span>` : ''}</div>`;
+}
+const days = n => n === 0 ? 'Today' : plural(n, 'day', 'days');
+
+function render() {
+  const t = today();
+  const late = S.apts.map(a => ({a, s: rentState(a)})).filter(x => x.s.late).sort((x, y) => y.s.days - x.s.days || y.s.owed - x.s.owed);
+  const rank = r => r.urgent ? 0 : booked(r) ? 2 : 1;
+  const fixes = openFix().sort((x, y) => rank(x) - rank(y) || (rank(x) === 2 ? x.visit.localeCompare(y.visit) : x.since.localeCompare(y.since)));
+  setAxis(late, fixes);
+  const owed = late.reduce((s, x) => s + x.s.owed, 0), unbooked = fixes.filter(r => !booked(r)).length, visitsToday = fixes.filter(r => r.visit === t).length;
+  const setUp = S.apts.filter(a => a.rent).length;
+
+  $('#when').innerHTML = `<span>${fmt(t, {weekday:'long', month:'long', day:'numeric'})}</span>${S.sample ? '<button type="button" data-act="own">Sample data. Enter my own apartments</button>' : ''}`;
+  $('#h1').innerHTML = `<a href="#rents"><span class="count r ${late.length ? '' : 'zero'}">${late.length}</span> <span class="say">${late.length === 1 ? 'rent is late' : 'rents are late'}<small>${late.length ? `${money(owed)} missing, the oldest since ${md(late[0].s.since)}` : setUp ? 'Everything due so far is paid' : 'Enter a rent to start tracking'}</small></span></a>
+    <a href="#repairs"><span class="count f ${fixes.length ? '' : 'zero'}">${fixes.length}</span> <span class="say">${fixes.length === 1 ? 'repair is open' : 'repairs are open'}<small>${fixes.length ? list([unbooked ? `${unbooked} with nobody booked` : 'All have a visit booked', ...(visitsToday ? [`${plural(visitsToday, 'visit', 'visits')} today`] : [])]) : 'Nothing is waiting'}</small></span></a>`;
+
+  /* street */
+  const key = JSON.stringify(houses().map(([h, l]) => [h, l.map(a => a.no + a.id)]));
+  if ($('#street').dataset.key !== key) {
+    $('#street').dataset.key = key;
+    $('#street').innerHTML = houses().map(([h, l]) => {
+      const n = l.length, c = n > 9 ? 5 : n > 5 ? 3 : n > 3 ? 2 : 1, fl = [];
+      for (let i = 0; i < n; i += c) fl.unshift(l.slice(i, i + c));
+      const kind = c === 1 ? 'shed' : c === 2 && fl[0].length === 1 ? 'gable' : 'flat';
+      return `<div class="house ${kind}"><div class="flats">${fl.map(f => `<div class="floor">${f.map(a => `<button type="button" class="win" data-act="flat" data-id="${esc(a.id)}"><i><b></b><b></b></i><span>${esc(a.no)}</span></button>`).join('')}</div>`).join('')}</div><p>${esc(h)}</p></div>`;
+    }).join('');
+  }
+  document.querySelectorAll('.win').forEach(w => {
+    const l = late.some(x => x.a.id === w.dataset.id), f = fixes.filter(r => r.apt === w.dataset.id).length;
+    w.classList.toggle('late', l); w.classList.toggle('fix', f > 0);
+    w.title = `Apartment ${apt(w.dataset.id).no}: ${list([l ? 'rent late' : 'no late rent', f ? plural(f, 'open repair', 'open repairs') : 'no open repair'])}`;
+    w.setAttribute('aria-label', w.title);
+  });
+
+  /* rents */
+  const cur = t.slice(0, 7), done = S.apts.filter(a => a.rent && !rentState(a).open.length).length;
+  const soon = S.apts.map(a => ({a, n: rentState(a).next})).filter(x => x.n).sort((x, y) => x.n.due.localeCompare(y.n.due));
+  $('#rents').innerHTML = `<div class="head"><h2 id="hr" tabindex="-1">Late rents</h2>${late.length ? `<div class="t" aria-hidden="true">${grid(true)}</div><span class="cap">Missing</span>` : ''}</div>` +
+    (late.length ? `<ul>${late.map(({a, s}) => {
+      const part = s.lateM.filter(o => paid(a, o.m));
+      return `<li class="row"><span class="no num"><span>${esc(a.no)}</span></span><div class="who"><h3>${esc(a.tenant || 'Apartment ' + a.no)}</h3><p>${span(s.lateM)} rent${part.length ? `, ${money(paid(a, part[0].m))} received` : ''}</p><p>${a.reminded ? 'Reminded ' + (a.reminded === t ? 'today' : md(a.reminded)) : 'No reminder yet'}</p></div>
+      <div class="val"><span class="num">${money(s.owed)}</span></div>${bar('r', s.since, plural(s.days, 'day', 'days') + ' late', s.lateM.slice(1).map(o => o.due))}
+      <div class="acts"><button type="button" class="btn" data-act="pay" data-id="${esc(a.id)}" aria-label="Record payment for apartment ${esc(a.no)}">Record payment</button><button type="button" class="btn quiet" data-act="remind" data-id="${esc(a.id)}" aria-label="Write a reminder to apartment ${esc(a.no)}">Remind</button></div></li>`; }).join('')}</ul>`
+      : `<p class="none">${setUp ? 'No rent is late today.' : 'Enter tenants and rents in the list below. Late ones will appear here.'}</p>`) +
+    (setUp ? `<p class="after">${done} of ${setUp} apartments are fully paid for ${month(cur)}.${soon.length ? ` Next due: apartment ${esc(soon[0].a.no)}, ${soon[0].n.due === t ? 'today' : wmd(soon[0].n.due)}.` : ''}</p>` : '');
+
+  /* repairs */
+  $('#repairs').innerHTML = `<div class="head"><h2 id="hf" tabindex="-1">Open repairs</h2>${fixes.length ? `<div class="t" aria-hidden="true">${grid(true)}</div><span class="cap">Visit</span>` : ''}<button type="button" class="btn main" data-act="fix">Add repair</button></div>` +
+    (fixes.length ? `<ul>${fixes.map(r => { const a = apt(r.apt), b = booked(r);
+      return `<li class="row"><span class="no num"><span>${esc(a.no)}</span></span><div class="who"><h3>${esc(r.title)}${r.urgent ? ' <span class="tag">Urgent</span>' : ''}</h3><p>${esc(a.tenant || 'No tenant')}, <span class="nw">since ${md(r.since)}</span></p></div>
+      <div class="val">${b ? `<strong>${r.visit === t ? 'Today' : wmd(r.visit)}</strong>` : `<strong>${r.visit ? 'Visit was ' + md(r.visit) : 'Nobody booked'}</strong>`}${r.who ? `<p>${esc(r.who)}</p>` : ''}</div>${bar('f', r.since, r.since === t ? 'Reported today' : days(diff(r.since, t)) + ' open', [], r.visit)}
+      <div class="acts">${b ? `<button type="button" class="btn" data-act="fixed" data-id="${esc(r.id)}" aria-label="Mark fixed: ${esc(r.title)}">Mark fixed</button><button type="button" class="btn quiet" data-act="fix" data-id="${esc(r.id)}" aria-label="Change: ${esc(r.title)}">Change</button>`
+        : `<button type="button" class="btn" data-act="fix" data-focus="visit" data-id="${esc(r.id)}" aria-label="Book a visit: ${esc(r.title)}">Book visit</button><button type="button" class="btn quiet" data-act="fixed" data-id="${esc(r.id)}" aria-label="Mark fixed: ${esc(r.title)}">Mark fixed</button>`}</div></li>`; }).join('')}</ul>`
+      : `<p class="none">No repair is open.</p>`);
+
+  /* all */
+  $('#all').innerHTML = `<div class="allhead"><h2 id="ha" tabindex="-1">All ${plural(S.apts.length, 'apartment', 'apartments')}</h2></div><div class="cols${houses().length === 1 ? ' one' : ''}">${houses().map(([h, l], i, arr) => `<div><h3>${esc(h)}</h3><ul>${l.map(a => {
+      const s = rentState(a), f = fixes.filter(r => r.apt === a.id).length;
+      const st = s.empty ? 'Enter details' : s.late ? `<span class="chip r">${plural(s.days, 'day', 'days')} late</span>` : s.next ? (s.next.due === t ? 'Due today' : 'Due ' + md(s.next.due)) : s.lastPaid ? 'Paid ' + md(s.lastPaid) : 'Paid up';
+      return `<li><button type="button" class="flatrow" data-act="flat" data-id="${esc(a.id)}"><span class="num">${esc(a.no)}</span><span class="nm">${esc(a.tenant || 'No tenant')}${a.rent ? `<small>${money(a.rent)} a month</small>` : ''}</span><span class="st">${s.late ? st : `<span>${st}</span>`}${f ? `<span class="chip f">${plural(f, 'repair', 'repairs')}</span>` : ''}</span></button></li>`; }).join('')}</ul>${i === arr.length - 1 ? ownBox() : ''}</div>`).join('')}</div>`;
+}
+const ownBox = () => `<div class="own" style="margin-top:22px"><h3>${S.sample ? 'Use it for your apartments' : 'Your data'}</h3><p>${S.sample ? 'These tenants and repairs are made up, and the date is fixed. Your own list starts empty and follows the real calendar.' : 'Everything is saved only in this browser. Download a copy now and then, or to move to another device.'}</p><div>${
+  S.sample ? '<button type="button" class="btn main" data-act="own">Enter my own</button><button type="button" class="btn quiet" data-act="load">Open a saved copy</button>'
+  : '<button type="button" class="btn quiet" data-act="new">Add apartment</button><button type="button" class="btn quiet" data-act="dump">Download a copy</button><button type="button" class="btn quiet" data-act="load">Open a copy</button>'}</div></div>`;
+
+/* ---------- changes, undo ---------- */
+let timer;
+function toast(msg, undo) {
+  $('#tmsg').textContent = msg; $('#undo').hidden = !undo; $('#toast').classList.add('on');
+  clearTimeout(timer); timer = setTimeout(() => $('#toast').classList.remove('on'), undo ? 9000 : 5000);
+}
+function change(msg, fn, focus) {
+  before = JSON.stringify(S); fn(); const ok = save(); render();
+  toast(ok ? msg : msg + ' This browser is not saving, so download a copy.', true);
+  if (focus) $(focus)?.focus({preventScroll:true});
+}
+
+/* ---------- dialogs ---------- */
+const dlg = $('#dlg'); let submit = null;
+function open(html, onsubmit, focus) {
+  dlg.innerHTML = `<form novalidate>${html}</form>`; submit = onsubmit;
+  $('#toast').classList.remove('on');
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+  const el = focus && dlg.querySelector(`[name="${focus}"]`); if (el) el.focus();
+}
+const err = (name, msg) => { let e = dlg.querySelector('.err'); if (!e) { e = document.createElement('p'); e.className = 'err'; e.id = 'er'; e.setAttribute('role', 'alert'); dlg.querySelector('.foot').before(e); } e.textContent = msg;
+  dlg.querySelectorAll('[aria-invalid]').forEach(i => { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); });
+  const i = dlg.querySelector(`[name="${name}"]`); i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', 'er'); i.focus(); return false; };
+const cancel = '<button type="button" class="btn quiet" data-act="close">Cancel</button>';
+const amount = v => { const n = Number(String(v).replace(/[\s,]/g, '')); return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN; };
+
+const A = {
+  close: () => dlg.close(),
+  undo() { if (!before) return; S = JSON.parse(before); before = null; save(); render(); toast('Undone.', false); },
+  pay(id) {
+    const a = apt(id), s = rentState(a), sum = s.owed || s.next?.left || a.rent;
+    open(`<h2 id="dh">Record payment</h2><p>Apartment ${esc(a.no)}, ${esc(a.tenant || 'no tenant')}. ${s.late ? money(s.owed) + ' is late.' : s.next ? money(s.next.left) + ' is due ' + md(s.next.due) + '.' : 'Nothing is open, so this counts towards next month.'}</p>
+      <div class="f2"><label>Amount in ${esc(S.cur)}<input name="amt" inputmode="decimal" autocomplete="off" value="${sum}"></label><label>Received on<input name="on" type="date" value="${today()}" max="${today()}"></label></div>
+      <div class="foot"><button class="btn main">Save payment</button>${cancel}</div>`, f => {
+      const n = amount(f.get('amt')); if (!(n > 0)) return err('amt', 'Enter an amount above 0.');
+      if (n > a.rent * 24) return err('amt', 'That is more than two years of rent. Check the amount.');
+      const on = f.get('on'); if (!on || on > today()) return err('on', 'Choose today or an earlier date.');
+      change('', () => pay(a, n, on), '#hr');
+      const left = rentState(a); toast(`Apartment ${a.no} paid ${money(n)}.${left.late ? ` ${money(left.owed)} still missing.` : ''}`, true);
+    }, 'amt');
+  },
+  remind(id) {
+    const a = apt(id), s = rentState(a);
+    const text = `Hello ${(a.tenant || '').split(' ')[0] || 'there'}, your rent for ${span(s.lateM)} has not fully arrived. ${money(s.owed)} is still missing. Please send it this week, or tell me when I can expect it. Thank you.`;
+    open(`<h2 id="dh">Remind apartment ${esc(a.no)}</h2><p>${esc(a.tenant || 'No tenant')}${a.phone ? ', ' + esc(a.phone) : ''}</p><label>Message<textarea name="msg" rows="6">${esc(text)}</textarea></label>
+      <div class="foot"><button class="btn main">Copy message</button>${a.phone ? `<a class="btn quiet" data-act="sms" data-id="${esc(id)}" href="sms:">Open in Messages</a>` : ''}${cancel}</div>`, f => {
+      const box = dlg.querySelector('textarea'); box.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {}
+      if (!ok) navigator.clipboard?.writeText(box.value).catch(() => {});
+      change(`Message copied. Apartment ${a.no} is noted as reminded today.`, () => { a.reminded = today(); }, '#hr');
+    });
+  },
+  sms(id, el) {
+    const a = apt(id); el.href = `sms:${a.phone.replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(dlg.querySelector('textarea').value)}`;
+    setTimeout(() => { dlg.close(); change(`Apartment ${a.no} is noted as reminded today.`, () => { apt(id).reminded = today(); }, '#hr'); }, 50);
+    return true;
+  },
+  fixed(id) { const r = S.repairs.find(x => x.id === id); if (dlg.open) dlg.close(); change(`Fixed: ${r.title}, apartment ${apt(r.apt).no}.`, () => { r.done = today(); }, '#hf'); },
+  fix(id, el) {
+    const r = S.repairs.find(x => x.id === id), v = r || {apt: el?.dataset.apt || '', title:'', since:today(), visit:'', who:'', urgent:false};
+    open(`<h2 id="dh">${r ? 'Change repair' : 'Add repair'}</h2>
+      <label>What is broken<input name="title" autocomplete="off" maxlength="80" value="${esc(v.title)}"></label>
+      <div class="f2"><label>Apartment<select name="apt"><option value="">Choose</option>${[...S.apts].sort(byNo).map(a => `<option value="${esc(a.id)}" ${a.id === v.apt ? 'selected' : ''}>${esc(a.no)}${a.tenant ? ', ' + esc(a.tenant) : ''}</option>`).join('')}</select></label>
+      <label>Reported on<input name="since" type="date" value="${v.since}" max="${today()}"></label>
+      <label>Visit on<input name="visit" type="date" value="${v.visit}"></label><label>Who and what time<input name="who" autocomplete="off" maxlength="40" value="${esc(v.who)}"></label></div>
+      <label class="tick"><input type="checkbox" name="urgent" ${v.urgent ? 'checked' : ''}>Urgent, keep it at the top</label>
+      <div class="foot"><button class="btn main">Save repair</button>${cancel}</div>`, f => {
+      const n = {title:f.get('title').trim(), apt:f.get('apt'), since:f.get('since'), visit:f.get('visit'), who:f.get('who').trim(), urgent:!!f.get('urgent')};
+      if (!n.title) return err('title', 'Say what is broken.');
+      if (!n.apt) return err('apt', 'Choose the apartment.');
+      if (!n.since || n.since > today()) return err('since', 'Choose today or an earlier date.');
+      if (n.visit && n.visit < n.since) return err('visit', 'The visit is before the repair was reported.');
+      change(r ? 'Repair saved.' : `Repair added for apartment ${apt(n.apt).no}.`, () => r ? Object.assign(r, n) : S.repairs.push({id:uid(), done:'', ...n}), '#hf');
+    }, el?.dataset.focus || (r ? '' : 'title'));
+  },
+  flat(id) {
+    const a = apt(id), s = rentState(a); if (s.empty) return A.edit(id);
+    const f = openFix().filter(r => r.apt === id), past = Object.entries(a.pay).filter(([, p]) => p.amt).sort().reverse().slice(0, 3), old = S.repairs.filter(r => r.apt === id && r.done).slice(-2);
+    open(`<h2 id="dh">Apartment ${esc(a.no)}</h2><p>${esc(a.tenant || 'No tenant')}, ${esc(a.house)}${a.phone ? '<br>' + esc(a.phone) : ''}</p>
+      <ul class="facts"><li><span>${money(a.rent)} a month, due on day ${a.due}</span>${s.late ? `<span class="chip r">${money(s.owed)} late</span>` : s.next ? `<span>Due ${md(s.next.due)}</span>` : '<span>Paid</span>'}</li>
+      ${past.map(([m, p]) => `<li><span>${month(m)}</span><span>${money(p.amt)} on ${md(p.on)}</span></li>`).join('')}
+      ${f.map(r => `<li><span>${esc(r.title)}</span><span class="chip f">Open</span></li>`).join('')}${old.map(r => `<li><span>${esc(r.title)}</span><span>Fixed ${md(r.done)}</span></li>`).join('')}</ul>
+      <div class="foot"><button type="button" class="btn main" data-act="pay" data-id="${esc(id)}">Record payment</button><button type="button" class="btn" data-act="fix" data-apt="${esc(id)}">Add repair</button><button type="button" class="btn quiet" data-act="edit" data-id="${esc(id)}">Edit details</button><button type="button" class="btn quiet" data-act="close">Close</button></div>`, () => {});
+  },
+  edit(id) {
+    const a = apt(id), isNew = !a, v = a || {no:'', house:S.apts.at(-1)?.house || 'My building', tenant:'', phone:'', rent:'', due:1, start:today().slice(0, 7), pay:{}};
+    const ms = [], soonM = nextM(today().slice(0, 7)); let m = soonM; for (let i = 0; i < 8; i++) { ms.push(m); m = prevM(m); }
+    if (!ms.includes(v.start)) ms.push(v.start);
+    const sorted = [...S.apts].sort(byNo), nx = a && sorted[sorted.findIndex(x => x.id === id) + 1], step = nx && !nx.rent;
+    open(`<h2 id="dh">${isNew ? 'Add apartment' : 'Apartment ' + esc(a.no)}</h2>
+      <div class="f2"><label>Tenant<input name="tenant" autocomplete="off" maxlength="40" value="${esc(v.tenant)}"></label><label>Phone<input name="phone" type="tel" autocomplete="off" maxlength="24" value="${esc(v.phone)}"></label>
+      <label>Rent a month in ${esc(S.cur)}<input name="rent" inputmode="decimal" autocomplete="off" value="${v.rent || ''}"></label><label>Due on day<input name="due" type="number" inputmode="numeric" min="1" max="31" value="${v.due}"></label>
+      <label>Apartment number<input name="no" autocomplete="off" maxlength="4" value="${esc(v.no)}"></label><label>Building<input name="house" autocomplete="off" maxlength="18" value="${esc(v.house)}"></label></div>
+      <label>Count rent from<select name="start">${ms.map(x => `<option value="${x}" ${x === v.start ? 'selected' : ''}>${month(x)} ${x.slice(0, 4)}${x === soonM ? ', all paid until then' : ''}</option>`).join('')}</select><small>For a new entry, choose the oldest month that is still unpaid.</small></label>
+      <div class="foot"><button class="btn main">${step ? 'Save, then next' : 'Save'}</button>${cancel}${a && !step ? `<button type="button" class="btn quiet end" data-act="drop" data-id="${esc(id)}">Remove</button>` : ''}</div>`, f => {
+      const n = {tenant:f.get('tenant').trim(), phone:f.get('phone').trim(), rent:amount(f.get('rent') || 0), due:Number(f.get('due')), no:f.get('no').trim(), house:f.get('house').trim() || 'My building', start:f.get('start')};
+      if (!(n.rent >= 0)) return err('rent', 'Enter the rent as a number.');
+      if (!(Number.isInteger(n.due) && n.due > 0 && n.due < 32)) return err('due', 'The due day is a number from 1 to 31.');
+      if (!n.no) return err('no', 'Give the apartment a number.');
+      if (S.apts.some(x => x !== a && x.no === n.no && x.house === n.house)) return err('no', `There is already an apartment ${n.no} in ${n.house}.`);
+      change(`Apartment ${n.no} saved.`, () => { if (a) { for (const k in a.pay) a.pay[k].rent ??= a.rent; Object.assign(a, n); } else S.apts.push({id:uid(), pay:{}, reminded:'', ...n}); });
+      if (step) { A.edit(nx.id); return false; }
+    }, a?.rent ? '' : isNew ? 'no' : 'tenant');
+  },
+  new: () => A.edit(null),
+  drop(id) { const a = apt(id); if (S.apts.length === 1) return err('no', 'This is the last apartment, so it has to stay.'); dlg.close(); change(`Apartment ${a.no} and its repairs removed.`, () => { S.apts = S.apts.filter(x => x !== a); S.repairs = S.repairs.filter(r => r.apt !== id); }, '#ha'); },
+  own() {
+    open(`<h2 id="dh">Enter my own apartments</h2><p>The sample goes away. You get empty apartments, then fill them in one after the other.</p>
+      <div class="f2"><label>How many<input name="n" type="number" inputmode="numeric" min="1" max="40" value="14"></label><label>Currency<select name="cur"><option>$</option><option>€</option><option>£</option></select></label></div>
+      <div class="foot"><button class="btn main">Start with apartment 1</button>${cancel}</div>`, f => {
+      const n = Number(f.get('n')); if (!(Number.isInteger(n) && n > 0 && n <= 40)) return err('n', 'Enter a number from 1 to 40.');
+      change('Your own list is ready.', () => { S = {v:1, sample:false, today:null, cur:f.get('cur'), repairs:[], apts:Array.from({length:n}, (_, i) => ({id:uid(), no:String(i + 1), house:'My building', tenant:'', phone:'', rent:0, due:1, start:localToday().slice(0, 7), pay:{}, reminded:''}))}; });
+      A.edit(S.apts[0].id); return false;
+    });
+  },
+  dump() { const u = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], {type:'application/json'})), l = document.createElement('a'); l.href = u; l.download = `rent-and-repairs-${today()}.json`; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); toast('Copy downloaded.', false); },
+  load: () => $('#file').click()
+};
+$('#file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let d; try { d = JSON.parse(await f.text()); } catch {}
+  if (!valid(d) || !d.repairs.every(r => d.apts.some(a => a.id === r.apt))) return toast('That file is not a copy from this page. Nothing changed.', false);
+  change('Saved copy opened.', () => { S = d; });
+};
+document.addEventListener('click', e => {
+  if (e.target === dlg) return dlg.close();
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.tagName !== 'A') e.preventDefault();
+  A[b.dataset.act](b.dataset.id, b);
+});
+dlg.addEventListener('submit', e => { e.preventDefault(); if (submit(new FormData(e.target)) !== false) dlg.close(); });
+addEventListener('storage', e => { if (e.key === KEY) { try { const n = JSON.parse(e.newValue); if (valid(n)) { S = n; render(); } } catch {} } });
+let shown = today(); document.addEventListener('visibilitychange', () => { if (!document.hidden && today() !== shown) { shown = today(); render(); } });
+render();
+})();
+</script>
+</body>
+</html>

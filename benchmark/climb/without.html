@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Front desk · Marl Street Climbing</title>
+<style>
+:root{
+  --ink:#12211e; --ink-2:#4b5c58; --line:#d8dfdd; --ground:#f7f9f9; --white:#fff;
+  --desk:#10312b; --desk-2:#1b453d; --desk-line:#2b594f; --desk-text:#f1f7f5; --desk-soft:#adc8c0;
+  --pine:#0d5c4c; --pine-dark:#08473a;
+  --calm:#cbdcd7; --calm-shade:#bccfc9;
+  --busy:#ffc131; --busy-shade:#f3b11a; --busy-hold:#3d2800; --busy-text:#7a5200;
+  --full:#d5301c; --full-shade:#bf2513; --full-text:#b92412;
+  --sans:"Avenir Next","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:500 16px/1.4 var(--sans);font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--pine);outline-offset:2px}
+.desk :focus-visible{outline-color:#fff}
+.card :focus-visible{outline-color:var(--pine)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+
+/* ---------- desk column ---------- */
+.desk{background:var(--desk);color:var(--desk-text)}
+.check{padding:14px 16px 16px}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.brand b{font-weight:600}
+.brand span{white-space:nowrap;color:var(--desk-soft)}
+.search{display:flex;background:var(--white);color:var(--ink);border-radius:var(--r);height:64px;align-items:center}
+.search:focus-within{box-shadow:0 0 0 3px var(--desk),0 0 0 6px #fff}
+.search input{flex:1;min-width:0;height:100%;border:0;background:none;padding:0 6px 0 18px;font-size:22px;font-weight:600;outline:none}
+.search input::placeholder{color:#5d6d69;font-weight:500;opacity:1}
+.search input::-webkit-search-cancel-button{display:none}
+.search button{height:48px;margin-right:8px;padding:0 14px;border-radius:7px;font-weight:600;color:var(--pine);white-space:nowrap}
+.search button:hover{background:#e6eeec}
+.search button:focus-visible{outline-color:var(--pine);outline-offset:-3px}
+
+.last{display:flex;align-items:center;gap:12px;min-height:44px;margin-top:10px;padding-left:2px}
+.last p{flex:1;min-width:0;line-height:1.3}
+.last span{display:block;color:var(--desk-soft)}
+.last button{min-height:44px;padding:0 14px;margin-right:-6px;font-weight:600;text-decoration:underline;text-underline-offset:3px;border-radius:7px}
+.last button:hover{background:var(--desk-2)}
+.last.flash p{animation:flash .5s ease-out}
+@keyframes flash{from{transform:translateY(-10px);opacity:0}}
+
+.results{margin-top:10px;display:grid;gap:2px}
+.row{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;width:100%;min-height:54px;padding:7px 14px;border-radius:var(--r)}
+.row:hover{background:var(--desk-2)}
+.row strong{font-weight:600}
+.row small,.row em{font-size:14px;font-style:normal;color:var(--desk-soft)}
+.row mark,.card mark{background:none;color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+
+.card{background:var(--white);color:var(--ink);border-radius:var(--r);padding:16px 16px 16px;margin:4px 0}
+.card h3{font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
+.card .meta{color:var(--ink-2);margin-top:3px}
+.note{margin-top:12px;padding:10px 12px;border-radius:7px;background:var(--busy);color:#2d1e00;font-weight:600;line-height:1.35}
+.note.plain{background:#e6eeec;color:var(--ink);font-weight:500}
+.pick{border:0;margin:14px 0 0;padding:0;min-width:0}
+.pick legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--ink-2)}
+.pick div{display:grid;grid-template-columns:1.12fr 1.22fr .9fr .9fr .9fr;gap:4px}
+@media (max-width:359px){.pick div{grid-template-columns:repeat(3,1fr)}}
+.pick label{position:relative;display:block;cursor:pointer}
+.pick input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.pick span{display:block;padding:9px 0 8px;border-radius:7px;background:#e6eeec;text-align:center;font-size:14px;font-weight:600;line-height:1.25;white-space:nowrap}
+.pick small{display:block;font-size:13px;font-weight:500;color:var(--ink-2)}
+.pick label:hover span{background:#d6e3df}
+.pick input:checked+span{background:var(--desk);color:#fff}
+.pick input:checked+span small{color:var(--desk-soft)}
+.pick input:disabled{cursor:not-allowed}
+.pick input:disabled+span{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-2)}
+.pick input:focus-visible+span{outline:3px solid var(--pine);outline-offset:2px}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:12px;padding:8px 16px;border-radius:8px;background:var(--pine);color:#fff;font-size:18px;font-weight:700;text-align:center}
+.go:hover{background:var(--pine-dark)}
+.go:active{transform:translateY(1px)}
+.go kbd{font:600 14px/1 var(--sans);padding:5px 7px;border-radius:5px;background:rgba(255,255,255,.18)}
+.alt{display:block;min-height:44px;margin:6px 0 -8px;padding:0 4px;font-weight:600;color:var(--pine);text-decoration:underline;text-underline-offset:3px}
+@media (hover:none){.go kbd{display:none}}
+
+.due{padding:20px 16px 24px}
+.due section+section{margin-top:20px}
+.due header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--desk-line)}
+.due h2{font-size:18px;font-weight:700}
+.due header span{color:var(--desk-soft);white-space:nowrap}
+.due li{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--desk-line)}
+.due li p{flex:1;min-width:0}
+.due li.in{color:var(--desk-soft);min-height:38px}
+.due li button{min-height:44px;min-width:92px;padding:0 14px;margin:2px 0;border-radius:7px;background:var(--desk-2);font-weight:600;text-align:center}
+.due li button:hover{background:#28594f}
+.due li button.stop{background:var(--busy);color:#2d1e00}
+.due li button.stop:hover{background:#ffd062}
+
+/* ---------- areas ---------- */
+.areas{padding:20px 16px 8px}
+.areas h1{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-size:14px;color:var(--ink-2)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key svg{width:16px;height:16px;overflow:visible}
+.floor{margin-top:14px}
+.area{display:block;width:100%;border-radius:8px}
+.area svg{display:block;width:100%;height:auto;overflow:visible}
+.wall{fill:var(--calm);transition:fill .3s}
+.facet{fill:var(--calm-shade);transition:fill .3s}
+.hole{fill:#8fa8a1}
+.hold{fill:var(--pine)}
+.bolt{fill:var(--calm)}
+.hold.cls{fill:var(--calm);stroke:var(--pine);stroke-width:2.6}
+.cls+.bolt{fill:var(--pine)}
+.busy .wall{fill:var(--busy)}.busy .facet{fill:var(--busy-shade)}.busy .hole{fill:#a87400}
+.busy .hold{fill:var(--busy-hold)}.busy .bolt{fill:var(--busy)}
+.busy .hold.cls{fill:var(--busy);stroke:var(--busy-hold)}.busy .cls+.bolt{fill:var(--busy-hold)}
+.full .wall{fill:var(--full)}.full .facet{fill:var(--full-shade)}
+.full .hold{fill:#fff}.full .bolt{fill:var(--full)}
+.full .hold.cls{fill:var(--full);stroke:#fff}.full .cls+.bolt{fill:#fff}
+.on{transform-box:fill-box;transform-origin:center;animation:on .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes on{from{transform:scale(2.2) rotate(-200deg);opacity:0}55%{opacity:1}}
+.area .name{display:block;font-weight:600}
+.area .free{display:block;font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.area .free i{font-style:normal;font-size:.55em;letter-spacing:0;font-weight:600;margin-left:.22em}
+.area .of,.area .cap{display:block;font-size:14px;line-height:1.35;color:var(--ink-2)}
+.area .cap .hold{fill:none;stroke:var(--ink-2);stroke-width:3.4}
+.area .cap{white-space:nowrap}
+.area .cap svg{display:inline-block;width:13px;height:13px;vertical-align:-1px;margin-right:4px}
+.area .state{font-weight:700;color:var(--busy-text)}
+.full .free,.full .state{color:var(--full-text)}
+.area[aria-pressed=true] .name{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+
+/* phone: walls lie on their side */
+.lay .area:last-child{border-bottom:0!important}
+.lay .area{display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 12px;align-items:center;padding:9px 0;border-radius:0;border-bottom:1px solid var(--line)}
+
+/* wide: walls stand on the mat */
+.stand{display:grid;gap:0 14px;align-items:end;position:relative}
+.stand .area{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-self:end;height:100%;align-content:end}
+.stand .txt{padding-top:26px;min-height:158px;display:block}
+.stand .mat{position:absolute;left:-14px;right:-14px;bottom:144px;height:14px;border-radius:3px;background:var(--desk);pointer-events:none}
+.stand .area .name{font-size:18px}
+.stand .area .free{font-size:40px;margin:0 0 2px}
+.stand .area:hover .name{text-decoration:underline;text-underline-offset:4px}
+
+/* ---------- who is in ---------- */
+.people{padding:20px 16px 48px}
+.people .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;min-height:44px}
+.people h2{font-size:20px;font-weight:700}
+.people h2 small{font-size:14px;font-weight:500;color:var(--ink-2);margin-left:8px;white-space:nowrap}
+.link{min-height:44px;font-weight:600;color:var(--pine);text-decoration:underline;text-underline-offset:3px}
+.people li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 12px;align-items:center;min-height:52px;border-top:1px solid var(--line)}
+.people li p{min-width:0;line-height:1.25}
+.people li p strong{font-weight:600}
+.people li p span{display:block;font-size:14px;color:var(--ink-2)}
+.people select{height:44px;border:1px solid #a9b8b4;border-radius:7px;background:var(--white);padding:0 6px;width:104px}
+.people li button{min-height:44px;padding:0 10px;margin-right:-10px;font-weight:600;color:var(--pine);border-radius:7px;white-space:nowrap}
+.people li button:hover{background:#e6eeec}
+
+@media (min-width:700px){
+  .areas{padding:24px 32px 0}.people{padding:20px 32px 48px}
+  .areas h1{font-size:32px}
+  .check{padding:20px 32px}.due{padding:22px 32px 24px}
+  .areas .top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px}
+  .key{margin:0}
+  .floor{margin-top:22px}
+  .people li p{display:grid;grid-template-columns:minmax(0,1fr) 110px;align-items:baseline}
+  .people li p span{font-size:16px}
+}
+@media (min-width:700px) and (max-width:1079px){.stand .cap svg{display:none}}
+@media (min-width:1080px){
+  body{height:100dvh;overflow:hidden}
+  .app{display:grid;grid-template-columns:minmax(400px,31vw) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100dvh;background:var(--desk)}
+  .check{padding:22px 24px 14px;grid-column:1;grid-row:1}
+  .due{padding:6px 24px 24px;grid-column:1;grid-row:2;overflow-y:auto}
+  .main{grid-column:2;grid-row:1/3;overflow-y:auto;background:var(--ground)}
+  .typing .due{visibility:hidden}
+  .typing .check{grid-row:1/3;overflow-y:auto}
+}
+@media (min-width:1600px){.stand .area .free{font-size:52px}.stand .txt{min-height:172px}.stand .mat{bottom:158px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <section class="desk check" aria-label="Check in">
+    <div class="brand"><b>Marl Street Climbing</b><span id="clock"></span></div>
+    <form class="search" id="searchForm" role="search">
+      <label class="sr" for="q">Name or member number</label>
+      <input id="q" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Name or card">
+      <button type="button" id="guestBtn">New guest</button>
+    </form>
+    <div class="last" id="last"><p id="lastText" role="status"></p><button type="button" id="undo">Undo</button></div>
+    <div class="results" id="results"></div>
+    <p class="sr" id="say" aria-live="polite"></p>
+  </section>
+
+  <main class="main" id="main">
+    <section class="areas" aria-labelledby="total">
+      <div class="top">
+        <h1 id="total"></h1>
+        <p class="key" id="key"></p>
+      </div>
+      <div class="floor" id="floor"></div>
+    </section>
+    <section class="people" id="people" aria-labelledby="peopleTitle">
+      <div class="head"><h2 id="peopleTitle" tabindex="-1"></h2><button type="button" class="link" id="everyone">Show every area</button></div>
+      <ul id="list"></ul>
+      <button type="button" class="link" id="more"></button>
+    </section>
+  </main>
+
+  <aside class="desk due" id="due" aria-label="Booked classes"></aside>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let seed = 7;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+
+/* ---------- gym ---------- */
+const AREAS = [
+  {id:'boulder', name:'Boulder',  cap:60, cols:10, top:[12,40], facet:[.0,.0,.34,.0,.2,1,.0,1]},
+  {id:'rope',    name:'Top rope', cap:40, cols:5,  top:[16,8],  belay:true, facet:[.62,0,1,0,1,1,.8,1]},
+  {id:'lead',    name:'Lead',     cap:36, cols:4,  top:[34,10], belay:true, facet:[0,0,1,0,1,.18,0,.4]},
+  {id:'board',   name:'Board',    cap:12, cols:4,  top:[8,24],  facet:[.5,0,1,0,1,1,.7,1]},
+  {id:'kids',    name:'Kids',     cap:20, cols:5,  top:[20,8],  facet:[0,0,.3,0,.5,1,0,1]}
+];
+const A = Object.fromEntries(AREAS.map(a => [a.id, a]));
+const NEAR = .85, DAY = '€16.00', MONTH = '€62.00';
+
+/* ---------- clock: the demo evening starts at 18:12 ---------- */
+const t0 = Date.now();
+const now = () => 18*60 + 12 + Math.floor((Date.now() - t0) / 60000);
+const hm = m => String(Math.floor(m/60) % 24).padStart(2,'0') + ':' + String(m % 60).padStart(2,'0');
+
+/* ---------- invented people ---------- */
+const F = 'Tove Odalys Wren Ilka Bram Sunniva Caspian Liora Matteus Yara Fenn Isolde Joss Kerensa Leif Mirela Nico Oriel Pax Quilla Rune Saskia Teodor Una Vesper Wilf Xanthe Yorick Zelie Anouk Birk Coralie Dov Elowen Florian Greer Hollis Ines Jorah Kit Linnea Marlo Nerys Otis Perrin Romy Soren Tamsin'.split(' ');
+const L = 'Marrick Harlan Brenndale Quillfeather Ostrell Vantongue Pellowe Dunmarsh Ashgrove Tarnby Corvane Hexley Brackwater Lindqvale Morrowby Selwick Thornavon Underlay Varnholt Wexcombe Yarrowin Zelmont Applecroft Birchnall Calderwen Drayholt Embrook Fennimarsh Garrowick Hollinrake Inglestead Jessamond Kettlewyn Larkspurn Millbrae Nettleford Oakhampton Pendrake Quarrelle Rookwell'.split(' ');
+const used = new Set();
+let num = 20114;
+const members = [];
+function person(o = {}) {
+  let name = o.name;
+  while (!name) { const n = F[Math.floor(rnd()*F.length)] + ' ' + L[Math.floor(rnd()*L.length)]; if (!used.has(n)) name = n; }
+  used.add(name);
+  num += 3 + Math.floor(rnd()*38);
+  const k = rnd();
+  const p = {name, no:String(num), waiver:true, belay:rnd() > .3, usual:'boulder', area:null, since:0, cls:null, cardAt:-1,
+    pass: k < .5 ? {t:'Monthly'} : k < .72 ? {t:'Yearly'} : k < .9 ? {t:'10-visit pass', left:2+Math.floor(rnd()*8)} : {t:'Day pass'}, ...o};
+  if (!p.area && p.pass.t === 'Day pass') p.pass = {t:'Monthly'};
+  members.push(p); return p;
+}
+/* booked classes */
+const CLASSES = [
+  {at:18*60+30, name:'Rope basics', area:'rope', who:[
+    person({name:'Ilka Pellowe', usual:'rope', area:'rope', since:18*60+4, belay:false}),
+    person({name:'Dov Ashgrove', usual:'rope', area:'rope', since:18*60+9, belay:false}),
+    person({name:'Coralie Hexley', belay:false, pass:{t:'10-visit pass', left:4}}),
+    person({name:'Matteus Drayholt', belay:false, waiver:false, pass:{t:'Monthly'}}),
+    person({name:'Nerys Wexcombe', belay:false, pass:{t:'Monthly'}}),
+    person({name:'Birk Lindqvale', belay:false, pass:{t:'Yearly'}})]},
+  {at:19*60, name:'Technique night', area:'boulder', who:[
+    person({name:'Saskia Rookwell', area:'boulder', since:17*60+38}),
+    person({name:'Joss Tarnby', pass:{t:'Monthly'}}),
+    person({name:'Quilla Embrook', pass:{t:'10-visit pass', left:1}}),
+    person({name:'Hollis Varnholt', pass:{t:'Yearly'}})]}
+];
+CLASSES.forEach(c => c.who.forEach(p => p.booked = c));
+/* people out of the gym, some with something to sort out */
+person({name:'Tove Marrick', usual:'boulder', pass:{t:'Monthly'}, belay:true});
+person({name:'Tove Harlan', usual:'lead', pass:{t:'Yearly'}, belay:true});
+person({name:'Marlo Brackwater', usual:'boulder', pass:{t:'Monthly', ended:'9 May'}});
+person({name:'Wren Selwick', usual:'rope', pass:{t:'10-visit pass', left:0}, belay:true});
+person({name:'Yara Kettlewyn', usual:'kids', waiver:false, pass:{t:'Monthly'}});
+/* people already in */
+const fill = {boulder:52, rope:20, lead:36, board:5, kids:11};
+for (const id in fill) for (let i = 0; i < fill[id]; i++) {
+  const squad = id === 'lead' && i < 10;
+  const back = i === 3 ? 230 + rnd()*90 : 3 + rnd()*165;
+  person({usual:id, area:id, since: squad ? 17*60 - Math.floor(rnd()*6) : now() - Math.floor(back), cls: squad ? {name:'Youth squad', until:18*60+30} : null, ...(A[id].belay ? {belay:true} : {})});
+}
+for (let i = 0; i < 74; i++) { const u = ['boulder','boulder','boulder','rope','lead','board','kids'][Math.floor(rnd()*7)]; person({usual:u, ...(A[u].belay ? {belay:true} : {})}); }
+
+/* ---------- counts ---------- */
+const inArea = id => members.filter(p => p.area === id);
+const free = id => Math.max(0, A[id].cap - inArea(id).length);
+const state = id => { const n = inArea(id).length / A[id].cap; return n >= 1 ? 'full' : n >= NEAR ? 'busy' : ''; };
+const spots = n => n === 0 ? 'now full' : n === 1 ? '1 spot left' : n + ' spots left';
+
+/* ---------- walls: one hold per person, one bolt hole per free spot ---------- */
+const P = 26, PAD = 8;
+const HOLDS = [
+  'M-8,-2C-8,-8 -1,-9 4,-8C9,-6 9,1 8,5C6,9 -2,9 -6,7C-9,5 -8,1 -8,-2Z',
+  'M-10,-2C-9,-6 -2,-4 3,-6C8,-7 11,-2 10,1C9,6 2,4 -3,6C-8,6 -11,2 -10,-2Z',
+  'M-2,-10C2,-11 4,-7 5,-3C7,2 9,5 6,8C2,10 -5,9 -8,7C-9,3 -5,-1 -4,-5C-4,-7 -4,-9 -2,-10Z',
+  'M-7,-6C-3,-10 6,-9 9,-4C11,1 8,8 4,8C1,8 2,3 -2,3C-5,3 -8,4 -10,0C-11,-3 -9,-5 -7,-6Z',
+  'M0,-9C5,-9 9,-4 8,1C8,6 4,9 0,9C-5,9 -8,5 -7,1C-6,-3 -5,-9 0,-9Z',
+  'M-9,6C-10,2 -4,-8 0,-8C4,-8 10,3 9,6C8,9 -8,9 -9,6Z'
+];
+AREAS.forEach(a => {
+  const build = (long, short, up) => {
+    const s = [];
+    for (let i = 0; i < a.cap; i++) {
+      const l = Math.floor(i / short), c = i % short;
+      s.push({x: up ? c : l, y: up ? long-1-l : c, k: l + rnd()*1.7, h: Math.floor(rnd()*HOLDS.length), r: Math.floor(rnd()*360)});
+    }
+    return s.sort((m, n) => m.k - n.k);
+  };
+  a.stand = build(a.cap / a.cols, a.cols, true);
+  a.lay = build(a.cap / 4, 4, false);
+});
+const LAYW = 15*P + 2*PAD + 14;
+function wall(a, up, fresh) {
+  const ppl = inArea(a.id), n = Math.min(ppl.length, a.cap), k = ppl.filter(p => p.cls).length;
+  const cols = up ? a.cols : a.cap/4, rows = up ? a.cap/a.cols : 4;
+  const w = cols*P + 2*PAD, h = rows*P + 2*PAD;
+  let out, dy = 0;
+  if (up) {
+    dy = Math.max(...a.top);
+    const [l, r] = a.top, H = h + dy, f = a.facet, yAt = x => (dy - l) + (l - r)*x;
+    const pt = (x, y) => `${x*w},${yAt(x) + y*(H - yAt(x))}`;
+    out = `<svg viewBox="0 0 ${w} ${H}" aria-hidden="true"><path class="wall" d="M0,${dy-l}L${w},${dy-r}V${H}H0Z"/><path class="facet" d="M${pt(f[0],f[1])}L${pt(f[2],f[3])}L${pt(f[4],f[5])}L${pt(f[6],f[7])}Z"/>`;
+  } else {
+    out = `<svg viewBox="0 0 ${LAYW} ${h}" aria-hidden="true"><path class="wall" d="M0,0H${w+14}L${w},${h}H0Z"/>`;
+  }
+  (up ? a.stand : a.lay).forEach((s, i) => {
+    const x = PAD + (s.x+.5)*P, y = dy + PAD + (s.y+.5)*P;
+    if (i >= n) { out += `<circle class="hole" cx="${x}" cy="${y}" r="2.6"/>`; return; }
+    const cls = i >= n - k, on = fresh && i === n - k - 1;
+    out += `<g transform="translate(${x} ${y})"><g${on ? ' class="on"' : ''}><path class="hold${cls ? ' cls' : ''}" transform="rotate(${s.r}) scale(${cls ? .98 : 1.12})" d="${HOLDS[s.h]}"/><circle class="bolt" r="2.1"/></g></g>`;
+  });
+  return out + '</svg>';
+}
+const ring = '<svg viewBox="-11 -11 22 22" aria-hidden="true"><path class="hold cls" d="' + HOLDS[4] + '"/></svg>';
+$('key').innerHTML = `<span><svg viewBox="-11 -11 22 22" aria-hidden="true"><path class="hold" d="${HOLDS[0]}"/></svg>Person</span><span>${ring}Leaving soon</span><span><svg viewBox="-11 -11 22 22" aria-hidden="true"><circle class="hole" r="3.6"/></svg>Free spot</span>`;
+
+const mqStand = matchMedia('(min-width:700px)'), mqShell = matchMedia('(min-width:1080px)');
+let filter = null, showAll = false;
+
+function drawAreas(fresh) {
+  const total = members.filter(p => p.area).length, room = AREAS.reduce((s, a) => s + free(a.id), 0);
+  $('total').textContent = `${total} climbing, room for ${room} more`;
+  const up = mqStand.matches, f = $('floor'), had = document.activeElement && document.activeElement.dataset.area;
+  f.className = 'floor ' + (up ? 'stand' : 'lay');
+  f.style.gridTemplateColumns = up ? AREAS.map(a => `minmax(0,${a.cols*P + 2*PAD}fr)`).join(' ') : '';
+  f.innerHTML = AREAS.map(a => {
+    const n = inArea(a.id).length, fr = free(a.id), st = state(a.id), leaving = inArea(a.id).filter(p => p.cls);
+    const c = CLASSES.find(c => c.area === a.id), toCome = c ? c.who.filter(p => !p.area).length : 0;
+    const cap = leaving.length ? `${leaving.length} leave ${hm(leaving[0].cls.until)}` : toCome ? `${toCome} due ${hm(c.at)}` : '';
+    const label = `${a.name}: ${fr ? fr + ' free' : 'full'}, ${n} of ${a.cap} in${st === 'busy' ? ', nearly full' : ''}${cap ? ', ' + cap : ''}. Show who is here`;
+    const txt = `<span class="txt"><span class="name">${a.name}</span><span class="free">${fr ? fr + '<i>free</i>' : 'Full'}</span><span class="of">${n} of ${a.cap} in</span>${st === 'busy' ? '<span class="of state">Nearly full</span>' : ''}${cap ? `<span class="cap">${leaving.length ? `${ring}` : ''}${cap}</span>` : ''}</span>`;
+    const w = wall(a, up, fresh === a.id);
+    return `<button type="button" class="area ${st}" data-area="${a.id}" aria-pressed="${filter === a.id}" aria-label="${label}">${up ? w + txt : txt + w}</button>`;
+  }).join('') + (up ? '<div class="mat"></div>' : '');
+  if (had) f.querySelector(`[data-area=${had}]`)?.focus();
+}
+
+function drawPeople() {
+  const all = members.filter(p => p.area && (!filter || p.area === filter)).sort((a, b) => a.since - b.since);
+  const shown = showAll ? all : all.slice(0, 8);
+  $('peopleTitle').innerHTML = `${filter ? 'In ' + A[filter].name : 'Everyone in'}, ${all.length} <small>Longest stay first</small>`;
+  $('everyone').hidden = !filter;
+  $('list').innerHTML = shown.map(p => {
+    const i = members.indexOf(p), full = id => id !== p.area && !free(id), nocard = id => id !== p.area && A[id].belay && !p.belay;
+    return `<li><p><strong>${esc(p.name)}</strong><span>since ${hm(p.since)}</span></p>
+      <select data-move="${i}" aria-label="Area for ${esc(p.name)}">${AREAS.map(a => `<option value="${a.id}"${a.id === p.area ? ' selected' : ''}${full(a.id) || nocard(a.id) ? ' disabled' : ''}>${a.name}${full(a.id) ? ' (full)' : nocard(a.id) ? ' (no belay card)' : ''}</option>`).join('')}</select>
+      <button type="button" data-out="${i}" aria-label="Check out ${esc(p.name)}">Check out</button></li>`;
+  }).join('') || '<li><p>Nobody here right now.</p></li>';
+  $('more').hidden = all.length <= 8;
+  $('more').textContent = showAll ? 'Show fewer' : `Show all ${all.length}`;
+}
+
+function drawDue() {
+  $('due').innerHTML = CLASSES.map(c => {
+    const here = c.who.filter(p => p.area).length;
+    const order = [...c.who].sort((a, b) => !!a.area - !!b.area);
+    return `<section><header><h2>${hm(c.at)} ${c.name}</h2><span>${here} of ${c.who.length} here</span></header><ul>${order.map(p => {
+      const i = members.indexOf(p), iss = issue(p);
+      return p.area ? `<li class="in"><p>${esc(p.name)}</p><span>In at ${hm(p.since)}</span></li>`
+        : `<li><p>${esc(p.name)}</p>${iss ? `<button type="button" class="stop" data-open="${i}" aria-label="${iss.short} for ${esc(p.name)}">${iss.short}</button>` : `<button type="button" data-in="${i}" aria-label="Check in ${esc(p.name)}">Check in</button>`}</li>`;
+    }).join('')}</ul></section>`;
+  }).join('');
+}
+
+/* ---------- what stops a check-in ---------- */
+function issue(p) {
+  if (!p.waiver) return {short:'Waiver', text: p.guest ? 'New guests sign a waiver first.' : 'No signed waiver on file.', go:'Waiver is signed', fix(){ p.waiver = true; }};
+  if (p.pass.t === 'none') return {short:'Pay', text:`Day pass, ${DAY}.`, go:`${DAY} paid`, fix(){ p.pass = {t:'Day pass'}; }};
+  if (p.pass.ended) return {short:'Renew', text:`Monthly pass ended ${p.pass.ended}.`, go:`Day pass paid, ${DAY}`, fix(){ p.pass = {t:'Day pass'}; }, alt:`Renewed for a month, ${MONTH}`, altFix(){ p.pass = {t:'Monthly'}; }};
+  if (p.pass.left === 0) return {short:'No visits', text:'All 10 visits are used.', go:`Day pass paid, ${DAY}`, fix(){ p.pass = {t:'Day pass'}; }, alt:'New 10-visit pass paid, €135.00', altFix(){ p.pass = {t:'10-visit pass', left:10}; }};
+  return null;
+}
+const mayUse = (p, id) => !A[id].belay || p.belay || (p.booked && p.booked.area === id);
+function suggest(p) {
+  const want = p.booked ? p.booked.area : p.usual;
+  if (mayUse(p, want) && free(want)) return {id:want};
+  const alt = AREAS.filter(a => a.id !== 'kids' && mayUse(p, a.id) && free(a.id)).sort((a, b) => free(b.id) - free(a.id))[0];
+  return {id: alt ? alt.id : null, why: free(want) ? '' : `${A[want].name} is full.` + (alt ? ` ${A[alt.id].name} has room.` : ' So is everything else.')};
+}
+
+/* ---------- actions, all undoable ---------- */
+const history = [];
+function act(p, fn, text) {
+  history.push({p, was:{area:p.area, since:p.since, cls:p.cls, pass:{...p.pass}}, isNew: !members.includes(p)});
+  if (!members.includes(p)) members.push(p);
+  const before = p.area; fn();
+  history[history.length-1].text = text();
+  redraw(p.area && p.area !== before ? p.area : null);
+  drawLast(true);
+}
+function checkIn(p, id) {
+  if (p.area || issue(p) || !id || !free(id) || !mayUse(p, id)) return false;
+  act(p, () => { p.area = id; p.since = now(); p.inAt = Date.now(); if (p.pass.left != null) p.pass.left--; },
+    () => `<strong>${esc(p.name)}</strong> is in. <span>${A[id].name}, ${spots(free(id))}</span>`);
+  return true;
+}
+function checkOut(p) { const from = p.area; act(p, () => { p.area = null; p.cls = null; }, () => `<strong>${esc(p.name)}</strong> checked out. <span>${A[from].name}, ${spots(free(from))}</span>`); }
+function move(p, id) { act(p, () => { p.area = id; p.cls = null; }, () => `<strong>${esc(p.name)}</strong> moved. <span>${A[id].name}, ${spots(free(id))}</span>`); }
+$('undo').onclick = () => {
+  const h = history.pop(); if (!h) return;
+  Object.assign(h.p, h.was);
+  if (h.isNew) members.splice(members.indexOf(h.p), 1);
+  redraw(); $('lastText').innerHTML = `Undone for <strong>${esc(h.p.name)}</strong>. <span>${h.p.area ? 'Back in ' + A[h.p.area].name : 'Not checked in'}</span>`;
+  $('undo').hidden = !history.length;
+  if (!history.length || !matchMedia('(hover:none)').matches) focusSearch();
+};
+function drawLast(flash) {
+  const h = history[history.length-1];
+  $('lastText').innerHTML = h ? h.text : '<span>Type a few letters, or scan a card.</span>';
+  $('undo').hidden = !h;
+  if (flash) { $('last').classList.remove('flash'); void $('last').offsetWidth; $('last').classList.add('flash'); }
+}
+function redraw(fresh) { drawAreas(fresh); drawPeople(); drawDue(); }
+
+/* ---------- search ---------- */
+const q = $('q');
+let hits = [], active = 0, guest = null, guestMode = false, choice = null;
+const touch = matchMedia('(hover:none)').matches;
+function focusSearch() { if (!touch) q.focus({preventScroll:false}); }
+function find(s) {
+  const words = fold(s).trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  if (/^\d+$/.test(words[0])) return members.filter(p => p.no.startsWith(words[0])).slice(0, 5);
+  return members.map(p => {
+    const parts = fold(p.name).split(' ');
+    if (!words.every(w => parts.some(x => x.startsWith(w)))) return null;
+    return {p, s: (p.area ? 10 : 0) + (p.booked && !p.area ? -3 : 0) + (parts[0].startsWith(words[0]) ? 0 : 1)};
+  }).filter(Boolean).sort((a, b) => a.s - b.s || a.p.name.localeCompare(b.p.name)).slice(0, 5).map(x => x.p);
+}
+function hl(name) {
+  const words = fold(q.value).trim().split(/\s+/).filter(Boolean);
+  return name.split(' ').map(part => {
+    const w = words.filter(w => fold(part).startsWith(w)).sort((a, b) => b.length - a.length)[0];
+    return w ? `<mark>${esc(part.slice(0, w.length))}</mark>${esc(part.slice(w.length))}` : esc(part);
+  }).join(' ');
+}
+const passText = p => p.pass.t === 'none' ? 'New guest' : p.pass.t + (p.pass.left != null ? `, ${p.pass.left} left` : '');
+const title = s => s.trim().replace(/\s+/g, ' ').replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+
+function search() {
+  const s = q.value, on = !!s.trim() || guestMode;
+  $('app').classList.toggle('typing', on);
+  $('guestBtn').textContent = on ? 'Clear' : 'New guest';
+  q.placeholder = guestMode ? 'Guest’s full name' : 'Name or card';
+  hits = guestMode ? [] : find(s);
+  active = 0; choice = null;
+  if (/\p{L}/u.test(s)) {
+    guest = guest || {no:'', waiver:false, belay:false, usual:'boulder', area:null, since:0, cls:null, guest:true, pass:{t:'none'}};
+    guest.name = title(s);
+    if (!hits.some(p => fold(p.name) === fold(guest.name))) hits = [...hits, guest];
+  } else guest = null;
+  drawResults(true);
+}
+function clear() { q.value = ''; guestMode = false; guest = null; search(); }
+function current() { return hits[active]; }
+
+function drawResults(announce) {
+  const box = $('results');
+  $('last').hidden = !!hits.length || !!q.value.trim();
+  if (!hits.length) {
+    box.innerHTML = q.value.trim() ? `<p style="padding:14px 2px">No card starts with ${esc(q.value.trim())}. Try the name.</p>` : '';
+    if (q.value.trim()) $('say').textContent = 'No match';
+    return;
+  }
+  box.innerHTML = hits.map((p, i) => i === active ? card(p) : p.guest
+    ? `<button type="button" class="row" data-hit="${i}"><strong>New guest “${esc(p.name)}”</strong><em>Day pass</em></button>`
+    : `<button type="button" class="row" data-hit="${i}"><span><strong>${hl(p.name)}</strong><br><small>${p.no}, ${passText(p)}</small></span><em>${p.area ? 'In ' + A[p.area].name : issue(p) ? issue(p).short : A[p.booked ? p.booked.area : p.usual].name}</em></button>`).join('');
+  if (announce) { const p = current(), b = $('go'); $('say').textContent = `${p.name}. ${b ? b.dataset.say : ''}`; }
+}
+function card(p) {
+  const iss = p.area ? null : issue(p), sug = p.area ? {id:p.area} : suggest(p);
+  if (choice == null || (choice !== p.area && !free(choice))) choice = sug.id;
+  const kbd = '<kbd>Enter</kbd>';
+  const meta = p.area ? `In ${A[p.area].name} since ${hm(p.since)}` : p.guest ? 'New guest' : `${p.no}, ${passText(p)}${p.booked ? `. Booked: ${p.booked.name}, ${hm(p.booked.at)}` : ''}`;
+  let h = `<form class="card" id="card"><h3>${p.guest ? esc(p.name) : hl(p.name)}</h3><p class="meta">${meta}</p>`;
+  if (iss) {
+    h += `<p class="note${p.guest ? ' plain' : ''}">${iss.text}</p><button class="go" id="go" data-say="${iss.text} Enter confirms: ${iss.go}">${iss.go}${kbd}</button>`;
+    if (iss.alt) h += `<button type="button" class="alt" data-altfix>${iss.alt}</button>`;
+    return h + '</form>';
+  }
+  if (sug.why) h += `<p class="note">${sug.why}</p>`;
+  h += `<fieldset class="pick"><legend>${p.area ? 'Move to' : 'Area'}</legend><div>${AREAS.map(a => {
+    const card = !mayUse(p, a.id), full = !free(a.id), here = a.id === p.area, off = !here && (card || full);
+    return `<label><input type="radio" name="area" value="${a.id}"${a.id === choice ? ' checked' : ''}${off ? ' disabled' : ''}><span>${a.name}<small>${here ? 'Here' : full ? 'Full' : card ? 'No card' : free(a.id) + ' free'}</small></span></label>`;
+  }).join('')}</div></fieldset>`;
+  const t = goText(p);
+  h += `<button class="go" id="go" data-say="Enter: ${t}"${choice ? '' : ' disabled'}><span id="goText">${t}</span>${kbd}</button>`;
+  if (!p.belay) h += `<button type="button" class="alt" data-belay>Passed the belay test today</button>`;
+  return h + '</form>';
+}
+const goText = p => !choice ? 'No room right now' : p.area ? (choice === p.area ? 'Check out' : `Move to ${A[choice].name}`) : `Check in to ${A[choice].name}`;
+
+function commit() {
+  const p = current(); if (!p) return;
+  if (p.area) {
+    if (choice !== p.area) { move(p, choice); clear(); return done(); }
+    if (p.inAt && Date.now() - p.inAt < 60000 && /^\d+$/.test(q.value.trim())) { clear(); $('lastText').innerHTML = `<strong>${esc(p.name)}</strong> is already in. <span>Card scanned twice</span>`; return done(); }
+    checkOut(p); clear(); return done();
+  }
+  const iss = issue(p);
+  if (iss) { iss.fix(); drawDue(); drawResults(true); return; }
+  const isGuest = p.guest;
+  if (isGuest) { delete p.guest; num += 7; p.no = String(num); }
+  if (checkIn(p, choice)) { clear(); done(); }
+}
+function done() { if (touch) { q.blur(); scrollTo({top:0, behavior:'auto'}); } else focusSearch(); }
+
+q.addEventListener('input', search);
+$('searchForm').onsubmit = e => { e.preventDefault(); commit(); };
+q.addEventListener('keydown', e => {
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hits.length) {
+    e.preventDefault(); active = (active + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length; choice = null; drawResults(true);
+  }
+});
+$('guestBtn').onclick = () => { if (q.value.trim() || guestMode) clear(); else { guestMode = true; search(); } q.focus(); };
+$('results').addEventListener('submit', e => { e.preventDefault(); commit(); if ($('go')) $('go').focus({preventScroll:true}); });
+$('results').addEventListener('change', e => { if (e.target.name === 'area') { choice = e.target.value; $('goText').textContent = goText(current()); } });
+$('results').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.name === 'area') { e.preventDefault(); commit(); } });
+$('results').addEventListener('click', e => {
+  const hit = e.target.closest('[data-hit]');
+  if (hit) { active = +hit.dataset.hit; choice = null; drawResults(true); $('go').focus({preventScroll:true}); return; }
+  const p = current();
+  if (e.target.closest('[data-altfix]')) { issue(p).altFix(); drawResults(true); $('go').focus(); }
+  if (e.target.closest('[data-belay]')) { p.belay = true; choice = null; drawResults(true); $('go').focus(); }
+});
+$('due').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const p = members[b.dataset.in ?? b.dataset.open];
+  const open = () => { q.value = p.name; search(); hits = [p]; drawResults(true); if (!mqShell.matches) scrollTo({top:0}); $('go').focus({preventScroll:true}); };
+  if (b.dataset.in != null) { const s = suggest(p); if (s.why || !checkIn(p, s.id)) open(); else { const n = $('due').querySelector('button'); if (n) n.focus({preventScroll:true}); } }
+  else open();
+});
+$('floor').addEventListener('click', e => {
+  const b = e.target.closest('[data-area]'); if (!b) return;
+  filter = filter === b.dataset.area ? null : b.dataset.area; showAll = false; drawAreas(); drawPeople();
+  if (filter && !mqShell.matches) $('people').scrollIntoView({block:'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+});
+$('everyone').onclick = () => { filter = null; showAll = false; drawAreas(); drawPeople(); $('peopleTitle').focus({preventScroll:true}); };
+$('more').onclick = () => { showAll = !showAll; drawPeople(); };
+$('list').addEventListener('click', e => { const b = e.target.closest('[data-out]'); if (b) { checkOut(members[b.dataset.out]); $('peopleTitle').focus({preventScroll:true}); } });
+$('list').addEventListener('change', e => { if (e.target.dataset.move) { move(members[e.target.dataset.move], e.target.value); $('peopleTitle').focus({preventScroll:true}); } });
+
+/* typing anywhere lands in the search field; Escape starts over */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.repeat) { e.preventDefault(); return; } /* a held key must not skip past a waiver */
+  if (e.key === 'Escape') { clear(); q.focus(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target === q || e.target.tagName === 'SELECT') return;
+  if (/^[\p{L}\d]$/u.test(e.key)) q.focus();
+});
+
+/* booked classes sit under the search on a wide screen, under the areas on a phone */
+function place() { mqShell.matches ? $('app').append($('due')) : $('main').insertBefore($('due'), $('people')); drawAreas(); }
+mqShell.addEventListener('change', place); mqStand.addEventListener('change', place);
+function tick() { $('clock').textContent = 'Thu 14 May, ' + hm(now()); }
+setInterval(tick, 5000); tick();
+place(); redraw(); drawLast(); focusSearch();
+})();
+</script>
+</body>
+</html>

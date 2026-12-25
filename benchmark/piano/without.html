@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orla Penhallow · Piano lessons for adults who have never played</title>
+<meta name="description" content="One-to-one piano lessons for adults who have never played. The first lesson is 50 minutes, costs £20 and needs no experience.">
+<meta name="theme-color" content="#F0C5BD">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23E6AEA5'/%3E%3Cpath d='M9 5h14v17a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3z' fill='%232A1218'/%3E%3Ccircle cx='16' cy='19' r='3' fill='%23D2342A'/%3E%3C/svg%3E">
+<style>
+/* Colour code for the whole page: red is you, blue is Orla. */
+:root{
+  --lacquer:#E6AEA5; --lacquer-hi:#F0C5BD; --lacquer-lo:#D0928A; --lacquer-deep:#A9655F;
+  --ink:#2A1218; --ink-2:#5E434A;
+  --you:#C2281F; --you-deep:#9C1C15;
+  --me:#1B5868; --me-deep:#123F4B;
+  --paper:#FCFAF9; --paper-2:#F1ECEA; --rule:#DDD3D1;
+  --brass:#B98A3E;
+  --display:"Superclarendon","Clarendon","Rockwell Nova","Rockwell","Bookman Old Style","Roboto Slab",Georgia,serif;
+  --text:"Avenir Next","Avenir","Segoe UI Variable Text","Segoe UI","Noto Sans",system-ui,sans-serif;
+  --pad:clamp(24px,5vw,72px);
+  --wrap:1160px;
+  --head:64px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--head) + 16px);-webkit-text-size-adjust:100%}
+body{margin:0;font:400 18px/1.55 var(--text);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol,ul,dl,dd,fieldset,legend{margin:0;padding:0;border:0}
+ol,ul{list-style:none}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.02em;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(31px,4.1vw,52px)}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1.5px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.wrap{max-width:calc(var(--wrap) + 2*var(--pad));margin-inline:auto;padding-inline:var(--pad)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-80px;z-index:99;background:var(--ink);color:#fff;padding:12px 18px;border-radius:6px}
+.skip:focus{top:10px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 24px;border:0;border-radius:7px;
+  background:var(--you);color:#fff;font-weight:600;font-size:18px;line-height:1.2;text-decoration:none;text-align:center;
+  box-shadow:inset 0 1px 0 #ffffff40,0 3px 0 var(--you-deep),0 8px 14px -6px #2a121866;transition:transform .12s,box-shadow .12s,background .15s}
+.btn:hover{background:#CE3027}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #ffffff20,0 0 0 var(--you-deep),0 2px 4px -2px #2a121866}
+.quiet{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;background:transparent;border:1.5px solid currentColor;border-radius:7px;font-weight:600;font-size:16px;line-height:1.2}
+.quiet:hover{background:#2a121812}
+.quiet svg{flex:none}
+
+/* ───────── The piano: header is the lid, hero is the front ───────── */
+.lid{position:sticky;top:0;z-index:20;height:var(--head);
+  background:linear-gradient(#F6D5CE,var(--lacquer-hi) 60%,#E5B0A7 92%,var(--lacquer-lo));
+  box-shadow:0 1px 0 #ffffff66 inset,0 10px 18px -10px #5a2a2a88}
+.lid .wrap{height:100%;display:flex;align-items:center;gap:32px;max-width:none}
+.brand{text-decoration:none;display:flex;align-items:baseline;gap:14px;margin-right:auto;line-height:1.15}
+.brand b{font-family:var(--display);font-size:20px;letter-spacing:-.01em;white-space:nowrap}
+.brand span{font-size:16px;color:var(--ink)}
+.lid nav{display:flex;gap:28px}
+.lid nav a{text-decoration:none;font-size:16px;font-weight:500;padding:10px 0}
+.lid nav a:hover{text-decoration:underline}
+.lid .btn{min-height:42px;padding:8px 18px;font-size:16px;box-shadow:inset 0 1px 0 #ffffff40,0 2px 0 var(--you-deep)}
+
+.piano{position:relative;display:grid;grid-template-rows:1fr auto auto auto;min-height:calc(100svh - var(--head));
+  background:
+    radial-gradient(90% 120% at 26% -10%,#FBE3DC 0,#fbe3dc00 60%),
+    linear-gradient(#E9B4AB,var(--lacquer) 55%,#DBA097);
+  overflow:hidden}
+.desk{position:relative;display:flex;align-items:flex-end;justify-content:center;padding:26px var(--pad) 0}
+/* raised panel in the piano front */
+.desk::before{content:"";position:absolute;inset:16px 26px 30px;border-radius:6px;
+  box-shadow:0 0 0 1px #a9655f55,inset 2px 3px 5px #8a4a4659,1px 1px 0 1px #ffffff73;background:linear-gradient(170deg,#ffffff14,#8a4a4614)}
+.book{position:relative;z-index:1;width:100%;max-width:1080px;display:grid;grid-template-columns:1fr 1fr;color:var(--ink);
+  filter:drop-shadow(0 2px 1px #5a2a2a40) drop-shadow(0 16px 16px #5a2a2a55)}
+.page{position:relative;background:var(--paper);padding:30px 44px 24px;min-width:0}
+.page.l{border-radius:5px 0 0 2px;background:linear-gradient(90deg,var(--paper) 78%,#EFE8E6 95%,#CFC2C0)}
+.page.r{border-radius:0 5px 2px 0;background:linear-gradient(270deg,var(--paper) 78%,#F2ECEA 95%,#D9CECC)}
+/* the pages lying underneath */
+.page.l::before,.page.r::before{content:"";position:absolute;z-index:-1;inset:4px -5px -4px -6px;background:#E9E1DF;border-radius:0 5px 3px 0;box-shadow:3px 2px 0 -1px #FCFAF9,4px 3px 0 -1px #D9CECC}
+.page.l::before{inset:4px -6px -4px -5px;border-radius:5px 0 0 3px;box-shadow:-3px 2px 0 -1px #FCFAF9,-4px 3px 0 -1px #D9CECC}
+h1{font-size:clamp(36px,3.5vw,45px);line-height:1.06}
+.lede{margin-top:14px;font-size:18px;line-height:1.5;max-width:27em}
+.cta{margin-top:20px;display:flex;align-items:center;flex-wrap:wrap;gap:14px 20px}
+.cta small{font-size:16px;color:var(--ink-2);line-height:1.35}
+
+.piece{display:flex;flex-direction:column}
+.piece-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;min-height:28px}
+.piece-h h2{font-size:21px;letter-spacing:-.01em}
+.key-l{display:flex;gap:16px;white-space:nowrap;font-size:15px;font-weight:600}
+.key-l i{display:inline-block;width:18px;height:8px;border-radius:4px;margin-right:7px;vertical-align:.08em}
+.you-c{color:var(--you)} .me-c{color:var(--me)}
+.you-b{background:var(--you)} .me-b{background:var(--me)}
+
+.roll{position:relative;overflow:hidden;background:
+   repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px calc(100%/var(--bars)));
+   border-block:1px solid var(--rule);border-right:1px solid var(--rule)}
+.roll .n{position:absolute;height:var(--nh,7px);border-radius:99px;min-width:var(--nh,7px);transform:translateY(-50%)}
+.roll .n.y{background:var(--you)} .roll .n.m{background:var(--me)}
+.roll .head{position:absolute;top:0;bottom:0;left:0;width:2px;background:var(--ink);opacity:0}
+.roll.on .head{opacity:1}
+.roll .n.lit{filter:brightness(1.35) saturate(1.1);box-shadow:0 0 0 3px #c2281f2e}
+.roll .n.m.lit{box-shadow:0 0 0 3px #1b58682e}
+.piece .roll{margin-top:14px;flex:1;min-height:150px;--nh:8px}
+.piece .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 24px;color:var(--ink-2);font-size:17px}
+.piece .empty span{background:var(--paper);padding:4px 10px}
+.piece.has .empty{display:none}
+.after{margin-top:14px;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;font-size:17px}
+.after p{flex:1 1 180px;font-weight:600;line-height:1.35}
+.after .quiet{display:none}
+.piece.done .after .quiet{display:inline-flex}
+
+.ledge{position:relative;z-index:2;height:18px;margin-top:-1px;background:linear-gradient(#F7D9D2,var(--lacquer) 45%,var(--lacquer-lo));box-shadow:0 5px 9px #6b343566}
+.fall{position:relative;height:46px;display:flex;align-items:center;justify-content:space-between;padding-inline:max(var(--pad),24px);
+  background:linear-gradient(#C98A82,#E0A79E 30%,#D99D94);font-size:16px;font-weight:600}
+.fall .hint{display:flex;gap:8px;align-items:center}
+.fall kbd{font:600 14px/1 var(--text);border:1.5px solid var(--ink);border-radius:4px;padding:4px 6px}
+.fall button{border:0;background:none;min-height:44px;padding:0 4px;display:flex;gap:8px;align-items:center;font-weight:600;font-size:16px}
+.fall button .off{display:none}
+.fall button[aria-pressed=false] .on{display:none}
+.fall button[aria-pressed=false] .off{display:inline}
+.fall button[aria-pressed=false] .wave{display:none}
+.keywell{position:relative;background:#1d0c10;padding-top:9px}
+.keywell::before{content:"";position:absolute;inset:0 0 auto;height:9px;z-index:3;
+  background:repeating-linear-gradient(88deg,#ffffff12 0 1px,#0000 1px 4px),linear-gradient(#8F1710,#C7332A 60%,#A21F17);box-shadow:0 3px 6px #0008}
+#keys{position:relative;height:clamp(188px,27svh,300px);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.k{position:absolute;top:0;padding:0;border:0;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.w{bottom:0;border-radius:0 0 6px 6px;z-index:1;
+  background:linear-gradient(#CFC6C4 0,#EFEAE8 14%,#FBF9F8 60%,#FFFEFD calc(100% - 14px),#E4DBD8 calc(100% - 13px),#CFC3C0);
+  box-shadow:inset 1px 0 0 #fff,inset -1px 0 0 #B7A9A7,inset 0 0 0 .5px #8a777588}
+.b{height:63%;z-index:2;border-radius:0 0 5px 5px;
+  background:linear-gradient(90deg,#120609 0,#43262d 9%,#2b151b 18%,#23100f 82%,#0f0507);
+  box-shadow:0 0 0 1px #0d0406,3px 7px 7px #1d0c1066,inset 0 -13px 0 -1px #150709,inset 0 -15px 1px -1px #6d4a52}
+.b::before{content:"";position:absolute;inset:0 -5px -6px}
+.b.hint::after{content:"";position:absolute;left:50%;bottom:27px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#F2685D,#D2342A 60%,#A91F17);transition:opacity .4s;animation:invite 4.2s calc(.6s + var(--i)*.11s) infinite}
+@keyframes invite{0%,30%,100%{transform:none}8%{transform:scale(1.55)}16%{transform:scale(.95)}}
+.w.y{background:linear-gradient(#D8A7A2,#F0A9A2 40%,#E2574C calc(100% - 8px),#B8372E calc(100% - 7px))}
+.w.m{background:linear-gradient(#8FAAB1,#8DB4BF 40%,#3B7F91 calc(100% - 8px),#1B5868 calc(100% - 7px))}
+.b.y{background:linear-gradient(90deg,#7d1510,#D94A3F 10%,#C2281F 20%,#B3231A 82%,#6d120d);box-shadow:0 0 0 1px #0d0406,1px 3px 3px #1d0c1077,inset 0 -8px 0 -1px #8d1911,inset 0 -10px 1px -1px #F08a80}
+.b.m{background:linear-gradient(90deg,#0c333e,#3f8799 10%,#1B5868 20%,#184f5e 82%,#0b2d36);box-shadow:0 0 0 1px #0d0406,1px 3px 3px #1d0c1077,inset 0 -8px 0 -1px #103c48,inset 0 -10px 1px -1px #7db4c2}
+.b.y::after,.b.m::after{opacity:0}
+.k:focus-visible{outline:3px solid #fff;outline-offset:-7px}
+.w:focus-visible{outline-color:var(--ink)}
+.slip{height:20px;position:relative;z-index:2;background:linear-gradient(#F7D9D2,var(--lacquer) 40%,#B97670);box-shadow:0 -2px 5px #1d0c1055}
+
+/* ───────── First lesson ───────── */
+.lesson{padding-block:clamp(80px,10vw,136px)}
+.lesson .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(40px,7vw,104px);align-items:start}
+.lesson .intro{position:sticky;top:calc(var(--head) + 48px)}
+.intro p{margin-top:20px;max-width:24em}
+.lkey{margin-top:24px;display:grid;gap:8px;font-size:17px;font-weight:600}
+.lkey i{display:inline-block;width:10px;height:22px;border-radius:5px;margin-right:12px;vertical-align:-.28em}
+.strip{--px:19px;display:grid;grid-template-columns:clamp(84px,17vw,216px) 1fr;column-gap:clamp(20px,3vw,40px)}
+.paper{position:relative;grid-column:1;grid-row:1/span 6;background:linear-gradient(90deg,#EBE1DD,#F5EFEC 12% 88%,#EBE1DD);
+  box-shadow:0 0 0 1px #d9ccc8}
+.paper::before,.paper::after{content:"";position:absolute;top:0;bottom:0;width:6px;background:radial-gradient(circle,#fcfaf9 2.4px,#cbbab6 2.6px 3px,#0000 3.4px) 0 5px/6px 15px}
+.paper::before{left:5px}.paper::after{right:5px}
+.paper .n{position:absolute;width:clamp(5px,.7vw,9px);border-radius:9px;margin-left:-3px}
+.seg{grid-column:2;display:grid;grid-template-columns:70px 1fr;column-gap:18px;height:calc(var(--m)*var(--px));position:relative}
+.seg::before{content:"";position:absolute;top:0;left:calc(-1*clamp(20px,3vw,40px));width:calc(clamp(20px,3vw,40px) - 10px);height:2px;background:var(--ink)}
+.seg .t{font-family:var(--display);font-weight:700;font-size:17px;line-height:1;transform:translateY(-.45em);white-space:nowrap}
+.seg h3{font-size:22px;letter-spacing:-.01em;line-height:1.15;transform:translateY(-.34em)}
+.seg p{font-size:17px;line-height:1.45;margin-top:0;max-width:30em}
+.end{grid-column:2;position:relative;height:0}
+.end::before{content:"";position:absolute;top:-2px;left:calc(-1*clamp(20px,3vw,40px));width:calc(clamp(20px,3vw,40px) - 10px);height:2px;background:var(--ink)}
+.end .t{font-family:var(--display);font-weight:700;font-size:17px;line-height:1;position:absolute;top:-.55em;white-space:nowrap}
+
+/* ───────── Same tune, three times: red felt ───────── */
+.tune{position:relative;color:#fff;padding-block:clamp(76px,9vw,124px);background-color:#AE211A;isolation:isolate}
+.tune .felt{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.5;mix-blend-mode:multiply}
+.tune h2{max-width:15em}
+.tune .sub{margin-top:18px;max-width:36em}
+.takes{margin-top:clamp(40px,5vw,64px);display:grid;gap:clamp(28px,3vw,36px)}
+.take{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);background:var(--paper);color:var(--ink);box-shadow:0 1px 0 #fff inset,0 14px 20px -10px #3c0603aa}
+.take .txt{padding:24px 28px 24px;display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:start}
+.take h3{font-size:26px;line-height:1.1}
+.take p{font-size:17px;line-height:1.4;margin-top:6px}
+.playb{width:52px;height:52px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center}
+.playb:hover{background:#4a2630}
+.playb .st{display:none}.playb.on .pl{display:none}.playb.on .st{display:block}
+.take .roll{--nh:7px;min-height:158px;border:0;border-left:1px solid var(--rule)}
+.tune :focus-visible{outline-color:#fff}
+.take :focus-visible{outline-color:var(--ink)}
+
+/* ───────── Questions ───────── */
+.asks{padding-block:clamp(80px,10vw,136px)}
+.asks dl{margin-top:clamp(40px,5vw,68px);display:grid;gap:clamp(36px,4vw,52px)}
+.asks dl>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px clamp(32px,6vw,88px);align-items:baseline}
+.asks dt{font-family:var(--display);font-weight:700;font-size:clamp(23px,2.35vw,30px);line-height:1.18;letter-spacing:-.015em;color:var(--you);text-wrap:balance}
+.asks dd{max-width:33em}
+
+/* ───────── The room ───────── */
+.room{background:#C8DAD7;overflow:hidden}
+.room .wrap{padding-top:clamp(72px,8vw,112px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px clamp(32px,6vw,88px);align-items:start;position:relative;z-index:1}
+.room p+p{margin-top:14px}
+.room svg{display:block;width:100%;height:clamp(360px,46vw,680px);margin-top:clamp(8px,2vw,24px)}
+.room text{font:600 21px var(--text)}
+
+/* ───────── Diary ───────── */
+.book-it{background:radial-gradient(80% 60% at 30% 0,#22687a,#0000),var(--me-deep);color:#fff;padding-block:clamp(76px,9vw,120px)}
+.facts{margin-top:22px;display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:10px clamp(28px,5vw,64px);line-height:1.4}
+.facts b{display:block;font-weight:700}
+.diary{margin-top:clamp(36px,4vw,56px);display:grid;grid-template-columns:1.12fr 1fr;color:var(--ink);filter:drop-shadow(0 18px 18px #04161c99)}
+.diary .page{padding:36px clamp(24px,3.2vw,44px) 40px}
+.wk{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wk h3{font-size:22px;line-height:1.2}
+.wk div{display:flex;gap:8px}
+.wk button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:none;display:grid;place-items:center}
+.wk button:hover:not(:disabled){background:var(--paper-2)}
+.wk button:disabled{opacity:.3;cursor:default}
+.days{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:24px 28px}
+.day h4{margin:0;font:700 17px/1.2 var(--text);padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.slot{position:relative;display:flex;align-items:center;gap:14px;min-height:46px;border-bottom:1px solid var(--rule);font-size:17px}
+label.slot{cursor:pointer}
+.slot input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.slot .tm{font-weight:600;font-variant-numeric:tabular-nums;width:48px;flex:none}
+.slot .st{color:var(--me);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot.taken{color:#7A666B}.slot.taken .tm{text-decoration:line-through;font-weight:500}.slot.taken .st{color:inherit}
+label.slot:hover .st{text-decoration:underline;text-underline-offset:.2em}
+.slot:has(input:checked){background:#C2281F14;box-shadow:-10px 0 0 #C2281F14,10px 0 0 #C2281F14}
+.slot:has(input:checked) .tm{color:var(--you)}
+.slot:has(input:checked) .st{color:var(--you);font-family:var(--display);font-weight:700;text-decoration:none}
+.slot:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:2px;border-radius:3px}
+.shut{padding:12px 0;font-size:17px;color:var(--ink-2)}
+.fld{margin-top:20px}
+.fld label{display:block;font-weight:600;font-size:17px;margin-bottom:6px}
+.fld label span{font-weight:400;color:var(--ink-2)}
+.fld input,.fld textarea{width:100%;min-height:50px;padding:11px 14px;border:1.5px solid #8B7478;border-radius:6px;background:#fff;font-size:18px;line-height:1.4}
+.fld textarea{resize:vertical;min-height:82px;display:block}
+.fld input:focus,.fld textarea:focus{outline:3px solid var(--me);outline-offset:0;border-color:var(--me)}
+[aria-invalid=true]{border-color:var(--you)!important}
+.err{color:var(--you-deep);font-weight:600;font-size:16px;line-height:1.35;margin-top:7px}
+.err::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--you);margin-right:8px}
+.err:empty{display:none}
+.pick{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.2;letter-spacing:-.01em;min-height:44px;display:flex;align-items:center;text-wrap:balance}
+form .btn{width:100%;margin-top:24px}
+.ok h3{font-size:clamp(27px,2.9vw,36px);outline:0}
+.ok p{margin-top:16px}
+.ok .mini{margin-top:24px}
+.ok .mini b{font-family:var(--display)}
+.ok .mini .roll{height:96px;margin-top:8px;--nh:5px}
+.ok .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.ask{margin-top:32px;font-size:18px}
+.book-it>.wrap>:not(.diary) :focus-visible,.ask :focus-visible{outline-color:#fff}
+
+footer{background:var(--ink);color:#F1E4E2;padding-block:36px;font-size:16px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between}
+footer a{display:inline-block;padding-block:4px}
+[hidden]{display:none!important}
+
+/* ───────── Narrower ───────── */
+@media (min-width:1500px) and (min-height:900px){
+  .book{max-width:1300px}
+  .piano .page{padding:44px 60px 36px}
+  h1{font-size:58px}
+  .lede{font-size:21px;margin-top:20px}
+  .cta{margin-top:28px}
+}
+@media (max-width:1000px){
+  .piece-h{flex-wrap:wrap;gap:4px 14px}
+  .lid nav{display:none}
+  .page{padding:32px 30px 28px}
+}
+@media (max-width:760px){
+  :root{--head:60px;--pad:22px}
+  body{font-size:17px}
+  .lid .wrap{gap:12px}
+  .brand{flex-direction:column;gap:1px}
+  .brand b{font-size:18px}.brand span{font-size:14px}
+  .lid .btn{min-height:44px;padding:8px 16px}
+  .piano{min-height:0}
+  .desk{padding:14px 12px 0}
+  .desk::before{display:none}
+  .book{grid-template-columns:1fr}
+  .page.l{padding:22px 20px 10px;border-radius:4px 4px 0 0;background:var(--paper)}
+  .page.r{padding:6px 20px 14px;border-radius:0 0 2px 2px;background:var(--paper)}
+  .page.l::before,.page.r::before{display:none}
+  h1{font-size:34px}h1 br{display:none}
+  .lede{margin-top:12px;font-size:17px;line-height:1.45}
+  .cta{margin-top:16px;gap:10px 16px;flex-wrap:nowrap}
+  .cta .btn{flex:none;padding-inline:20px;font-size:17px;min-height:50px}
+  .cta small{font-size:15px}
+  .piece-h h2{font-size:18px}
+  .piece .roll{margin-top:8px;min-height:84px;--nh:6px}
+  .piece .empty{font-size:16px;padding:0}.piece .empty span{padding:2px 6px}
+  .cta small br,.cta small br+*{display:none}
+  .after{min-height:0;margin-top:0;font-size:16px}
+  .after p:not(:empty){margin-top:10px}
+  .ledge{height:12px}
+  .fall{height:44px;padding-inline:20px}
+  .fall .hint{display:none}.fall{justify-content:flex-end}
+  #keys{height:212px}
+  .slip{height:18px}
+  .lesson .wrap{grid-template-columns:minmax(0,1fr);gap:44px}
+  .lesson .intro{position:static}
+  .strip{--px:23px;grid-template-columns:84px 1fr;column-gap:22px}
+  .seg{grid-template-columns:1fr;align-content:start;height:auto;min-height:calc(var(--m)*var(--px));padding-bottom:20px}
+  .seg .t{font-size:15px;color:var(--ink-2)}
+  .seg h3{font-size:20px;transform:none;margin:0 0 5px}
+  .seg p{font-size:16.5px}
+  .take{grid-template-columns:minmax(0,1fr)}
+  .take .txt{padding:20px 20px 18px;column-gap:16px}
+  .take .roll{border-left:0;border-top:1px solid var(--rule);min-height:128px;--nh:6px}
+  .asks dl>div,.room .wrap{grid-template-columns:minmax(0,1fr)}
+  .room text{font-size:33px}
+  .room .wide{display:none}
+  .facts{grid-template-columns:1fr;gap:14px}
+  .diary{grid-template-columns:minmax(0,1fr);margin-inline:-10px}
+  .diary .page{padding:26px 20px 28px;background:var(--paper)}
+  .diary .page.r{border-top:1px solid var(--rule)}
+  .days{gap:22px 20px}
+  .slot{gap:8px;font-size:16px}
+}
+@media (hover:none){.fall .hint{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="lid"><div class="wrap">
+  <a class="brand" href="#top"><b>Orla Penhallow</b><span>Piano lessons for adults</span></a>
+  <nav aria-label="Main"><a href="#lesson">The first lesson</a><a href="#questions">Questions</a><a href="#room">Your teacher</a></nav>
+  <a class="btn" href="#book">Book</a>
+</div></header>
+
+<main id="main">
+
+<section class="piano" id="top" aria-label="A piano you can play">
+  <div class="desk">
+    <div class="book">
+      <div class="page l">
+        <h1>Never played the&nbsp;piano? <br>Press any black&nbsp;key.</h1>
+        <p class="lede">The black keys all sound good together, so you can’t hit a wrong one. I’ll play along underneath. We’ll do the same in your first lesson, side by side.</p>
+        <div class="cta"><a class="btn" href="#book">Book a first lesson</a><small>50 minutes, £20<br><span>No experience needed</span></small></div>
+      </div>
+      <div class="page r piece" id="piece">
+        <div class="piece-h"><h2>Your first piece</h2>
+          <div class="key-l"><span class="you-c"><i class="you-b"></i>You</span><span class="me-c"><i class="me-b"></i>Orla</span></div></div>
+        <div class="roll" id="pieceRoll" style="--bars:8"><div class="empty"><span>What you play gets written down here.</span></div><div class="head"></div></div>
+        <div class="after"><p id="said" role="status"></p>
+          <button class="quiet" id="replay" type="button"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg><span>Play it back</span></button>
+          <button class="quiet" id="again" type="button">Start over</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="ledge"></div>
+  <div class="fall">
+    <span class="hint">On a computer you can also type <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>G</kbd></span>
+    <button type="button" id="sound" aria-pressed="true"><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6.5h3.5l5-4.5v14l-5-4.500H1.500z" fill="currentColor"/><path class="wave" d="M14 6c1.500 1.700 1.500 4.300 0 6M17.500 3c3 3.500 3 8.500 0 12"/></svg><span class="on">Sound on</span><span class="off">Sound off</span></button>
+  </div>
+  <div class="keywell"><div id="keys" role="group" aria-label="Piano keyboard. Arrow keys move, Enter plays."></div></div>
+  <div class="slip"></div>
+</section>
+
+<section class="lesson" id="lesson"><div class="wrap">
+  <div class="intro">
+    <h2>What happens in your first 50&nbsp;minutes</h2>
+    <p>It’s just the two of us at one piano. This strip of piano roll shows who plays when. In the gaps, nobody does.</p>
+    <div class="lkey"><span class="you-c"><i class="you-b"></i>You play</span><span class="me-c"><i class="me-b"></i>I play</span></div>
+  </div>
+  <div class="strip" id="strip">
+    <div class="paper" aria-hidden="true"></div>
+    <div class="seg" style="--m:8"><span class="t">0 min</span><div><h3>We sit down and talk</h3><p>There’s tea. You tell me what made you book, and what you would love to play one day.</p></div></div>
+    <div class="seg" style="--m:7"><span class="t">8 min</span><div><h3>You find your way around</h3><p>Black keys come in twos and threes. Once you see that, you can find any note.</p></div></div>
+    <div class="seg" style="--m:11"><span class="t">15 min</span><div><h3>You make something up</h3><p>Black keys only, like at the top of this page. This time it’s a real piano and I’m sitting next to you.</p></div></div>
+    <div class="seg" style="--m:6"><span class="t">26 min</span><div><h3>Hands off the keys</h3><p>We take a break, and you ask whatever you like.</p></div></div>
+    <div class="seg" style="--m:11"><span class="t">32 min</span><div><h3>You learn a tune with one finger</h3><p>It’s one you know by ear. I show you, you copy me, and then I add the left hand underneath.</p></div></div>
+    <div class="seg" style="--m:7"><span class="t">43 min</span><div><h3>I play something for you</h3><p>You pick the mood. Then you go home and decide in your own time if you want another lesson.</p></div></div>
+    <div class="end"><span class="t">50 min</span></div>
+  </div>
+</div></section>
+
+<section class="tune" id="later"><svg class="felt" aria-hidden="true"><filter id="fz"><feTurbulence type="fractalNoise" baseFrequency=".75 .5" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .02  0 0 0 0 .02  .9 .5 0 0 -.45"/></filter><rect width="100%" height="100%" filter="url(#fz)"/></svg>
+<div class="wrap">
+  <h2>Hear the same tune at lesson 1, 10&nbsp;and&nbsp;40</h2>
+  <p class="sub">With one lesson a week and ten minutes at the keys on most days, this is a realistic pace.</p>
+  <div class="takes" id="takes">
+    <article class="take"><div class="txt"><button class="playb" type="button" aria-label="Play the tune at lesson 1"></button><div><h3>Lesson 1</h3><p>You play with one finger. I play the left hand.</p></div></div><div class="roll" style="--bars:4"><div class="head"></div></div></article>
+    <article class="take"><div class="txt"><button class="playb" type="button" aria-label="Play the tune at lesson 10"></button><div><h3>Lesson 10</h3><p>You play both hands, with simple chords on the left.</p></div></div><div class="roll" style="--bars:4"><div class="head"></div></div></article>
+    <article class="take"><div class="txt"><button class="playb" type="button" aria-label="Play the tune at lesson 40"></button><div><h3>Lesson 40</h3><p>Your left hand keeps moving and your right hand plays two notes at once.</p></div></div><div class="roll" style="--bars:4"><div class="head"></div></div></article>
+  </div>
+</div></section>
+
+<section class="asks" id="questions"><div class="wrap">
+  <h2>What you may be wondering</h2>
+  <dl>
+    <div><dt>“Am I too old to start?”</dt><dd>No. Adults understand quickly, and their fingers take a little longer to follow. I plan the lessons around that.</dd></div>
+    <div><dt>“I can’t read music.”</dt><dd>You start by listening and copying me. Written notes come in around the fourth lesson, a few at a time.</dd></div>
+    <div><dt>“I don’t have a piano.”</dt><dd>You don’t need one for the first lesson. If you carry on, a used digital piano with 88 weighted keys will do, and I’ll help you choose it.</dd></div>
+    <div><dt>“My hands are stiff.”</dt><dd>Tell me when you book. I’ll pick tunes that stay in one spot on the keyboard, and we stop if anything hurts.</dd></div>
+    <div><dt>“Will anyone else hear me?”</dt><dd>Only me. I leave 25 minutes between lessons, so nobody sits waiting in the hall. I don’t hold recitals.</dd></div>
+  </dl>
+</div></section>
+
+<section class="room" id="room">
+  <div class="wrap">
+    <h2>I’m Orla, and I only teach adult beginners</h2>
+    <div><p>I learned to swim at 43, in a pool full of children. I was slow, I was cold, and I nearly went home before I got in. My swimming teacher let me hold the edge for as long as I wanted.</p>
+    <p>That is how I teach piano. You come to my front room, I close the door, and we start wherever you are.</p></div>
+  </div>
+  <svg viewBox="0 0 1440 684" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Orla’s front room: a pink upright piano with two stools in front of it, a floor lamp, a window and a small table with a teapot and two mugs.">
+<defs>
+<linearGradient id="pk" x2="0" y2="1"><stop stop-color="#EFC0B7"/><stop offset="1" stop-color="#DDA197"/></linearGradient>
+<linearGradient id="pk2" x2="0" y2="1"><stop stop-color="#D99C93"/><stop offset="1" stop-color="#CC8C84"/></linearGradient>
+<linearGradient id="fl" x2="0" y2="1"><stop stop-color="#B98A66"/><stop offset="1" stop-color="#A87853"/></linearGradient>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#2C5F74"/><stop offset=".7" stop-color="#7FA3A5"/><stop offset="1" stop-color="#EBBFA2"/></linearGradient>
+<linearGradient id="beam" x2="0" y2="1"><stop stop-color="#FFF0C4" stop-opacity=".75"/><stop offset="1" stop-color="#FFF0C4" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#FFF3D0" stop-opacity=".85"/><stop offset="1" stop-color="#FFF3D0" stop-opacity="0"/></radialGradient>
+<linearGradient id="br" x2="1"><stop stop-color="#8F6728"/><stop offset=".4" stop-color="#D9AF62"/><stop offset="1" stop-color="#94692A"/></linearGradient>
+<linearGradient id="rs" x2="0" y2="1"><stop stop-color="#D53A30"/><stop offset="1" stop-color="#A9211A"/></linearGradient>
+<linearGradient id="bs" x2="0" y2="1"><stop stop-color="#2A7387"/><stop offset="1" stop-color="#164B59"/></linearGradient>
+</defs>
+<!-- floor -->
+<rect x="-600" y="486" width="2640" height="14" fill="#E6EEEC"/><rect x="-600" y="499" width="2640" height="3" fill="#7d5a42"/>
+<rect x="-600" y="502" width="2640" height="184" fill="url(#fl)"/>
+<g stroke="#8D6243" stroke-width="1.500" opacity=".6"><path d="M-600 522H2040M-600 549H2040M-600 586H2040M-600 636H2040"/><path d="M90 502l-10 20M410 502l-5 20M1040 502l5 20M1330 502l10 20M250 522l-14 27M1190 522l12 27M60 549l-26 37M400 549l-10 37M1090 549l12 37M1390 549l24 37M210 586l-30 54M1230 586l28 54"/></g>
+<!-- window -->
+<g>
+<rect x="128" y="60" width="236" height="300" fill="#F4F1EE"/><rect x="142" y="74" width="208" height="272" fill="url(#sky)"/>
+<path d="M142 300l34-22 30 14 40-34 44 30 28-12 32 16v54H142z" fill="#1D4653"/><g fill="#FBD98C"><rect x="196" y="306" width="8" height="10"/><rect x="222" y="300" width="8" height="10"/><rect x="262" y="296" width="8" height="10"/><rect x="314" y="310" width="8" height="10"/></g>
+<path d="M246 74v272M142 200h208" stroke="#F4F1EE" stroke-width="9"/><rect x="112" y="356" width="268" height="14" rx="2" fill="#F4F1EE"/><rect x="112" y="368" width="268" height="4" fill="#9FB8B4"/>
+<path d="M96 44h40c4 120-4 250-26 372H78c12-120 18-250 18-372z" fill="#F0E2D6"/><path d="M356 44h40c0 122 6 252 18 372h-32c-22-122-30-252-26-372z" fill="#F0E2D6"/>
+<path d="M108 44c0 120-6 250-16 372M122 44c2 120-4 250-20 372M384 44c0 120 6 250 16 372M370 44c-2 120 4 250 20 372" stroke="#D5C1B1" stroke-width="2" fill="none"/>
+<rect x="76" y="38" width="340" height="7" rx="3.500" fill="url(#br)"/><circle cx="74" cy="41.500" r="7" fill="#C2964B"/><circle cx="418" cy="41.500" r="7" fill="#C2964B"/>
+</g>
+<!-- lamp light on wall -->
+<ellipse cx="905" cy="215" rx="310" ry="215" fill="url(#glow)"/>
+<!-- rug -->
+<path d="M430 538h590l84 88H346z" fill="#E9D3C4"/><path d="M448 546h554l64 72H384z" fill="none" stroke="#B4574E" stroke-width="5"/>
+<!-- piano -->
+<ellipse cx="720" cy="534" rx="262" ry="9" fill="#2A1218" opacity=".3"/>
+<rect x="495" y="176" width="450" height="354" fill="url(#pk)"/>
+<rect x="484" y="162" width="472" height="16" rx="3" fill="#F4CFC7"/><rect x="495" y="178" width="450" height="5" fill="#A9655F" opacity=".5"/>
+<rect x="516" y="196" width="408" height="84" rx="3" fill="url(#pk2)" opacity=".55"/><path d="M516 280v-84h408" fill="none" stroke="#A9655F" stroke-width="1.500" opacity=".7"/>
+<!-- book on desk -->
+<path d="M642 272v-70c26-7 56-6 78 3 22-9 52-10 78-3v70c-26-6-56-5-78 4-22-9-52-10-78-4z" fill="#FCFAF9"/><path d="M720 205v71" stroke="#CDBFBC" stroke-width="2"/>
+<g stroke-width="4" stroke-linecap="round"><path d="M656 222h18M682 216h12M664 236h10M684 232h22" stroke="#2A1218"/><path d="M734 222h12M752 232h16M774 220h10" stroke="#C2281F"/><path d="M734 254h22M762 258h22" stroke="#1B5868"/></g>
+<rect x="600" y="274" width="240" height="7" rx="2" fill="#F4CFC7"/>
+<!-- keys -->
+<rect x="506" y="288" width="428" height="22" fill="#C98A82"/><rect x="506" y="308" width="428" height="3" fill="#C2281F"/>
+<rect x="506" y="311" width="428" height="19" fill="#FCFAF9"/><path d="M514.2 311v19M522.5 311v19M530.7 311v19M538.9 311v19M547.2 311v19M555.4 311v19M563.6 311v19M571.8 311v19M580.1 311v19M588.3 311v19M596.5 311v19M604.8 311v19M613.0 311v19M621.2 311v19M629.5 311v19M637.7 311v19M645.9 311v19M654.2 311v19M662.4 311v19M670.6 311v19M678.8 311v19M687.1 311v19M695.3 311v19M703.5 311v19M711.8 311v19M720.0 311v19M728.2 311v19M736.5 311v19M744.7 311v19M752.9 311v19M761.2 311v19M769.4 311v19M777.6 311v19M785.8 311v19M794.1 311v19M802.3 311v19M810.5 311v19M818.8 311v19M827.0 311v19M835.2 311v19M843.5 311v19M851.7 311v19M859.9 311v19M868.2 311v19M876.4 311v19M884.6 311v19M892.8 311v19M901.1 311v19M909.3 311v19M917.5 311v19M925.8 311v19" stroke="#B7A9A7" stroke-width=".8"/><path d="M514.2 311v12M530.7 311v12M538.9 311v12M555.4 311v12M563.6 311v12M571.8 311v12M588.3 311v12M596.5 311v12M613.0 311v12M621.2 311v12M629.5 311v12M645.9 311v12M654.2 311v12M670.6 311v12M678.8 311v12M687.1 311v12M703.5 311v12M711.8 311v12M728.2 311v12M736.5 311v12M744.7 311v12M761.2 311v12M769.4 311v12M785.8 311v12M794.1 311v12M802.3 311v12M818.8 311v12M827.0 311v12M843.5 311v12M851.7 311v12M859.9 311v12M876.4 311v12M884.6 311v12M901.1 311v12M909.3 311v12M917.5 311v12" stroke="#2A1218" stroke-width="4.6"/>
+<rect x="484" y="330" width="472" height="26" rx="3" fill="#F0C5BD"/><rect x="484" y="349" width="472" height="7" fill="#C98A82"/>
+<rect x="484" y="306" width="22" height="26" rx="2" fill="#F0C5BD"/><rect x="934" y="306" width="22" height="26" rx="2" fill="#F0C5BD"/>
+<rect x="495" y="356" width="450" height="26" fill="#8a4a46" opacity=".28"/>
+<rect x="540" y="392" width="360" height="104" rx="3" fill="url(#pk2)" opacity=".6"/><path d="M540 496V392h360" fill="none" stroke="#A9655F" stroke-width="1.500" opacity=".7"/>
+<path d="M490 356h26l-5 158h-16z" fill="#E6AEA5"/><path d="M924 356h26l-5 158h-16z" fill="#E6AEA5"/><rect x="484" y="512" width="38" height="20" rx="3" fill="#D99C93"/><rect x="918" y="512" width="38" height="20" rx="3" fill="#D99C93"/>
+<rect x="495" y="508" width="450" height="22" fill="#D0928A"/>
+<g fill="url(#br)"><rect x="694" y="516" width="12" height="20" rx="5"/><rect x="714" y="516" width="12" height="20" rx="5"/><rect x="734" y="516" width="12" height="20" rx="5"/></g>
+<!-- lamp -->
+<ellipse cx="1040" cy="560" rx="46" ry="8" fill="#2A1218" opacity=".25"/><ellipse cx="1040" cy="554" rx="42" ry="8" fill="url(#br)"/>
+<path d="M1040 552V150c0-70-120-74-128-6" fill="none" stroke="#B98A3E" stroke-width="6"/>
+<path d="M880 190h64l110 330H760z" fill="url(#beam)" opacity=".5"/>
+<path d="M888 142h48l22 50h-92z" fill="#F7E3B5"/><path d="M866 192h92" stroke="#D9AF62" stroke-width="4"/><circle cx="912" cy="140" r="6" fill="#B98A3E"/>
+<!-- side table -->
+<ellipse cx="1210" cy="566" rx="96" ry="9" fill="#2A1218" opacity=".25"/>
+<path d="M1150 414l-16 150M1270 414l16 150M1210 414v146" stroke="#6E4630" stroke-width="9" stroke-linecap="round"/><rect x="1116" y="402" width="188" height="14" rx="5" fill="#8A5A3E"/>
+<path d="M1146 402c-12-12-14-46 6-58h48c20 12 18 46 6 58z" fill="#F6F1EC"/><path d="M1204 366c18-4 16-20 30-22l4 7c-10 4-10 26-30 28z" fill="#F6F1EC"/><path d="M1147 352c-26-4-28 36-3 38" fill="none" stroke="#F6F1EC" stroke-width="7"/><path d="M1158 344c4-10 32-10 36 0z" fill="#E3D8D0"/><circle cx="1176" cy="333" r="5" fill="#C2964B"/>
+<path d="M1232 374h22v22a6 6 0 0 1-6 6h-10a6 6 0 0 1-6-6z" fill="#C2281F"/><path d="M1254 379c11-1 11 15 0 15" fill="none" stroke="#C2281F" stroke-width="4"/>
+<path d="M1268 374h22v22a6 6 0 0 1-6 6h-10a6 6 0 0 1-6-6z" fill="#1B5868"/><path d="M1290 379c11-1 11 15 0 15" fill="none" stroke="#1B5868" stroke-width="4"/>
+<!-- stools -->
+<g><ellipse cx="800" cy="604" rx="84" ry="8" fill="#2A1218" opacity=".28"/><path d="M744 470l-14 132M856 470l14 132M762 470l-4 112M838 470l4 112" stroke="#3A1D22" stroke-width="10" stroke-linecap="round"/><path d="M737 546h126" stroke="#3A1D22" stroke-width="6"/><rect x="722" y="440" width="156" height="34" rx="13" fill="url(#rs)"/><path d="M734 448h132" stroke="#F2847A" stroke-width="3" stroke-linecap="round" opacity=".7"/></g>
+<g><ellipse cx="600" cy="598" rx="76" ry="8" fill="#2A1218" opacity=".28"/><path d="M552 474l-12 122M648 474l12 122M568 474l-3 104M632 474l3 104" stroke="#3A1D22" stroke-width="9" stroke-linecap="round"/><path d="M546 544h108" stroke="#3A1D22" stroke-width="6"/><rect x="532" y="446" width="136" height="32" rx="13" fill="url(#bs)"/><path d="M544 454h112" stroke="#8CC3D1" stroke-width="3" stroke-linecap="round" opacity=".7"/></g>
+<g fill="#2A1218" text-anchor="middle"><text x="592" y="655">My stool</text><text x="812" y="655">Your stool</text></g>
+</svg>
+</section>
+
+<section class="book-it" id="book"><div class="wrap">
+  <h2>Book your first lesson</h2>
+  <div class="facts">
+    <p><b>£20 for 50 minutes</b>Pay on the day, by card or cash.</p>
+    <p><b>14 Tarn Street, Harrowmere</b>Ring the bell marked Penhallow.</p>
+    <p><b>£42 for any lesson after that</b>You book them one at a time.</p>
+  </div>
+  <div class="diary">
+    <div class="page l">
+      <div class="wk"><h3 id="wkT" aria-live="polite"></h3><div><button type="button" id="prev" aria-label="Earlier week"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8H2M8 2L2 8l6 6"/></svg></button><button type="button" id="next" aria-label="Later week"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8h15M10 2l6 6-6 6"/></svg></button></div></div>
+      <fieldset form="f" id="days"><legend class="sr">Choose a time</legend><div class="days"></div></fieldset>
+    </div>
+    <div class="page r">
+      <form id="f" novalidate>
+        <div class="pick" id="pick">Pick a time in the diary</div>
+        <p class="err" id="eSlot"></p>
+        <div class="fld"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" maxlength="60" aria-describedby="eName"><p class="err" id="eName"></p></div>
+        <div class="fld"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="eMail"><p class="err" id="eMail"></p></div>
+        <div class="fld"><label for="note">Anything I should know? <span>(optional)</span></label><textarea id="note" name="note" rows="2"></textarea></div>
+        <button class="btn" type="submit">Book this lesson</button>
+      </form>
+      <div class="ok" id="ok" hidden></div>
+    </div>
+  </div>
+  <p class="ask">Rather ask something first? Write to <a href="mailto:orla@penhallow-piano.example">orla@penhallow-piano.example</a></p>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>Orla Penhallow, piano lessons for adults</span><span>14 Tarn Street, Harrowmere</span><a href="mailto:orla@penhallow-piano.example">orla@penhallow-piano.example</a></div></footer>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+
+/* ── Sound: a soft felt-piano voice. It only starts after a press. ── */
+let ctx, bus, soundOn = true;
+function rig(c) {
+  const out = c.createGain(); out.gain.value = .5;
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3;
+  const len = c.sampleRate * 1.7 | 0, ir = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < len; i++) { lp += .35 * ((Math.random() * 2 - 1) - lp); d[i] = lp * Math.pow(1 - i / len, 3.2); } }
+  const rev = c.createConvolver(); rev.buffer = ir;
+  const wet = c.createGain(); wet.gain.value = .3;
+  out.connect(comp); out.connect(rev); rev.connect(wet); wet.connect(comp); comp.connect(c.destination);
+  out.wave = c.createPeriodicWave(new Float32Array(10), new Float32Array([0, 1, .42, .2, .13, .06, .035, .02, .012, .006]));
+  const n = c.createBuffer(1, c.sampleRate * .05 | 0, c.sampleRate), nd = n.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * (1 - i / nd.length);
+  out.knock = n;
+  return out;
+}
+function voice(c, out, midi, at, vel, hold) {
+  const f = 440 * 2 ** ((midi - 69) / 12), g = c.createGain(), lp = c.createBiquadFilter(), tau = 1.05 * 2 ** ((60 - midi) / 26);
+  lp.type = 'lowpass'; lp.frequency.setValueAtTime(Math.min(f * 7 + 500, 9000), at); lp.frequency.setTargetAtTime(f * 2.4 + 250, at + .01, .3);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vel, at + .006); g.gain.setTargetAtTime(vel * .45, at + .006, .12);
+  g.gain.setTargetAtTime(0, at + .16, tau); g.gain.setTargetAtTime(0, at + hold, .16);
+  const stop = at + Math.min(hold + 1, tau * 6 + .5);
+  for (const d of [-1.6, 1.6]) { const o = c.createOscillator(); o.setPeriodicWave(out.wave); o.frequency.value = f; o.detune.value = d; o.connect(lp); o.start(at); o.stop(stop); }
+  lp.connect(g); g.connect(out);
+  const k = c.createBufferSource(), kf = c.createBiquadFilter(), kg = c.createGain();
+  k.buffer = out.knock; kf.type = 'bandpass'; kf.frequency.value = 260 + f * .5; kg.gain.value = vel * .35; k.connect(kf); kf.connect(kg); kg.connect(out); k.start(at);
+}
+function wake() {
+  if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { ctx = new A(); bus = rig(ctx); if (!soundOn) bus.gain.value = 0; } catch { ctx = null; } }
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+}
+['pointerup', 'touchend', 'click'].forEach(t => addEventListener(t, () => ctx && ctx.state !== 'running' && ctx.resume().catch(() => {}), { passive: true }));
+const sound = (midi, delay, vel, hold) => { if (ctx) voice(ctx, bus, midi, ctx.currentTime + Math.max(0, delay), vel, hold); };
+$('#sound').onclick = e => { soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', soundOn); if (ctx) bus.gain.setTargetAtTime(soundOn ? .5 : 0, ctx.currentTime, .02); };
+
+/* ── One transport for everything that plays by itself ── */
+let run = null;
+function play(events, length, { onNote, onTime, onEnd }) {
+  halt();
+  const me = run = { t0: performance.now() + 30, i: 0, v: 0, onEnd, raf: 0 }, ev = [...events].sort((a, b) => a.t - b.t);
+  const tick = () => {
+    if (run !== me) return;
+    const now = (performance.now() - me.t0) / 1000;
+    while (me.i < ev.length && ev[me.i].t < now + .12) { const n = ev[me.i++]; sound(n.p, n.t - now, n.v || .2, n.d); }
+    while (me.v < ev.length && ev[me.v].t <= now) onNote(ev[me.v++]);
+    onTime(Math.max(0, now));
+    if (now >= length) { run = null; onEnd(true); return; }
+    me.raf = requestAnimationFrame(tick);
+  };
+  tick();
+  return me;
+}
+function halt() { if (run) { const r = run; run = null; cancelAnimationFrame(r.raf); r.onEnd(false); } }
+
+/* ── Rolls ── */
+const LO = 38, HI = 82;
+function mark(roll, n, len) {
+  const s = el('span', 'n ' + (n.me ? 'm' : 'y'));
+  s.style.cssText = `left:${n.t / len * 100}%;top:${(1 - (n.p - LO) / (HI - LO)) * 100}%;width:calc(${Math.min(n.d, len - n.t) / len * 100}% - 2px)`;
+  roll.append(s); return s;
+}
+const headTo = (roll, x) => { $('.head', roll).style.left = `calc(${Math.min(1, x) * 100}% - ${x >= 1 ? 2 : 0}px)`; };
+
+/* ── Keyboard: up to three octaves, F2 to E5 ── */
+const keysEl = $('#keys'), WHITE = [0, 2, 4, 5, 7, 9, 11], NAMES = ['C', 'C sharp', 'D', 'D sharp', 'E', 'F', 'F sharp', 'G', 'G sharp', 'A', 'A sharp', 'B'];
+const NUDGE = { 1: -.12, 3: .12, 6: -.15, 8: 0, 10: .15 };
+let keyMap = {}, octaves = 0;
+function build() {
+  const n = innerWidth < 640 ? 1 : innerWidth < 1080 ? 2 : 3;
+  if (n === octaves) return; octaves = n; keyMap = {}; keysEl.textContent = '';
+  const lo = 77 - 12 * n, whites = 7 * n, ww = 100 / whites, bw = ww * (n === 1 ? .68 : .6);
+  let w = 0, h = 0;
+  for (let m = lo; m <= 76; m++) {
+    const pc = m % 12, isW = WHITE.includes(pc), b = el('button', 'k ' + (isW ? 'w' : 'b'));
+    b.type = 'button'; b.dataset.m = m; b.tabIndex = -1; b.setAttribute('aria-label', `${NAMES[pc]}, ${isW ? 'white' : 'black'} key`);
+    if (isW) { b.style.left = w * ww + '%'; b.style.width = ww + '%'; w++; }
+    else { b.style.left = w * ww - bw / 2 + NUDGE[pc] * bw + '%'; b.style.width = bw + '%'; b.classList.add('hint'); b.style.setProperty('--i', h++); }
+    keysEl.append(b); keyMap[m] = b;
+  }
+  keyMap[66].tabIndex = 0;
+}
+build(); addEventListener('resize', build);
+const press = (m, who, sec) => { const k = keyMap[m]; if (!k) return; k.classList.remove('y', 'm'); void k.offsetWidth; k.classList.add(who); clearTimeout(k._t); k._t = setTimeout(() => k.classList.remove(who), sec * 1000); };
+
+/* ── Your first piece: eight bars. Orla plays along, whatever you press. ── */
+const Q = .75, LEN = 8 * 4 * Q;
+const BARS = [[42, 49, 58, 49], [51, 54, 58, 54], [47, 54, 58, 54], [49, 56, 54, 56], [42, 49, 58, 49], [51, 54, 58, 54], [47, 54, 49, 56]];
+const LEFT = BARS.flatMap((b, i) => b.map((p, j) => ({ p, t: (i * 4 + j) * Q, d: Q * (j ? 1 : 1.9), v: j ? .1 : .17, me: 1 })))
+  .concat([42, 49, 54, 58].map((p, j) => ({ p, t: 28 * Q + j * .09, d: 3.4 * Q, v: .13, me: 1 })));
+const piece = $('#piece'), pRoll = $('#pieceRoll'), said = $('#said');
+/* The sheet grows on phones when the buttons appear: keep the keys where the fingers are. */
+const steady = fn => { const y = keysEl.getBoundingClientRect().top; fn(); const d = keysEl.getBoundingClientRect().top - y; if (Math.abs(d) > 1) scrollBy({ top: d, behavior: 'instant' }); };
+let mine = [], stage = 'idle', took = null;
+function clearPiece() { $$('.n', pRoll).forEach(n => n.remove()); mine = []; said.textContent = ''; piece.classList.remove('done', 'has'); stage = 'idle'; headTo(pRoll, 0); }
+function begin() {
+  clearPiece(); stage = 'rec'; piece.classList.add('has'); pRoll.classList.add('on');
+  took = play(LEFT, LEN, {
+    onNote: n => { press(n.p, 'm', n.d * .8); mark(pRoll, n, LEN); },
+    onTime: t => headTo(pRoll, t / LEN),
+    onEnd: full => { pRoll.classList.remove('on'); if (!full) { stage = 'done'; steady(() => piece.classList.add('done')); return; } finish(); }
+  });
+}
+function finish() {
+  stage = 'done';
+  steady(() => { piece.classList.add('done'); said.textContent = mine.length > 5 ? 'You made that up, and it’s music.' : 'Lovely and quiet. Try a few more notes.'; });
+}
+function strike(m, vel = .3) {
+  wake();
+  if (stage !== 'rec') { if (stage === 'done') { sound(m, 0, vel, 2); press(m, 'y', .3); return; } begin(); }
+  const t = Math.max(0, (performance.now() - took.t0) / 1000), n = { p: m, t, d: .62, v: vel };
+  mine.push(n); mark(pRoll, n, LEN); sound(m, 0, vel, 2.2); press(m, 'y', .3);
+}
+$('#again').onclick = () => { halt(); steady(clearPiece); keyMap[66].focus({ preventScroll: true }); };
+$('#replay').onclick = () => {
+  if (stage === 'back') { halt(); return; }
+  wake(); const marks = $$('.n', pRoll), all = [...LEFT, ...mine.map(n => ({ ...n }))];
+  halt(); stage = 'back'; $('#replay span').textContent = 'Stop'; pRoll.classList.add('on');
+  play(all, LEN, {
+    onNote: n => press(n.p, n.me ? 'm' : 'y', .35), onTime: t => headTo(pRoll, t / LEN),
+    onEnd: () => { stage = 'done'; $('#replay span').textContent = 'Play it back'; pRoll.classList.remove('on'); }
+  });
+};
+keysEl.addEventListener('pointerdown', e => { const k = e.target.closest('.k'); if (k && e.button === 0) strike(+k.dataset.m); });
+keysEl.addEventListener('click', e => { const k = e.target.closest('.k'); if (k && e.detail === 0) strike(+k.dataset.m); });
+keysEl.addEventListener('contextmenu', e => e.preventDefault());
+keysEl.addEventListener('keydown', e => {
+  const k = e.target.closest('.k'); if (!k) return; const m = +k.dataset.m;
+  const to = { ArrowRight: m + 1, ArrowLeft: m - 1 }[e.key];
+  if (to && keyMap[to]) { e.preventDefault(); k.tabIndex = -1; keyMap[to].tabIndex = 0; keyMap[to].focus(); }
+});
+/* A S D F G play the five black keys, but only while the piano is on screen and nothing else has focus. */
+const TYPED = { a: 66, s: 68, d: 70, f: 73, g: 75 };
+addEventListener('keydown', e => {
+  const m = TYPED[e.key.toLowerCase()], a = document.activeElement;
+  if (!m || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (a && a !== document.body && !keysEl.contains(a)) return;
+  if (keysEl.getBoundingClientRect().bottom < 80) return;
+  strike(m);
+});
+document.addEventListener('visibilitychange', () => document.hidden && halt());
+
+/* ── The same tune, three times ── */
+const B = .6, MEL = [[64, 1], [64, 1], [65, 1], [67, 1], [67, 1], [65, 1], [64, 1], [62, 1], [60, 1], [60, 1], [62, 1], [64, 1], [62, 1.5], [60, .5], [60, 2]];
+const line = (list, x = {}) => { let t = 0; return list.flatMap(([p, d]) => { const o = [].concat(p).map((q, i) => ({ p: q, t: t * B, d: d * B * .94, v: i ? .13 : .25, ...x })); t += d; return o; }); };
+const TAKES = [
+  [...line(MEL), ...line([[[48, 55], 4], [[43, 59], 4], [[45, 52], 4], [[43, 53], 2], [[48, 52], 2]], { me: 1, v: .13 })],
+  [...line(MEL), ...line([[[48, 52, 55], 2], [[48, 52, 55], 2], [[47, 53, 55], 2], [[47, 53, 55], 2], [[48, 52, 55], 2], [[48, 52, 55], 2], [[47, 53, 55], 2], [[48, 52, 55], 2]], { v: .11 })],
+  [...line([[[76, 72], 1], [[76, 72], 1], [[77, 74], 1], [[79, 76], 1], [[79, 74], 1], [[77, 74], 1], [[76, 71], 1], [[74, 71], 1], [[72, 64], 1], [[72, 64], 1], [[74, 65], 1], [[76, 69], 1], [[74, 65], 1.5], [[72, 64], .5], [[72, 67, 64], 2]]),
+   ...line([48, 55, 64, 55, 48, 55, 64, 55, 47, 55, 62, 55, 43, 50, 59, 50, 45, 52, 60, 52, 41, 48, 57, 48, 43, 50, 53, 59].map(p => [p, .5]).concat([[[48, 55], 2]]), { v: .12 })]
+];
+$$('.take').forEach((tk, i) => {
+  const roll = $('.roll', tk), btn = $('.playb', tk), len = 16 * B, spans = new Map(), name = btn.getAttribute('aria-label');
+  btn.innerHTML = '<svg class="pl" width="16" height="18" viewBox="0 0 16 18" aria-hidden="true" style="margin-left:4px"><path d="M0 0l16 9-16 9z" fill="currentColor"/></svg><svg class="st" width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><rect width="15" height="15" rx="1.500" fill="currentColor"/></svg>';
+  TAKES[i].forEach(n => spans.set(n, mark(roll, n, len)));
+  btn.onclick = () => {
+    if (btn.classList.contains('on')) { halt(); return; }
+    wake(); halt(); btn.classList.add('on'); btn.setAttribute('aria-label', 'Stop'); roll.classList.add('on');
+    play(TAKES[i], len + .4, {
+      onNote: n => { const s = spans.get(n); s.classList.add('lit'); setTimeout(() => s.classList.remove('lit'), n.d * 1000); },
+      onTime: t => headTo(roll, t / len),
+      onEnd: () => { btn.classList.remove('on'); btn.setAttribute('aria-label', name); roll.classList.remove('on'); }
+    });
+  };
+});
+
+/* ── The 50-minute strip: low notes left, high notes right, time runs down ── */
+(() => {
+  const paper = $('.paper'), segs = $$('.seg');
+  const N = (who, x, at, d) => ({ who, x, at, d });
+  /* each part: [who, column 0–1, start and length as a share of that part] */
+  const P = [
+    [],
+    [N('m', .27, .1, .07), N('m', .37, .1, .07), N('y', .62, .28, .07), N('y', .72, .28, .07), N('m', .2, .47, .07), N('m', .3, .47, .07), N('m', .4, .47, .07), N('y', .58, .68, .08), N('y', .68, .68, .08), N('y', .78, .68, .08)],
+    [...[.05, .28, .51, .74].flatMap(a => [N('m', .16, a, .2), N('m', .27, a + .05, .06), N('m', .36, a + .11, .06)]),
+     ...[[.62, .07, .05], [.74, .13, .05], [.55, .2, .09], [.68, .32, .04], [.8, .37, .04], [.74, .42, .1], [.55, .55, .05], [.62, .61, .05], [.68, .67, .05], [.8, .75, .05], [.68, .82, .11]].map(a => N('y', ...a))],
+    [],
+    [...[[.66, 0], [.66, 1], [.72, 2], [.8, 3], [.8, 4], [.72, 5], [.66, 6], [.6, 7], [.53, 8], [.53, 9], [.6, 10], [.66, 11], [.6, 12], [.53, 13.5]].map(([x, i]) => N('y', x, .06 + i * .061, i === 13.5 ? .07 : .04)),
+     ...[.42, .54, .66, .79].flatMap(a => [N('m', .18, a, .1), N('m', .32, a, .1)])],
+    [...Array.from({ length: 11 }, (_, i) => N('m', [.16, .27, .38, .27][i % 4], .08 + i * .074, .055)),
+     ...[[.6, .08, .13], [.7, .24, .05], [.78, .31, .13], [.7, .47, .05], [.6, .54, .05], [.66, .62, .12], [.53, .78, .13]].map(a => N('m', ...a))]
+  ];
+  const draw = () => {
+    paper.textContent = ''; const H = paper.offsetHeight, top = paper.getBoundingClientRect().top;
+    segs.forEach((s, i) => { const r = s.getBoundingClientRect(); P[i].forEach(n => { const b = el('span', 'n ' + (n.who === 'm' ? 'me-b' : 'you-b')); b.style.cssText = `left:${22 + (n.x - .16) * 86}%;top:${(r.top - top + n.at * r.height) / H * 100}%;height:${n.d * r.height / H * 100}%`; paper.append(b); }); });
+  };
+  draw(); addEventListener('resize', draw);
+})();
+
+/* ── Diary. Dates are worked out from today. ── */
+const DAY = 864e5, TIMES = { 2: ['12:00', '17:15', '18:30'], 3: ['10:00', '12:00', '18:30'], 4: ['17:15', '18:30', '19:45'], 6: ['10:00', '11:15', '12:30'] };
+const at0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const today = at0(new Date()), monday = add(today, -((today.getDay() + 6) % 7));
+const fmt = (d, o) => d.toLocaleDateString('en-GB', o), iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const holiday = d => (d.getMonth() === 11 && d.getDate() > 22) || (d.getMonth() === 0 && d.getDate() < 3);
+const weekNo = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY / 7);
+/* Sample bookings so the diary looks used. Replace with the real calendar. */
+const taken = (d, i) => (weekNo(d) * 7 + d.getDay() * 5 + i * 3) % 4 === 0;
+const slots = d => holiday(d) || d <= add(today, 1) ? null : TIMES[d.getDay()].map((t, i) => ({ t, free: !taken(d, i), id: iso(d) + 'T' + t }));
+const freeIn = m => [1, 2, 3, 5].reduce((n, k) => n + (slots(add(m, k)) || []).filter(s => s.free).length, 0);
+let first = 0; while (freeIn(add(monday, first * 7)) < 4) first++;
+let wk = first, chosen = null;
+const nameEl = $('#name'), mailEl = $('#email'), pick = $('#pick');
+const who = () => nameEl.value.trim().split(/\s+/)[0] || 'You';
+const when = c => `${fmt(c.d, { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')} at ${c.t}`;
+function week() {
+  const m = add(monday, wk * 7), a = add(m, 1), z = add(m, 5), box = $('.days'); box.textContent = '';
+  $('#wkT').textContent = a.getMonth() === z.getMonth() ? `${a.getDate()} to ${fmt(z, { day: 'numeric', month: 'long' })}` : `${fmt(a, { day: 'numeric', month: 'short' })} to ${fmt(z, { day: 'numeric', month: 'short' })}`;
+  for (const k of [1, 2, 3, 5]) {
+    const d = add(m, k), day = el('div', 'day'), list = slots(d);
+    day.append(el('h4', '', fmt(d, { weekday: 'long', day: 'numeric' }).replace(',', '')));
+    if (!list) day.append(el('p', 'shut', 'No lessons'));
+    else list.forEach(s => {
+      const row = el(s.free ? 'label' : 'div', 'slot' + (s.free ? '' : ' taken'));
+      row.append(el('span', 'tm', s.t));
+      const on = chosen && chosen.id === s.id;
+      row.append(el('span', 'st', s.free ? on ? who() : 'free' : 'taken'));
+      if (s.free) {
+        const r = el('input'); r.type = 'radio'; r.name = 'slot'; r.value = s.id; r.setAttribute('form', 'f'); r.checked = !!on;
+        r.setAttribute('aria-label', `${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}, ${s.t}`);
+        r.onchange = () => { chosen = { id: s.id, d, t: s.t }; stamp(); $('#eSlot').textContent = ''; };
+        row.prepend(r);
+      }
+      day.append(row);
+    });
+    box.append(day);
+  }
+  $('#prev').disabled = wk <= first; $('#next').disabled = wk >= first + 4;
+}
+function stamp() {
+  $$('.slot input').forEach(r => r.parentNode.querySelector('.st').textContent = r.checked ? who() : 'free');
+  pick.textContent = chosen ? when(chosen) : 'Pick a time in the diary';
+}
+$('#prev').onclick = () => { wk--; week(); }; $('#next').onclick = () => { wk++; week(); };
+week();
+nameEl.oninput = () => { stamp(); if (nameEl.value.trim()) bad(nameEl, '#eName', ''); };
+mailEl.oninput = () => { if (goodMail()) bad(mailEl, '#eMail', ''); };
+const goodMail = () => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mailEl.value.trim());
+function bad(f, id, msg) { $(id).textContent = msg; msg ? f.setAttribute('aria-invalid', 'true') : f.removeAttribute('aria-invalid'); return !!msg; }
+
+$('#f').onsubmit = e => {
+  e.preventDefault();
+  $('#eSlot').textContent = chosen ? '' : 'Choose one of the free times first.';
+  const n = bad(nameEl, '#eName', nameEl.value.trim() ? '' : 'Please tell me your name.');
+  const m = bad(mailEl, '#eMail', goodMail() ? '' : mailEl.value.trim() ? 'This address looks incomplete. It needs an @ and an ending like .com' : 'I need your email to confirm the lesson.');
+  if (!chosen) { const r = $('.slot input'); if (r) r.focus(); return; }
+  if (n) { nameEl.focus(); return; } if (m) { mailEl.focus(); return; }
+  /* Connect the real booking service here: chosen.id, name, email, note. Nothing is sent yet. */
+  confirm_();
+};
+function confirm_() {
+  const ok = $('#ok'); ok.textContent = '';
+  const h = el('h3', '', `See you on ${when(chosen)}, ${who()}.`); h.tabIndex = -1;
+  ok.append(h, el('p', '', '14 Tarn Street, Harrowmere. Ring the bell marked Penhallow. You don’t need to bring anything.'), el('p', '', `The confirmation goes to ${mailEl.value.trim()}. If your plans change, reply to it by the evening before.`));
+  if (mine.length > 5) {
+    const box = el('div', 'mini'), r = el('div', 'roll'); r.style.setProperty('--bars', 8);
+    [...LEFT, ...mine].forEach(n => mark(r, n, LEN)); box.append(el('b', '', `${who()}’s first piece`), r); ok.append(box);
+  }
+  const acts = el('div', 'acts'), cal = el('a', 'quiet', 'Add to calendar'), ch = el('button', 'quiet', 'Change the time');
+  const [hh, mm] = chosen.t.split(':').map(Number), s = new Date(chosen.d); s.setHours(hh, mm); const x = new Date(+s + 50 * 6e4);
+  const c = d => iso(d).replace(/-/g, '') + 'T' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + '00';
+  cal.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Penhallow Piano//EN', 'BEGIN:VEVENT', 'UID:' + c(s) + '@penhallow-piano.example', 'DTSTAMP:' + c(new Date()), 'DTSTART:' + c(s), 'DTEND:' + c(x), 'SUMMARY:First piano lesson with Orla', 'LOCATION:14 Tarn Street\\, Harrowmere', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'));
+  cal.download = 'first-piano-lesson.ics'; cal.style.textDecoration = 'none'; ch.type = 'button';
+  ch.onclick = () => { ok.hidden = true; $('#f').hidden = false; $('#days').disabled = false; const r = $('.slot input:checked') || $('.slot input'); r && r.focus(); };
+  acts.append(cal, ch); ok.append(acts);
+  $('#f').hidden = true; $('#days').disabled = true; ok.hidden = false; h.focus({ preventScroll: true });
+  const t = ok.getBoundingClientRect().top; if (t < 80 || t > innerHeight * .6) ok.scrollIntoView({ block: 'center' });
+}
+/* for offline checks of the piano voice */
+window.__piano = { rig, voice, LEFT, TAKES, LEN };
+})();
+</script>
+</body>
+</html>

@@ -1,106 +1,308 @@
 {
- "fan without": {
-  "390": {
-   "task": "done",
-   "gaps": 30,
-   "text sizes": 9,
-   "flags": {
-    "small target": 2
+ "climb": {
+  "round": "sealed",
+  "builds": {
+   "without": {
+    "minutes": 6.0,
+    "helpers": 0,
+    "tokens_written": 40265,
+    "tokens_read": 104959,
+    "tokens_read_from_cache": 853937,
+    "cut_off_by_limit": false
    },
-   "choices": {}
-  },
-  "1280": {
-   "task": "done",
-   "gaps": 32,
-   "text sizes": 9,
-   "flags": {
-    "small target": 3
-   },
-   "choices": {}
-  }
- },
- "fan with": {
-  "390": {
-   "task": "done",
-   "gaps": 9,
-   "text sizes": 7,
-   "flags": {},
-   "choices": {}
-  },
-  "1280": {
-   "task": "done",
-   "gaps": 11,
-   "text sizes": 7,
-   "flags": {},
-   "choices": {}
-  }
- },
- "bakery without": {
-  "390": {
-   "task": "done",
-   "gaps": 16,
-   "text sizes": 9,
-   "flags": {},
-   "choices": {}
-  },
-  "1280": {
-   "task": "done",
-   "gaps": 17,
-   "text sizes": 10,
-   "flags": {},
-   "choices": {}
-  }
- },
- "bakery with": {
-  "390": {
-   "task": "done",
-   "gaps": 6,
-   "text sizes": 5,
-   "flags": {},
-   "choices": {}
-  },
-  "1280": {
-   "task": "done",
-   "gaps": 6,
-   "text sizes": 5,
-   "flags": {},
-   "choices": {}
-  }
- },
- "tide without": {
-  "390": {
-   "task": "done",
-   "gaps": 13,
-   "text sizes": 9,
-   "flags": {},
-   "choices": {
-    "control moves when used": 1
+   "with": {
+    "minutes": 25.0,
+    "helpers": 3,
+    "tokens_written": 111561,
+    "tokens_read": 847604,
+    "tokens_read_from_cache": 7694406,
+    "cut_off_by_limit": true
    }
   },
-  "1280": {
-   "task": "done",
-   "gaps": 14,
-   "text sizes": 10,
-   "flags": {},
-   "choices": {
-    "control moves when used": 1
+  "reviews": {
+   "neon": {
+    "first": "with",
+    "sure": "slight"
+   },
+   "astra": {
+    "first": "with",
+    "sure": "clear"
    }
   }
  },
- "tide with": {
-  "390": {
-   "task": "done",
-   "gaps": 7,
-   "text sizes": 5,
-   "flags": {},
-   "choices": {}
+ "rent": {
+  "round": "sealed",
+  "builds": {
+   "without": {
+    "minutes": 7.4,
+    "helpers": 0,
+    "tokens_written": 49448,
+    "tokens_read": 140995,
+    "tokens_read_from_cache": 1522885,
+    "cut_off_by_limit": false
+   },
+   "with": {
+    "minutes": 28.7,
+    "helpers": 7,
+    "tokens_written": 165921,
+    "tokens_read": 1003583,
+    "tokens_read_from_cache": 9445069,
+    "cut_off_by_limit": true
+   }
   },
-  "1280": {
-   "task": "done",
-   "gaps": 7,
-   "text sizes": 5,
-   "flags": {},
-   "choices": {}
+  "reviews": {
+   "neon": {
+    "first": "with",
+    "sure": "clear"
+   },
+   "astra": {
+    "first": "with",
+    "sure": "clear"
+   }
+  }
+ },
+ "kayak": {
+  "round": "sealed",
+  "builds": {
+   "without": {
+    "minutes": 13.7,
+    "helpers": 0,
+    "tokens_written": 70923,
+    "tokens_read": 166283,
+    "tokens_read_from_cache": 1611319,
+    "cut_off_by_limit": false
+   },
+   "with": {
+    "minutes": 38.1,
+    "helpers": 3,
+    "tokens_written": 125256,
+    "tokens_read": 699053,
+    "tokens_read_from_cache": 6827803,
+    "cut_off_by_limit": true
+   }
+  },
+  "reviews": {
+   "neon": {
+    "first": "with",
+    "sure": "clear"
+   },
+   "astra": {
+    "first": "with",
+    "sure": "clear"
+   }
+  }
+ },
+ "piano": {
+  "round": "sealed",
+  "builds": {
+   "without": {
+    "minutes": 13.0,
+    "helpers": 0,
+    "tokens_written": 68040,
+    "tokens_read": 159835,
+    "tokens_read_from_cache": 1835372,
+    "cut_off_by_limit": false
+   },
+   "with": {
+    "minutes": 38.7,
+    "helpers": 6,
+    "tokens_written": 192743,
+    "tokens_read": 957044,
+    "tokens_read_from_cache": 9460792,
+    "cut_off_by_limit": true
+   }
+  },
+  "reviews": {
+   "neon": {
+    "first": "with",
+    "sure": "clear"
+   },
+   "astra": {
+    "first": "with",
+    "sure": "clear"
+   }
+  }
+ },
+ "night": {
+  "round": "sealed",
+  "builds": {
+   "without": {
+    "minutes": 15.3,
+    "helpers": 0,
+    "tokens_written": 64670,
+    "tokens_read": 285300,
+    "tokens_read_from_cache": 2418913,
+    "cut_off_by_limit": true
+   },
+   "with": {
+    "minutes": 34.5,
+    "helpers": 6,
+    "tokens_written": 213918,
+    "tokens_read": 885379,
+    "tokens_read_from_cache": 10199882,
+    "cut_off_by_limit": true
+   }
+  },
+  "reviews": {
+   "astra": {
+    "first": "with",
+    "sure": "clear"
+   }
+  }
+ },
+ "bill": {
+  "round": "sealed",
+  "builds": {
+   "without": {
+    "minutes": 10.0,
+    "helpers": 0,
+    "tokens_written": 61494,
+    "tokens_read": 262447,
+    "tokens_read_from_cache": 1330927,
+    "cut_off_by_limit": true
+   },
+   "with": {
+    "minutes": 32.8,
+    "helpers": 5,
+    "tokens_written": 156897,
+    "tokens_read": 715994,
+    "tokens_read_from_cache": 6678664,
+    "cut_off_by_limit": true
+   }
+  },
+  "reviews": {
+   "neon": {
+    "first": "without",
+    "sure": "clear"
+   },
+   "astra": {
+    "first": "with",
+    "sure": "slight"
+   }
+  }
+ },
+ "marina": {
+  "round": "fresh briefs",
+  "builds": {
+   "without": {
+    "minutes": 8.3,
+    "helpers": 0,
+    "tokens_written": 53172,
+    "tokens_read": 137547,
+    "tokens_read_from_cache": 1394665,
+    "cut_off_by_limit": false
+   },
+   "with": {
+    "minutes": 27.0,
+    "helpers": 3,
+    "tokens_written": 117824,
+    "tokens_read": 501886,
+    "tokens_read_from_cache": 5996011,
+    "cut_off_by_limit": false
+   }
+  },
+  "reviews": {
+   "neon": {
+    "first": "with",
+    "sure": "clear"
+   },
+   "astra": {
+    "first": "with",
+    "sure": "clear"
+   }
+  }
+ },
+ "knitting": {
+  "round": "fresh briefs",
+  "builds": {
+   "without": {
+    "minutes": 8.5,
+    "helpers": 0,
+    "tokens_written": 52102,
+    "tokens_read": 139223,
+    "tokens_read_from_cache": 1096999,
+    "cut_off_by_limit": false
+   },
+   "with": {
+    "minutes": 28.8,
+    "helpers": 4,
+    "tokens_written": 173455,
+    "tokens_read": 625527,
+    "tokens_read_from_cache": 8067140,
+    "cut_off_by_limit": false
+   }
+  },
+  "reviews": {
+   "neon": {
+    "first": "with",
+    "sure": "clear"
+   },
+   "astra": {
+    "first": "with",
+    "sure": "clear"
+   }
+  }
+ },
+ "pears": {
+  "round": "fresh briefs",
+  "builds": {
+   "without": {
+    "minutes": 13.7,
+    "helpers": 0,
+    "tokens_written": 75306,
+    "tokens_read": 172423,
+    "tokens_read_from_cache": 2404197,
+    "cut_off_by_limit": false
+   },
+   "with": {
+    "minutes": 30.5,
+    "helpers": 3,
+    "tokens_written": 121992,
+    "tokens_read": 514769,
+    "tokens_read_from_cache": 7043080,
+    "cut_off_by_limit": false
+   }
+  },
+  "reviews": {
+   "neon": {
+    "first": "with",
+    "sure": "clear"
+   },
+   "astra": {
+    "first": "with",
+    "sure": "clear"
+   }
+  }
+ },
+ "radio": {
+  "round": "fresh briefs",
+  "builds": {
+   "without": {
+    "minutes": 12.1,
+    "helpers": 0,
+    "tokens_written": 65387,
+    "tokens_read": 179465,
+    "tokens_read_from_cache": 2156360,
+    "cut_off_by_limit": false
+   },
+   "with": {
+    "minutes": 30.9,
+    "helpers": 6,
+    "tokens_written": 187562,
+    "tokens_read": 880523,
+    "tokens_read_from_cache": 8986973,
+    "cut_off_by_limit": false
+   }
+  },
+  "reviews": {
+   "neon": {
+    "first": "with",
+    "sure": "clear"
+   },
+   "astra": {
+    "first": "without",
+    "sure": "clear"
+   }
   }
  }
 }

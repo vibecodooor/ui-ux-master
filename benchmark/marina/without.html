@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slip finder · Tollen Cove Marina</title>
+<style>
+:root{
+  --ink:#12263a; --ink-2:#43586b; --rule:#c3d0d9;
+  --land:#f1d98f; --land-edge:#6d5a1c; --land-ink:#54450f;
+  --shoal:#abd7e8; --mid:#d2e9f2; --deep:#f3f9fb;
+  --boat:#b0106f; --boat-dark:#8a0a56; --boat-wash:#fae3ef;
+  --hull:#a9b8c3; --paper:#fff;
+  --num:"DIN Alternate","Bahnschrift","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+  --text:"Avenir Next","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;
+  --pad:28px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 15px/1.45 var(--text);font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+ul{list-style:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{max-width:1480px;margin:0 auto;padding-inline:var(--pad)}
+
+/* ashore: the desk */
+.land{background:var(--land);border-bottom:3px solid var(--ink)}
+.top{display:flex;justify-content:space-between;gap:16px;padding-top:12px;font-size:14px;color:var(--land-ink)}
+.top b{font-weight:700;color:var(--ink)}
+.ask{display:grid;grid-template-columns:minmax(300px,1fr) auto auto;gap:0 28px;align-items:start;padding-block:10px 11px}
+label,.lab{display:block;font-size:14px;font-weight:600;color:var(--land-ink);margin-bottom:4px}
+.ask h1{font-size:14px;font-weight:600;line-height:inherit}
+.ask h1 label{margin:0 0 4px}
+.field{height:48px;width:100%;border:1.5px solid var(--ink);border-radius:3px;background-color:#fff;padding:0 12px;font-size:18px;font-weight:600}
+select.field{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2312263a' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.field[aria-invalid=true]{border-color:var(--boat);box-shadow:0 0 0 1.5px var(--boat)}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+fieldset:disabled .field{background-color:transparent;border-color:var(--land-edge);opacity:1;color:var(--ink)}
+.dims{display:grid;grid-template-columns:repeat(3,104px);gap:10px}
+.leave{display:grid;grid-template-columns:168px 116px;gap:10px}
+.note{font-size:14px;margin-top:7px;color:var(--ink);min-height:1.45em}
+.err{color:#8a0a3c;font-weight:700}
+.namebox{margin-top:10px}
+
+/* afloat: plan and answer */
+.work{position:relative}
+.stage{position:relative;min-height:432px;padding-block:20px 22px}
+.map{position:absolute;inset:0 0 auto 0;overflow:hidden;background:var(--deep);border-bottom:1.5px solid var(--ink)}
+.map svg{display:block;width:100%;height:100%}
+.card{position:relative;z-index:2;width:392px;background:#fff;border:1.5px solid var(--ink);outline:1px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px #fff;padding:14px 20px 15px}
+.card .kick{font-size:15px;font-weight:600;color:var(--ink-2)}
+.khead{display:flex;justify-content:space-between;gap:12px}
+.back{border:0;background:none;padding:12px 0;margin:-12px 0;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.back:hover{color:var(--boat)}
+.code{font:700 84px/.86 var(--num);letter-spacing:-.02em;margin:8px 0 0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.code small{font:500 14px/1.35 var(--text);letter-spacing:0;color:var(--ink-2);text-align:right;max-width:170px;padding-bottom:2px}
+.ok .code>span,.placed .code>span{color:var(--boat)}
+.verdict{font-size:19px;line-height:1.3;font-weight:600;margin:11px 0 10px;text-wrap:pretty}
+.facts{display:grid;border-top:1px solid var(--rule);font-size:15px}
+.facts div{display:grid;grid-template-columns:62px 1fr auto;gap:8px;padding:5px 0;border-bottom:1px solid var(--rule)}
+.facts dt{color:var(--ink-2)}
+.facts dd:last-child{font-weight:700;text-align:right}
+.facts .bad{font-weight:700}
+.facts .bad dd:last-child{background:var(--ink);color:#fff;padding:0 7px;margin:0 -1px 0 0}
+.go{display:block;width:100%;min-height:50px;margin-top:14px;border:0;border-radius:3px;background:var(--boat);color:#fff;font-size:17px;font-weight:700;padding:10px 14px}
+.go:hover{background:var(--boat-dark)}
+.alt{display:block;width:100%;min-height:46px;margin-top:10px;border:1.5px solid var(--ink);border-radius:3px;background:#fff;font-weight:700;padding:8px 14px}
+.alt:hover{background:var(--mid)}
+.after{font-size:14px;color:var(--ink-2);margin-top:9px;text-wrap:pretty}
+.say{border-left:0;background:var(--boat-wash);padding:11px 13px;font-size:16px;line-height:1.4;margin-top:4px}
+.say b{display:block;font-size:14px;font-weight:600;color:var(--boat-dark)}
+
+/* map */
+.map text{font-family:var(--num);font-weight:700;fill:var(--ink)}
+.slip{cursor:pointer;outline:none}
+.slip .box{fill:transparent;stroke:none}
+.slip .hull{fill:var(--hull)}
+.slip text{font-size:var(--fs);text-anchor:middle;dominant-baseline:central}
+.slip.small text{fill:#4d6577;font-weight:400}
+.slip.due .box{fill:#fff;stroke:var(--ink);stroke-width:.6;stroke-dasharray:2 1.4}
+.slip.clear .box{fill:#fff;stroke:var(--boat);stroke-width:1.1}
+.slip.clear text{fill:var(--boat)}
+.slip:hover .box{fill:var(--boat-wash)}
+.slip:hover .hull{fill:#8fa2b0}
+.slip.sel .box{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:none}
+.slip.sel.clear .box{stroke:var(--boat)}
+.slip:focus-visible .box{stroke:var(--ink);stroke-width:2;stroke-dasharray:none}
+.visitor{pointer-events:none}
+.visitor path{fill:var(--boat)}
+.visitor.ghost path{fill:rgba(176,16,111,.12);stroke:var(--boat);stroke-width:.9;stroke-dasharray:2 1.2}
+.visitor text{font-size:var(--fs);text-anchor:middle;dominant-baseline:central;fill:#fff}
+.visitor.ghost text{fill:var(--ink)}
+.glide{transition:transform .55s cubic-bezier(.2,.75,.25,1)}
+.pier{fill:var(--land);stroke:var(--ink);stroke-width:.6}
+.finger{stroke:var(--ink);stroke-width:.55}
+.pname{font-size:calc(var(--fs)*1.35)!important;text-anchor:middle;dominant-baseline:central}
+.map .sound{font:italic 500 calc(var(--fs)*.94)/1 var(--text);fill:#2f6a86;text-anchor:middle}
+.contour{fill:none;stroke:#5d9db9;stroke-width:.5}
+.legend{position:absolute;z-index:1;right:max(var(--pad),calc((100% - 1480px)/2 + var(--pad)));bottom:12px;display:flex;gap:6px 20px;flex-wrap:wrap;font-size:14px;align-items:center}
+.legend li{display:flex;align-items:center;gap:7px}
+.legend i{width:26px;height:14px;display:block;background:#fff}
+.legend .k1{border:2px solid var(--boat)} .legend .k2{border:1.5px dashed var(--ink)}
+.legend .k3{background:var(--hull);border-radius:2px 12px 12px 2px/2px 7px 7px 2px}
+.legend .k4{background:none;font:italic 500 14px/14px var(--text);color:#2f6a86;text-align:center;width:auto}
+.legend .k5{background:none;width:auto;font:400 14px/14px var(--num);color:#4d6577}
+.piers{display:none}
+
+/* board */
+.board{padding-block:16px 40px}
+.bhead{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:4px}
+.bhead h2{font-size:21px;line-height:1.25;font-weight:700;text-wrap:balance}
+details{font-size:14px;position:relative;flex:none}
+summary{cursor:pointer;min-height:28px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule)}
+summary:hover{color:var(--ink);text-decoration-color:currentColor}
+.margins{position:absolute;right:0;top:32px;z-index:6;width:300px;background:#fff;border:1.5px solid var(--ink);padding:14px 16px;display:grid;gap:10px}
+.margins label{display:grid;grid-template-columns:1fr 104px;align-items:center;color:var(--ink);margin:0;font-weight:500}
+.margins .field{height:44px;font-size:16px}
+.cols{--c1:78px;--c2:250px;--c3:262px}
+.line{display:grid;grid-template-columns:var(--c1) var(--c2) var(--c3) minmax(0,1fr);align-items:stretch}
+.axis{position:sticky;top:0;z-index:4;background:#fff;font-size:14px;color:var(--ink-2);border-bottom:1.5px solid var(--ink)}
+.axis>span{align-self:end;padding-bottom:5px}
+.scale{position:relative;height:54px;overflow:hidden}
+.scale .d{position:absolute;top:24px;white-space:nowrap;padding-left:5px;font-weight:600}
+.scale .z{position:absolute;bottom:0;height:7px;background:var(--ink)}
+.scale .zb{position:absolute;inset:auto 0 0 0;height:7px;border:1px solid var(--ink);border-bottom:0}
+.scale .stay{position:absolute;top:0;height:22px;background:var(--boat);color:#fff;font-weight:700;padding:0 8px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp{display:flex;gap:10px;align-items:baseline;padding:12px 0 6px;border-bottom:1px solid var(--rule)}
+.grp h3{font-size:16px;font-weight:700}
+.grp p{font-size:14px;color:var(--ink-2)}
+.row{width:100%;min-height:46px;border:0;border-bottom:1px solid var(--rule);background:none;padding:0;text-align:left}
+.row>span{align-self:center}
+.row .c{font:700 25px/1 var(--num);padding-left:10px}
+.clearrow .c{color:var(--boat)}
+.row .f,.row .w{font-size:15px;padding-right:14px;line-height:1.3}
+.row .f{color:var(--ink-2)}
+.row .w{font-weight:600}
+.row .w em{font-style:normal;font-weight:700;background:var(--ink);color:#fff;padding:1px 6px;font-size:13px;margin-left:4px;white-space:nowrap}
+.row .w em.own{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.row .t{align-self:stretch;position:relative;overflow:hidden}
+.row:hover{background:#eef5f8}
+.row[aria-pressed=true]{background:var(--mid);box-shadow:inset 4px 0 0 var(--ink)}
+.row[aria-pressed=true].clearrow{box-shadow:inset 4px 0 0 var(--boat)}
+.band{position:absolute;inset-block:0;background:rgba(176,16,111,.11);border-right:2px solid var(--boat)}
+.bar{position:absolute;top:9px;bottom:9px;background:#c5d0d8;color:var(--ink);font-size:13px;font-weight:600;display:flex;align-items:center;padding:0;white-space:nowrap;overflow:hidden;border-radius:2px;border-left:2px solid #fff;container-type:inline-size}
+@container (max-width:58px){.bar span{display:none}}
+.bar span{overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.bar.clash{background:var(--ink);color:#fff}
+.bar.mine{background:var(--boat);color:#fff}
+.bar.wait{background:none;border:1.5px dashed var(--boat);color:var(--boat-dark)}
+.none{padding:12px 0;color:var(--ink-2);border-bottom:1px solid var(--rule)}
+.tail{margin-top:18px;font-size:14px;color:var(--ink-2);max-width:80ch}
+
+@media (max-width:1180px){
+  .ask{grid-template-columns:1fr 1fr;gap:14px 24px}
+  .ask .who{grid-column:1/-1}
+  .dims{grid-template-columns:repeat(3,1fr)}
+  .leave{grid-template-columns:1.4fr 1fr}
+  .cols{--c1:66px;--c2:0px;--c3:230px}
+  .line .f{display:none}.line{grid-template-columns:var(--c1) var(--c3) minmax(0,1fr)}
+}
+@media (max-width:1180px){
+  .stage{min-height:0;background:linear-gradient(var(--shoal),var(--mid))}
+  .card{width:auto;max-width:560px;margin-inline:auto}
+  .map{position:relative;border-top:1.5px solid var(--ink)}
+  .map svg{height:auto}
+  .legend{position:static;padding:14px var(--pad) 18px;background:#fff;border-top:1.5px solid var(--ink)}
+  .piers{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-bottom:1.5px solid var(--ink)}
+  .piers button{height:48px;border:0;border-left:1px solid var(--rule);background:none;font-weight:700;font-size:16px}
+  .piers button:first-child{border-left:0}
+  .piers button[aria-pressed=true]{background:var(--ink);color:#fff}
+  .piers button:focus-visible{outline-offset:-5px;outline-color:var(--boat)}
+  .board{padding-bottom:28px}
+}
+@media (max-width:700px){
+  :root{--pad:16px}
+  .top{padding-top:10px}
+  .top .long{display:none}
+  .ask{grid-template-columns:1fr;gap:10px;padding-block:8px 14px}
+  .note{min-height:0;margin-top:5px}
+  .note:empty{display:none}
+  .stage{padding-block:16px 20px}
+  .card{padding:12px 15px 15px}
+  .code{font-size:76px;margin-top:4px}
+  .verdict{font-size:18px;margin:10px 0}
+  .bhead{display:block}
+  details{margin-top:6px}
+  summary{min-height:44px;display:list-item;padding-top:10px}
+  .margins{left:0;right:auto;top:46px;width:100%}
+  .line{grid-template-columns:62px minmax(0,1fr)}
+  .axis>span{display:none}
+  .axis .scale,.row .t{grid-column:1/-1}
+  .row{padding-top:9px}
+  .row .c{padding-left:8px}
+  .row .t{height:40px;margin-top:7px}
+  .bar{top:6px;bottom:6px}
+  .grp{display:block}
+  .legend{display:grid;grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){.glide{transition:none}}
+</style>
+</head>
+<body>
+<header class="land">
+  <div class="wrap">
+    <div class="top"><span><b>Tollen Cove Marina</b><span class="long"> dock desk, sample bookings</span></span><span id="clock"></span></div>
+    <form class="ask" id="ask" autocomplete="off">
+      <div class="who">
+        <h1><label for="boat">Which boat is in early?</label></h1>
+        <select class="field" id="boat"></select>
+        <div class="namebox" id="namebox" hidden><label for="vname">Boat name</label><input class="field" id="vname" maxlength="24"></div>
+        <p class="note" id="bnote"></p>
+      </div>
+      <fieldset id="fs1"><legend class="sr">Boat size in feet</legend>
+        <div class="dims">
+          <div><label for="loa">Length</label><input class="field" id="loa" inputmode="decimal" aria-describedby="dnote"></div>
+          <div><label for="beam">Beam</label><input class="field" id="beam" inputmode="decimal" aria-describedby="dnote"></div>
+          <div><label for="draft">Draft</label><input class="field" id="draft" inputmode="decimal" aria-describedby="dnote"></div>
+        </div>
+        <p class="note" id="dnote"></p>
+      </fieldset>
+      <fieldset id="fs2"><legend class="sr">Leaving</legend>
+        <div class="leave">
+          <div><label for="lday">Leaving</label><select class="field" id="lday"></select></div>
+          <div><label for="lhour">At</label><select class="field" id="lhour" aria-describedby="lnote"></select></div>
+        </div>
+        <p class="note" id="lnote"></p>
+      </fieldset>
+    </form>
+  </div>
+</header>
+
+<main class="work">
+  <div class="stage" id="stage"><div class="wrap"><section class="card" id="card" aria-live="polite" aria-label="Selected slip"></section></div></div>
+
+  <section class="board wrap cols" aria-labelledby="bt">
+    <div class="bhead">
+      <h2 id="bt"></h2>
+      <details id="det"><summary id="msum"></summary>
+        <div class="margins">
+          <label>Spare width<select class="field" id="mw"><option value=".5">6″</option><option value="1" selected>1′</option><option value="1.5">1′ 6″</option><option value="2">2′</option><option value="3">3′</option></select></label>
+          <label>Under the keel<select class="field" id="md"><option value=".5">6″</option><option value="1" selected>1′</option><option value="1.5">1′ 6″</option><option value="2">2′</option><option value="3">3′</option></select></label>
+          <label>Between boats<select class="field" id="mt"><option value="0">0 h</option><option value="1">1 h</option><option value="2" selected>2 h</option><option value="4">4 h</option><option value="6">6 h</option></select></label>
+        </div>
+      </details>
+    </div>
+    <div id="rows"></div>
+    <p class="tail" id="tail"></p>
+  </section>
+
+  <section class="map" id="map" aria-label="Plan of the marina">
+    <div class="piers" id="piers" role="group" aria-label="Show pier"></div>
+    <svg id="svg" role="group" aria-label="Slips by pier. Arrow keys move between slips."></svg>
+    <ul class="legend">
+      <li><i class="k1"></i>Clear for the stay</li><li><i class="k2"></i>Fits, someone due</li>
+      <li><i class="k3"></i>Boat in slip</li><li><i class="k5">B4</i>Empty, won’t fit</li><li><i class="k4">6.5</i>Feet at low tide</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- time: hours since Thu Aug 13, 00:00 ---------- */
+const NOW=9+40/60, DAY=24;
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dateOf=d=>new Date(Date.UTC(2026,7,13+d));
+const at=(d,h)=>d*DAY+h;
+const wd=d=>WD[dateOf(d).getUTCDay()];
+const md=d=>MO[dateOf(d).getUTCMonth()]+' '+dateOf(d).getUTCDate();
+function hr(h){const m=Math.round((h%1)*60),H=Math.floor(h);
+  if(!m&&H===12)return'noon'; if(!m&&H%24===0)return'midnight';
+  return (H%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(H<12?'\u00a0am':'\u00a0pm');}
+function when(t){const d=Math.floor(t/24+1e-9),h=t-d*24;
+  if(d===0)return hr(h)+' today';
+  return (d<7?wd(d):wd(d)+' '+md(d))+' '+hr(h);}
+
+function span(h){if(h<1)return Math.round(h*60)+' min';
+  if(h<48){const H=Math.floor(h+1e-6),m=Math.round((h-H)*60);return H+' h'+(m&&h<6?' '+m+' min':'');}
+  const d=Math.floor(h/24);return d+' days';}
+
+/* ---------- feet and inches ---------- */
+function ft(v){let i=Math.round(v*12);const s=i<0?'−':'';i=Math.abs(i);const f=Math.floor(i/12),n=i%12;
+  return s+(f||!n?f+'′':'')+(n?(f?' ':'')+n+'″':'');}
+function parseFt(s){s=s.trim().toLowerCase().replace(/,/g,'.');if(!s)return null;
+  const m=s.match(/^(\d+(?:\.\d+)?)\s*(?:'|′|’|ft|feet)?\s*(?:(\d+(?:\.\d+)?)\s*(?:"|″|”|''|in|inches)?)?$/);
+  if(!m)return NaN;const v=+m[1]+(m[2]?+m[2]/12:0);return (m[2]&&+m[2]>=12)?NaN:v;}
+
+/* ---------- marina ---------- */
+const PIER_TOP=15;
+const depthAt=(x,y)=>3.8+.0095*x+.012*y+.22*Math.sin(x/55);
+const contourY=(D,x)=>(D-3.8-.0095*x-.22*Math.sin(x/55))/.012;
+const PIERS={
+  A:{x:36,w:6,L:156,sides:[{dir:-1,len:26,wid:12,n:13,first:1},{dir:1,len:30,wid:13,n:12,first:2}]},
+  B:{x:152,w:7,L:176,sides:[{dir:-1,len:36,wid:14.5,n:12,first:1},{dir:1,len:40,wid:16,n:11,first:2}]},
+  C:{x:292,w:7,L:175,sides:[{dir:-1,len:45,wid:17.5,n:10,first:1},{dir:1,len:50,wid:19,n:9,first:2}]},
+  D:{x:467,w:8,L:168,sides:[{dir:-1,len:60,wid:24,n:7,first:1,step:1}]}
+};
+const PLAN_W=485;
+const slips=[],byId={};
+for(const [p,P] of Object.entries(PIERS))P.sides.forEach((S,si)=>{for(let i=0;i<S.n;i++){
+  const x0=S.dir<0?P.x-S.len:P.x+P.w, y0=PIER_TOP+i*S.wid;
+  const s={id:p+(S.first+i*(S.step||2)),pier:p,side:si,i,len:S.len,wid:S.wid,dir:S.dir,x:x0,y:y0,cx:x0+S.len/2,cy:y0+S.wid/2,
+    edge:S.dir<0?P.x:P.x+P.w,one:P.sides.length===1,books:[]};
+  s.depth=Math.floor(depthAt(s.cx,s.cy)*2)/2;slips.push(s);byId[s.id]=s;}});
+
+const NAMES=`Aldergrove,Amber Tide,Anhinga,Backwater,Barley Sugar,Bellbird,Bittern,Blue Shed,Bluff Charge,Bowline,Brass Monkey,Brindle,Bufflehead,Calico,Candlefish,Cat's Paw,Cedar Wax,Chickweed,Cinder,Clove Hitch,Cold Front,Coot,Copperline,Corncrake,Cricket,Curlew,Dabchick,Day Off,Dovetail,Driftwood,Dry Socks,Dunlin,Easterly,Ebb,Eelgrass,Elderberry,Even Keel,Fiddlehead,Firefly,Flat Calm,Foghorn,Foxglove,Gannet,Ginger Snap,Godwit,Goldeneye,Goose Step,Grebe,Half Moon,Hatpin,Hazelnut,High Ground,Hollyhock,Hoopoe,Ibis,Inkwell,Jackdaw,Jib Sheet,Juniper,Knot Now,Lamplight,Lapwing,Larkspur,Last Biscuit,Lazy Jack,Lichen,Lodestar,Loon Call,Low Cloud,Magpie,Mallow,Marmalade,Merganser,Milkweed,Mint Sauce,Moorhen,Mudlark,Nettle,Nightjar,North Wind,Nutmeg,Oar Else,Osprey,Oyster Bed,Paper Moon,Petrel,Pintail,Plain Sail,Plover,Poppyseed,Quick Brown,Quill,Rain Check,Redshank,Rhubarb,Ripple,Rosehip,Saltbox,Sandpiper,Scaup,Sea Fret,Shearwater,Shorebird,Siskin,Skimmer,Slack Water,Snipe,Sorrel,Spindrift,Starling,Stay Sail,Stillwater,Sugar Kelp,Sundew,Swallowtail,Tansy,Teal,Thimble,Thistle,Tidewrack,Turnstone,Twine,Undertow,Wagtail,Water Boatman,Westerly,Whimbrel,Wigeon,Willet,Windfall,Woodcock,Wren,Yarrow,Yellowlegs`.split(',');
+let seed=20260813;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296;};
+for(let i=NAMES.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[NAMES[i],NAMES[j]]=[NAMES[j],NAMES[i]];}
+let ni=0;const nextName=()=>NAMES[ni++%NAMES.length];
+const SEASON=at(79,12);
+function book(id,name,from,to,o={}){const s=byId[id];
+  const loa=o.loa||Math.round(s.len*(.78+rnd()*.17)), b={name,from,to,loa,beam:o.beam||Math.min(s.wid-1.5,Math.round(loa*.33*2)/2),stern:rnd()<.3,...o};
+  s.books.push(b);s.set=true;return b;}
+const S0=-60; // already in
+/* bookings that matter for today's arrivals */
+book('B14','Marsh Harrier',S0,at(0,11));
+book('B12','Pelican Rose',at(1,14),at(4,10));
+book('B18','Tin Whistle',at(4,15),at(7,11));
+book('B20','Second Wind',S0,at(0,13)); book('B20','Old Penny',at(5,12),at(8,10));
+book('B22','Greenfinch',at(2,9),SEASON,{holder:1});
+book('B4','Sea Holly',at(3,17),SEASON,{holder:1});
+book('C3','Quarter Past',at(3,16),at(6,10));
+book('C9','Night Heron',at(0,18),at(2,9)); book('C9','Bell Rope',at(3,13),at(5,11));
+book('C11','Sidecar',at(2,13),at(5,10));
+book('C17','Open Gate',S0,at(1,10)); book('C17','Cloudberry',at(1,15),at(4,10));
+book('C4','Tall Order',at(6,14),at(9,10));
+book('C8','Slow Burn',S0,at(0,12.5));
+book('C12','Wide Awake',at(1,11),at(3,10));
+book('C16','Copper Kettle',at(2,17),at(4,11));
+book('D3','Broad Reach',at(2,10),at(5,10));
+book('D2','Fair Copy',S0,at(-1,10));
+book('D4','Northern Diver',S0,at(1,10));
+book('D7','Grand Piano',S0,at(3,16));
+book('A8','Peppercorn',S0,at(0,10.5));
+book('A14','Tea Towel',at(3,12),at(5,10));
+book('A20','Pocket Watch',at(1,9),at(2,16));
+book('A9','Small Change',at(0,16),at(1,12));
+/* everyone else */
+for(const s of slips){if(s.set)continue;const r=rnd();
+  if(r<.72)book(s.id,nextName(),S0,SEASON);
+  else if(r<.9){const o=at(1+Math.floor(rnd()*4),9+Math.floor(rnd()*4));book(s.id,nextName(),S0,o);
+    if(rnd()<.6)book(s.id,nextName(),o+4+24*Math.floor(rnd()*2),o+80);}
+  else book(s.id,nextName(),at(1+Math.floor(rnd()*6),10+Math.floor(rnd()*7)),SEASON,{holder:1});}
+
+/* boats expected, each may already hold a slip */
+let boats=[
+  {name:'Kittiwake',loa:38,beam:12.5,draft:5+2/12,due:at(0,16),leave:at(2,12),own:'B14'},
+  {name:'Long Reach',loa:47,beam:14+8/12,draft:6,due:at(0,14),leave:at(3,10),own:'C8'},
+  {name:'Bramble',loa:27,beam:9,draft:3,due:at(0,17),leave:at(1,11),own:'A8'},
+  {name:'Halcyon Days',loa:58,beam:17,draft:6,due:at(1,12),leave:at(3,9),own:'D2'},
+  {name:'Ostara',loa:42,beam:22.5,draft:4,due:at(1,14),leave:at(3,11),own:'D4'}
+];
+boats.forEach((b,i)=>{b.key='b'+i;b.booking=book(b.own,b.name,b.due,b.leave,{loa:b.loa,beam:b.beam,key:b.key});});
+let vis=0;const newVisitor=()=>({key:'v'+(vis++),visitor:true,name:'',loa:null,beam:null,draft:null,leave:at(1,11)});
+boats.push(newVisitor());
+
+/* ---------- judging a slip ---------- */
+const M={w:1,d:1,t:2};
+let cur=boats[0],sel=null,auto=true,shownPier='B',res={};
+const ready=b=>[b.loa,b.beam,b.draft].every(v=>v>0)&&b.leave>NOW;
+const nm=b=>b.name||'this boat';
+function judge(s,b){
+  const r={s,spL:s.len-b.loa,spW:s.wid-b.beam,spD:s.depth-b.draft,own:b.own===s.id};
+  r.badL=r.spL<-1e-6;r.badW=r.spW<M.w-1e-6;r.badD=r.spD<M.d-1e-6;r.fits=!(r.badL||r.badW||r.badD);
+  const q=s.books.filter(k=>k.to>NOW&&k.key!==b.key).sort((a,c)=>a.from-c.from);
+  let t=NOW;r.in=null;for(const k of q){if(k.from<=t&&k.to>t){if(!r.in)r.in=k;t=k.to;}}
+  r.open=t;r.next=q.find(k=>k.from>=t)||null;r.gap=r.next?r.next.from-b.leave:Infinity;
+  const clear=!r.next||r.next.from>=b.leave-1e-6;
+  r.tight=clear&&r.gap<M.t;
+  r.st=!r.fits?'small':t===NOW?(clear?'clear':'due'):(clear&&t<DAY&&t<b.leave?'later':'full');
+  return r;}
+function judgeAll(){res={};if(!ready(cur))return;for(const s of slips)res[s.id]=judge(s,cur);}
+const list=st=>Object.values(res).filter(r=>r.st===st);
+const bySize=(a,b)=>(b.own-a.own)||(a.tight-b.tight)||(a.s.len*a.s.wid-b.s.len*b.s.wid)||((b.gap===Infinity?1e6:b.gap)-(a.gap===Infinity?1e6:a.gap));
+function best(){return list('clear').sort(bySize)[0]||null;}
+function closest(){return list('later').sort((a,b)=>a.open-b.open)[0]||list('due').sort((a,b)=>b.next.from-a.next.from)[0]||null;}
+const ownRes=()=>cur.own&&res[cur.own];
+function waitFor(r){const o=ownRes();return r.st==='due'&&o&&o!==r&&o.fits&&o.open>NOW&&o.gap>=0&&o.open<cur.leave&&o.open<=r.next.from?o:null;}
+
+/* ---------- placing ---------- */
+const drop=(s,k)=>{s.books=s.books.filter(x=>x!==k);};
+function place(r,wait){
+  const b=cur;if(b.visitor&&!b.name)b.name='Visitor '+(+b.key.slice(1)+1);
+  const from=r.open,to=wait?wait.open:b.leave,p={slip:r.s.id,from,to,wait:wait?wait.s.id:null,old:b.booking?{...b.booking}:null};
+  if(b.booking){drop(byId[b.own],b.booking);}
+  p.added=book(r.s.id,b.name,from,to,{loa:b.loa,beam:b.beam,key:b.key,stern:false});
+  if(wait){p.added2=book(wait.s.id,b.name,wait.open,b.leave,{loa:b.loa,beam:b.beam,key:b.key});}
+  b.placed=p;
+  if(b.visitor){b.visitor=false;b.walkin=true;boats.push(newVisitor());}
+  sel=r.s.id;auto=false;fillBoats();render(true);const u=$('card').querySelector('button');if(u)u.focus({preventScroll:true});}
+function undo(){
+  const b=cur,p=b.placed;
+  if(p.old){const taken=byId[b.own].books.find(k=>k.key!==b.key&&k.from<p.old.to&&k.to>p.old.from);
+    if(taken){b.block=`${b.own} has since gone to ${taken.name}. Undo ${taken.name} first.`;render();return;}}
+  drop(byId[p.slip],p.added);if(p.added2)drop(byId[p.wait],p.added2);
+  if(p.old){b.booking=p.old;byId[b.own].books.push(p.old);}
+  b.placed=null;b.block=null;auto=true;fillBoats();render();$('boat').focus();}
+
+/* ---------- controls ---------- */
+function fillBoats(){
+  const o=b=>`<option value="${b.key}"${b===cur?' selected':''}>${b.visitor?'Not on the list':esc(b.name)+(b.placed?', now in '+b.placed.slip:', due '+(b.due<24?hr(b.due)+' today':when(b.due)))}</option>`;
+  const wait=boats.filter(b=>!b.placed&&!b.visitor),pl=boats.filter(b=>b.placed),v=boats.filter(b=>b.visitor);
+  $('boat').innerHTML=(wait.length?`<optgroup label="Expected">${wait.map(o).join('')}</optgroup>`:'')+(pl.length?`<optgroup label="Placed this morning">${pl.map(o).join('')}</optgroup>`:'')+`<optgroup label="No booking">${v.map(o).join('')}</optgroup>`;}
+$('lday').innerHTML=Array.from({length:21},(_,d)=>`<option value="${d}">${d?wd(d)+' '+md(d):'Today, '+md(0)}</option>`).join('');
+$('lhour').innerHTML=Array.from({length:17},(_,i)=>i+6).map(h=>`<option value="${h}">${hr(h)}</option>`).join('');
+$('clock').textContent=`${wd(0)} ${md(0)}, ${hr(NOW)}`;
+function loadBoat(){
+  $('namebox').hidden=!cur.visitor;$('vname').value=cur.name;
+  for(const k of['loa','beam','draft']){$(k).value=cur[k]?ft(cur[k]):'';$(k).removeAttribute('aria-invalid');}
+  $('lday').value=Math.floor(cur.leave/24);$('lhour').value=cur.leave%24;}
+$('boat').onchange=e=>{cur=boats.find(b=>b.key===e.target.value);auto=true;loadBoat();render();if(cur.visitor)$('vname').focus();};
+$('vname').oninput=e=>{cur.name=e.target.value.trim();render();};
+for(const k of['loa','beam','draft']){
+  $(k).oninput=e=>{cur[k]=parseFt(e.target.value);auto=true;render();};
+  $(k).onblur=e=>{if(cur[k]>0)e.target.value=ft(cur[k]);};
+  $(k).onfocus=e=>e.target.select();}
+$('lday').onchange=$('lhour').onchange=()=>{cur.leave=at(+$('lday').value,+$('lhour').value);auto=true;render();};
+$('ask').onsubmit=e=>{e.preventDefault();document.activeElement.blur();};
+for(const [id,k] of[['mw','w'],['md','d'],['mt','t']])$(id).onchange=e=>{M[k]=+e.target.value;auto=true;render();};
+document.addEventListener('click',e=>{if($('det').open&&!$('det').contains(e.target))$('det').open=false;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('det').open){$('det').open=false;$('msum').focus();}});
+
+function notes(){
+  const bad=['loa','beam','draft'].filter(k=>cur[k]!==null&&!(cur[k]>0));
+  for(const k of['loa','beam','draft'])bad.includes(k)?$(k).setAttribute('aria-invalid','true'):$(k).removeAttribute('aria-invalid');
+  $('dnote').innerHTML=bad.length?'<span class="err">Use feet, like 38 or 38′ 6″.</span>':'';
+  $('lnote').innerHTML=cur.leave<=NOW?'<span class="err">That time has already passed.</span>':'';
+  let t='';
+  if(!cur.placed&&cur.own){const o=ownRes()||judge(byId[cur.own],{...cur,loa:1,beam:1,draft:1});
+    t=`Booked into ${cur.own} from ${when(cur.due)}. `+(o.in?`${o.in.name} is in it until ${when(o.in.to)}.`:'It is empty now.');}
+  $('bnote').textContent=t;$('fs1').disabled=$('fs2').disabled=!!cur.placed;}
+
+/* ---------- answer card ---------- */
+const ORD=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth'];
+const where=s=>`Pier ${s.pier}, ${s.one?'':(s.dir<0?'west side, ':'east side, ')}${ORD[s.i]} out from shore`;
+const dueTxt=k=>k.holder?`${k.name}, the slip holder, is back ${when(k.from)}`:`${k.name} is due ${when(k.from)}`;
+function verdict(r){
+  const n=esc(nm(cur));
+  if(r.st==='small'){const w=[];if(r.badL)w.push(`${ft(-r.spL)} too short`);
+    if(r.badW)w.push(r.spW<0?`${ft(-r.spW)} too narrow`:`too tight on width, ${ft(r.spW)} to spare`);
+    if(r.badD)w.push(r.spD<0?`${ft(-r.spD)} too shallow at low tide`:`too shallow, ${ft(r.spD)} under the keel at low tide`);
+    return `Does not fit. The slip is ${w.length>2?w[0]+', '+w[1]+' and '+w[2]:w.join(' and ')}.`;}
+  if(r.st==='full')return r.open>=cur.leave?`${esc(r.in.name)} is in it ${r.in.to>=SEASON?'for the season':'until '+when(r.in.to)}.`
+    :`${esc(r.in.name)} is in it until ${when(r.in.to)}${r.next&&r.next.from<cur.leave?`, then ${esc(dueTxt(r.next))}`:''}.`;
+  if(r.st==='due')return `${esc(dueTxt(r.next))}, ${span(cur.leave-r.next.from)} before ${n} leaves.`;
+  const tail=r.next?(r.gap<.01?`${esc(r.next.name)} is due the moment ${n} leaves.`:`Nobody is due until ${when(r.next.from)}, ${span(r.gap)} after ${n} leaves.`):`Nobody else is booked there this season.`;
+  return r.st==='later'?`Opens ${when(r.open)}, in ${span(r.open-NOW)}. ${tail}`:tail;}
+function facts(r){const row=(n,a,b,bad)=>`<div${bad?' class="bad"':''}><dt>${n}</dt><dd>${a}</dd><dd>${b}</dd></div>`;
+  const sp=(v,w)=>v<0?ft(-v)+' too '+w:ft(v)+' spare';
+  return `<dl class="facts">${row('Length',`${ft(cur.loa)} in ${ft(r.s.len)}`,sp(r.spL,'long'),r.badL)}${row('Width',`${ft(cur.beam)} in ${ft(r.s.wid)}`,sp(r.spW,'wide'),r.badW)}${row('Depth',`${ft(cur.draft)} in ${ft(r.s.depth)} at low tide`,sp(r.spD,'deep'),r.badD)}</dl>`;}
+function card(){
+  const c=$('card'),n=esc(nm(cur));c.className='card';let h='';
+  if(cur.placed){const p=cur.placed,s=byId[p.slip];c.className+=' placed';
+    h=`<p class="kick">${n} ${p.from>NOW?'goes into':'is in'}</p><p class="code"><span>${s.id}</span><small>${where(s)}</small></p>
+    <p class="verdict">${p.from>NOW?`From ${when(p.from)} until`:'Until'} ${when(p.to)}${p.wait?`, then ${p.wait} until ${when(cur.leave)}`:''}.</p>
+    <p class="say"><b>Tell the skipper</b>${n}, take slip ${s.id}${p.from>NOW?' from '+when(p.from):''}. ${where(s)}. ${p.wait?`Move to ${p.wait} ${when(p.to)}.`:`Leave by ${when(p.to)}.`}</p>
+    ${p.old&&p.old&&cur.own!==s.id&&!p.wait?`<p class="after">${cur.own} is released and open to other boats.</p>`:''}
+    ${cur.block?`<p class="after err">${esc(cur.block)}</p>`:''}<button class="alt" type="button" data-a="undo">Undo</button>`;
+  }else if(!ready(cur)){
+    h=`<p class="kick">${n==='this boat'?'New arrival':n}</p><p class="verdict">${cur.leave<=NOW?'Pick a leaving time later than now.':'Enter length, beam and draft to see which slips fit.'}</p><p class="after">Feet and inches or decimals both work: 12′ 6″ or 12.5.</p>`;
+  }else if(!sel){
+    const L=Math.max(...slips.map(s=>s.len)),W=Math.max(...slips.map(s=>s.wid)),D=Math.max(...slips.map(s=>s.depth));
+    h=`<p class="kick">No slip for ${n}</p><p class="verdict">${Object.values(res).some(r=>r.fits)?`Every slip that fits is taken past ${when(cur.leave)}. Try an earlier leaving time.`:`No slip here takes a boat this size. The biggest are ${ft(L)} long and ${ft(W)} wide, and the deepest has ${ft(D)} at low tide.`}</p>`;
+  }else{
+    const r=res[sel],b=best(),ok=r.st==='clear'||r.st==='later',w=waitFor(r);if(ok)c.className+=' ok';
+    const kick=auto?(b?(r.own?`${n} can go straight into`:`Best slip for ${n}`):`No slip is clear for the whole stay. Closest:`):`${n} in`;
+    h=`<div class="khead"><p class="kick">${kick}</p>${!auto&&b&&b!==r?`<button class="back" type="button" data-a="best">Back to ${b.s.id}, best slip</button>`:''}</div><p class="code"><span>${r.s.id}</span><small>${where(r.s)}</small></p><p class="verdict">${verdict(r)}</p>${facts(r)}`;
+    if(ok)h+=`<button class="go" type="button" data-a="place">Put ${n} in ${r.s.id}${r.st==='later'?' from '+hr(r.open):''}</button>`;
+    if(w)h+=`<button class="${b?'alt':'go'}" type="button" data-a="wait">Use ${r.s.id} until ${w.s.id} opens</button><p class="after">${w.s.id} is ${n}’s booked slip. It opens ${when(w.open)}.</p>`;
+    if(ok&&cur.own&&!r.own)h+=`<p class="after">This releases the booking in ${cur.own}.</p>`;
+  }
+  c.innerHTML=h;}
+$('card').onclick=e=>{const a=e.target.closest('button');if(!a)return;const r=res[sel];
+  if(a.dataset.a==='place')place(r);else if(a.dataset.a==='wait')place(r,waitFor(r));
+  else if(a.dataset.a==='undo')undo();else if(a.dataset.a==='best'){auto=true;render();}};
+
+/* ---------- board ---------- */
+function board(){
+  const R=$('rows'),n=esc(nm(cur));
+  $('msum').textContent=`Margins: ${ft(M.w)} wide, ${ft(M.d)} under keel, ${M.t} h apart`;
+  if(!ready(cur)){$('bt').textContent='Slips and who is due';R.innerHTML='<p class="none">Slips that fit show up here once the boat’s size is in.</p>';$('tail').textContent='';return;}
+  const start=NOW,stay=cur.leave-start,end=Math.max(cur.leave+Math.max(36,stay*.6),NOW+60),X=t=>Math.max(0,Math.min(100,(t-start)/(end-start)*100));
+  const clear=list('clear').sort(bySize),due=list('due').sort((a,b)=>b.next.from-a.next.from),later=list('later').sort((a,b)=>a.open-b.open);
+  const pl=cur.placed,L=when(cur.leave);
+  $('bt').textContent=pl?`${nm(cur)} is placed. Bookings around the stay`:clear.length?`${clear.length} ${clear.length===1?'slip fits':'slips fit'} ${nm(cur)} with nobody due before ${L}`:`No slip that fits ${nm(cur)} is clear for the whole stay`;
+  let z='',days='';const dn=Math.ceil(end/24),dw=24/(end-start)*100;
+  for(let h=0;h<end;h+=24){const a=Math.max(h,start),b=Math.min(h+12,end);if(b>a)z+=`<i class="z" style="left:${X(a)}%;width:${X(b)-X(a)}%"></i>`;}
+  const every=dw>11?1:dw>5?2:4;
+  for(let d=0;d<dn;d++){if(d%every)continue;const x=X(d*24);if(x>(wide.matches?93:88))continue;if(d===0&&X(24)<9)continue;days+=`<span class="d" style="left:${x}%">${d?wd(d)+' '+dateOf(d).getUTCDate():'Now'}</span>`;}
+  const axis=`<div class="axis line"><span>Slip</span><span class="f">Slip size</span><span>Who is due</span><div class="scale" aria-hidden="true"><span class="stay" style="left:0;width:${X(cur.leave)}%">${n} to ${L}</span>${days}<span class="zb"></span>${z}</div></div>`;
+  const bars=r=>{let h=`<i class="band" style="left:0;width:${X(cur.leave)}%"></i>`;
+    if(pl)for(const k of r.s.books.filter(k=>k.key===cur.key))h+=`<b class="bar mine" style="left:${X(k.from)}%;width:${X(k.to)-X(k.from)}%"><span>${n}</span></b>`;
+    else if(r.st==='clear'||r.st==='later')h+=`<b class="bar ${r.s.id===sel?'mine':'wait'}" style="left:${X(r.open)}%;width:${X(cur.leave)-X(r.open)}%"><span>${r.s.id===sel?n:'Clear'}</span></b>`;
+    for(const k of r.s.books){if(k.key===cur.key||k.to<=start||k.from>=end)continue;const cl=!pl&&r.st==='due'&&k.from<cur.leave;
+      h+=`<b class="bar${cl?' clash':''}" style="left:${X(k.from)}%;width:${X(k.to)-X(k.from)}%"><span>${esc(k.name)}</span></b>`;}
+    return h;};
+  const words=r=>{if(pl)return r.next?`${esc(r.next.name)}, ${when(r.next.from)}`:'Nobody else booked';
+    if(r.st==='due')return esc(r.next.name)+(r.next.holder?' back ':' due ')+when(r.next.from);
+    const nx=r.next?`Nobody until ${when(r.next.from)}`:'Nobody else booked';
+    return (r.st==='later'?`Opens ${when(r.open)}`:nx)+(r.tight?`<em>${r.gap<.01?'No gap':'Only '+span(r.gap)+' gap'}</em>`:'')+(r.own?'<em class="own">Booked slip</em>':'');};
+  const row=r=>`<li><button type="button" class="row line ${r.st==='clear'?'clearrow':''}" data-s="${r.s.id}" aria-pressed="${r.s.id===sel}"><span class="c">${r.s.id}</span><span class="f">${r.s.len}′ × ${ft(r.s.wid)}, ${ft(r.s.depth)} deep</span><span class="w">${words(r)}</span><span class="t" aria-hidden="true">${bars(r)}</span></button></li>`;
+  const grp=(t,p,rs)=>rs.length?`<div class="grp"><h3>${t}</h3><p>${p}</p></div><ul>${rs.map(row).join('')}</ul>`:'';
+  if(pl){const ids=[pl.slip,pl.wait].filter(Boolean);R.innerHTML=axis+`<ul>${ids.map(i=>row(judge(byId[i],cur))).join('')}</ul>`;$('tail').textContent='Pick the next early boat at the top of the page.';}
+  else{R.innerHTML=axis+(clear.length?grp('Clear for the whole stay','Smallest first, so the big slips stay open.',clear):'')
+      +grp('If they can wait','Taken now, opens later today, then clear.',later)
+      +grp('Fits, but someone is due first','Empty now. Longest gap first.',due);
+    const f=list('full').length,s=list('small').length;
+    $('tail').textContent=`Not listed: ${s} ${s===1?'slip':'slips'} too small or too shallow, and ${f} that would fit but ${f===1?'is':'are'} taken past today or booked again too soon. Tap any slip on the plan to see why.`;
+    if(!clear.length&&!later.length&&!due.length)R.innerHTML='<p class="none">No slip that fits is open today.</p>';}
+}
+$('rows').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||cur.placed)return;pick(b.dataset.s,true);$('rows').querySelector(`[data-s="${sel}"]`)?.focus({preventScroll:true});
+  const q=$('card').getBoundingClientRect();if(q.top<0||q.top>innerHeight*.6)$('card').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});};
+function pick(id){sel=id;auto=!!best()&&best().s.id===id;render(true);}
+
+/* ---------- plan ---------- */
+const wide=matchMedia('(min-width:1181px)');
+function hullPath(l,b){const w=b*.52;
+  if(b/l>.45){const t=b*.27,o=b/2;const h=y=>`M${-l/2} ${y-t/2}L${l*.2} ${y-t/2}Q${l*.4} ${y-t*.4} ${l/2} ${y}Q${l*.4} ${y+t*.4} ${l*.2} ${y+t/2}L${-l/2} ${y+t/2}Z`;
+    return h(-o+t/2)+h(o-t/2)+`M${-l*.36} ${-o+t*.6}H${l*.18}V${o-t*.6}H${-l*.36}Z`;}
+  return `M${-l/2} ${-b*.4}C${-l*.2} ${-w} ${l*.18} ${-w} ${l/2} 0C${l*.18} ${w} ${-l*.2} ${w} ${-l/2} ${b*.4}Q${-l*.53} 0 ${-l/2} ${-b*.4}Z`;}
+const berth=(s,l)=>[s.edge+s.dir*(.8+l/2),s.cy];
+let lastHull='';
+function plan(move){
+  const svg=$('svg'),big=wide.matches;let vb,fs;
+  if(big){const W=$('map').clientWidth||1280,H=Math.max(432,$('stage').offsetHeight);$('map').style.height=H+'px';
+    const inner=Math.min(1480,W),left=(W-inner)/2+28+392+26,right=(W-inner)/2+22;
+    const k=Math.min((W-left-right)/PLAN_W,(H-62)/(PIER_TOP+176));
+    const off=left+Math.max(0,(W-left-right-PLAN_W*k)/2);
+    vb=[-off/k,0,W/k,H/k];fs=Math.max(11.5/k,6.2);
+  }else{$('map').style.height='';const P=PIERS[shownPier],a=Math.max(...P.sides.filter(s=>s.dir<0).map(s=>s.len)),e=P.sides.filter(s=>s.dir>0).map(s=>s.len)[0]||0;
+    const x=P.x-a-14,w=a+P.w+(e||4)+28,W=$('map').clientWidth||390;vb=[x,0,w,PIER_TOP+P.L+20];fs=Math.min(14*w/W,7.4);}
+  svg.setAttribute('viewBox',vb.map(v=>v.toFixed(2)).join(' '));svg.style.setProperty('--fs',fs.toFixed(2)+'px');
+  let g='';const x0=vb[0],x1=vb[0]+vb[2],yb=vb[3]+20;
+  const area=(D,fill)=>{let p='',on=[];for(let x=x0-10;x<=x1+10;x+=6)on.push([x,contourY(D,x)]);
+    p='M'+on.map(q=>q[0].toFixed(1)+' '+Math.max(-9,q[1]).toFixed(1)).join('L');
+    return `<path d="${p}L${x1+10} -10L${x0-10} -10Z" fill="${fill}"/><path class="contour" d="${p}"/>`;};
+  g+=`<rect x="${x0}" y="-5" width="${vb[2]}" height="${yb+10}" fill="#f3f9fb"/>`+area(8,'#d2e9f2')+area(6,'#abd7e8');
+  // soundings in the fairways
+  for(const [x,ys] of [[94,[34,92,150]],[223,[34,92,150]],[378,[34,92,150]]])for(const y of ys){if(x<x0+4||x>x1-4)continue;g+=`<text class="sound" x="${x}" y="${y}">${(Math.floor(depthAt(x,y)*2)/2)}</text>`;}
+  for(const [p,P] of Object.entries(PIERS)){
+    g+=`<rect class="pier" x="${P.x}" y="-2" width="${P.w}" height="${PIER_TOP+P.L+2}"/><text class="pname" x="${P.x+P.w/2}" y="${PIER_TOP+P.L+fs*1.1}">${p}</text>`;
+    for(const S of P.sides)for(let i=0;i<=S.n;i++){const y=PIER_TOP+i*S.wid,e=S.dir<0?P.x:P.x+P.w;g+=`<path class="finger" d="M${e} ${y}h${S.dir*S.len*(i%2&&i<S.n?.55:.94)}"/>`;}}
+  for(const q of['.k1','.k2','.k5'])document.querySelector('.legend '+q).parentElement.hidden=!!cur.placed||!ready(cur);
+  const S=sel&&byId[sel],focusId=sel||'A1';
+  for(const s of slips){const r=res[s.id],k=s.books.find(b=>b.from<=NOW&&b.to>NOW),mine=k&&cur.placed&&k.key===cur.key;
+    let c=k?'':r?r.st:'small';if(cur.placed&&!k)c='small';
+    const isSel=s.id===sel,desc=r?(k?`${k.name} in slip`:({clear:'clear for the stay',due:'someone due',small:'does not fit'}[r.st]||'')):k?'taken':'empty';
+    g+=`<g class="slip ${c}${isSel?' sel':''}" data-s="${s.id}" role="button" tabindex="${s.id===focusId?0:-1}" aria-label="${s.id}, ${esc(desc)}"${isSel?' aria-pressed="true"':''}><rect class="box" x="${s.x+.8}" y="${s.y+.9}" width="${s.len-1.6}" height="${s.wid-1.8}"/>`;
+    if(k&&!mine){const [hx,hy]=berth(s,k.loa),flip=(s.dir>0)!==!!k.stern;g+=`<path class="hull" d="${hullPath(k.loa,k.beam)}" transform="translate(${hx} ${hy})${flip?' rotate(180)':''}"/>`;}
+    if(!(isSel&&cur.loa>0&&(r||cur.placed)))g+=`<text x="${k&&!mine?berth(s,k.loa)[0]:s.cx}" y="${s.cy+.3}">${s.id}</text>`;g+='</g>';}
+  // the early boat, to scale
+  let key='',from=null;
+  if(S&&(cur.placed||res[sel])&&cur.loa>0){const [hx,hy]=berth(S,cur.loa),solid=cur.placed?cur.placed.from<=NOW:res[sel].st==='clear';
+    key=cur.key+sel+cur.loa+cur.beam+solid;from=[hx-S.dir*-1*(cur.loa*.9),hy];
+    g+=`<g class="visitor${solid?'':' ghost'}" id="vb" data-x="${hx}" data-y="${hy}" style="transform:translate(${hx}px,${hy}px)"><path d="${hullPath(cur.loa,cur.beam)}"${S.dir>0?' transform="rotate(180)"':''}/><text y=".3">${S.id}</text></g>`;}
+  svg.innerHTML=g;
+  if(key&&key!==lastHull&&move){const v=$('vb');const [hx,hy]=[+v.dataset.x,+v.dataset.y];v.style.transform=`translate(${from[0]}px,${hy}px)`;v.getBoundingClientRect();v.classList.add('glide');v.style.transform=`translate(${hx}px,${hy}px)`;}
+  lastHull=key;
+  $('piers').innerHTML=Object.keys(PIERS).map(p=>`<button type="button" data-p="${p}" aria-pressed="${p===shownPier}">Pier ${p}</button>`).join('');}
+$('piers').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;shownPier=b.dataset.p;plan();$('piers').querySelector(`[data-p="${shownPier}"]`).focus();};
+function mapPick(id){if(cur.placed||!ready(cur))return;pick(id);const q=$('card').getBoundingClientRect();
+  if(q.bottom<60)$('card').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}
+$('svg').onclick=e=>{const g=e.target.closest('[data-s]');if(g)mapPick(g.dataset.s);};
+$('svg').onkeydown=e=>{const g=e.target.closest('[data-s]');if(!g)return;const s=byId[g.dataset.s];
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();mapPick(s.id);$('svg').querySelector(`[data-s="${s.id}"]`).focus();return;}
+  let t=null;const vis=slips.filter(q=>wide.matches||q.pier===shownPier);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp')t=vis.find(q=>q.pier===s.pier&&q.side===s.side&&q.i===s.i+(e.key==='ArrowDown'?1:-1));
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const d=e.key==='ArrowRight'?1:-1,c=vis.filter(q=>(q.cx-s.cx)*d>1);
+    const nx=c.length&&Math.min(...c.map(q=>Math.abs(q.cx-s.cx)));t=c.filter(q=>Math.abs(Math.abs(q.cx-s.cx)-nx)<1).sort((a,b)=>Math.abs(a.cy-s.cy)-Math.abs(b.cy-s.cy))[0];}
+  if(t){e.preventDefault();g.tabIndex=-1;const n=$('svg').querySelector(`[data-s="${t.id}"]`);n.tabIndex=0;n.focus();}};
+
+/* ---------- run ---------- */
+function render(move){
+  judgeAll();
+  if(cur.placed)sel=cur.placed.slip;
+  else if(!ready(cur))sel=null;
+  else if(auto){const b=best()||closest();const p=sel;sel=b?b.s.id:null;if(p!==sel)move=true;}
+  if(sel)shownPier=byId[sel].pier;
+  notes();card();board();plan(move);}
+fillBoats();loadBoat();render();
+let rt;new ResizeObserver(()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(()=>plan());}).observe($('stage'));
+</script>
+</body>
+</html>

@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before the News</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2315211e'/%3E%3Crect x='5' y='5' width='6' height='6' fill='%23ffc61a'/%3E%3Crect x='11' width='5' height='16' fill='%23c4161f'/%3E%3C/svg%3E">
+<style>
+:root{
+  --desk:#dbe3df; --panel:#eef2ef; --ink:#15211e; --soft:#4a5b55; --rule:#b4c1bb;
+  --news:#c4161f; --cut:#8b9993;
+  --din:"DIN Alternate","Bahnschrift","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+  --text:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--desk);color:var(--ink);font:16px/1.4 var(--text);font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:3px solid #0b62c4;outline-offset:2px}
+[hidden]{display:none!important}
+.din{font-family:var(--din);font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{min-height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:4px;font-weight:600;font-size:15px;white-space:nowrap;text-align:center;background:transparent}
+.btn:hover{background:var(--ink);color:#fff}
+.link{min-height:44px;min-width:44px;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.link:hover{text-decoration-thickness:3px}
+
+/* ---------- top line ---------- */
+.top{display:flex;align-items:center;gap:8px 28px;padding:12px 28px;border-bottom:1.5px solid var(--ink)}
+.top h1{font-size:15px;font-weight:600;line-height:1.25}
+.clock{font-size:40px;line-height:1}
+.tonews{font-size:40px;line-height:1;color:var(--news)}
+.tonews small{font:600 15px/1 var(--text);margin-right:8px}
+.mode{margin-left:auto;display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;justify-content:flex-end}
+.seg{display:inline-flex;flex:none;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{min-height:41px;padding:0 13px;font-size:15px;font-weight:600;text-align:center}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg .nofit{color:var(--soft);text-decoration:line-through;text-decoration-thickness:2px}
+.seg button[aria-pressed=true].nofit{color:#fff}
+.key{display:inline-flex;align-items:center;gap:6px}
+.key::before{content:"";width:18px;height:4px;background:var(--soft)}
+.key.w::before{height:16px;width:12px;background:#fff}
+.seg button:focus-visible{outline-offset:-4px;outline-color:#4aa3ff}
+
+/* ---------- page ---------- */
+.page{display:grid;grid-template-columns:minmax(0,1fr) 348px;align-items:stretch}
+.main{padding:22px 28px 36px;min-width:0}
+.side{background:var(--panel);padding:20px 24px 36px;border-left:1.5px solid var(--ink)}
+h2{font:700 21px/1.15 var(--din)}
+
+/* ---------- answer ---------- */
+.answer{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:32px}
+.head{font:700 46px/1 var(--din);letter-spacing:-.01em;text-wrap:balance}
+.cond{margin-top:8px;color:var(--soft);min-height:22px}
+.cond b{color:var(--ink)}
+.warn{margin-top:8px;font-weight:600;color:var(--news)}
+.sheet{list-style:none;padding:0;margin-top:14px}
+.sheet li{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:14px;align-items:center;padding:4px 0}
+.sheet .n{width:42px;height:42px;border-radius:3px;display:grid;place-items:center;font:700 23px/1 var(--din);background:var(--c)}
+.sheet .t{font:700 25px/1.1 var(--din)}
+.sheet .a{font-size:14px;color:var(--soft);line-height:1.25}
+.sheet .at{font:700 25px/1 var(--din)}
+.sheet .fix{padding:3px 0;color:var(--soft)}
+.sheet .fix .t,.sheet .fix .at{font:600 16px/1.3 var(--text)}
+.sheet .fix.nw{color:var(--news)}
+.sheet .capt{font-size:14px;color:var(--soft);padding:0;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;line-height:1.3}
+.sheet .capt b{color:var(--news)}
+.sheet .capt span{white-space:nowrap}
+.sheet .gone{opacity:.45}
+.cue{background:var(--ink);color:#fff;padding:18px 20px 20px;border-radius:4px;display:flex;flex-direction:column}
+.cue .lab{font-weight:600}
+.cue .num{font:700 92px/.95 var(--din);letter-spacing:-.02em;margin:6px 0 4px}
+.cue .by{line-height:1.35;color:#cfd9d4}
+.cue .by b{color:#fff}
+.cue .then{margin-top:auto;padding-top:14px;font-size:15px;color:#cfd9d4;line-height:1.35}
+.cue .then b{color:#fff}
+.chips{display:inline-flex;gap:3px;vertical-align:-3px;margin-right:4px}
+.chips i{font:700 14px/20px var(--din);width:20px;height:20px;text-align:center;border-radius:2px;background:var(--c);color:var(--ink)}
+.cue .btn{margin-top:14px;background:#fff;color:var(--ink);border-color:#fff;width:100%;min-height:48px;font-size:16px}
+.cue .btn:hover{background:#ffe9a8;border-color:#ffe9a8;color:var(--ink)}
+.cue.late{background:var(--news)}
+.cue.late .by,.cue.late .then{color:#fff}
+
+/* ---------- chart ---------- */
+.plan{margin-top:26px;--meta:150px;--wall:30px}
+.ctrl{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:10px}
+.ctrl p{font:700 21px/1.15 var(--din)}
+.ctrl .sets{display:flex;gap:6px;margin-left:auto}
+.ctrl .btn{padding:0 12px}
+.chart{position:relative}
+.row{display:grid;grid-template-columns:var(--meta) minmax(0,1fr);width:100%;position:relative}
+.track{display:block;position:relative;margin-right:var(--wall);min-height:52px}
+.track::after{content:"";position:absolute;left:100%;top:0;bottom:0;width:var(--wall);background:var(--news)}
+.opt .track{clip-path:inset(-1px calc(var(--wall)*-1) -1px 0)}
+.flood{position:absolute;left:0;top:0;bottom:0;width:calc(var(--now)*1%);background:var(--ink)}
+.soon{position:absolute;left:calc(var(--now)*1%);top:0;bottom:0;width:calc((var(--end) - var(--now))*1%);
+  background:repeating-linear-gradient(115deg,var(--ink) 0 6.5px,#6d7e78 6.5px 10.988px)}
+.axis .track{min-height:22px}
+.axis .track::after,.axis .flood{display:none}
+.tick{position:absolute;transform:translateX(-50%);font-size:13px;color:var(--soft);white-space:nowrap}
+.tick.iv{transform:none;left:0;color:var(--ink);font-weight:700}
+.tick.hr{color:var(--news);font-weight:700;transform:none;left:100%;margin-left:-8px}
+.ribbon .track{min-height:44px;touch-action:none;cursor:ew-resize}
+.zone{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;background:var(--panel);border-left:2px solid var(--desk);font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;color:var(--soft)}
+.zone.on{background:#fff;color:var(--ink);font-weight:700}
+.rlab{font-size:14px;color:var(--soft);align-self:center;padding-right:12px;line-height:1.2}
+.grip{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;left:calc(var(--end)*1%);cursor:ew-resize;z-index:4;touch-action:none}
+.grip::before{content:"";position:absolute;left:20px;top:0;bottom:0;width:4px;background:var(--ink)}
+.grip svg{position:absolute;left:6px;top:6px;width:32px;height:32px}
+.opt{cursor:pointer;height:52px}
+.opt>*{pointer-events:none}
+.opt .meta{padding:6px 12px 5px 10px;line-height:1.15}
+.opt .by{font:700 20px/1.05 var(--din);display:block}
+.opt .sp{font-size:14px;color:var(--soft)}
+.opt:hover .meta{background:var(--panel)}
+.opt[aria-pressed=true] .meta{background:#fff}
+.opt[aria-pressed=true] .sp{color:var(--ink)}
+.opt:focus-visible{z-index:5}
+.bar{position:absolute;top:6px;bottom:6px;right:0;display:block}
+.s{position:absolute;top:0;bottom:0;background:var(--c);border-radius:3px;overflow:hidden;display:flex;align-items:center;padding:0 8px;font-size:14px;line-height:1.12;font-weight:600;border-right:1.5px solid var(--desk)}
+.s span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.s.num{justify-content:center;padding:0}
+.s.talk{background:none;border:0;border-radius:0;padding:0}
+.s.talk::before{content:"";position:absolute;left:1px;right:2.5px;top:50%;height:4px;margin-top:-2px;background:var(--soft)}
+.s.wx{background:#fff;border-radius:3px 0 0 3px;border-right:0;padding:0 5px;font-size:13px}
+.opt[aria-pressed=true] .bar::after{content:"";position:absolute;inset:-4px 0 -4px -4px;border:3px solid var(--ink);border-right:0;border-radius:5px 0 0 5px;pointer-events:none}
+.opt.no .s{background:var(--rule);color:#2f3e39}
+.opt.no .s.talk{background:none}
+.opt.no .sp{color:var(--news);font-weight:600}
+.over{position:absolute;top:6px;bottom:6px;background:repeating-linear-gradient(115deg,var(--news) 0 5px,#fff 5px 8px);z-index:1}
+.walltxt{position:absolute;right:0;width:var(--wall);top:66px;bottom:0;display:flex;align-items:center;justify-content:center;color:#fff;font:700 16px/1 var(--din);writing-mode:vertical-rl;pointer-events:none;letter-spacing:.02em}
+.under{display:flex;gap:6px 20px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:14px;color:var(--soft)}
+.under .cnt{display:flex;align-items:center;gap:10px;color:var(--ink)}
+.done .flood{opacity:.5;z-index:2}
+.done .soon{display:none}
+.none{padding:18px 0;color:var(--soft)}
+
+/* ---------- songs ---------- */
+.sidehead .link{text-align:right}
+.sidehead{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.songs{list-style:none;padding:0;margin-top:2px}
+.songs li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:2px 12px;padding:10px 0 11px;border-top:1px solid var(--rule)}
+.songs .n{width:32px;height:32px;border-radius:3px;background:var(--c);display:grid;place-items:center;font:700 18px/1 var(--din)}
+.songs .t{font-weight:600;line-height:1.25}
+.songs .a{font-size:14px;color:var(--soft);line-height:1.3}
+.songs .d{font:700 20px/1.2 var(--din)}
+.songs .pick{grid-column:2/4;margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pick .seg{border-color:var(--soft)}
+.pick .seg button{min-height:42px;font-size:14px;padding:0 11px}
+.pick .seg button+button{border-color:var(--soft)}
+.songs .st{font-size:14px;color:var(--soft);text-align:right;line-height:1.2}
+.songs .st.bad{color:var(--news);font-weight:600}
+.songs li.out .n{background:var(--rule)}
+.songs li.out .t,.songs li.out .d{color:var(--soft);text-decoration:line-through}
+.fixed{margin-top:26px}
+.fixed p{font-size:14px;color:var(--soft);margin-top:4px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) 44px 56px 44px;align-items:center;border-top:1px solid var(--rule);padding:5px 0;margin-top:0}
+.fixed .step:first-of-type{margin-top:10px}
+.step button{height:44px;font:700 24px/1 var(--din);text-align:center;border:1.5px solid var(--soft);border-radius:4px}
+.step button:hover{background:var(--ink);color:#fff}
+.step output{font:700 20px/1 var(--din);text-align:center}
+.edit li{grid-template-columns:32px minmax(0,1fr) 76px;gap:8px 10px}
+.edit input{width:100%;height:44px;border:1.5px solid var(--soft);border-radius:4px;background:#fff;padding:0 10px;font-size:16px}
+.edit input[aria-invalid=true]{border-color:var(--news);box-shadow:inset 0 0 0 1.5px var(--news)}
+.edit .tools{grid-column:2/4;display:flex;gap:6px}
+.edit .tools button{min-height:44px;min-width:44px;border:1.5px solid var(--soft);border-radius:4px;text-align:center;font-weight:600;font-size:14px;padding:0 12px}
+.edit .tools button:hover:not(:disabled){background:var(--ink);color:#fff}
+.edit .tools button:disabled{opacity:.35;cursor:default}
+.edit .tools .rm{margin-left:auto}
+.edit .err{grid-column:2/4;color:var(--news);font-size:14px;font-weight:600}
+.hint{font-size:14px;color:var(--soft);margin:4px 0 10px}
+
+@media (max-width:1100px){
+  .page{grid-template-columns:1fr}
+  .side{border-left:0;border-top:1.5px solid var(--ink)}
+}
+@media (max-width:760px){
+  .top{padding:10px 16px 8px;flex-wrap:wrap;justify-content:space-between}
+  .top h1{display:none}
+  .clock,.tonews{font-size:32px}
+  .tonews small{font-size:14px;margin-right:6px}
+  .mode{margin:0;gap:4px 8px;flex-wrap:nowrap;width:100%;justify-content:space-between;order:9}
+  .main{padding:16px 16px 28px}
+  .side{padding:16px 16px 40px}
+  .answer{grid-template-columns:1fr;grid-template-rows:1fr auto;gap:16px}
+  .head{font-size:38px}
+  .sheet{margin-top:4px}
+  .sheet .capt{min-height:37px}
+  .sheet .t,.sheet .at{font-size:22px}
+  .cue{padding:14px 16px 16px}
+  .cue .num{font-size:80px}
+  .plan{--meta:0px;--wall:12px}
+  .ctrl .sets{margin-left:0;width:100%}
+  .ctrl .sets .btn{flex:1;padding:0 4px;font-size:14px}
+  .row{display:block}
+  .opt{margin-top:8px;height:auto}
+  .opt .meta{display:flex;justify-content:space-between;align-items:baseline;padding:6px 8px 5px;margin-right:0}
+  .opt .by::before{content:"End by ";font:600 14px/1 var(--text)}
+  .track{min-height:48px}
+  .axis .track{height:22px}
+  .bar,.over{top:4px;bottom:4px}
+  .s span{-webkit-line-clamp:3}
+  .s{font-size:12px;padding:0 5px;line-height:1.1}
+  .s.wx{font-size:0}
+  .walltxt,.rlab{display:none}
+  .zone{font-size:13px}
+  .opt[aria-pressed=true] .bar::after{inset:-4px 0 -4px -4px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Before the News</h1>
+  <div class="clock din" id="clock" role="timer" aria-label="Time now"></div>
+  <div class="tonews din"><small id="tonewsL">News in</small><span id="tonews"></span></div>
+  <div class="mode" id="mode">
+    <span id="modeExtra"></span>
+    <div class="seg" role="group" aria-label="Clock">
+      <button type="button" data-mode="sample">Sample show</button><button type="button" data-mode="real">Real time</button>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+  <main class="main">
+    <section class="answer" id="answer" aria-label="What still fits">
+      <div>
+        <div id="ans"></div>
+        <ol class="sheet" id="sheet"></ol>
+      </div>
+      <div class="cue" id="cue">
+        <div class="lab" id="cueLab"></div>
+        <div class="num" id="cueNum"></div>
+        <div class="by" id="cueBy"></div>
+        <div class="then" id="cueThen"></div>
+        <button type="button" class="btn" id="cueBtn"></button>
+      </div>
+    </section>
+
+    <section class="plan" id="plan" aria-label="Plans against the clock">
+      <div class="ctrl" id="ctrl">
+        <p>Interview ends at <span id="endAt"></span></p>
+        <div class="sets" role="group" aria-label="Set when the interview ends">
+          <button type="button" class="btn" data-lead="0">Now</button>
+          <button type="button" class="btn" data-lead="60">In 1 min</button>
+          <button type="button" class="btn" data-lead="120">In 2 min</button>
+          <button type="button" class="btn" data-lead="240">In 4 min</button>
+        </div>
+      </div>
+      <div class="chart" id="chart">
+        <div class="row axis"><div></div><div class="track" id="axis"></div></div>
+        <div class="row ribbon" id="ribbonRow"><div class="rlab">Must end by</div>
+          <div class="track" id="ribbon"><div id="zones"></div><div class="flood"></div><div class="soon"></div>
+            <div class="grip" id="grip" role="slider" tabindex="0" aria-label="Interview ends at">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="#fff" stroke="#15211e" stroke-width="3"/><path d="M13 11l-5 5 5 5M19 11l5 5-5 5" fill="none" stroke="#15211e" stroke-width="2.6"/></svg>
+            </div>
+          </div>
+        </div>
+        <div id="rows"></div>
+        <div class="walltxt" id="wall" aria-hidden="true"></div>
+      </div>
+      <div class="under" id="under"></div>
+    </section>
+  </main>
+
+  <aside class="side" aria-label="Songs and fixed items">
+    <div class="sidehead"><h2>Songs left this hour</h2><button type="button" class="link" id="editBtn">Edit</button></div>
+    <div id="songs"></div>
+    <section class="fixed">
+      <h2>Talk and fixed items</h2>
+      <p>Already taken off the time for songs.</p>
+      <div id="steps"></div>
+    </section>
+  </aside>
+</div>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const hms=t=>{t=((t%86400)+86400)%86400;return pad(t/3600|0)+":"+pad(t%3600/60|0)+":"+pad(t%60|0)};
+const hm=t=>hms(t).slice(0,5);
+const ms=s=>{s=Math.max(0,Math.round(s));return (s/60|0)+":"+pad(s%60)};
+const songsN=k=>k===0?"No songs":k+(k===1?" song":" songs");
+const COLORS=["#ffc61a","#62b2f2","#ff8fa6","#5fcb82","#b7a0fb","#ff9b4d","#58cfc6","#d6c08a","#e69be0","#a9cf4e","#9db4d8","#e8a48c"];
+const MAX=12, KEY="before-the-news-v1";
+
+/* ---------- data ---------- */
+const SAMPLE_START=10*3600+46*60+45;
+const seed=()=>[
+  {id:1,title:"Borrowed Umbrella",artist:"Pocket Almanac",dur:204,use:"maybe"},
+  {id:2,title:"Nine Stops Home",artist:"The Tram Choir",dur:171,use:"maybe"},
+  {id:3,title:"Salt on the Stairs",artist:"Velvet Postcode",dur:248,use:"must"},
+  {id:4,title:"Kettle Song",artist:"Ninth Teaspoon",dur:154,use:"maybe"},
+  {id:5,title:"Long Way Round",artist:"Moth & Ladder",dur:222,use:"maybe"}];
+const S={mode:"sample",songs:seed(),fix:{after:20,between:10,before:40},nudge:0,
+  t0:Date.now(),news:0,end:0,chosen:null,viewK:null,all:false,ended:null,edit:false,sug:null,note:null,msg:""};
+try{const o=JSON.parse(localStorage.getItem(KEY));
+  if(o&&Array.isArray(o.songs)){S.songs=o.songs;S.fix=o.fix;S.mode=o.mode;S.nudge=o.nudge||0}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({songs:S.songs,fix:S.fix,mode:S.mode,nudge:S.nudge}))}catch(e){}};
+
+/* Seconds on a running local timeline. Taken from timestamps, never counted up. */
+function rawNow(){
+  if(S.mode==="sample")return SAMPLE_START+(Date.now()-S.t0)/1000;
+  return (Date.now()-new Date().getTimezoneOffset()*60000)/1000+S.nudge;
+}
+const now=()=>Math.floor(rawNow());
+const nextHour=t=>(Math.floor(t/3600)+1)*3600;
+function resetHour(lead){const t=now();S.news=nextHour(t);S.end=Math.min(t+lead,S.news);S.chosen=null;S.viewK=null;S.ended=null;S.all=false;moved()}
+function moved(){S.sug=null;S.note=null}
+
+/* ---------- the sum ---------- */
+let P={must:[],free:[],mustN:0};
+function planOf(songs){
+  const k=songs.length,f=S.fix;
+  const len=f.after+songs.reduce((a,s)=>a+s.dur,0)+f.between*Math.max(0,k-1)+f.before;
+  return {key:songs.map(s=>s.id).join("."),songs,k,len,by:S.news-len};
+}
+function build(){
+  const on=S.songs.filter(s=>s.use!=="out"),free=[];
+  for(let m=1;m<1<<on.length;m++)free.push(planOf(on.filter((_,i)=>m>>i&1)));
+  free.sort((a,b)=>a.by-b.by||a.k-b.k);
+  const musts=on.filter(s=>s.use==="must").map(s=>s.id);
+  P={free,must:free.filter(p=>musts.every(id=>p.songs.some(s=>s.id===id))),mustN:musts.length};
+}
+/* Most songs first, then the least time left to fill, keeping 10 seconds in hand when possible. */
+function best(pool,end){
+  const fit=pool.filter(p=>p.by>=end);if(!fit.length)return null;
+  const k=Math.max(...fit.map(p=>p.k)),top=fit.filter(p=>p.k===k);
+  return top.find(p=>p.by-end>=10)||top[top.length-1];
+}
+function solve(t){
+  const end=S.ended!=null?S.ended:Math.max(S.end,t);
+  const lostMust=P.mustN>0&&!P.must.some(p=>p.by>=end);
+  const pool=lostMust?P.free:P.must;
+  /* Hold on to a suggestion until its own deadline passes or more songs fit. */
+  let auto=best(pool,end);
+  const held=auto&&S.sug&&pool.find(p=>p.key===S.sug);
+  if(held&&held.by>=end&&held.k===auto.k)auto=held;
+  if(S.ended==null){
+    const old=S.sug&&P.free.find(p=>p.key===S.sug);
+    if(old&&auto&&old.by<end&&auto.key!==old.key&&S.chosen==null){
+      const out=old.songs.filter(x=>!auto.songs.includes(x)),inn=auto.songs.filter(x=>!old.songs.includes(x)),n=a=>a.map(x=>esc(x.title)).join(", ");
+      S.note={until:t+20,html:`${hms(old.by)} passed. Out: ${n(out)||"none"}. In: ${n(inn)||"none"}.`};
+    }
+    S.sug=auto?auto.key:null;
+  }
+  let plan=auto,mine=false;
+  if(S.ended!=null){const ids=(S.chosen||"").split("."),ss=S.songs.filter(s=>ids.includes(String(s.id)));
+    plan=ss.length?planOf(ss):null;mine=true}
+  else if(S.chosen!=null){const c=P.free.find(p=>p.key===S.chosen);
+    if(c){plan=c;mine=true}else S.chosen=null}
+  return {t,end,pool,lostMust,auto,plan,mine};
+}
+function startTimes(plan){
+  let t=plan.by+S.fix.after;
+  return plan.songs.map(s=>{const a=t;t+=s.dur+S.fix.between;return {s,at:a,end:a+s.dur}});
+}
+const numOf=s=>S.songs.indexOf(s)+1;
+const col=s=>"--c:"+COLORS[(s.id-1)%COLORS.length];
+const chips=p=>'<span class="chips">'+p.songs.map(s=>`<i style="${col(s)}">${numOf(s)}</i>`).join("")+"</span>";
+const names=p=>p.songs.map(s=>s.title).join(", ");
+
+/* ---------- drawing ---------- */
+const last={};
+function put(id,html){if(last[id]!==html){last[id]=html;$(id).innerHTML=html}}
+const STEPS=[2,3,4,5,6,8,10,12,14,16,18,20,25,30,40,50,60].map(m=>m*60);
+let win=null;
+function windowFor(t){
+  const rem=S.news-t,longest=P.free.length?P.free[0].len:600;
+  const base=S.ended!=null?S.news-S.ended+15:Math.min(rem+15,longest+240);
+  return STEPS.find(s=>s>=base)||STEPS[STEPS.length-1];
+}
+const pct=t=>Math.max(0,Math.min(100,(t-(S.news-win))/win*100));
+
+function segs(p,px,cut=0){
+  const small=innerWidth<=760,ch=small?6.7:7.9,pad=small?5:8;
+  let out="",x=0;const put=(d,cls,style,txt)=>{if(d>0)out+=`<span class="s ${cls}" style="left:${x/p.len*100}%;width:${d/p.len*100}%;${style}">${txt}</span>`;x+=d};
+  put(S.fix.after,"talk","","");
+  p.songs.forEach((s,i)=>{if(i)put(S.fix.between,"talk","","");
+    const hid=Math.max(0,cut-x)*px,w=s.dur*px-hid,word=Math.max(...s.title.split(/\s+/).map(q=>q.length))*ch+pad*2;
+    const n=w<word;put(s.dur,n?"num":"",col(s)+(hid?`;padding-left:${hid+(n?0:pad)}px`:""),n?(w>13?numOf(s):""):`<span>${esc(s.title)}</span>`)});
+  put(S.fix.before,"wx","",S.fix.before*px>62?"Weather":"");
+  return out;
+}
+
+function draw(){
+  const t=now(),r0=t-S.news;
+  if(r0>=0){settle();return drawNews(t)}
+  document.body.classList.remove("onnews");
+  $("plan").hidden=false;$("cue").hidden=false;
+  const r=solve(t),{end,plan,auto,pool}=r,over=S.ended!=null;
+  $("clock").textContent=hms(t);$("tonewsL").textContent="News in";$("tonews").textContent=ms(S.news-t);
+  drawAnswer(r);drawCue(r);
+  win=windowFor(t);
+  const ch=$("chart");
+  ch.style.setProperty("--now",pct(Math.min(rawNow(),S.news)));ch.style.setProperty("--end",pct(over?end:Math.max(end,rawNow())));
+  ch.classList.toggle("done",over);
+  $("ctrl").hidden=over;$("ribbonRow").hidden=over;
+  $("endAt").textContent=hms(end);
+  const g=$("grip");g.setAttribute("aria-valuemin",t);g.setAttribute("aria-valuemax",S.news);g.setAttribute("aria-valuenow",end);
+  g.setAttribute("aria-valuetext",hms(end)+", "+(auto?songsN(auto.k)+" fit":"no songs fit"));
+  drawChart(r);drawSongs(r);
+  const a=$("answer"),ht=Math.ceil(a.getBoundingClientRect().height);if(ht>tall){tall=ht;a.style.minHeight=ht+"px"}
+}
+/* The answer only ever grows, so the controls under it stay put while a finger is on them. */
+let tall=0;function settle(){tall=0;$("answer").style.minHeight=""}
+
+function drawAnswer(r){
+  const {end,plan,auto,mine,lostMust,t}=r,over=S.ended!=null;
+  let h="",c="",w="";
+  if(over){
+    h=plan?songsN(plan.k)+" to the news":"Talk to the news";
+    const sp=plan?plan.by-S.ended:S.news-S.fix.before-S.ended;
+    c=`Interview ended at <b>${hms(S.ended)}</b>. ${plan?(sp>=0?`You have <b>${ms(sp)}</b> to spare for talk.`:`This plan is <b>${ms(-sp)}</b> too long.`):`That is <b>${ms(sp)}</b> to fill before the weather.`}`;
+  }else if(!S.songs.some(s=>s.use!=="out")){
+    h="No songs to place";c=S.songs.length?"Every song is set to Out. Set one to Maybe or Must.":"Add the songs you have left this hour.";
+  }else if(!plan){
+    const s=P.free[P.free.length-1];
+    h="No full song fits";
+    c=`${esc(s.songs[0].title)} is the shortest and runs <b>${ms(end-s.by)}</b> too long. Talk for <b>${ms(Math.max(0,S.news-S.fix.before-end))}</b>, then weather.`;
+  }else{
+    const sp=plan.by-end;
+    h=mine?"Your plan: "+songsN(plan.k):plan.k===S.songs.filter(s=>s.use!=="out").length&&plan.k>1?`All ${plan.k} songs still fit`:songsN(plan.k)+(plan.k===1?" still fits":" still fit");
+    if(sp>=0)c=`If the interview ends at <b>${hms(end)}</b>, you have <b>${ms(sp)}</b> to spare.`;
+    else c=`If the interview ends at <b>${hms(end)}</b>, this runs <b>${ms(-sp)}</b> into the news.`;
+    if(lostMust&&!mine){const m=S.songs.filter(s=>s.use==="must");
+      w=m.length===1?`${esc(m[0].title)} is a must, but it no longer fits. This is the best without it.`:"Your must-play songs no longer fit together. This is the best without that rule."}
+  }
+  put("ans",`<h2 class="head">${h}</h2><p class="cond">${c}</p>${w?`<p class="warn">${w}</p>`:""}`);
+  let o="";
+  if(plan){
+    o+=`<li class="capt"><b>${!over&&!mine&&S.note&&t<S.note.until?S.note.html:""}</b><span>Start by</span></li>`;
+    startTimes(plan).forEach(x=>{o+=`<li class="${over&&t>=x.end?"gone":""}"><span class="n" style="${col(x.s)}">${numOf(x.s)}</span><span><span class="t">${esc(x.s.title)}</span><span class="a"><br>${x.s.artist?esc(x.s.artist)+", ":""}${ms(x.s.dur)}</span></span><span class="at">${hms(x.at)}</span></li>`});
+  }
+  if(S.fix.before)o+=`<li class="fix"><span></span><span class="t">Weather and jingle</span><span class="at">${hms(S.news-S.fix.before)}</span></li>`;
+  o+=`<li class="fix nw"><span></span><span class="t">News</span><span class="at">${hms(S.news)}</span></li>`;
+  put("sheet",o);
+  const k=(over?"e":"p")+(plan?plan.key:"-");
+  if(last.sr!==k){last.sr=k;$("live").textContent=h+(plan?": "+names(plan)+". End the interview by "+hms(plan.by):"")}
+}
+
+function drawCue(r){
+  const {t,end,plan,auto,mine,pool}=r,cue=$("cue");let lab="",num="",by="",then="",late=false,btn="Interview has ended";
+  if(S.ended!=null){
+    btn="Back to planning";
+    const next=(plan?startTimes(plan):[]).find(x=>x.at>t);
+    const wx=S.news-S.fix.before;
+    if(next){lab=`Start ${esc(next.s.title)} in`;num=ms(next.at-t);by=`by <b>${hms(next.at)}</b> to reach the news on time.`}
+    else if(S.fix.before&&wx>t){lab="Weather and jingle in";num=ms(wx-t);by=`at <b>${hms(wx)}</b>.`}
+    else{lab="News in";num=ms(S.news-t);by=`at <b>${hms(S.news)}</b>.`}
+    then="If a song starts late, go back to planning and set the ones already played to Out.";
+  }else if(!plan){
+    const wx=S.news-S.fix.before;lab="Weather and jingle in";num=ms(wx-t);by=`at <b>${hms(wx)}</b>.`;
+    if(S.songs.some(s=>s.use!=="out")&&P.free[P.free.length-1].by>=t){const s=P.free[P.free.length-1];
+      then=`End the interview by <b>${hms(s.by)}</b> and ${esc(s.songs[0].title)} still fits.`}
+  }else{
+    const left=plan.by-t;late=left<0;
+    if(late){lab="This plan is too long by";num=ms(-left);
+      by=`It needed the interview to end by <b>${hms(plan.by)}</b>.`;
+      if(auto)then=`Still fits: ${chips(auto)}<b>${esc(names(auto))}</b>`}
+    else{lab="End the interview in";num=ms(left);by=`by <b>${hms(plan.by)}</b> to keep ${plan.k===1?"this song":"these "+plan.k+" songs"}.`;
+      const n=best(pool.filter(p=>p.by>plan.by),plan.by+1);
+      then=n?`Miss that and ${n.k<plan.k?"you drop to "+songsN(n.k).toLowerCase():"you can switch to"}<br>${chips(n)}until <b>${hms(n.by)}</b>`:"Miss that and no other plan fits."}
+  }
+  cue.classList.toggle("late",late);
+  put("cueLab",lab);put("cueNum",num);put("cueBy",by);put("cueThen",then);
+  put("cueBtn",late&&auto?"Switch to what still fits":btn);
+  cue.dataset.act=late&&auto?"switch":S.ended!=null?"back":"end";
+}
+
+function ticks(end,over){
+  const w=$("axis").clientWidth,per=[60,120,180,300,600,900].find(s=>s/win*w>=58)||1200;let h=over||now()<S.news-win?'':'<span class="tick iv">Interview</span>';
+  for(let x=Math.ceil((S.news-win)/per)*per;x<S.news;x+=per){const p=(x-(S.news-win))/win*100;if(p/100*w>Math.max(88,pct(end)/100*w+22)&&(100-p)/100*w>46)h+=`<span class="tick" style="left:${p}%">${hm(x)}</span>`}
+  return h+`<span class="tick hr" style="${w<500?"transform:translateX(-60%)":"margin-left:-4px"}">${hm(S.news)}</span>`;
+}
+
+function drawChart(r){
+  const {end,plan,auto,pool,t}=r,over=S.ended!=null;
+  const W=$("axis").clientWidth,px=W/win;
+  put("axis",ticks(over?0:end,over));
+  put("wall","News "+hm(S.news));$("wall").hidden=true;
+  if(over){
+    put("rows",plan?`<div class="row opt" style="cursor:default"><span class="meta"><span class="by">${hms(plan.by)}</span><span class="sp">latest end</span></span><span class="track"><span class="bar" style="width:${plan.len/win*100}%">${segs(plan,px)}</span><span class="flood"></span></span></div>`:"");
+    put("under","The shaded part of the bar has already gone.");return;
+  }
+  /* song-count zones along the top */
+  const zs=[],edge=Math.max(S.news-win,end),cur=auto?auto.k:0;let from=edge;
+  [P.must,P.mustN?P.free:[]].forEach(set=>[...new Set(set.map(p=>p.k))].sort((a,b)=>b-a).forEach(k=>{
+    const e=Math.max(...set.filter(p=>p.k===k).map(p=>p.by));if(e<=from)return;
+    const l=zs[zs.length-1];if(l&&l.k===k)l.b=e;else zs.push({a:from,b:e,k});from=e}));
+  if(from<S.news)zs.push({a:from,b:S.news,k:0});
+  put("zones",zs.map(q=>zone(q.a,q.b,q.k,q.a===edge&&q.k===cur,px,edge)).join(""));
+  /* plans for one song count */
+  const kinds=[...new Set(pool.map(p=>p.k))].sort((a,b)=>b-a);
+  if(S.viewK!=null&&!kinds.includes(S.viewK))S.viewK=null;
+  const k=S.viewK!=null?S.viewK:plan?plan.k:kinds[kinds.length-1];
+  let list=pool.filter(p=>p.k===k);const total=list.length;
+  if(!S.all&&list.length>7){let i=list.findIndex(p=>p.by>=end);if(i<0)i=list.length;const a=Math.max(0,Math.min(i-2,list.length-7));const cut=list.slice(a,a+7);
+    const sel=plan&&list.find(p=>p.key===plan.key);if(sel&&!cut.includes(sel)){if(list.indexOf(sel)<a)cut.splice(0,1,sel);else cut.splice(6,1,sel)}list=cut}
+  const rows=[];
+  list.forEach(p=>{const sp=p.by-end,sel=plan&&p.key===plan.key,no=sp<0;
+    rows.push({key:p.key,cls:"row opt"+(no?" no":""),on:!!sel,label:`${names(p)}. End the interview by ${hms(p.by)}. ${no?ms(-sp)+" too long":ms(sp)+" to spare"}`,html:
+    `<span class="meta"><span class="by">${hms(p.by)}</span><span class="sp">${no?ms(-sp)+" too long":ms(sp)+" to spare"}</span></span>`+
+    `<span class="track"><span class="flood"></span><span class="soon"></span><span class="bar" style="width:${p.len/win*100}%">${segs(p,px,Math.max(0,-sp))}</span>`+
+    (no?`<span class="over" style="left:${pct(p.by)}%;width:${pct(end)-pct(p.by)}%"></span>`:"")+`</span>`})});
+  $("wall").hidden=list.length<3;
+  const keys=rows.map(x=>x.key).join("|");
+  if(!rows.length)put("rows",'<p class="none">Plans show up here once there is a song to place.</p>');
+  else{
+    /* Same plans as before: update the buttons in place, so a tap or focus survives the tick. */
+    if(last.rows!=="k"+keys){last.rows="k"+keys;$("rows").innerHTML=rows.map(x=>`<button type="button" data-plan="${x.key}"></button>`).join("")}
+    rows.forEach((x,i)=>{const b=$("rows").children[i];if(b.className!==x.cls)b.className=x.cls;
+      b.setAttribute("aria-pressed",x.on);b.setAttribute("aria-label",x.label);if(b._h!==x.html)b.innerHTML=b._h=x.html});
+  }
+  let u="";
+  if(kinds.length>1)u+=`<span class="cnt">Show plans with <span class="seg" role="group" aria-label="Number of songs">${kinds.filter(x=>x<=(auto?auto.k:0)+2||x===k).slice(0,6).map(x=>`<button type="button" data-k="${x}" ${pool.some(p=>p.k===x&&p.by>=end)?"":'class="nofit" '}aria-pressed="${x===k}" aria-label="${songsN(x)}${pool.some(p=>p.k===x&&p.by>=end)?"":", no longer fits"}">${x}</button>`).join("")}</span> ${k===1&&kinds.length?"song":"songs"}</span>`;
+  if(total>7)u+=`<button type="button" class="link" data-all>${S.all?"Show fewer":"Show all "+total}</button>`;
+  if(S.chosen!=null)u+=`<button type="button" class="link" data-auto>Go back to the suggested plan</button>`;
+  else if(plan)u+=`<span>Tap a plan to hold on to it.</span>`;
+  u+=`<span class="key">Talk</span><span class="key w">Weather and jingle</span>`;
+  put("under",u);
+}
+function zone(a,b,k,on,px,edge){
+  const grip=a===edge?18:0,w=(b-a)*px-grip,lab=k?(w>58?songsN(k):w>14?k:""):(w>66?"No songs":w>14?"0":"");
+  return `<div class="zone${on?" on":""}" style="left:${pct(a)}%;width:${pct(b)-pct(a)}%;padding-left:${grip}px">${lab}</div>`;
+}
+
+function drawSongs(r){
+  if(S.edit)return;
+  let h='<ol class="songs">';
+  S.songs.forEach(s=>{
+    const lastStart=S.news-S.fix.before-s.dur,alone=lastStart-S.fix.after,inPlan=r.plan&&r.plan.songs.includes(s);
+    let st="",bad=false;
+    if(s.use!=="out"){if(alone<r.end&&S.ended==null){st="Too long";bad=true}else st=inPlan?"In the plan":"Not used"}
+    h+=`<li class="${s.use==="out"?"out":""}"><span class="n" style="${col(s)}">${numOf(s)}</span><span><span class="t">${esc(s.title)}</span>${s.artist?`<br><span class="a">${esc(s.artist)}</span>`:""}</span><span class="d">${ms(s.dur)}</span>`+
+    `<span class="pick"><span class="seg" role="group" aria-label="${esc(s.title)}">${[["must","Must"],["maybe","Maybe"],["out","Out"]].map(([u,l])=>`<button type="button" data-use="${u}" data-id="${s.id}" aria-pressed="${s.use===u}">${l}</button>`).join("")}</span><span class="st${bad?" bad":""}">${st}</span></span></li>`});
+  put("songs",S.songs.length?h+"</ol>":'<p class="none">No songs yet. Choose Edit to add them.</p><button type="button" class="btn" data-seed>Bring back the sample songs</button>');
+}
+function drawEdit(focus){
+  let h=`<p class="hint">You can paste a whole running order into a title: one song per line, ending in its length.</p>${S.msg?`<p class="hint" role="status" style="color:var(--news);font-weight:600">${S.msg}</p>`:""}${S.songs.length?'<button type="button" class="btn" data-clear style="width:100%;margin-bottom:12px">Clear the list</button>':""}`+'<ol class="songs edit">';
+  S.songs.forEach((s,i)=>{h+=`<li data-id="${s.id}"><span class="n" style="${col(s)};margin-top:6px">${i+1}</span><input data-f="title" aria-label="Title of song ${i+1}" value="${esc(s.title)}"><input data-f="dur" inputmode="text" aria-label="Length of song ${i+1}" value="${ms(s.dur)}"><span class="tools"><button type="button" data-mv="-1" aria-label="Move ${esc(s.title)} up"${i?"":" disabled"}>Up</button><button type="button" data-mv="1" aria-label="Move ${esc(s.title)} down"${i<S.songs.length-1?"":" disabled"}>Down</button><button type="button" class="rm" data-rm aria-label="Remove ${esc(s.title)}">Remove</button></span><span class="err" role="alert" hidden></span></li>`});
+  h+=`</ol>${S.songs.length<MAX?'<button type="button" class="btn" id="add" style="width:100%">Add a song</button>'+(S.songs.length?"":'<button type="button" class="btn" data-seed style="width:100%;margin-top:8px">Bring back the sample songs</button>'):`<p class="hint">${MAX} songs is the most this can sort.</p>`}`;
+  $("songs").innerHTML=h;last.songs=null;
+  if(focus){const el=$("songs").querySelector(focus);if(el){el.focus();if(el.select)el.select()}}
+}
+const FIX=[["after","Link out of the interview"],["between","Talk between songs"],["before","Weather and jingle"]];
+function drawFix(){$("steps").innerHTML=FIX.map(([k,l])=>`<div class="step"><span>${l}</span><button type="button" data-fix="${k}" data-d="-5" aria-label="${l}: 5 seconds less">−</button><output aria-label="${l}">${ms(S.fix[k])}</output><button type="button" data-fix="${k}" data-d="5" aria-label="${l}: 5 seconds more">+</button></div>`).join("")}
+function drawMode(){
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===S.mode));
+  $("modeExtra").innerHTML=S.mode==="sample"?'<button type="button" class="link" data-restart>Restart sample</button>':
+   '<span style="font-size:14px">Match studio clock </span><span class="seg" role="group" aria-label="Match studio clock"><button type="button" data-nudge="-1" aria-label="One second earlier">−1 s</button><button type="button" data-nudge="1" aria-label="One second later">+1 s</button></span>';
+}
+function drawNews(t){
+  $("clock").textContent=hms(t);$("tonewsL").textContent="News on at";$("tonews").textContent=hm(S.news);
+  $("plan").hidden=true;$("cue").hidden=false;$("cue").classList.remove("late");
+  put("ans",`<h2 class="head">It's ${hm(S.news)}. News.</h2><p class="cond">This hour is done. Set the songs for the next one, then start planning.</p>`);put("sheet","");
+  put("cueLab","Next news in");put("cueNum",ms(nextHour(t)-t));put("cueBy",`at <b>${hms(nextHour(t))}</b>.`);put("cueThen","");
+  put("cueBtn",S.mode==="sample"?"Run the sample again":"Plan the next hour");$("cue").dataset.act="next";
+  if(!S.edit)drawSongs({plan:null,end:0});
+}
+
+/* ---------- controls ---------- */
+let lastCue=0;
+function changed(){settle();build();if(S.chosen!=null&&S.ended==null&&!P.free.some(p=>p.key===S.chosen))S.chosen=null;save();draw()}
+function toSample(){S.mode="sample";S.t0=Date.now();resetHour(60)}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.mode){if(d.mode===S.mode)return;if(d.mode==="sample")toSample();else{S.mode="real";resetHour(60)}drawMode();changed()}
+  else if("restart" in d){toSample();changed()}
+  else if("clear" in d){S.songs=[];S.msg="";addSong("New song",210,true)}
+  else if("seed" in d){S.songs=seed();S.edit=false;$("editBtn").textContent="Edit";changed()}
+  else if(d.nudge){S.nudge+=+d.nudge;save();draw()}
+  else if(d.lead){S.end=Math.min(now()+ +d.lead,S.news);moved();S.viewK=null;draw()}
+  else if(d.plan!=null){S.chosen=d.plan;draw();const n=document.querySelector(`[data-plan="${d.plan}"]`);if(n)n.focus({preventScroll:true})}
+  else if(d.k){S.viewK=+d.k;S.all=false;draw();const n=document.querySelector(`[data-k="${d.k}"]`);if(n)n.focus({preventScroll:true})}
+  else if("all" in d){S.all=!S.all;draw()}
+  else if("auto" in d){S.chosen=null;S.viewK=null;draw()}
+  else if(d.use){const s=S.songs.find(s=>s.id==d.id);s.use=d.use;S.viewK=null;changed();const n=document.querySelector(`[data-id="${d.id}"][data-use="${d.use}"]`);if(n)n.focus({preventScroll:true})}
+  else if(d.fix){S.fix[d.fix]=Math.max(0,Math.min(600,S.fix[d.fix]+ +d.d));drawFix();changed();document.querySelector(`[data-fix="${d.fix}"][data-d="${d.d}"]`).focus({preventScroll:true})}
+  else if(b.id==="cueBtn"){
+    if(Date.now()-lastCue<600)return;lastCue=Date.now(); /* a double tap must not undo itself */
+    const a=$("cue").dataset.act;
+    if(a==="switch"||a==="back"){S.chosen=null;S.viewK=null;if(a==="back"){S.ended=null;S.end=now()}}
+    else if(a==="next"){if(S.mode==="sample")toSample();else resetHour(60)}
+    else{const t=now();S.end=t;const r=solve(t);S.chosen=r.plan?r.plan.key:"";S.ended=t}
+    changed();
+  }
+  else if(b.id==="editBtn"){S.edit=!S.edit;S.msg="";b.textContent=S.edit?"Done":"Edit";if(S.edit)drawEdit();else changed()}
+  else if(b.id==="add")addSong("New song",210,true);
+  else if("rm" in d){const id=+b.closest("li").dataset.id;S.songs=S.songs.filter(s=>s.id!==id);changed();drawEdit(S.songs.length?"[data-rm]":"#add")}
+  else if(d.mv){const id=+b.closest("li").dataset.id,i=S.songs.findIndex(s=>s.id===id),j=i+ +d.mv;[S.songs[i],S.songs[j]]=[S.songs[j],S.songs[i]];changed();drawEdit(`li[data-id="${id}"] [data-mv="${d.mv}"]:not(:disabled), li[data-id="${id}"] [data-mv]:not(:disabled)`)}
+});
+function freeId(){let i=1;while(S.songs.some(s=>s.id===i))i++;return i}
+function addSong(title,dur,focus){if(S.songs.length>=MAX)return;const id=freeId();S.songs.push({id,title,artist:"",dur,use:"maybe"});changed();if(focus)drawEdit(`li[data-id="${id}"] [data-f=title]`)}
+/* Accepts 3:24 or 3.24. Returns null when it is not a length between 0:05 and 20:00. */
+function parseLen(v){const m=/^\s*(\d{1,2})[:.](\d{2})\s*$/.exec(v);if(!m||+m[2]>59)return null;const s=+m[1]*60+ +m[2];return s>=5&&s<=1200?s:null}
+$("songs").addEventListener("input",e=>{
+  const f=e.target.dataset.f;if(!f)return;const li=e.target.closest("li"),s=S.songs.find(s=>s.id==li.dataset.id);
+  if(f==="title"){s.title=e.target.value.trim()||"Untitled";changed();return}
+  const v=parseLen(e.target.value);if(v!=null){e.target.removeAttribute("aria-invalid");li.querySelector(".err").hidden=true;s.dur=v;changed()}
+});
+$("songs").addEventListener("change",e=>{
+  if(e.target.dataset.f!=="dur")return;const li=e.target.closest("li"),s=S.songs.find(s=>s.id==li.dataset.id),er=li.querySelector(".err");
+  if(parseLen(e.target.value)==null){e.target.setAttribute("aria-invalid","true");er.hidden=false;er.textContent=`Write it as minutes and seconds, like 3:24. Still using ${ms(s.dur)}.`}
+});
+$("songs").addEventListener("paste",e=>{
+  if(e.target.dataset.f!=="title")return;
+  const lines=(e.clipboardData.getData("text")||"").split(/\r?\n/).map(l=>/^(.*?)[\s,;|\t-]*(\d{1,2}[:.]\d{2})\s*$/.exec(l)).filter(m=>m&&m[1].trim()&&parseLen(m[2])!=null);
+  if(!lines.length)return;e.preventDefault();
+  const s=S.songs.find(s=>s.id==e.target.closest("li").dataset.id);
+  s.title=lines[0][1].trim();s.artist="";s.dur=parseLen(lines[0][2]);
+  const extra=lines.length-1-(MAX-S.songs.length);S.msg=extra>0?`The list holds ${MAX} songs. The last ${extra===1?"one was":extra+" were"} left off.`:"";
+  lines.slice(1).forEach(m=>addSong(m[1].trim(),parseLen(m[2])));changed();drawEdit();
+});
+/* drag the interview end */
+function dragTo(x){const b=$("ribbon").getBoundingClientRect(),t=S.news-win+(x-b.left)/b.width*win;S.end=Math.max(now(),Math.min(S.news,Math.round(t/5)*5));moved();S.viewK=null;draw()}
+let drag=false;
+$("ribbon").addEventListener("pointerdown",e=>{drag=true;$("ribbon").setPointerCapture(e.pointerId);dragTo(e.clientX);$("grip").focus({preventScroll:true});e.preventDefault()});
+$("ribbon").addEventListener("pointermove",e=>{if(drag)dragTo(e.clientX)});
+["pointerup","pointercancel"].forEach(n=>$("ribbon").addEventListener(n,()=>{drag=false}));
+$("grip").addEventListener("keydown",e=>{
+  const step={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5,PageUp:60,PageDown:-60}[e.key];const t=now();
+  if(step)S.end=Math.max(t,Math.min(S.news,Math.max(S.end,t)+step));else if(e.key==="Home")S.end=t;else if(e.key==="End")S.end=S.news;else return;
+  e.preventDefault();moved();S.viewK=null;draw();
+});
+addEventListener("resize",()=>{settle();draw()});
+
+/* ---------- go ---------- */
+resetHour(60);build();drawMode();drawFix();draw();
+setInterval(draw,200);
+})();
+</script>
+</body>
+</html>

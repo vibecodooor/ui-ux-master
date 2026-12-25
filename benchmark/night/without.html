@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a0e09">
+<title>Night turns: who is up, and when the baby last ate</title>
+<link rel="icon" href="data:,">
+<style>
+@property --ly { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+:root {
+  --floor: #1a0e09;
+  --floor-line: #100805;
+  --panel: #2b1810;
+  --line: #8f6444;
+  --ink: #f7d7ae;
+  --soft: #d0a578;
+  --sheet: #cf9a63;
+  --madder: #a23a29;
+  --olive: #6a6827;
+  --ease: cubic-bezier(.3, .7, .2, 1);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--floor);
+  color: var(--ink);
+  font: 500 16px/1.35 "Avenir Next", Avenir, "Segoe UI", Roboto, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #ffdfb0; outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Page: one phone on a phone, two phones and the night between them on a wide screen */
+.night { display: none; }
+.owner { display: none; }
+.phone { display: none; height: 100dvh; min-height: 560px; }
+.phone.mine { display: block; }
+.app {
+  position: relative; height: 100%; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column;
+  background: repeating-linear-gradient(0deg, var(--floor) 0 62px, var(--floor-line) 62px 64px);
+}
+.main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+@media (min-width: 600px) {
+  body { display: grid; place-items: center; background: repeating-linear-gradient(0deg, #150b07 0 94px, #0c0603 94px 97px); }
+  .phone.mine { width: 390px; height: min(844px, 100dvh - 64px); }
+  .app { border-radius: 40px; box-shadow: 0 0 0 1px #4b2f1f, 0 0 0 9px #0a0503, 0 0 0 10px #38221699, 0 30px 60px #000a; }
+}
+@media (min-width: 1140px) {
+  .desk {
+    display: grid; grid-template-columns: 390px minmax(250px, 340px) 390px; gap: clamp(28px, 4vw, 72px);
+    align-items: stretch; height: min(890px, 100dvh - 40px); min-height: 640px;
+  }
+  .phone, .phone.mine { display: flex; flex-direction: column; height: auto; min-height: 0; }
+  .phone .app { flex: 1; height: auto; min-height: 0; margin: 0 0 10px; }
+  .owner { display: block; font-size: 17px; font-weight: 600; text-align: center; padding: 0 0 20px; }
+  .night { display: flex; flex-direction: column; min-height: 0; }
+  .night { justify-content: center; }
+  .night h1 { font-size: 24px; line-height: 1.25; font-weight: 600; text-align: center; padding-bottom: 28px; }
+  .night .scroll { flex: 0 1 auto; min-height: 0; overflow: auto; scrollbar-width: none; display: flex; flex-direction: column; }
+  .night .log { margin: auto 0; padding: 4px 0; }
+
+}
+
+/* ---------- Header */
+.top { display: flex; align-items: center; gap: 4px; padding: max(8px, env(safe-area-inset-top)) 8px 8px 20px; position: relative; z-index: 3; }
+.clock { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; margin-right: auto; }
+.top button { min-height: 48px; padding: 0 12px; font-weight: 600; color: var(--soft); border-radius: 12px; }
+@media (hover: hover) { .top button:hover { color: var(--ink); } }
+
+/* ---------- The bedroom from above */
+.room { flex: 1; min-height: 0; position: relative; }
+.art, .words {
+  position: absolute; inset: 0; display: grid;
+  grid-template-rows: var(--a) var(--b) 1.3fr;
+  transition: grid-template-rows .9s var(--ease);
+}
+.art { overflow: hidden; }
+.words { z-index: 2; pointer-events: none; }
+.dark {
+  position: absolute; inset: -1px; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse 104% 31% at 40% var(--ly),
+    rgba(18,7,3,0) 0%, rgba(18,7,3,.04) 42%, rgba(18,7,3,.32) 66%, rgba(18,7,3,.6) 86%, rgba(18,7,3,.69) 100%);
+  -webkit-mask-image: radial-gradient(ellipse 104px 84px at 74px var(--cy, 80%), #0007 20%, #000 100%); mask-image: radial-gradient(ellipse 104px 84px at 74px var(--cy, 80%), #0007 20%, #000 100%);
+  transition: --ly .9s var(--ease);
+}
+.half { position: relative; overflow: hidden; margin-left: 14px; background: var(--sheet); }
+.half::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.half.ivo { border-radius: 14px 0 0 0; }
+.half.nell { border-radius: 0 0 0 14px; }
+.half.nell::after { box-shadow: inset 0 9px 10px -8px #5c2f12aa; }
+.headboard { position: absolute; left: 0; width: 15px; background: linear-gradient(90deg, #4c2613, #7a4323 60%, #5a2f17); border-radius: 0 5px 5px 0; }
+.creases { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pillow { position: absolute; left: 6px; top: 50%; width: 92px; height: min(76%, 148px); transform: translateY(-50%); overflow: visible; }
+.mono { position: absolute; left: 6px; width: 92px; top: 50%; height: 34px; transform: translateY(-50%); }
+.head { position: absolute; left: 2px; top: 50%; width: 104px; height: 104px; margin-top: -52px; transition: transform .8s var(--ease), opacity .45s; }
+.up .head { opacity: 0; transform: translateX(-34px); }
+
+.duvet {
+  position: absolute; left: 84px; right: -30px; top: -3px; bottom: -3px;
+  transition: transform .9s var(--ease); transform-origin: 0 50%;
+  filter: drop-shadow(-5px 1px 5px #2c0f06a8);
+}
+.duvet.pulling { transition: none; }
+.cloth { position: absolute; inset: 0; overflow: hidden; border-radius: 20px 0 0 26px / 30px 0 0 44px; }
+.nell .cloth, .patch.nell { background:
+  repeating-linear-gradient(0deg, #0000 0 15px, #d98a5e 15px 17px, #0000 17px 21px, #7b2418 21px 29px, #0000 29px 36px), var(--madder); }
+.ivo .cloth, .patch.ivo { background:
+  repeating-linear-gradient(0deg, #3d3d1488 0 13px, #0000 13px 26px),
+  repeating-linear-gradient(90deg, #3d3d1488 0 13px, #0000 13px 26px), #8d8a3a; }
+.turn { position: absolute; inset: 0 auto 0 0; width: 30px; border-radius: inherit; background: linear-gradient(90deg, #e2b27c, #d2a069 70%, #9a683c); box-shadow: 3px 0 7px #1e080488; }
+.body { position: absolute; left: 6%; top: 8%; width: 86%; height: 84%; border-radius: 45% 40% 40% 45%;
+  background: radial-gradient(ellipse at 40% 40%, #ffdcae5c, #ffdcae1c 45%, #0000 68%);
+  animation: breathe 5.2s ease-in-out infinite; transition: opacity .6s; }
+.up .body { opacity: 0; }
+@keyframes breathe { 50% { transform: scale(1.045, 1.1); } }
+
+.cot { position: relative; margin: 16px 14px 4px; border-radius: 20px; background: #a8703a; box-shadow: inset 0 0 0 7px #6d3d20, inset 0 0 0 8px #40200f, inset 0 6px 18px 8px #3b1c0d88; }
+.cot .blanket { position: absolute; inset: 14px 14px 14px 88px; border-radius: 26px 10px 10px 26px;
+  background: radial-gradient(circle at 50% 50%, #f1c26f 0 2px, #0000 2.6px) 0 0/22px 22px, radial-gradient(circle at 50% 50%, #f1c26f 0 2px, #0000 2.6px) 11px 11px/22px 22px, #9d6420; box-shadow: -3px 0 8px #2c0f0677; }
+.cot .rails { position: absolute; inset: 0 22px; background: repeating-linear-gradient(90deg, #2e1408 0 3px, #0000 3px 17px) top/100% 7px no-repeat, repeating-linear-gradient(90deg, #2e1408 0 3px, #0000 3px 17px) bottom/100% 7px no-repeat; }
+.baby { position: absolute; left: 24px; top: 0; width: 100px; height: 58px; transition: transform .95s var(--ease); z-index: 1; filter: drop-shadow(0 3px 4px #1d080399); }
+
+/* ---------- Words on the bedding */
+.say { position: relative; margin-left: 14px; padding-left: 108px; display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 0; }
+.say .stitch { display: block; width: 100%; overflow: visible; flex: none; }
+.say.off b { font-size: 24px; line-height: 1.15; font-weight: 600; }
+.say.off b, .say.off span { padding: 0 14px 0 24px; text-shadow: 0 1px 5px #1c0a05, 0 0 14px #1c0a05; }
+.say.off span { margin-top: 3px; }
+.say.on { gap: 8px; padding: 0 74px 0 116px; }
+.say.on .stitch { height: min(29cqh, 58px); animation: sew .8s steps(18) both; }
+.say.still .stitch { animation: none; }
+.say.on em { font-style: normal; font-weight: 700; color: #45130b; padding-left: 2px; white-space: nowrap; }
+.say { container-type: size; }
+@keyframes sew { from { clip-path: inset(-10% 100% -10% -10%); } to { clip-path: inset(-10%); } }
+.say.pim { margin: 16px 14px 4px; padding: 0 26px 0 116px; gap: 0; text-shadow: 0 1px 5px #1c0a05, 0 0 12px #1c0a05; }
+.say.pim .stitch { height: min(36cqh, 62px); margin: 7px 0 9px; }
+.say.pim .lead { font-size: 18px; font-weight: 600; }
+.say.pim .more { color: #ecc596; }
+@container (max-height: 200px) { .say.pim .lead, .say.pim .gapline { font-size: 16px; } .gapline { display: none; } }
+@container (max-height: 156px) { .cotline { display: none; } .say .lead { line-height: 1.2; } }
+@container (max-height: 76px) { .say.off b { font-size: 21px; } .say.off span { display: none; } }
+@container (max-height: 112px) { .say.pim .stitch { margin: 4px 0; } .say.pim .more { display: none; } }
+
+.grab { position: absolute; right: 0; top: 0; bottom: 0; width: 66px; pointer-events: auto; touch-action: pan-y; cursor: grab; }
+.grab:active { cursor: grabbing; }
+.grab i { position: absolute; left: 13px; top: 50%; width: 3px; height: 40px; margin-top: -20px; border-radius: 2px; background: #6d3a1a; box-shadow: 6px 0 #6d3a1a; }
+
+/* ---------- Actions */
+.acts { position: relative; z-index: 3; padding: 14px 14px max(14px, env(safe-area-inset-bottom)); display: grid; gap: 10px; }
+.acts[hidden] { display: block; height: 22px; padding: 0; }
+.acts p { font-size: 18px; line-height: 1.3; font-weight: 600; padding: 2px 6px; text-wrap: balance; }
+.btn { min-height: 54px; padding: 8px 14px; border-radius: 16px; font-weight: 600; font-size: 17px; line-height: 1.2; box-shadow: inset 0 0 0 1.5px var(--line); transition: transform .12s, background-color .15s; }
+.btn:active { transform: scale(.98); }
+.btn.main-btn { min-height: 70px; font-size: 21px; box-shadow: none; background: var(--mine); color: #ffeccf; }
+.app[data-me=Nell] { --mine: var(--madder); --mine-hi: #b34431; }
+.app[data-me=Ivo] { --mine: var(--olive); --mine-hi: #78762f; }
+@media (hover: hover) { .btn:hover { background: #ffd9a014; } .btn.main-btn:hover { background: var(--mine-hi); } }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-radius: 16px; box-shadow: inset 0 0 0 1.5px var(--line); padding: 4px; }
+.seg button { min-height: 48px; border-radius: 12px; font-weight: 600; font-size: 15.5px; color: var(--soft); padding: 4px; line-height: 1.15; }
+.seg button[aria-pressed=true] { background: #f0c18a; color: #35130a; }
+.step { display: grid; align-items: center; text-align: center; gap: 6px; }
+.step.two { grid-template-columns: 64px 1fr 64px; }
+.step.four { grid-template-columns: 52px 52px 1fr 52px 52px; }
+.step button { min-height: 52px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 600; font-variant-numeric: tabular-nums; }
+.step button:disabled { opacity: .35; cursor: default; }
+.step output { font-weight: 600; font-size: 21px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.step output small { display: block; font-size: 14px; font-weight: 500; color: var(--soft); white-space: nowrap; }
+
+/* ---------- Sheets */
+.scrim { position: absolute; inset: 0; z-index: 5; background: #0a0402b8; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+.sheet { position: absolute; inset: auto 0 0; z-index: 6; max-height: calc(100% - 68px); display: flex; flex-direction: column; background: var(--panel); border-radius: 24px 24px 0 0;
+  transform: translateY(102%); visibility: hidden; transition: transform .38s var(--ease), visibility .38s; }
+.open .scrim { opacity: 1; visibility: visible; }
+.open .sheet { transform: none; visibility: visible; transition: transform .38s var(--ease), visibility 0s; }
+.sheet::before { content: ""; position: absolute; inset: 7px 18px auto; border-top: 2px dashed #a5703f; }
+.sheet header { display: flex; align-items: center; justify-content: space-between; padding: 18px 10px 6px 20px; }
+.sheet h2 { font-size: 23px; font-weight: 600; outline: none; }
+.sheet header button { min-height: 48px; padding: 0 14px; font-weight: 600; color: var(--soft); border-radius: 12px; }
+.sheet .scroll { overflow: auto; overscroll-behavior: contain; padding: 4px 18px 18px; min-height: 0; }
+.sheet footer { padding: 10px 18px max(16px, env(safe-area-inset-bottom)); display: grid; gap: 10px; }
+.field { padding: 10px 0 12px; }
+.field h3 { font-size: 16px; font-weight: 600; color: var(--soft); margin-bottom: 8px; }
+.choice { display: grid; gap: 8px; }
+.choice button { min-height: 60px; text-align: left; padding: 10px 16px; border-radius: 16px; box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 600; }
+.choice button[aria-pressed=true] { background: #f0c18a; color: #35130a; box-shadow: none; }
+
+/* ---------- The night log: Nell's feeds on the left, Ivo's on the right */
+.log { list-style: none; padding: 0; position: relative; }
+.log::before { content: ""; position: absolute; left: 50%; top: 20px; bottom: 20px; margin-left: -1px; border-left: 2px dashed #a5703f; }
+.log li { position: relative; }
+.log .names { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; font-weight: 600; font-size: 17px; background: inherit; padding-bottom: 14px; }
+.log .names span:first-child { text-align: right; }
+.log .feed { display: grid; grid-template-columns: 1fr 34px 1fr; gap: 11px; align-items: center; width: 100%; min-height: 56px; text-align: left; border-radius: 14px; }
+.log .feed .txt { grid-row: 1; grid-column: 3; }
+.log .feed.nell .txt { grid-column: 1; text-align: right; }
+.log .feed .patch { grid-row: 1; grid-column: 2; }
+.log .txt b { display: block; font-size: 21px; line-height: 1.15; font-weight: 600; font-variant-numeric: tabular-nums; }
+.log .txt span { color: var(--soft); font-size: 15px; }
+.patch { width: 34px; height: 34px; border-radius: 7px; box-shadow: 0 0 0 3px var(--floor); }
+.sheet .patch { box-shadow: 0 0 0 3px var(--panel); }
+.log button.feed .txt b { text-decoration: underline; text-decoration-color: #a5703f; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.log .gap { text-align: center; padding: 9px 0; }
+.log .gap span { display: inline-block; background: #150b07; color: var(--soft); padding: 2px 10px; font-size: 15px; }
+.sheet .log .gap span { background: var(--panel); }
+.log .now { text-align: center; padding-top: 2px; }
+.log .now b { display: inline-block; font-size: 17px; font-weight: 600; background: #150b07; padding: 4px 12px; font-variant-numeric: tabular-nums; }
+.sheet .log .now b { background: var(--panel); }
+.log .none { text-align: center; padding: 24px 0; }
+
+@media (min-width: 1140px) {
+  .owner-field { display: none; }
+  .night .log .names { font-size: 20px; gap: 84px; }
+  .night .log .feed { grid-template-columns: 1fr 60px 1fr; gap: 12px; }
+  .night .patch { width: 60px; height: 60px; border-radius: 12px; }
+  .night .log .txt b { font-size: 27px; }
+  .night .log .gap { padding: 14px 0; } .night .log .gap span { font-size: 16px; }
+  .night .log .now b { font-size: 20px; }
+}
+
+/* ---------- Toast */
+.toast { position: absolute; z-index: 8; inset: max(5px, env(safe-area-inset-top)) 8px auto; min-height: 54px; border-radius: 16px; background: #f0c18a; color: #35130a; font-weight: 600; display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 18px; line-height: 1.25;
+  opacity: 0; transform: translateY(-16px); visibility: hidden; transition: opacity .2s, transform .3s var(--ease), visibility .3s; }
+.toast.show { opacity: 1; transform: none; visibility: visible; }
+.toast span { flex: 1; padding: 8px 0; }
+.toast button { min-height: 48px; padding: 0 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; border-radius: 12px; }
+.toast :focus-visible { outline-color: #35130a; outline-offset: -3px; }
+
+@media (min-width: 600px) {
+  .toast { top: 9px; inset-inline: 10px; border-radius: 30px 30px 16px 16px; }
+}
+@media (max-height: 700px) and (max-width: 599px) {
+  .acts { gap: 8px; padding-top: 10px; }
+  .btn { min-height: 48px; } .btn.main-btn { min-height: 60px; }
+  .cot, .say.pim { margin-top: 10px; }
+}
+@media (max-width: 359px) {
+  .baby { left: 21px; width: 82px; }
+  .say.pim { padding-left: 100px; padding-right: 14px; }
+  .btn { font-size: 16px; padding-inline: 8px; }
+  .step.four { grid-template-columns: 46px 46px 1fr 46px 46px; gap: 4px; }
+  .seg button { font-size: 14.5px; }
+}
+.app:not(.ready) *, .app:not(.ready) .dark { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="desk">
+  <section class="phone mine" data-me="Nell" aria-label="Nell’s phone"></section>
+  <section class="night" aria-label="Tonight’s feeds"><h1>Pim’s feeds tonight</h1><div class="scroll" tabindex="0" aria-label="Feeds in order"></div></section>
+  <section class="phone" data-me="Ivo" aria-label="Ivo’s phone"></section>
+</main>
+
+<script>
+"use strict";
+/* ---------- Thread: a small single-line alphabet, sewn in satin stitch ---------- */
+const GLYPHS = {
+  Y:[54,"M0 6 27 44 54 6M27 44V80"], N:[48,"M0 80V6L48 80V6"], I:[0,"M0 6V80"],
+  o:[44,"M22 32A22 24 0 1 1 21.9 32"], u:[40,"M0 32V60C0 73 8 80 20 80 32 80 40 72 40 60M40 32V80"],
+  r:[24,"M0 32V80M0 56C0 40 9 32 24 33"], n:[40,"M0 32V80M0 54C0 40 8 32 20 32 32 32 40 40 40 54V80"],
+  h:[40,"M0 6V80M0 54C0 40 8 32 20 32 32 32 40 40 40 54V80"],
+  m:[66,"M0 32V80M0 51C0 39 7 32 17 32 27 32 33 39 33 51V80M33 51C33 39 40 32 50 32 60 32 66 39 66 51V80"],
+  t:[27,"M11 13V65C11 76 17 80 27 79M0 32H26"], e:[43,"M1 56H43C43 41 34 32 22 32 9 32 0 42 0 56 0 70 9 80 23 80 32 80 38 77 42 70"],
+  l:[0,"M0 6V80"], s:[35,"M33 40C30 34 25 32 18 32 9 32 3 36 3 43 3 50 8 53 18 55 29 57 35 60 35 67 35 75 28 80 18 80 9 80 3 77 0 70"],
+  v:[42,"M0 32 21 80 42 32"], "’":[4,"M4 6 0 22"], ":":[0,"M0 41V45M0 72V76"],
+  0:[46,"M23 6C8 6 0 20 0 43 0 66 8 80 23 80 38 80 46 66 46 43 46 20 38 6 23 6Z"], 1:[20,"M0 24C9 21 16 15 20 6V80"],
+  2:[45,"M1 27C1 14 10 6 23 6 36 6 44 14 44 26 44 39 36 46 1 80H46"],
+  3:[45,"M3 20C6 11 13 6 23 6 35 6 42 13 42 23 42 34 34 40 20 40 36 40 45 47 45 59 45 72 36 80 23 80 11 80 4 74 0 64"],
+  4:[47,"M35 80V6L0 58H47"], 5:[46,"M42 6H8L4 41C9 35 16 32 23 32 37 32 46 42 46 56 46 70 36 80 22 80 11 80 4 75 0 66"],
+  6:[46,"M41 13C36 8 31 6 25 6 8 6 0 23 0 49 0 68 8 80 23 80 36 80 46 71 46 57 46 43 37 34 24 34 11 34 2 42 0 53"],
+  7:[44,"M0 6H44L14 80"],
+  8:[46,"M23 40C11 40 4 33 4 23 4 13 11 6 23 6 35 6 42 13 42 23 42 33 35 40 23 40 10 40 0 48 0 60 0 72 9 80 23 80 37 80 46 72 46 60 46 48 36 40 23 40Z"],
+  9:[46,"M5 73C10 78 15 80 21 80 38 80 46 63 46 37 46 18 38 6 23 6 10 6 0 15 0 29 0 43 9 52 22 52 35 52 44 44 46 33"]
+};
+const THREAD = {
+  Nell:["#4d120b","#83301f"], Ivo:["#2c2b0b","#56541c"], gold:["#a9672b","#ffd79c"], mono:["#87512b","#a5693c"]
+};
+function stitch(text, thread, cls = "") {
+  const [base, top] = THREAD[thread], W = 14, gap = 23;
+  let x = 0, out = "";
+  for (const ch of text) {
+    if (ch === " ") { x += 16; continue; }
+    const [w, d] = GLYPHS[ch];
+    out += `<path transform="translate(${x} 0)" d="${d}"/>`;
+    x += w + gap;
+  }
+  const vb = `-9 -4 ${x - gap + 18} 94`;
+  return `<svg class="stitch ${cls}" viewBox="${vb}" preserveAspectRatio="xMinYMid meet" aria-hidden="true" fill="none" stroke-linejoin="round">
+    <g stroke="#1c0a0566" stroke-width="${W}" stroke-linecap="round" transform="translate(1.5 3)">${out}</g>
+    <g stroke="${base}" stroke-width="${W}" stroke-linecap="round">${out}</g>
+    <g stroke="${top}" stroke-width="${W - 2}" stroke-dasharray="2.3 1.1">${out}</g></svg>`;
+}
+
+/* ---------- Drawings ---------- */
+const PILLOW = `<svg class="pillow" viewBox="0 0 92 130" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M6 5C26 11 66 11 86 5 82 38 82 92 86 125 66 119 26 119 6 125 10 92 10 38 6 5Z" fill="#7b441f" opacity=".45" transform="translate(3 4)"/>
+  <path d="M6 5C26 11 66 11 86 5 82 38 82 92 86 125 66 119 26 119 6 125 10 92 10 38 6 5Z" fill="#e6b884"/>
+  <path d="M15 15C33 19 60 19 77 15 74 45 74 86 77 115 60 111 33 111 15 115 18 86 18 45 15 15Z" fill="none" stroke="#bd8450" stroke-width="1.5"/>
+  <ellipse cx="47" cy="65" rx="25" ry="31" fill="#c58c55" opacity=".5"/></svg>`;
+const CREASES = `<svg class="creases" viewBox="0 0 300 160" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke-linecap="round">
+  <g stroke="#a56b39" stroke-width="2.5" opacity=".6"><path d="M108 18C150 26 200 12 262 24"/><path d="M118 146C160 134 214 150 268 138"/><path d="M236 40C250 66 246 96 258 122"/></g>
+  <g stroke="#ecc08c" stroke-width="2.5" opacity=".6"><path d="M110 22C152 30 202 16 264 28"/><path d="M120 150C162 138 216 154 270 142"/></g></svg>`;
+const FOLDS = `<svg class="creases" viewBox="0 0 300 160" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke-linecap="round">
+  <g stroke="#1f0a05" stroke-width="7" opacity=".26"><path d="M34 34C90 18 150 40 292 14"/><path d="M34 128C100 146 170 118 292 148"/><path d="M190 60C220 74 250 72 292 66"/></g>
+  <g stroke="#ffdcae" stroke-width="4" opacity=".2"><path d="M34 27C90 11 150 33 292 7"/><path d="M34 121C100 139 170 111 292 141"/></g></svg>`;
+const HEADS = {
+  Nell: `<svg class="head" viewBox="0 0 104 104" aria-hidden="true">
+    <path d="M72 40H104V70H70Z" fill="#c98f63"/>
+    <path d="M18 52C18 30 34 22 52 22 68 22 78 32 79 44L80 66C78 76 70 80 65 79 61 82 58 81 57 82 55 88 50 87 49 82 36 82 18 74 18 52Z" fill="#d9a075"/>
+    <path d="M40 76Q44 79 48 75" stroke="#5b2a18" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M36 80C18 78 9 64 11 48 6 34 14 18 30 14 44 6 66 8 80 16 94 14 104 22 104 34 94 30 84 34 78 42 74 50 66 54 58 52 50 58 40 64 36 80Z" fill="#4a2214"/>
+    <g fill="none" stroke="#7a4025" stroke-width="2" stroke-linecap="round"><path d="M22 58C22 38 36 24 62 24 76 24 86 24 96 27"/><path d="M29 66C30 46 44 34 64 34 72 34 78 32 84 30"/><path d="M17 44C20 30 34 18 54 17"/></g>
+    <path d="M56 50C62 48 66 54 62 60 58 62 55 58 56 50Z" fill="#c98658"/></svg>`,
+  Ivo: `<svg class="head" viewBox="0 0 104 104" aria-hidden="true">
+    <path d="M70 38H104V68H70Z" fill="#9c6640"/>
+    <path d="M16 54C16 74 32 84 50 84 68 84 78 74 79 62L79 42C77 32 70 27 64 28 60 25 58 26 57 25 55 18 49 19 48 25 34 26 16 34 16 54Z" fill="#ac7349"/>
+    <path d="M39 31Q43 28 47 32" stroke="#2b140b" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M35 30C27 27 19 32 19 39 11 42 9 50 12 56 8 64 12 72 19 74 21 83 31 87 38 84 44 91 55 90 59 85 67 86 74 80 73 73 79 69 77 61 70 60 64 60 60 58 58 54 50 54 44 50 43 44 37 42 35 36 35 30Z" fill="#23100a"/>
+    <g fill="none" stroke="#4b2817" stroke-width="2" stroke-linecap="round"><path d="M21 48C25 45 29 48 27 52"/><path d="M22 65C27 61 32 65 29 70"/><path d="M36 75C40 70 46 74 43 79"/><path d="M36 58C41 55 45 59 42 63"/><path d="M55 74C59 70 65 73 62 78"/></g>
+    <path d="M56 46C62 44 67 50 63 57 58 59 55 54 56 46Z" fill="#9a6139"/></svg>`
+};
+const BABY = `<svg class="baby" viewBox="0 0 100 58" aria-hidden="true">
+  <path d="M30 13C48 1 80 9 95 23 99 27 99 32 95 36 80 50 48 57 30 45 22 38 22 20 30 13Z" fill="#f3d3a4"/>
+  <path d="M34 11C54 16 76 32 91 39M34 47C48 44 60 36 68 27" stroke="#bd8650" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M46 7C50 20 50 38 45 52" stroke="#dcae78" stroke-width="2" fill="none"/>
+  <circle cx="21" cy="29" r="17.5" fill="#e0a477"/>
+  <path d="M6 20C1 27 2 36 8 41 8 36 11 34 10 29 12 25 8 23 6 20Z" fill="#6d3b20"/>
+  <g stroke="#5b2a18" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M20 18Q23 21 20 24"/><path d="M20 34Q23 37 20 40"/><path d="M29 27Q31 29 29 31"/></g>
+  <circle cx="26" cy="17" r="2.6" fill="#cc7a55" opacity=".7"/><circle cx="26" cy="41" r="2.6" fill="#cc7a55" opacity=".7"/></svg>`;
+
+/* ---------- One night, shared by both phones ---------- */
+const MIN = 60000, BABY_NAME = "Pim", PEOPLE = ["Nell", "Ivo"];
+const other = p => p === "Nell" ? "Ivo" : "Nell";
+const opened = Date.now();
+const start = new Date(); start.setHours(3, 12, 0, 0);
+const now = () => start.getTime() + Date.now() - opened;
+const at = (h, m, yesterday) => { const d = new Date(start); d.setHours(h, m, 0, 0); if (yesterday) d.setDate(d.getDate() - 1); return d.getTime(); };
+let nextId = 4;
+const S = {
+  on: "Nell", rule: "swap", asking: false, feeding: null,
+  feeds: [
+    { id: 1, who: "Ivo", t: at(18, 40, true), kind: "bottle", ml: 100, len: 15 },
+    { id: 2, who: "Nell", t: at(21, 50, true), kind: "left", ml: 90, len: 22 },
+    { id: 3, who: "Ivo", t: at(0, 46), kind: "bottle", ml: 90, len: 18 }
+  ]
+};
+const KINDS = { left: "Left breast", right: "Right breast", bottle: "Bottle" };
+const latest = () => S.feeds[S.feeds.length - 1];
+const clock = t => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+const span = ms => { const m = Math.max(1, Math.floor(ms / MIN)), h = Math.floor(m / 60); return h ? (m % 60 ? `${h}h ${m % 60}m` : `${h}h`) : `${m}m`; };
+const what = f => f.kind === "bottle" ? `Bottle, ${f.ml} ml` : `${KINDS[f.kind]}, ${f.len} min`;
+function nextKind(p) { const l = S.feeds.filter(f => f.who === p).pop(); return !l || l.kind === "bottle" ? "bottle" : l.kind === "left" ? "right" : "left"; }
+function lastMl() { const l = S.feeds.filter(f => f.kind === "bottle").pop(); return l ? l.ml : 90; }
+function usualGap() {
+  if (S.feeds.length < 3) return null;
+  const mean = (latest().t - S.feeds[0].t) / (S.feeds.length - 1);
+  return mean < 45 * MIN ? null : span(Math.round(mean / (5 * MIN)) * 5 * MIN);
+}
+
+let undoState = null;
+const keep = () => JSON.stringify({ on: S.on, asking: S.asking, feeding: S.feeding, feeds: S.feeds });
+/* Runs a change. The newest feed decides who is next, unless the parents chose to swap by hand. */
+function change(fn, undoable) {
+  const before = keep(), l = latest(), was = l && { id: l.id, who: l.who };
+  fn();
+  S.feeds.sort((a, b) => a.t - b.t);
+  const is = latest();
+  if (S.rule === "swap" && !S.feeding && is && (is.id !== was?.id || is.who !== was?.who)) { S.on = other(is.who); S.asking = false; }
+  undoState = undoable ? before : null;
+  if (!undoable) phones.forEach(p => p.dropUndo());
+  draw();
+}
+function undo() {
+  if (!undoState) return;
+  Object.assign(S, JSON.parse(undoState)); undoState = null;
+  phones.forEach(p => p.toast(null)); draw();
+}
+function handTo(p) { S.on = p; S.asking = false; }
+
+/* ---------- The night log ---------- */
+function logHTML(tappable) {
+  if (!S.feeds.length) return `<ol class="log" style="--x:0"><li class="none">No feeds yet tonight.</li></ol>`;
+  let h = `<ol class="log"><li class="names"><span>Nell</span><span>Ivo</span></li>`;
+  S.feeds.forEach((f, i) => {
+    if (i) h += `<li class="gap"><span>${span(f.t - S.feeds[i - 1].t)} later</span></li>`;
+    const inner = `<span class="txt"><b>${clock(f.t)}</b><span>${what(f)}</span></span><span class="patch ${f.who.toLowerCase()}"></span>`;
+    const c = `class="feed ${f.who.toLowerCase()}"`;
+    h += `<li>${tappable ? `<button ${c} data-act="edit" data-id="${f.id}" aria-label="Change ${f.who}’s feed at ${clock(f.t)}, ${what(f)}">${inner}</button>` : `<div ${c}><span class="sr">${f.who}, </span>${inner}</div>`}</li>`;
+  });
+  h += `<li class="gap"><span>${span(now() - latest().t)} since</span></li>`;
+  return h + `<li class="now"><b>${S.feeding ? `${S.feeding.who} is feeding ${BABY_NAME}` : `Now ${clock(now())}`}</b></li></ol>`;
+}
+
+/* ---------- One phone ---------- */
+class Phone {
+  constructor(root) {
+    this.root = root; this.me = root.dataset.me; this.sheet = null; this.draft = null; this.seen = {};
+    root.innerHTML = `<p class="owner">${this.me}’s phone</p><div class="app" data-me="${this.me}">
+      <div class="main">
+        <div class="top"><time class="clock"></time><button data-act="log">Tonight</button><button data-act="settings">Settings</button></div>
+        <div class="room">
+          <div class="art" aria-hidden="true">
+            ${["Ivo", "Nell"].map(p => `<div class="half ${p.toLowerCase()}" data-p="${p}">${CREASES}${PILLOW}${stitch(p[0], "mono", "mono").replace("xMinYMid", "xMidYMid")}${HEADS[p]}
+              <div class="duvet"><div class="cloth"><div class="body"></div>${FOLDS}<div class="turn"></div></div></div></div>`).join("")}
+            <div class="cot"><div class="rails"></div><div class="blanket"></div></div>
+            <div class="headboard"></div>${BABY}
+          </div>
+          <div class="dark"></div>
+          <div class="words"><div class="say" data-p="Ivo"></div><div class="say" data-p="Nell"></div><div class="say pim"></div></div>
+        </div>
+        <div class="acts"></div>
+      </div>
+      <div class="scrim" data-act="close"></div>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="t-${this.me}" inert></div>
+      <div class="toast"><span role="status"></span><button data-act="undo">Undo</button></div>
+      <p class="sr" aria-live="polite" data-live></p></div>`;
+    const q = s => root.querySelector(s);
+    Object.assign(this, { app: q(".app"), main: q(".main"), room: q(".room"), acts: q(".acts"), sheetEl: q(".sheet"), toastEl: q(".toast"), pim: q(".say.pim"), baby: q(".baby"), dark: q(".dark"), live: q("[data-live]") });
+    root.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b && !b.disabled) this.act(b.dataset.act, b.dataset); });
+    root.addEventListener("keydown", e => {
+      if (!this.sheet) return;
+      if (e.key === "Escape") { e.stopPropagation(); this.close(); }
+      if (e.key === "Tab") {
+        const f = [...this.sheetEl.querySelectorAll("button:not(:disabled)"), ...(this.toastEl.classList.contains("show") ? this.toastEl.querySelectorAll("button:not([hidden])") : [])], a = document.activeElement;
+        if (e.shiftKey && (a === f[0] || !f.includes(a))) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+    this.dragging();
+    new ResizeObserver(() => this.place()).observe(this.room);
+  }
+
+  put(el, key, html) { if (this.seen[key] === html) return false; this.seen[key] = html; el.innerHTML = html; return true; }
+
+  draw() {
+    const me = this.me, mate = other(me), mine = S.on === me, f = S.feeding, last = latest();
+    this.root.querySelector(".clock").textContent = clock(now());
+
+    for (const p of PEOPLE) {
+      const row = this.root.querySelector(`.say[data-p=${p}]`), on = S.on === p;
+      row.className = "say " + (on ? "on" : "off") + (row.classList.contains("on") && on ? " still" : "");
+      this.root.querySelector(`.half[data-p=${p}]`).classList.toggle("up", on);
+      let h;
+      if (on) {
+        const lead = p === me ? "Your" : `${p}’s`;
+        const note = S.asking && !f ? (p === me ? `Waiting for ${mate}` : `Wants to swap`) : "";
+        h = `<span class="sr">${lead} turn.</span>${stitch(lead, p)}${stitch("turn", p)}${note ? `<em>${note}</em>` : ""}${p === me && !f && !S.asking ? `<div class="grab" aria-hidden="true"><i></i></div>` : ""}`;
+      } else {
+        const until = S.rule === "swap" ? (f ? `${other(p)} has this feed` : `${other(p)} has the next feed`) : `${other(p)} is on until you swap`;
+        h = p === me ? `<b>You can sleep</b><span>${until}</span>` : `<b>${p} is off</b><span>${S.rule === "swap" ? "and has the feed after yours" : "until you swap"}</span>`;
+      }
+      this.put(row, "row" + p, h);
+    }
+
+    let c;
+    if (f) c = `<span class="lead">${f.who === me ? "You’re" : f.who + " is"} feeding ${BABY_NAME}</span>|${this.timer(now() - f.t)}|<span class="more">Started ${clock(f.t)}</span>`;
+    else if (last) {
+      const gap = usualGap();
+      c = `<span class="lead">${BABY_NAME} last ate</span>|${span(now() - last.t)}|<span class="lead">ago, at ${clock(last.t)}</span><span class="more cotline">${last.who === me ? "You" : last.who}: ${what(last).toLowerCase()}</span>${gap ? `<span class="more gapline">Gaps tonight: about ${gap}</span>` : ""}`;
+    } else c = `<span class="lead">No feeds yet tonight</span>||`;
+    const [a, big, b] = c.split("|");
+    this.put(this.pim, "pim", a + (big ? `<span class="sr">${big}</span>` + stitch(big, "gold") : "") + b);
+
+    this.drawActs(mine, mate, f);
+    this.place();
+    const say = `${mine ? "Your" : S.on + "’s"} turn.` + (S.asking && !mine ? ` ${S.on} is asking you to take over.` : "");
+    if (this.seen.live !== say) { this.live.textContent = say; this.seen.live = say; }
+    if (this.sheet === "log") this.drawSheet();
+  }
+  timer(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return s >= 3600 ? span(ms) : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+
+  drawActs(mine, mate, f) {
+    const btn = (act, label, cls = "") => `<button class="btn ${cls}" data-act="${act}">${label}</button>`;
+    let h;
+    if (f && f.who === this.me) h = this.kinds(f.kind) + (f.kind === "bottle" ? this.ml(f.ml) : "") + btn("done", "Done feeding", "main-btn") + `<div class="pair">${btn("earlier", "Start 5 min earlier")}${btn("cancel", "Cancel feed")}</div>`;
+    else if (f) h = "";
+    else if (S.asking && mine) h = `<p>It stays your turn until ${mate} says yes.</p>${btn("given", `${mate} is up, swap now`, "main-btn")}${btn("unask", "Keep my turn")}`;
+    else if (S.asking) h = `<p>${mate} is asking you to take over.</p>${btn("accept", "I’m up, I’ll take it", "main-btn")}${btn("decline", "I can’t right now")}`;
+    else if (mine) h = btn("feed", "Start feed", "main-btn") + `<div class="pair">${btn("missed", "Log a feed")}${btn("ask", `Ask ${mate} to swap`)}</div>`;
+    else h = `<div class="pair">${btn("missed", "Log a feed")}${btn("take", "I’ll take this turn")}</div>`;
+    const had = this.acts.contains(document.activeElement), act = had && document.activeElement.dataset;
+    if (this.put(this.acts, "acts", h)) {
+      this.acts.hidden = !h;
+      if (had) (this.acts.querySelector(`[data-act="${act.act}"]${act.v ? `[data-v="${act.v}"]` : ""}`) || this.acts.querySelector("button") || this.root.querySelector(".top button")).focus({ preventScroll: true });
+    }
+  }
+  kinds(k) { return `<div class="seg" role="group" aria-label="How">${Object.entries(KINDS).map(([v, l]) => `<button data-act="kind" data-v="${v}" aria-pressed="${v === k}">${l}</button>`).join("")}</div>`; }
+  ml(n) { return `<div class="step two" role="group" aria-label="Amount"><button data-act="ml" data-v="-10" aria-label="10 ml less" ${n <= 10 ? "disabled" : ""}>−10</button><output>${n} ml</output><button data-act="ml" data-v="10" aria-label="10 ml more" ${n >= 300 ? "disabled" : ""}>+10</button></div>`; }
+
+  /* Lamp, covers and baby follow the turn */
+  place() {
+    const w = this.room.clientWidth, h = this.room.clientHeight;
+    if (!w || !h) return;
+    const top = S.on === "Ivo", A = top ? 1.3 : .82, B = top ? .82 : 1.3, C = 1.3, sum = A + B + C, u = h / sum;
+    this.room.style.setProperty("--a", A + "fr"); this.room.style.setProperty("--b", B + "fr");
+    const bed = (top ? A / 2 : A + B / 2) * u;
+    this.dark.style.setProperty("--ly", (bed / h * 100).toFixed(2) + "%");
+    this.dark.style.setProperty("--cy", ((A + B + C / 2) * u + 6) + "px");
+    this.root.querySelector(".headboard").style.cssText = `top:0;height:${(A + B) * u}px;transition:height .9s`;
+    this.baby.style.transform = `translateY(${(S.feeding ? bed : (A + B + C / 2) * u + 6) - 29}px)`;
+    this.away = w - 14 - 84 - 60;
+    for (const p of PEOPLE) {
+      const d = this.root.querySelector(`.half[data-p=${p}] .duvet`);
+      if (!d.classList.contains("pulling")) d.style.transform = S.on === p ? `translateX(${this.away - (S.asking ? 26 : 0)}px) rotate(${p === "Ivo" ? 3 : -3}deg)` : "none";
+    }
+  }
+
+  /* Pull the covers back up to ask for a swap. The button does the same. */
+  dragging() {
+    let x0 = null, d, row, dx = 0;
+    this.room.addEventListener("pointerdown", e => {
+      const g = e.target.closest(".grab"); if (!g) return;
+      x0 = e.clientX; dx = 0; row = g.parentElement; d = this.root.querySelector(`.half[data-p=${this.me}] .duvet`);
+      d.classList.add("pulling"); g.setPointerCapture(e.pointerId);
+    });
+    this.room.addEventListener("pointermove", e => {
+      if (x0 === null) return;
+      dx = Math.max(-this.away, Math.min(0, e.clientX - x0));
+      d.style.transform = `translateX(${this.away + dx}px)`;
+      row.style.opacity = Math.max(0, 1 + dx / (this.away * .6));
+    });
+    const end = e => {
+      if (x0 === null) return;
+      x0 = null; d.classList.remove("pulling"); row.style.opacity = "";
+      if (e.type === "pointerup" && -dx > this.away * .4 && S.on === this.me && !S.asking && !S.feeding) this.act("ask"); else this.place();
+    };
+    this.room.addEventListener("pointerup", end); this.room.addEventListener("pointercancel", end);
+  }
+
+  toast(text, canUndo) {
+    clearTimeout(this.tt);
+    if (!text) { this.toastEl.classList.remove("show"); return; }
+    this.toastEl.querySelector("span").textContent = text;
+    this.toastEl.querySelector("button").hidden = !canUndo; this.undoable = canUndo;
+    this.toastEl.classList.add("show");
+    this.tt = setTimeout(() => this.toast(null), canUndo ? 8000 : 5000);
+  }
+  dropUndo() { if (this.undoable) { this.undoable = false; this.toast(null); } }
+
+  /* ---------- Sheets ---------- */
+  open(name) {
+    if (!this.sheet) this.back = document.activeElement?.dataset?.act;
+    this.sheet = name; this.seen.sheet = null; this.drawSheet();
+    this.app.classList.add("open"); this.sheetEl.inert = false; this.main.inert = true;
+    this.sheetEl.querySelector("h2").focus({ preventScroll: true });
+    if (name === "log") { const s = this.sheetEl.querySelector(".scroll"); s.scrollTop = s.scrollHeight; }
+  }
+  close() {
+    this.sheet = null; this.draft = null; this.app.classList.remove("open"); this.sheetEl.inert = true; this.main.inert = false;
+    (this.main.querySelector(`[data-act="${this.back}"]`) || this.main.querySelector(".top button")).focus({ preventScroll: true });
+  }
+  drawSheet() {
+    const head = (t, x = "Close") => `<header><h2 id="t-${this.me}" tabindex="-1">${t}</h2><button data-act="close">${x}</button></header>`;
+    let h;
+    if (this.sheet === "log") h = head("Tonight’s feeds") + `<div class="scroll">${logHTML(true)}</div><footer><button class="btn" data-act="missed">Log a feed</button></footer>`;
+    if (this.sheet === "settings") h = head("Settings") + `<div class="scroll">
+      <div class="field owner-field"><h3>This phone belongs to</h3><div class="seg" role="group" aria-label="This phone belongs to">${PEOPLE.map(p => `<button data-act="who-phone" data-v="${p}" aria-pressed="${p === this.me}">${p}</button>`).join("")}</div></div>
+      <div class="field"><h3>When the turn changes</h3><div class="choice"><button data-act="rule" data-v="swap" aria-pressed="${S.rule === "swap"}">After every feed</button><button data-act="rule" data-v="hold" aria-pressed="${S.rule === "hold"}">Only when you swap</button></div></div></div>`;
+    if (this.sheet === "edit") {
+      const d = this.draft, n = now();
+      h = head(d.id ? "Change this feed" : "Log a feed", "Cancel") + `<div class="scroll">
+        <div class="field"><h3>Started</h3><div class="step four">
+          ${[-30, -5].map(v => `<button data-act="time" data-v="${v}" aria-label="${-v} minutes earlier">−${-v}</button>`).join("")}
+          <output aria-live="polite">${clock(d.t)}<small>${span(n - d.t)} ago</small></output>
+          ${[5, 30].map(v => `<button data-act="time" data-v="${v}" aria-label="${v} minutes later" ${d.t + v * MIN > n ? "disabled" : ""}>+${v}</button>`).join("")}</div></div>
+        <div class="field"><h3>Fed by</h3><div class="seg" role="group" aria-label="Fed by">${PEOPLE.map(p => `<button data-act="who" data-v="${p}" aria-pressed="${p === d.who}">${p}</button>`).join("")}</div></div>
+        <div class="field"><h3>How</h3>${this.kinds(d.kind)}</div>
+        <div class="field"><h3>${d.kind === "bottle" ? "Amount" : "Length"}</h3>${d.kind === "bottle" ? this.ml(d.ml) : `<div class="step two" role="group" aria-label="Length"><button data-act="len" data-v="-5" aria-label="5 minutes less" ${d.len <= 5 ? "disabled" : ""}>−5</button><output>${d.len} min</output><button data-act="len" data-v="5" aria-label="5 minutes more" ${d.len >= 90 ? "disabled" : ""}>+5</button></div>`}</div></div>
+        <footer><button class="btn main-btn" data-act="save">Save feed</button>${d.id ? `<button class="btn" data-act="delete">Delete feed</button>` : ""}</footer>`;
+    }
+    const a = document.activeElement, had = this.sheetEl.contains(a) && a.dataset, sc = this.sheetEl.querySelector(".scroll")?.scrollTop;
+    if (this.put(this.sheetEl, "sheet", h)) {
+      if (sc) this.sheetEl.querySelector(".scroll").scrollTop = sc;
+      if (had) { const s = had.act && this.sheetEl.querySelector(`[data-act="${had.act}"]${had.v ? `[data-v="${had.v}"]` : ""}${had.id ? `[data-id="${had.id}"]` : ""}:not(:disabled)`); (s || this.sheetEl.querySelector("h2")).focus({ preventScroll: true }); }
+    }
+  }
+
+  /* ---------- What the buttons do ---------- */
+  act(name, data = {}) {
+    const me = this.me, mate = other(me), them = phones.find(p => p.me === mate), v = data.v;
+    const target = this.sheet === "edit" ? this.draft : S.feeding;
+    switch (name) {
+      case "feed": change(() => { S.asking = false; S.feeding = { who: me, t: now(), kind: nextKind(me), ml: lastMl() }; }); this.toast(null); break;
+      case "earlier": S.feeding.t = Math.min(S.feeding.t, Math.max(S.feeding.t - 5 * MIN, (latest()?.t ?? 0) + MIN)); draw(); break;
+      case "cancel": change(() => { S.feeding = null; }, true); this.toast("Feed cancelled.", true); break;
+      case "done": {
+        change(() => { const f = S.feeding; S.feeding = null; S.feeds.push({ id: nextId++, who: me, t: f.t, kind: f.kind, ml: f.ml, len: Math.max(1, Math.round((now() - f.t) / MIN)) }); }, true);
+        this.toast(S.on === me ? "Feed saved. You’re still on." : `Feed saved. ${S.on} has the next one.`, true); break;
+      }
+      case "ask": change(() => { S.asking = true; }); break;
+      case "unask": change(() => { S.asking = false; }); break;
+      case "given": change(() => handTo(mate), true); this.toast(`${mate} has the turn. You can sleep.`, true); break;
+      case "accept": change(() => handTo(me)); them.toast(`${me} said yes. You can sleep.`); break;
+      case "decline": change(() => { S.asking = false; }); them.toast(`${me} can’t right now. Still your turn.`); break;
+      case "take": change(() => handTo(me), true); this.toast("It’s your turn now.", true); them.toast(`${me} took your turn. You can sleep.`); break;
+      case "undo": undo(); break;
+      case "log": case "settings": this.toast(null); this.open(name); break;
+      case "close": if (this.sheet === "edit" && this.from === "log") { this.draft = null; this.open("log"); } else this.close(); break;
+      case "missed": this.from = this.sheet; this.toast(null); this.draft = { who: me, t: Math.max(now() - 20 * MIN, 0), kind: nextKind(me), ml: lastMl(), len: 15 }; this.open("edit"); break;
+      case "edit": this.from = "log"; this.toast(null); this.draft = { ...S.feeds.find(f => f.id === +data.id) }; this.open("edit"); break;
+      case "time": this.draft.t = Math.min(now(), Math.max(now() - 14 * 60 * MIN, this.draft.t + v * MIN)); this.drawSheet(); break;
+      case "who": this.draft.who = v; this.drawSheet(); break;
+      case "len": this.draft.len = Math.max(5, Math.min(90, Math.round((this.draft.len + +v) / 5) * 5)); this.drawSheet(); break;
+      case "kind": target.kind = v; this.sheet === "edit" ? this.drawSheet() : draw(); break;
+      case "ml": target.ml = Math.max(10, Math.min(300, target.ml + +v)); this.sheet === "edit" ? this.drawSheet() : draw(); break;
+      case "save": {
+        const d = this.draft;
+        change(() => { if (d.id) Object.assign(S.feeds.find(f => f.id === d.id) || {}, d); else S.feeds.push({ ...d, id: nextId++ }); }, true);
+        this.from === "log" ? this.act("close") : this.close();
+        this.toast(S.on === me ? "Feed saved. You have the next one." : `Feed saved. ${S.on} has the next one.`, true); break;
+      }
+      case "delete": { const id = this.draft.id; change(() => { S.feeds = S.feeds.filter(f => f.id !== id); }, true); this.act("close"); this.toast("Feed deleted.", true); break; }
+      case "rule": S.rule = v; draw(); this.drawSheet(); break;
+      case "who-phone": if (v !== me) switchPhone(v); break;
+    }
+  }
+}
+
+const roots = [...document.querySelectorAll(".phone")];
+const nightEl = document.querySelector(".night .scroll");
+let phones = [], lastLog;
+function draw() {
+  phones.forEach(p => p.draw());
+  const h = logHTML(false);
+  if (h !== lastLog) { lastLog = h; nightEl.innerHTML = h; }
+}
+/* On a narrow screen this changes which phone is shown. Side by side, both are already there. */
+function switchPhone(p) {
+  const from = phones.find(x => x.me !== p), to = phones.find(x => x.me === p);
+  from.close();
+  roots.forEach(r => r.classList.toggle("mine", r.dataset.me === p));
+  to.app.classList.remove("ready"); to.place(); setTimeout(() => to.app.classList.add("ready"), 120);
+  (to.root.querySelector('[data-act="settings"]')).focus({ preventScroll: true });
+}
+phones = roots.map(r => new Phone(r));
+draw();
+setTimeout(() => phones.forEach(p => p.app.classList.add("ready")), 120);
+setInterval(draw, 1000);
+</script>
+</body>
+</html>

@@ -5,17 +5,17 @@
   <title>UI/UX Master · The design skill for your coding agent</title>
   <meta
     name="description"
-    content="Write a brief. Your coding agent returns an original interface, built on one layout scale and checked in a real browser. Free and open source."
+    content="Write one sentence. Your coding agent draws three first screens, finishes the best one and uses it like a customer. Free and open source."
   />
   <meta property="og:title" content="UI/UX Master" />
   <meta property="og:description" content="The design skill for your coding agent." />
   <meta property="og:image" content="https://vibecodooor.github.io/ui-ux-master/media/cover.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="ui-ux-master/assets/system.css" />
+  <link rel="stylesheet" href="examples/assets/system.css" />
   <script>
     // Links to a single study used to start here.
     if (/^#(lamp|camera|pinefall|rind|sky|print|app|queue|duo|post|chart)$/.test(location.hash))
-      location.replace('ui-ux-master/Gallery.html' + location.hash)
+      location.replace('examples/Gallery.html' + location.hash)
   </script>
   <style>
     :root {
@@ -51,8 +51,8 @@
       font-weight: 640;
     }
     h1 {
-      font-size: clamp(3rem, 8.1vw, 8.25rem);
-      line-height: 0.92;
+      font-size: clamp(3rem, 7.2vw, 6.5rem);
+      line-height: 1;
       letter-spacing: -0.062em;
     }
     h2 {
@@ -105,10 +105,17 @@
     }
     .pitch {
       display: grid;
-      grid-template-columns: 7fr 5fr;
+      gap: 32px;
+      padding-block: 40px 32px;
+    }
+    .start {
+      display: grid;
+      grid-template-columns: 1fr auto;
       align-items: end;
-      gap: 32px 24px;
-      padding-block: 48px 40px;
+      gap: 24px;
+    }
+    .start .install {
+      margin: 0;
     }
     .pitch p {
       margin: 0;
@@ -201,81 +208,55 @@
       font-size: 1rem;
       max-width: 72ch;
     }
-    .brief {
-      display: block;
-      max-width: 26ch;
-      margin-top: 32px;
-      font-size: clamp(1.5rem, 3.2vw, 2.5rem);
-      line-height: 1.2;
-      letter-spacing: -0.035em;
+    .ask {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 16px 24px;
+      margin-block: 24px;
+    }
+    .briefs {
+      display: grid;
+    }
+    .briefs q {
+      grid-area: 1 / 1;
+      max-width: 42ch;
+      font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+      line-height: 1.25;
+      letter-spacing: -0.025em;
       font-weight: 500;
+      text-wrap: pretty;
     }
-    .compare {
-      position: relative;
+    .briefs [data-off] {
+      visibility: hidden;
+    }
+    .sides {
+      display: flex;
+      padding: 4px;
+      border-radius: 44px;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-room) 40%, var(--room));
+    }
+    .sides button {
+      padding: 0 16px;
+      border-radius: 44px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .sides [aria-pressed='true'] {
+      background: var(--on-room);
+      color: var(--room);
+    }
+    .sheet {
       margin-top: 40px;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 0 0 1px var(--line);
     }
-    .compare img {
+    .sheet img {
       display: block;
       width: 100%;
       height: auto;
-    }
-    .compare img + img {
-      position: absolute;
-      inset: 0;
-      clip-path: inset(0 0 0 var(--at, 50%));
-    }
-    .compare i {
-      position: absolute;
-      inset-block: 0;
-      left: var(--at, 50%);
-      width: 2px;
-      translate: -1px;
-      background: var(--ink);
-    }
-    .compare i::after {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      translate: -50% -50%;
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: var(--ink)
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23f3f1ec' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m19 17-7 7 7 7m10-14 7 7-7 7'/%3E%3C/svg%3E");
-    }
-    .compare input {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      opacity: 0;
-      cursor: ew-resize;
-      touch-action: pan-y;
-    }
-    .compare:has(input:focus-visible) {
-      outline: 3px solid var(--focus);
-      outline-offset: 4px;
-    }
-    .ends {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      margin-top: 12px;
-      font-weight: 600;
+      border-radius: 12px;
     }
     figure {
       margin: 0;
-    }
-    .stage {
-      border-radius: 16px;
-      overflow: hidden;
-      background: white;
-      box-shadow: 0 0 0 1px var(--line);
     }
     iframe {
       display: block;
@@ -283,32 +264,12 @@
       border: 0;
       height: 620px;
     }
-    .result {
-      display: block;
-      margin-top: 40px;
-      color: inherit;
-    }
-    .result span {
-      display: block;
-      padding: 16px 24px;
-      font-weight: 600;
-    }
-    .result img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    .only-narrow {
-      display: none;
-    }
-    .pair,
     .all {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 40px 24px;
       margin-top: 40px;
     }
-    .pair a,
     .all a {
       display: grid;
       gap: 12px;
@@ -316,21 +277,12 @@
       font-weight: 600;
       text-decoration: none;
     }
-    .pair a {
-      font-size: 1.25rem;
-      line-height: 1.4;
-      letter-spacing: -0.02em;
-    }
-    .pair img,
     .all img,
     .cards img {
       display: block;
       width: 100%;
       height: auto;
       border-radius: 12px;
-    }
-    .pair img {
-      box-shadow: 0 0 0 1px var(--line);
     }
     .all {
       grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -350,7 +302,6 @@
       font-weight: 500;
     }
     @media (hover: hover) {
-      .pair a:hover,
       .all a:hover {
         text-decoration: underline;
       }
@@ -378,30 +329,9 @@
     th:first-child {
       text-align: left;
     }
-    td:last-child {
-      font-weight: 750;
-    }
-    .steps {
-      display: flex;
-      align-items: end;
-      flex-wrap: wrap;
-      gap: 16px 24px;
-      list-style: none;
-      padding: 0;
-      margin: 32px 0 40px;
-    }
-    .steps li {
-      display: grid;
-      gap: 8px;
-      justify-items: center;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-    .steps li::before {
-      content: '';
-      width: calc(var(--n) * 1px);
-      height: calc(var(--n) * 1px);
-      background: var(--blue);
+    th + th,
+    td {
+      padding-left: 16px;
     }
     .bar {
       display: flex;
@@ -409,23 +339,6 @@
       align-items: center;
       gap: 8px 24px;
       margin-block: 24px 16px;
-    }
-    .device {
-      width: min(100%, 1040px);
-      margin: auto;
-      padding: 8px;
-      border-radius: 40px;
-      background: #0c0b0a;
-      box-shadow:
-        inset 0 0 0 1px #ffffff2e,
-        0 40px 80px -32px #0006;
-      transition: width 0.72s cubic-bezier(0.65, 0, 0.25, 1);
-    }
-    .device iframe {
-      border-radius: 32px;
-    }
-    .device.closed {
-      width: min(100%, 406px);
     }
     .cards {
       display: grid;
@@ -442,9 +355,8 @@
       --on-room: #f3f1ec;
     }
     @media (max-width: 1000px) {
-      .pitch {
+      .start {
         grid-template-columns: 1fr;
-        padding-block: 40px 32px;
       }
     }
     @media (max-width: 839px) {
@@ -455,18 +367,14 @@
       .cards {
         grid-template-columns: 1fr 1fr;
       }
-      .cards figure:last-child,
-      .only-wide {
+      .cards figure:last-child {
         display: none;
       }
-      .only-narrow {
-        display: block;
-      }
-      .device {
-        margin-top: 32px;
-      }
-      .pair {
+      .ask {
         grid-template-columns: 1fr;
+      }
+      .sides {
+        width: fit-content;
       }
       .live {
         height: 800px;
@@ -481,9 +389,6 @@
         gap: 16px;
         padding: 16px;
       }
-      .steps {
-        gap: 16px 8px;
-      }
       .all {
         gap: 32px 12px;
       }
@@ -494,136 +399,112 @@
       <nav aria-label="Main">
         <strong>UI/UX Master</strong>
         <a class="link" href="watch.html">Trailer</a>
-        <a class="link" href="ui-ux-master/Gallery.html">Gallery</a>
+        <a class="link" href="examples/Gallery.html">Gallery</a>
         <a class="link" href="https://github.com/vibecodooor/ui-ux-master">GitHub</a>
       </nav>
       <div class="pitch">
         <h1>The design skill for your coding agent.</h1>
-        <div>
+        <div class="start">
           <p>
-            Describe what you want. Your agent finds a look that fits the product, builds it on one layout scale, then
-            opens it in a browser and fixes what is off.
+            Say what you need in a sentence. Your agent draws three first screens, finishes the best one, then uses it
+            the way your customers will and repairs what fails.
           </p>
           <div class="install">
             <code>npx skills add <span>vibecodooor/ui-ux-master</span></code><button type="button" id="copy">Copy</button>
           </div>
         </div>
       </div>
-      <div class="worlds" role="group" aria-label="Choose an example"></div>
-      <div class="live"><iframe id="live" title="Rind, a sparkling citrus drink"></iframe></div>
-      <div class="under"><p>This page is live, so touch it. Every example is one HTML file, refined over many rounds.</p><a class="link" id="whole" href="ui-ux-master/assets/rind.html">Open the full page</a></div>
+      <div class="worlds" role="group" aria-label="Choose a brief"></div>
+      <div class="ask">
+        <div class="briefs" aria-live="polite"></div>
+        <div class="sides" role="group" aria-label="Choose a version">
+          <button type="button" data-side="with" aria-pressed="true">With the skill</button>
+          <button type="button" data-side="without" aria-pressed="false">Without</button>
+        </div>
+      </div>
+      <div class="live"><iframe id="live" title="Folding kayak, made with the skill"></iframe></div>
+      <div class="under"><p>This is the page itself, so press things. One session made it from that sentence, and nobody edited it.</p><a class="link" id="whole" href="benchmark/kayak/with.html">Open the full page</a></div>
     </div>
   </header>
   <main>
-    <section>
+    <section id="difference">
       <div class="wrap">
-        <h2>One brief in. This came back.</h2>
-        <q class="brief">Make a landing page for Hush, a quiet desk fan. Let people try the three speeds. Make it look premium.</q>
-        <a class="stage result" href="benchmark/fan/with.html">
-          <picture>
-            <source media="(max-width: 600px)" srcset="benchmark/fan/with-390.png" width="390" height="844" />
-            <img src="benchmark/fan/with-1280.png" width="1280" height="720" alt="The Hush page: a pale blue fan with a red ribbon across its grille and a switch for its speeds" />
-          </picture>
-          <span>Open it and try the speeds</span>
-        </a>
-        <p>One fresh session, nothing edited. Two more came out like this.</p>
-        <div class="pair">
-          <a href="benchmark/bakery/with.html">
-            <img src="benchmark/bakery/with-1280.png" width="1280" height="720" alt="" loading="lazy" />
-            <span>“Make a dashboard for my small bakery’s morning orders.”</span>
-          </a>
-          <a href="benchmark/tide/with.html">
-            <img src="benchmark/tide/with-1280.png" width="1280" height="720" alt="" loading="lazy" />
-            <span>“Make a tide app for my phone.”</span>
-          </a>
-        </div>
-      </div>
-    </section>
-    <section class="difference" id="difference">
-      <div class="wrap">
-        <h2>Same model. Same brief.</h2>
+        <h2>Same model. Same sentence.</h2>
         <p>
-          Drag across two fresh attempts at the fan. The skill kept its page to 11 different gap sizes instead of 32. Two
-          AI reviewers didn’t know which was which. One preferred the page with the skill, the other the page without.
+          We sealed six briefs before we wrote this version. Fresh sessions of the same model built each one, once without
+          the skill and once with it. Two AI reviewers used both pages and didn’t know which was which.
         </p>
-        <div class="compare">
-          <img src="benchmark/fan/without-1280.png" width="1280" height="720" alt="The fan page made without the skill" loading="lazy" />
-          <img src="benchmark/fan/with-1280.png" width="1280" height="720" alt="The fan page made with the skill" loading="lazy" />
-          <i></i>
-          <input type="range" min="2" max="98" value="50" aria-label="Move between the two pages" />
-        </div>
-        <div class="ends"><span>Without</span><span>With the skill</span></div>
-        <div class="pair drawn">
-          <figure><img src="media/gaps-without.png" width="1280" height="720" alt="The bakery page made without the skill, with many gaps drawn in coral" loading="lazy" /><figcaption>Without: 17 different gap sizes</figcaption></figure>
-          <figure><img src="media/gaps-with.png" width="1280" height="720" alt="The bakery page made with the skill, with every gap drawn in blue" loading="lazy" /><figcaption>With the skill: 6</figcaption></figure>
-        </div>
-        <p>Blue gaps follow the scale. Coral gaps miss it. Both reviewers preferred the bakery page without the skill, and they split on the tide app. What both of them criticized is now a check in the skill.</p>
         <table>
-          <caption>Different gap sizes on each page at 1280 px</caption>
-          <thead><tr><th scope="col">Page</th><th scope="col">Without</th><th scope="col">With</th></tr></thead>
+          <caption>Made with or without the skill: the page each reviewer would hand to the client</caption>
+          <thead><tr><th scope="col">Brief</th><th scope="col">Gemini 4 Neon</th><th scope="col">GPT-6.3 Astra</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Fan</th><td>32</td><td>11</td></tr>
-            <tr><th scope="row">Bakery</th><td>17</td><td>6</td></tr>
-            <tr><th scope="row">Tide</th><td>14</td><td>7</td></tr>
+            <tr><th scope="row">Folding kayak</th><td>With</td><td>With</td></tr>
+            <tr><th scope="row">Piano lessons</th><td>With</td><td>With</td></tr>
+            <tr><th scope="row">Late rents</th><td>With</td><td>With</td></tr>
+            <tr><th scope="row">Night feeds</th><td>Open</td><td>With</td></tr>
+            <tr><th scope="row">Climbing gym</th><td>With, slightly</td><td>With</td></tr>
+            <tr><th scope="row">Dinner bill</th><td>Without</td><td>With, slightly</td></tr>
           </tbody>
         </table>
-        <a class="link" href="https://github.com/vibecodooor/ui-ux-master/tree/main/benchmark">All six pages and what two reviewers said</a>
+        <p>
+          The pages without the skill often got praise for their drawing. They lost because they forgot what you entered,
+          or because half of the answer was below the first screen.
+        </p>
+        <p>It takes longer: 33 minutes instead of 11 on average, and almost three times as much text written by the model.</p>
+        <a class="link" href="https://github.com/vibecodooor/ui-ux-master/tree/main/benchmark">All twenty pages, every review and the limits</a>
       </div>
     </section>
     <section>
       <div class="wrap">
-        <h2>Eleven worlds. No two alike.</h2>
-        <div class="all">
-          <a href="ui-ux-master/Gallery.html#rind"><img src="media/rind.jpg" alt="" loading="lazy" /><span>Rind<span>A cold can and real fruit</span></span></a>
-          <a href="ui-ux-master/Gallery.html#camera"><img src="media/pocket-35.jpg" alt="" loading="lazy" /><span>Pocket 35<span>A camera you can turn</span></span></a>
-          <a href="ui-ux-master/Gallery.html#pinefall"><img src="media/pinefall.jpg" alt="" loading="lazy" /><span>Pinefall<span>A lake through a whole day</span></span></a>
-          <a href="ui-ux-master/Gallery.html#app"><img src="media/westward.jpg" alt="" loading="lazy" /><span>Westward<span>A hike on a relief map</span></span></a>
-          <a href="ui-ux-master/Gallery.html#sky"><img src="media/airletter.jpg" alt="" loading="lazy" /><span>Airletter<span>A note that folds and flies</span></span></a>
-          <a href="ui-ux-master/Gallery.html#print"><img src="media/overprint.jpg" alt="" loading="lazy" /><span>Overprint<span>Two inks make a third</span></span></a>
-          <a href="ui-ux-master/Gallery.html#duo"><img src="media/field-notes.jpg" alt="" loading="lazy" /><span>Field notes<span>Minerals on a folding phone</span></span></a>
-          <a href="ui-ux-master/Gallery.html#queue"><img src="media/proof.jpg" alt="" loading="lazy" /><span>Proof<span>A print queue on a light table</span></span></a>
-          <a href="ui-ux-master/Gallery.html#lamp"><img src="media/vesper.jpg" alt="" loading="lazy" /><span>Vesper<span>A lamp over an open book</span></span></a>
-          <a href="ui-ux-master/Gallery.html#post"><img src="media/after-hours.jpg" alt="" loading="lazy" /><span>After Hours<span>A poster lit by one lamp</span></span></a>
-          <a href="ui-ux-master/Gallery.html#chart"><img src="media/lake-loop.jpg" alt="" loading="lazy" /><span>The Lake Loop<span>A hike cut open</span></span></a>
-        </div>
+        <h2>Three first screens. One survives.</h2>
+        <p>One draft that gets polished stays the first idea. So the agent starts three times, from three different things about your subject, and chooses with all of them side by side.</p>
+        <figure class="sheet">
+          <img src="media/drafts.jpg" width="1398" height="2020" alt="Three first screens for the folding kayak on phone and desktop: a kayak at a jetty beside a bus stop, a kayak on plain yellow, and a cross-section of the hull in green water" loading="lazy" />
+          <figcaption>The sheet from the kayak session. It chose A.</figcaption>
+        </figure>
       </div>
     </section>
-    <section class="scale">
+    <section>
       <div class="wrap">
-        <h2>One scale. Every gap has a reason.</h2>
-        <p>
-          Carbon, Atlassian and Fluent publish three different spacing scales. These nine steps appear in all of them,
-          so the skill starts there and picks one system as the authority for each project.
-        </p>
-        <ol class="steps" aria-label="Shared spacing steps in pixels"></ol>
-        <div class="bar">
-          <button type="button" class="action" id="spacing" aria-pressed="true">Hide spacing</button>
-          <span>This page is live. Approve a job and the measurements follow.</span>
-        </div>
-        <div class="stage"><iframe id="proof" src="ui-ux-master/assets/queue.html" title="Print queue with its spacing drawn on top"></iframe></div>
-      </div>
-    </section>
-    <section class="fold">
-      <div class="wrap">
-        <h2>Fold the screen. Keep typing.</h2>
-        <p class="only-wide">Write a note, then fold. Your text, cursor and place in the list stay where you left them.</p>
-        <p class="only-narrow">Write a note, then turn your phone sideways. Your text and place in the list stay where you left them.</p>
-        <div class="bar only-wide"><button type="button" class="action" id="fold" aria-pressed="false">Fold</button></div>
-        <div class="device"><iframe src="ui-ux-master/assets/duo.html" title="Field notes on a folding screen" loading="lazy"></iframe></div>
+        <h2>Then it uses the page like a customer.</h2>
+        <p>The agent presses every control, then forty in a row without a reset, fills in the fields, changes its mind and reloads. It repairs what broke. After that, someone who has never seen the page judges it, twice.</p>
+        <figure class="sheet">
+          <img src="media/day.jpg" width="1940" height="1420" alt="Twelve phone screens in a row while a restaurant bill is split between friends" loading="lazy" />
+          <figcaption>The first twelve presses from the dinner bill session.</figcaption>
+        </figure>
       </div>
     </section>
     <section class="check">
       <div class="wrap">
-        <h2>Then it checks the real page.</h2>
+        <h2>And it measures.</h2>
         <p>
-          The audit measures the rendered result: contrast, clipped text, small or overlapping buttons, crooked edges
-          and any spacing that misses the scale. It also tries every choice, so a headline that shifts when you use the page
-          shows up too. We planted five mistakes here. It found all five.
+          The audit reads the rendered page: contrast, clipped text, small or overlapping buttons, crooked edges and
+          uneven gaps. It also tries every choice, so a headline that shifts when you use the page shows up too. We planted
+          five mistakes here. It found all five.
         </p>
         <div class="cards">
           <figure><img src="audit/before.png" width="390" height="560" alt="A review card with five layout mistakes" loading="lazy" /><figcaption>Before</figcaption></figure>
           <figure><img src="audit/after.png" width="390" height="560" alt="The same card, corrected" loading="lazy" /><figcaption>After</figcaption></figure>
           <figure><img src="audit/diff.png" width="390" height="560" alt="Every changed pixel marked in pink" loading="lazy" /><figcaption>What changed</figcaption></figure>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="wrap">
+        <h2>Eleven worlds from version 3.</h2>
+        <p>We refined these by hand over many rounds. They show what light, paper and motion can do in one HTML file.</p>
+        <div class="all">
+          <a href="examples/Gallery.html#rind"><img src="media/rind.jpg" alt="" loading="lazy" /><span>Rind<span>A cold can and real fruit</span></span></a>
+          <a href="examples/Gallery.html#camera"><img src="media/pocket-35.jpg" alt="" loading="lazy" /><span>Pocket 35<span>A camera you can turn</span></span></a>
+          <a href="examples/Gallery.html#pinefall"><img src="media/pinefall.jpg" alt="" loading="lazy" /><span>Pinefall<span>A lake through a whole day</span></span></a>
+          <a href="examples/Gallery.html#app"><img src="media/westward.jpg" alt="" loading="lazy" /><span>Westward<span>A hike on a relief map</span></span></a>
+          <a href="examples/Gallery.html#sky"><img src="media/airletter.jpg" alt="" loading="lazy" /><span>Airletter<span>A note that folds and flies</span></span></a>
+          <a href="examples/Gallery.html#print"><img src="media/overprint.jpg" alt="" loading="lazy" /><span>Overprint<span>Two inks make a third</span></span></a>
+          <a href="examples/Gallery.html#duo"><img src="media/field-notes.jpg" alt="" loading="lazy" /><span>Field notes<span>Minerals on a folding phone</span></span></a>
+          <a href="examples/Gallery.html#queue"><img src="media/proof.jpg" alt="" loading="lazy" /><span>Proof<span>A print queue on a light table</span></span></a>
+          <a href="examples/Gallery.html#lamp"><img src="media/vesper.jpg" alt="" loading="lazy" /><span>Vesper<span>A lamp over an open book</span></span></a>
+          <a href="examples/Gallery.html#post"><img src="media/after-hours.jpg" alt="" loading="lazy" /><span>After Hours<span>A poster lit by one lamp</span></span></a>
+          <a href="examples/Gallery.html#chart"><img src="media/lake-loop.jpg" alt="" loading="lazy" /><span>The Lake Loop<span>A hike cut open</span></span></a>
         </div>
       </div>
     </section>
@@ -635,31 +516,36 @@
         <div class="bar">
           <a class="link" href="https://github.com/vibecodooor/ui-ux-master">Read the source</a>
           <a class="link" href="watch.html">Watch the trailer</a>
-          <a class="link" href="ui-ux-master/Gallery.html">Open the gallery</a>
+          <a class="link" href="examples/Gallery.html">Open the gallery</a>
         </div>
       </div>
     </section>
   </main>
-  <script src="ui-ux-master/scripts/spacing.js"></script>
   <script>
     const $ = (selector) => document.querySelector(selector)
-    // The room takes on the color of the example it shows.
+    // The room takes on the color of the page it shows.
     const worlds = [
-      ['rind', 'A citrus soda', 'Rind, a sparkling citrus drink', '#f75b11', '#260a03'],
-      ['camera', 'A film camera', 'Pocket 35, a film camera', '#d4d8da', '#15181a'],
-      ['pinefall', 'A cabin on a lake', 'Pinefall, a cabin on a lake', '#1c2a33', '#f2ead9'],
-      ['app', 'A trail map', 'Westward, a hike on a relief map', '#a9b7b7', '#0f1a18'],
-      ['sky', 'A letter that flies', 'Airletter, a note that flies', '#bcd3e6', '#0f2338'],
-      ['print', 'A print workshop', 'Overprint, a print workshop', '#c0b7a0', '#1b1713'],
-      ['lamp', 'A reading lamp', 'Vesper, a reading lamp', '#0b1b3a', '#fbf1dd'],
+      ['kayak', 'Folding kayak', 'Make a landing page for Plover, a folding kayak that fits in a backpack. People don’t believe it’s a real boat, so convince them.', '#b8cce3', '#0a1f2c'],
+      ['piano', 'Piano lessons', 'Make a website for my piano lessons. Adults who have never played should dare to book a first lesson.', '#fdb913', '#17120a'],
+      ['rent', 'Late rents', 'I manage 14 rental apartments alone. Make a page that shows me which rents are late and which repairs are open.', '#ff86b5', '#1f0d63'],
+      ['night', 'Night feeds', 'Make a phone app for new parents who share the night shifts. They need to know whose turn it is and when the baby last ate.', '#2b1533', '#f6b27a'],
+      ['climb', 'Climbing gym', 'Make a dashboard for our climbing gym’s front desk. I need to see how full each area is and check people in fast.', '#1c3fbf', '#ffffff'],
+      ['bill', 'Dinner bill', 'Make a phone app for splitting a restaurant bill with friends when everyone had something different.', '#2a130d', '#fdebc8'],
     ]
     const live = $('#live')
-    function enter([name, , title, room, ink], button) {
-      for (const other of $('.worlds').children) other.setAttribute('aria-pressed', other === button)
+    let world = worlds[0]
+    let side = 'with'
+    function show() {
+      const [name, label, , room, ink] = world
+      $('.worlds').childNodes.forEach((button, i) => button.setAttribute('aria-pressed', worlds[i] === world))
+      $('.briefs').childNodes.forEach((brief, i) => brief.toggleAttribute('data-off', worlds[i] !== world))
+      for (const button of document.querySelectorAll('.sides button')) button.setAttribute('aria-pressed', button.dataset.side === side)
       $('header').style.cssText = `--room: ${room}; --on-room: ${ink}`
       $('.live').classList.remove('shown')
-      live.title = title
-      live.src = $('#whole').href = `ui-ux-master/assets/${name}.html`
+      live.title = `${label}, made ${side} the skill`
+      // Both rent pages chose the same name for their saved data. One must not open the other's.
+      try { localStorage.removeItem('rent-and-repairs-1') } catch {}
+      live.src = $('#whole').href = `benchmark/${name}/${side}.html`
     }
     live.onload = () => {
       $('.live').classList.add('shown')
@@ -674,17 +560,18 @@
         location.href = live.src + link.hash
       }, true)
     }
-    for (const world of worlds) {
+    for (const entry of worlds) {
       const button = document.createElement('button')
       button.type = 'button'
-      button.textContent = world[1]
-      button.onclick = () => enter(world, button)
+      button.textContent = entry[1]
+      button.onclick = () => { world = entry; show() }
       $('.worlds').append(button)
+      const brief = document.createElement('q')
+      brief.textContent = entry[2]
+      $('.briefs').append(brief)
     }
-    $('.worlds button').click()
-    $('.steps').innerHTML = [2, 4, 8, 12, 16, 24, 32, 40, 48]
-      .map((n) => `<li style="--n: ${n}">${n}</li>`)
-      .join('')
+    for (const button of document.querySelectorAll('.sides button')) button.onclick = () => { side = button.dataset.side; show() }
+    show()
     $('#copy').onclick = async () => {
       const command = $('.install code')
       try {
@@ -695,35 +582,6 @@
         $('#copy').textContent = 'Selected'
       }
       setTimeout(() => ($('#copy').textContent = 'Copy'), 2000)
-    }
-    $('.compare input').oninput = (event) => $('.compare').style.setProperty('--at', event.target.value + '%')
-    const proof = $('#proof')
-    const spacing = $('#spacing')
-    // A folder opened from disk keeps frames apart. The control only appears where it works.
-    spacing.hidden = location.protocol === 'file:'
-    function draw() {
-      if (spacing.hidden) return
-      const shown = spacing.getAttribute('aria-pressed') === 'true'
-      spacing.textContent = shown ? 'Hide spacing' : 'Show spacing'
-      spacingView(proof.contentDocument, shown)
-    }
-    function follow() {
-      draw()
-      if (spacing.hidden) return
-      proof.contentWindow.addEventListener('resize', draw)
-      proof.contentDocument.addEventListener('click', () => setTimeout(draw, 60))
-    }
-    proof.onload = follow
-    if (!spacing.hidden && proof.contentDocument?.readyState === 'complete' && proof.contentWindow.location.href !== 'about:blank')
-      follow()
-    spacing.onclick = () => {
-      spacing.setAttribute('aria-pressed', String(spacing.getAttribute('aria-pressed') !== 'true'))
-      draw()
-    }
-    $('#fold').onclick = () => {
-      const closed = $('.device').classList.toggle('closed')
-      $('#fold').textContent = closed ? 'Unfold' : 'Fold'
-      $('#fold').setAttribute('aria-pressed', String(closed))
     }
   </script>
 </html>

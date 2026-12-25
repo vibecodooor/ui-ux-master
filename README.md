@@ -1,91 +1,73 @@
 # UI/UX Master
 
-**The design skill for your coding agent.** Describe the app, site or graphic you want. Your agent finds a look that fits the product, builds it on one spacing scale, then opens it in a browser and fixes what is off.
+**The design skill for your coding agent.** Say what you need in a sentence. Your agent draws three first screens, finishes the best one, then uses it the way your customers will and repairs what fails.
 
 ```sh
 npx skills add vibecodooor/ui-ux-master
 ```
 
-<a href="https://vibecodooor.github.io/ui-ux-master/watch.html">
-  <picture>
-    <source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="media/loop.webp">
-    <img src="media/cover.jpg" width="100%" alt="UI/UX Master in five letters of soda, a camera, a squeegee, a mountain lake and agate. Then a typed brief for a desk fan, the page an agent built from it, and an audit that finds the mistakes planted on a card and confirms the repair.">
-  </picture>
-</a>
+<a href="https://vibecodooor.github.io/ui-ux-master/"><img src="media/six.jpg" width="100%" alt="Six first screens: a folding kayak at a jetty, a yellow page for piano lessons with a playable keyboard, late rents beside open repairs, a night app that shows whose turn it is, climbing walls that fill with holds, and a restaurant bill cut into one color per friend"></a>
 
-*Three briefs and the pages that came back, unedited.* [Watch the trailer](https://vibecodooor.github.io/ui-ux-master/watch.html) (52 seconds, with music) · Try the [fan](https://vibecodooor.github.io/ui-ux-master/benchmark/fan/with.html), the [bakery](https://vibecodooor.github.io/ui-ux-master/benchmark/bakery/with.html) and the [tide app](https://vibecodooor.github.io/ui-ux-master/benchmark/tide/with.html)
+*Six sentences went in, and these pages came back. Nobody edited them.* [Press them yourself, and see the same six made without the skill](https://vibecodooor.github.io/ui-ux-master/)
 
 ## Use it
 
 Start a new session after installing and ask for what you want. The skill loads when the task is design work.
 
 ```text
-Make a landing page for Hush, a quiet desk fan.
-Let people try the three speeds. Make it look premium.
-```
-
-It also works on a screen you already have.
-
-```text
-Audit the settings page at phone and desktop width.
-Keep our design. Fix the spacing and anything that is hard to tap.
+Make a website for my piano lessons.
+Adults who have never played should dare to book a first lesson.
 ```
 
 To call it by name, type `/ui-ux-master` in Claude Code or `$ui-ux-master` in Codex.
 
-## What happens to your brief
+It works best when your agent can run Python with [Playwright](https://playwright.dev/python/) and Pillow, because it looks at its own pages. Ask it to install both. With [Blender](https://www.blender.org) on your computer it can also render product pictures, such as the kayak above.
 
-1. **It finds a look for this product.** Two different compositions, then the one that suits the subject. Your existing design system comes first when there is one.
-2. **It declares one scale.** “Premium” and “clean” become a short list of gaps and text sizes that a script can check.
-3. **It builds the behavior.** Undo, drafts that survive a fold, animation you can interrupt, and a still version for people who turn motion off.
-4. **It checks the rendered page.** The audit measures contrast, clipped text, tap targets, crooked edges and stray gaps, then your agent fixes them and checks again.
+## What happens to your sentence
 
-## Eleven examples to take apart
+1. **The answer comes first.** Who opens this, what do they want to know in five seconds, and what goes wrong on a bad day?
+2. **Three first screens.** Each starts from something else about your subject, with its own typeface and color.
+3. **One survives.** The agent puts all three on one sheet and drops every draft a stranger can’t read.
+4. **It gets finished.** Your own entries, saved on the device. Undo. The empty list and the very long name.
+5. **It gets used.** Every control, then forty presses in a row, then a reload. A second script measures contrast, clipped text, tap targets and spacing.
+6. **Someone new judges it, twice.** They hear nothing about the idea. The agent repairs what they name.
+7. **The first draft gets a last word.** If it had something the finished page lost, that comes back.
 
-[Open the gallery](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/Gallery.html) and touch them. The light, the leather, the water and the paper are drawn live in the browser. Each example is one HTML file without a library, and we refined every one over many rounds.
+![Three first screens for the folding kayak on phone and desktop](media/drafts.jpg)
+
+*The sheet from the kayak session. It chose A.*
+
+## Same model, same sentence
+
+We wrote six briefs and locked them away before we rewrote the skill. Then a fresh session of Claude Opus 5.6 built each one, once without the skill and once with it. Gemini 4 Neon and GPT-6.3 Astra used both pages without knowing which was which. They chose the page made with the skill in **ten of the twelve comparisons**. Two of those choices were close.
+
+| Brief | Without the skill | With the skill | Neon chose | Astra chose |
+| --- | --- | --- | --- | --- |
+| Make a landing page for Plover, a folding kayak that fits in a backpack. People don't believe it's a real boat, so convince them. | [![A paddler in an orange and white kayak on a misty lake](benchmark/kayak/without-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/kayak/without.html) | [![A paddler beside a jetty with a bus stop and a backpack](benchmark/kayak/with-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/kayak/with.html) | **With**, clear | **With**, clear |
+| Make a website for my piano lessons. Adults who have never played should dare to book a first lesson. | [![A pink piano with an open music book above its keys](benchmark/piano/without-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/piano/without.html) | [![A yellow page above a keyboard with five numbered keys](benchmark/piano/with-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/piano/with.html) | **With**, clear | **With**, clear |
+| I manage 14 rental apartments alone. Make a page that shows me which rents are late and which repairs are open. | [![Three dark houses with lit windows above a list of late rents](benchmark/rent/without-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/rent/without.html) | [![Late rents in yellow beside open repairs in pink](benchmark/rent/with-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/rent/with.html) | **With**, clear | **With**, clear |
+| Make a phone app for new parents who share the night shifts. They need to know whose turn it is and when the baby last ate. | [![Two phones with an embroidered bed and a swaddled baby](benchmark/night/without-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/night/without.html) | [![A bed from above with one lit side and the time since the last feed](benchmark/night/with-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/night/with.html) | open | **With**, clear |
+| Make a dashboard for our climbing gym's front desk. I need to see how full each area is and check people in fast. | [![Climbing walls with holds in green, amber and red above a list of people](benchmark/climb/without-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/climb/without.html) | [![Six climbing walls above very large numbers of free places](benchmark/climb/with-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/climb/with.html) | **With**, slight | **With**, clear |
+| Make a phone app for splitting a restaurant bill with friends when everyone had something different. | [![A bill marked with highlighter pens](benchmark/bill/without-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/bill/without.html) | [![A bill cut into one colored column per friend](benchmark/bill/with-1280.jpg)](https://vibecodooor.github.io/ui-ux-master/benchmark/bill/with.html) | Without, clear | **With**, slight |
+
+- **Why it won.** The pages keep what you enter, show the whole answer on the first screen and finish the job. Reviewers often praised the drawing on the pages made without the skill, and called some of them the prettier ones.
+- **What it costs.** A page took 33 minutes instead of 11 on average. The model wrote 2.7 times as much and read about five times as much. Part of the gain is that extra work.
+- **What came before.** Version 3.1 won 3 of 12 comparisons in an earlier round with other briefs. We rewrote the skill from the start. Three separate rewrites and two merged versions came before this one.
+- **What we can’t say.** Six briefs with one page per side are a small sample, the reviewers are models, and we wrote the briefs ourselves. On four more briefs that another model wrote after the skill was finished, it won 7 of 8.
+
+[All twenty pages, every review, the rule we set beforehand and the limits](benchmark/)
+
+## What is inside
+
+[SKILL.md](ui-ux-master/SKILL.md) is the entry point. Your agent opens only what the job needs.
 
 | | |
 | --- | --- |
-| [![Rind, a can of blood orange soda](media/rind.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/rind.html) | [![Pocket 35, a film camera in orange leather](media/pocket-35.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/camera.html) |
-| **Rind** · Flick to the next flavor | **Pocket 35** · Turn the camera |
-| [![Pinefall, a cabin on a lake at dusk](media/pinefall.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/pinefall.html) | [![Westward, a hike on a relief map](media/westward.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/app.html) |
-| **Pinefall** · Drag the sun across the day | **Westward** · Walk the trail |
-| [![Airletter, a paper plane above the clouds](media/airletter.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/sky.html) | [![Overprint, a pear appearing where wet ink crosses the first color](media/overprint.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/print.html) |
-| **Airletter** · Write a note and let it fly | **Overprint** · Print a pear from two inks |
-| [![Field notes, an agate beside a list of minerals](media/field-notes.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/duo.html) | [![Proof, a print queue beside a light table](media/proof.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/queue.html) |
-| **Field notes** · Turn a stone, then fold the phone | **Proof** · Move the loupe |
-| [![Vesper, a red lamp above an open book in a blue room](media/vesper.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/lamp.html) | [![The Lake Loop, a mountain cut open along a hike](media/lake-loop.jpg)](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/chart.html) |
-| **Vesper** · Pull the lamp closer | **The Lake Loop** · A chart you can read as a mountain |
+| Guides | [Tools](ui-ux-master/references/tool.md) · [Pages](ui-ux-master/references/page.md) · [Phone apps](ui-ux-master/references/phone.md) · [Posts, posters and charts](ui-ux-master/references/graphic.md) · [Pictures](ui-ux-master/references/picture.md) · [Numbers and traps](ui-ux-master/references/craft.md) · [Briefs for a judge](ui-ux-master/references/judge.md) |
+| Scripts | [look.py](ui-ux-master/scripts/look.py) compares drafts, presses every control and plays a whole day · [audit.py](ui-ux-master/scripts/audit.py) measures the page · [studio.py](ui-ux-master/scripts/studio.py) renders products in Blender · [face.py](ui-ux-master/scripts/face.py) puts a typeface into the page |
+| Typefaces | Archivo, Big Shoulders, Bricolage Grotesque, DM Sans, Fredoka, Literata and Martian Mono, all free to use |
 
-The eleventh is [After Hours](https://vibecodooor.github.io/ui-ux-master/ui-ux-master/assets/post.html), a poster lit by one lamp.
-
-When the agent builds something like this, the [light guide](ui-ux-master/references/light.md) tells it how to light one object well, keep text readable over it, stop drawing when nothing moves and show a still picture on a device without a graphics chip.
-
-## Same model, same brief
-
-| Without the skill | With the skill |
-| --- | --- |
-| ![A bakery dashboard with its gaps drawn, many of them coral](media/gaps-without.png) | ![A bakery dashboard with every gap drawn in blue](media/gaps-with.png) |
-| 17 different gap sizes | 6 different gap sizes |
-
-Blue gaps follow the scale. Coral gaps miss it. We gave three briefs to six fresh sessions of Claude Opus 5.6, half of them with the skill, and published every page unedited.
-
-- Pages made with the skill used fewer gap sizes every time: 11 instead of 32, 6 instead of 17, 7 instead of 14.
-- The audit found controls lower than 44 px on one page made without the skill, and a button that moves when you press it on another. It found nothing on the three pages made with it.
-- Two AI reviewers compared the pairs without knowing which was which. The skill’s page won **two of the six** comparisons, both by a slight margin. The reviewers split on the fan and on the tide app, and both preferred the bakery page made without the skill.
-- What both of them criticized is now a check in the skill. We have not repeated the test since.
-
-The model designs well on its own. The skill makes the result consistent and checked. Three briefs are a small sample. [Open all six pages, the reviews and the limits](benchmark/).
-
-## One scale, drawn on the page
-
-![Every gap in the Proof print queue drawn in blue with its size](media/spacing.png)
-
-Press **Show spacing** in the gallery, or add `--spacing` to the audit, and every gap appears with its size. Blue is on the scale. Coral falls between two steps.
-
-The scale starts from six public design systems. Carbon, Atlassian and Fluent publish different steps, and nine of them appear in all three: 2, 4, 8, 12, 16, 24, 32, 40 and 48. Apple publishes no general spacing scale. Five of the six publish breakpoints, and no two sets match. So the [layout standards guide](ui-ux-master/references/standards.md) helps your agent pick one system for the project and stay with it.
-
-We measured our own examples in a browser at two window sizes. The ten in version 2.0 used 40 different gaps and 37 text sizes up to 40 px. The eleven here use 19 and 9. Ten of those gaps are steps of the scale. The others place things inside full-screen scenes.
+**New in version 4, and what it left behind.** We tested tools, web pages and phone apps. Posts, posters, charts, foldable screens and changes to an existing product are only covered briefly, and we haven’t tested them. Version 3.1 had longer guides for foldables, motion, print and light. You can still [read them](https://github.com/vibecodooor/ui-ux-master/tree/v3.1.0/ui-ux-master/references).
 
 ## An audit you can repeat
 
@@ -93,30 +75,37 @@ We measured our own examples in a browser at two window sizes. The ten in versio
 | --- | --- | --- |
 | ![Review card with five mistakes](audit/before.png) | ![The corrected card](audit/after.png) | ![Changed pixels in pink](audit/diff.png) |
 
-We planted five mistakes in this card. The [audit](audit/) found all five and reports them as seven findings. It reads text over a picture from the rendered pixels, at the scroll position where that text is strongest. With `--states` it also operates every choice and slider, and reports text that changes its size or weight and controls that move. It can compare a page with a screenshot you approved earlier. Composition, balance and taste still need an eye, and the [finish guide](ui-ux-master/references/finish.md) says where to look.
+We planted five mistakes in this card. The [audit](audit/) found all five and reports them as seven findings. With `--states` it also operates every choice and slider, and reports text that changes its size or weight and controls that move. It can compare a page with a screenshot you approved earlier.
 
-Your agent runs the audit for you. To run it by hand, you need Python 3.11 or newer. Open a terminal in the installed skill folder, for example `~/.claude/skills/ui-ux-master`.
+Your agent runs the scripts for you. To run them by hand, you need Python 3.11 or newer. Open a terminal in the installed skill folder, for example `~/.claude/skills/ui-ux-master`.
 
 ```sh
 python3 -m venv ~/.ui-audit
 source ~/.ui-audit/bin/activate
 python3 -m pip install playwright "Pillow>=13"
 python3 -m playwright install chromium
-python3 scripts/audit.py http://localhost:3000 --out ~/ui-checks/first --spacing --states
+python3 scripts/look.py use ~/ui-checks/states page.html
+python3 scripts/audit.py page.html --out ~/ui-checks/audit --states
 ```
 
-## What is inside
+## Eleven examples from version 3
 
-[SKILL.md](ui-ux-master/SKILL.md) is the entry point. Your agent opens only the guides a task needs.
+We refined these by hand over many rounds. Each is one HTML file without a library. [Open the gallery](https://vibecodooor.github.io/ui-ux-master/examples/Gallery.html) and touch them, or [watch the trailer](https://vibecodooor.github.io/ui-ux-master/watch.html) we made for version 3.1.
 
 | | |
 | --- | --- |
-| Look | [Direction](ui-ux-master/references/system.md) · [Real light](ui-ux-master/references/light.md) · [Ink and paper](ui-ux-master/references/print.md) · [Graphics](ui-ux-master/references/graphics.md) |
-| Layout | [Standards](ui-ux-master/references/standards.md) · [CSS](ui-ux-master/references/css.md) · [Mobile and foldables](ui-ux-master/references/mobile.md) |
-| Behavior | [Product UX](ui-ux-master/references/interaction.md) · [Motion](ui-ux-master/references/motion.md) · [Interactive storytelling](ui-ux-master/references/story.md) |
-| Finish | [Pixel audit](ui-ux-master/references/finish.md) · [Critique](ui-ux-master/references/critique.md) · [Practice briefs](ui-ux-master/references/briefs.md) |
+| [![Rind, a can of blood orange soda](media/rind.jpg)](https://vibecodooor.github.io/ui-ux-master/examples/assets/rind.html) | [![Pocket 35, a film camera in orange leather](media/pocket-35.jpg)](https://vibecodooor.github.io/ui-ux-master/examples/assets/camera.html) |
+| **Rind** · Flick to the next flavor | **Pocket 35** · Turn the camera |
+| [![Pinefall, a cabin on a lake at dusk](media/pinefall.jpg)](https://vibecodooor.github.io/ui-ux-master/examples/assets/pinefall.html) | [![Westward, a hike on a relief map](media/westward.jpg)](https://vibecodooor.github.io/ui-ux-master/examples/assets/app.html) |
+| **Pinefall** · Drag the sun across the day | **Westward** · Walk the trail |
+| [![Airletter, a paper plane above the clouds](media/airletter.jpg)](https://vibecodooor.github.io/ui-ux-master/examples/assets/sky.html) | [![Overprint, a pear appearing where wet ink crosses the first color](media/overprint.jpg)](https://vibecodooor.github.io/ui-ux-master/examples/assets/print.html) |
+| **Airletter** · Write a note and let it fly | **Overprint** · Print a pear from two inks |
+| [![Field notes, an agate beside a list of minerals](media/field-notes.jpg)](https://vibecodooor.github.io/ui-ux-master/examples/assets/duo.html) | [![Proof, a print queue beside a light table](media/proof.jpg)](https://vibecodooor.github.io/ui-ux-master/examples/assets/queue.html) |
+| **Field notes** · Turn a stone, then fold the phone | **Proof** · Move the loupe |
+| [![Vesper, a red lamp above an open book in a blue room](media/vesper.jpg)](https://vibecodooor.github.io/ui-ux-master/examples/assets/lamp.html) | [![The Lake Loop, a mountain cut open along a hike](media/lake-loop.jpg)](https://vibecodooor.github.io/ui-ux-master/examples/assets/chart.html) |
+| **Vesper** · Pull the lamp closer | **The Lake Loop** · A chart you can read as a mountain |
 
-The guides and examples work offline, typeface included.
+The eleventh is [After Hours](https://vibecodooor.github.io/ui-ux-master/examples/assets/post.html), a poster lit by one lamp.
 
 <details>
 <summary><strong>Install by hand, or download the files</strong></summary>
@@ -141,13 +130,13 @@ python3 bundle.py build
 python3 verify.py build
 python3 audit/sky.py
 python3 benchmark/replay.py build/replay
-python3 ui-ux-master/scripts/export.py build/images
+python3 examples/export.py build/images
 ```
 
-The suite opens every example at 29 window sizes and checks large text, keyboard use, every choice, interrupted motion, drafts, the scale, text over pictures, the front page and the release files. To run one part, add `--only` and its name, such as `--only lamp` or `--only front`. Folding is simulated by changing the window. Real hinges and software keyboards need a device. [How the trailer is made](film/).
+The suite uses the skill’s own scripts on a page with planted faults and on a clean one, opens every example at 29 window sizes, and tries the front page with all twelve test pages. To run one part, add `--only` and its name, such as `--only skill`, `--only lamp` or `--only front`. [How the trailer is made](film/).
 
 </details>
 
 ## License
 
-Code and examples are [MIT](LICENSE). DM Sans ships under the [SIL Open Font License](ui-ux-master/assets/OFL.txt). The skill draws on [Taste](https://github.com/Leonxlnx/taste-skill), the illustrated motion of [Gem](https://usegem.io/) and warm neobrutalism. Products, people and figures in the examples are invented. Apple, Google, Microsoft, IBM, Atlassian and Ant Group have no part in this project.
+Code and examples are [MIT](LICENSE). The typefaces ship under the [SIL Open Font License](ui-ux-master/assets/fonts/OFL.txt). The skill draws on [Taste](https://github.com/Leonxlnx/taste-skill), the illustrated motion of [Gem](https://usegem.io/) and warm neobrutalism. Products, people and figures in the examples are invented.

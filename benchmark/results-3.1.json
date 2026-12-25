@@ -1,0 +1,106 @@
+{
+ "fan without": {
+  "390": {
+   "task": "done",
+   "gaps": 30,
+   "text sizes": 9,
+   "flags": {
+    "small target": 2
+   },
+   "choices": {}
+  },
+  "1280": {
+   "task": "done",
+   "gaps": 32,
+   "text sizes": 9,
+   "flags": {
+    "small target": 3
+   },
+   "choices": {}
+  }
+ },
+ "fan with": {
+  "390": {
+   "task": "done",
+   "gaps": 9,
+   "text sizes": 7,
+   "flags": {},
+   "choices": {}
+  },
+  "1280": {
+   "task": "done",
+   "gaps": 11,
+   "text sizes": 7,
+   "flags": {},
+   "choices": {}
+  }
+ },
+ "bakery without": {
+  "390": {
+   "task": "done",
+   "gaps": 16,
+   "text sizes": 9,
+   "flags": {},
+   "choices": {}
+  },
+  "1280": {
+   "task": "done",
+   "gaps": 17,
+   "text sizes": 10,
+   "flags": {},
+   "choices": {}
+  }
+ },
+ "bakery with": {
+  "390": {
+   "task": "done",
+   "gaps": 6,
+   "text sizes": 5,
+   "flags": {},
+   "choices": {}
+  },
+  "1280": {
+   "task": "done",
+   "gaps": 6,
+   "text sizes": 5,
+   "flags": {},
+   "choices": {}
+  }
+ },
+ "tide without": {
+  "390": {
+   "task": "done",
+   "gaps": 13,
+   "text sizes": 9,
+   "flags": {},
+   "choices": {
+    "control moves when used": 1
+   }
+  },
+  "1280": {
+   "task": "done",
+   "gaps": 14,
+   "text sizes": 10,
+   "flags": {},
+   "choices": {
+    "control moves when used": 1
+   }
+  }
+ },
+ "tide with": {
+  "390": {
+   "task": "done",
+   "gaps": 7,
+   "text sizes": 5,
+   "flags": {},
+   "choices": {}
+  },
+  "1280": {
+   "task": "done",
+   "gaps": 7,
+   "text sizes": 5,
+   "flags": {},
+   "choices": {}
+  }
+ }
+}

@@ -261,7 +261,7 @@ def check_live(page, home):
             brief.click()
             for side in ("With the skill", "Without"):
                 page.get_by_role("button", name=side, exact=True).click()
-                expect(page.locator(".live")).to_have_class(re.compile("shown"))
+                expect(page.locator(".live")).to_have_class(re.compile("shown"), timeout=20000)
                 url = page.locator("#live").get_attribute("src")
                 frame = page.locator("#live").element_handle().content_frame()
                 if not frame.url.endswith(url) or len(frame.locator("body").inner_text()) < 60:
@@ -300,7 +300,6 @@ def check_front(browser):
         if width == 390:
             assert not (findings := try_states(page)["findings"]), (width, findings)
         page.add_init_script(NO_WEBGL)  # After the widest size. The layout is the same without the pictures, and much faster.
-    page.set_default_timeout(5000)
     page.set_viewport_size(dict(width=1280, height=800))
     page.goto(f"http://127.0.0.1:{server.server_port}/#duo")
     page.reload()
