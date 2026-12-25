@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [gallery, front, rind, camera, pinefall, app, sky, print, duo, queue, lamp, post, chart]
+        part: [skill, gallery, front, rind, camera, pinefall, app, sky, print, duo, queue, lamp, post, chart]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -26,7 +26,7 @@ jobs:
       - if: matrix.part == 'gallery'
         run: python benchmark/replay.py build/replay
       - if: matrix.part == 'gallery'
-        run: python ui-ux-master/scripts/export.py build/images
+        run: python examples/export.py build/images
       - if: matrix.part == 'gallery'
         run: |
           python ui-ux-master/scripts/audit.py audit/after.html --widths 390 --out build/first

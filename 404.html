@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Page moved · UI/UX Master</title>
+  <script>
+    // The examples lived inside the skill folder until version 4.
+    const moved = location.pathname.replace(/\/ui-ux-master\/(Gallery\.html|assets\/)/, '/examples/$1')
+    if (moved !== location.pathname) location.replace(moved + location.search + location.hash)
+  </script>
+  <style>
+    body { margin: 0; min-height: 100svh; display: grid; place-content: center; padding: 24px; box-sizing: border-box; background: #f3f1ec; color: #15130f; font: 1.25rem/1.45 system-ui, sans-serif; }
+    h1 { margin: 0 0 16px; font-size: clamp(2.25rem, 8vw, 4rem); line-height: 1; letter-spacing: -0.03em; }
+    p { margin: 0; }
+    a { display: inline-block; padding-block: 12px; color: inherit; text-underline-offset: 4px; }
+  </style>
+  <h1>This page isn’t here.</h1>
+  <p><a href="/ui-ux-master/">Go to UI/UX Master</a> or <a href="/ui-ux-master/examples/Gallery.html">open the gallery</a>.</p>
+</html>

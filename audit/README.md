@@ -28,4 +28,4 @@ A pixel changes if any RGB channel exceeds the allowed delta. The default is zer
 
 [The sky test](sky.py) briefly hides foreground text while preserving its layout. It uses the actual text ranges and foreground color to measure contrast against rendered pixels beneath the cabin description during night, dawn and dusk. Run `python3 audit/sky.py` with Pillow 13 and Playwright Chromium. The assertion requires at least 4.5:1 at each sampled point on three viewport sizes. Sampling can miss an intermediate frame.
 
-Read the [finish guide](../ui-ux-master/references/finish.md) for what still needs human review.
+Composition, balance and taste still need an eye. The [brief for a fresh judge](../ui-ux-master/references/judge.md) says what to look for.

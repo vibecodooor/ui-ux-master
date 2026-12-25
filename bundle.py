@@ -1,4 +1,4 @@
-"""Build the portable collection and an offline single-file viewer."""
+"""Build the skill archive, the examples as single files and an offline gallery."""
 import argparse
 import base64
 import json
@@ -6,7 +6,8 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).parent / "ui-ux-master"
-ASSETS = ROOT / "assets"
+EXAMPLES = ROOT.parent / "examples"
+ASSETS = EXAMPLES / "assets"
 
 NAMES = {"rind": "Rind", "camera": "Pocket-35", "pinefall": "Pinefall", "app": "Westward", "sky": "Airletter", "print": "Overprint",
          "duo": "Field-notes", "queue": "Proof", "lamp": "Vesper", "post": "After-Hours", "chart": "The-Lake-Loop"}
@@ -23,7 +24,7 @@ def build(dest):
     pages = {}
     for page in ASSETS.glob("*.html"):
         pages[page.stem] = page.read_text().replace('<link rel="stylesheet" href="system.css" />', f"<style>{css}</style>")
-    gallery = (ROOT / "Gallery.html").read_text()
+    gallery = (EXAMPLES / "Gallery.html").read_text()
     license_text = (ASSETS / "OFL.txt").read_text()
     mit = (ROOT.parent / "LICENSE").read_text()
     notices = (f'<script type="text/plain" id="project-license">{mit}</script>\n'
@@ -34,7 +35,7 @@ def build(dest):
             file.write(pages[study].replace("</html>", notices + "</html>"))
     gallery = gallery.replace('<link rel="stylesheet" href="assets/system.css" />', f"<style>{css}</style>")
     spacing = (ROOT / "scripts/spacing.js").read_text()
-    gallery = gallery.replace('<script src="scripts/spacing.js"></script>', f"<script>{spacing}</script>")
+    gallery = gallery.replace('<script src="../ui-ux-master/scripts/spacing.js"></script>', f"<script>{spacing}</script>")
     embedded = json.dumps(pages, ensure_ascii=False).replace("<", r"\u003c")
     gallery = gallery.replace("const sources = {}", "const sources = " + embedded)
     assert "scripts/spacing.js" not in gallery and 'href="assets/system.css"' not in gallery and "const sources = {}" not in gallery

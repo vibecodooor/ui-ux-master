@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-ASSETS = Path(__file__).resolve().parents[1] / "assets"
+ASSETS = Path(__file__).resolve().parent / "assets"
 CANVASES = {"post": (1080, 1350), "chart": (1600, 900)}
 
 

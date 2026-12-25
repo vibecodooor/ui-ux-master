@@ -28,7 +28,7 @@ def collect(cut, drawn):
     run("npm", "install", "--silent", "--prefix", tools, "--ignore-scripts", "gsap@3.14.2")
     shutil.copy(tools / "node_modules/gsap/dist/gsap.min.js", cut)
     shutil.copy(FILM / "index.html", cut)
-    shutil.copy(ROOT / "ui-ux-master/assets/dm.woff2", cut)
+    shutil.copy(ROOT / "examples/assets/dm.woff2", cut)
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         for name in ("before", "after"):
@@ -45,7 +45,7 @@ def check_counts():
     """The film may only show gap counts that the trial measured."""
     shown = re.search(r"const GAPS=(\{.*?\})\n", (FILM / "index.html").read_text())[1]
     shown = json.loads(re.sub(r"(\w+):", r'"\1":', shown))
-    results = json.loads((ROOT / "benchmark/results.json").read_text())
+    results = json.loads((ROOT / "benchmark/results-3.1.json").read_text())
     measured = {page: [results[f"{page} {side}"]["1280"]["gaps"] for side in ("without", "with")] for page in shown}
     assert shown == measured, f"film {shown}, measured {measured}"
 

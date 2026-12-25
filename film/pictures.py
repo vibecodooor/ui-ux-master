@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 from capture import open_browser
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "ui-ux-master/assets"
+ASSETS = ROOT / "examples/assets"
 SPACING = (ROOT / "ui-ux-master/scripts/spacing.js").read_text()
 STEPS = re.search(r"--spacing-scale: ([\d ]+);", (ASSETS / "system.css").read_text())[1]
 MEASURE = f"""() => {{ document.documentElement.style.setProperty('--spacing-scale', '{STEPS}')
@@ -38,7 +38,7 @@ def shoot(name):
     with sync_playwright() as pw:
         browser = open_browser(pw)
         page = browser.new_page(viewport=dict(width=width, height=height), offline=True, reduced_motion="reduce")
-        folder = {"with": "benchmark/bakery", "without": "benchmark/bakery", "title": "film"}.get(study, "ui-ux-master/assets")
+        folder = {"with": "benchmark/bakery", "without": "benchmark/bakery", "title": "film"}.get(study, "examples/assets")
         page.goto((ROOT / folder / f"{study}.html").as_uri())
         page.evaluate("document.fonts.ready")
         page.wait_for_timeout(1500)

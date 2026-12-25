@@ -3,7 +3,7 @@ import re
 from io import BytesIO
 from PIL import Image
 from playwright.sync_api import expect
-from . import ROOT, readable, visit
+from . import EXAMPLES, readable, visit
 
 LANDMARK = "#profile"
 READINGS = [(0, 980), (.6, 1010), (1.3, 1107.5), (2, 1122.5), (2.5, 1197.5), (3.3, 1220), (4, 1295), (4.5, 1317.5),
@@ -12,7 +12,7 @@ READINGS = [(0, 980), (.6, 1010), (1.3, 1107.5), (2, 1122.5), (2.5, 1197.5), (3.
 
 def actions(page):
     # The app and the chart must show the same land.
-    blocks = [re.search(r"const LAND = .*?\n    \}\)\(\)\n", (ROOT / f"assets/{name}.html").read_text(), re.S)[0] for name in ["app", "chart"]]
+    blocks = [re.search(r"const LAND = .*?\n    \}\)\(\)\n", (EXAMPLES / f"assets/{name}.html").read_text(), re.S)[0] for name in ["app", "chart"]]
     assert blocks[0] == blocks[1]
     visit(page, "chart", (1600, 900))
     expect(page.locator(LANDMARK)).to_be_attached()

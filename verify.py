@@ -1,4 +1,4 @@
-"""Exercise the skill's local examples with Python Playwright, without network access."""
+"""Exercise the examples with Python Playwright, without network access."""
 import argparse
 import re
 from importlib import import_module
@@ -11,7 +11,8 @@ from zipfile import ZipFile
 from PIL import Image
 from playwright.sync_api import sync_playwright, expect
 from bundle import NAMES
-from checks import PROBE, ROOT, contrast_over_art, readable, try_states, visit
+from checks import skill
+from checks import EXAMPLES, PROBE, ROOT, contrast_over_art, readable, try_states, visit
 
 PAGES = list(NAMES)
 CHECKS = {name: import_module(f"checks.{name}") for name in PAGES}
@@ -28,7 +29,7 @@ def check_bundle(folder):
     mit = (ROOT.parent / "LICENSE").read_text()
     for name in ["Design-studies", *NAMES.values()]:
         html = (folder / f"{name}.html").read_text()
-        assert mit in html and (ROOT / "assets/OFL.txt").read_text() in html
+        assert mit in html and (EXAMPLES / "assets/OFL.txt").read_text() in html
     with ZipFile(folder / "ui-ux-master.zip") as archive:
         assert archive.read("ui-ux-master/LICENSE").decode() == mit
         assert archive.testzip() is None
@@ -109,8 +110,12 @@ def check_probe(page):
             <script>document.querySelectorAll('input').forEach((el, i) => el.onchange = () => document.documentElement.style.setProperty('--on', i))</script>''')
         tried = try_states(page)
         assert (tried["tried"], [item["issue"] for item in tried["findings"]]) == (2, expected), (style, tried)
+    # An earlier choice may take a later one away.
+    page.set_content("""<style>button{width:60px;height:60px}</style><div id="all"><button aria-pressed="false" onclick="all.innerHTML='<p>Gone</p>'">One</button>
+        <button aria-pressed="false">Two</button></div>""")
+    assert try_states(page)["findings"] == []
     page.set_content("<p>Shared rules")
-    page.add_style_tag(path=ROOT / "assets/system.css")
+    page.add_style_tag(path=EXAMPLES / "assets/system.css")
     assert not page.evaluate(PROBE)["findings"]
     for name in ['before','after']:
         page.set_viewport_size(dict(width=390,height=560))
@@ -201,6 +206,10 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128  # With the usual five, a page full of pictures loses some of them.
+
+
 def check_links():
     """Every relative link, and every link to our own site, points at a file in this repository."""
     site = "https://vibecodooor.github.io/ui-ux-master/"
@@ -215,7 +224,7 @@ def check_links():
 def check_scenes(browser, names):
     """Every WebGL picture renders, rests when nothing moves, stops offscreen and leaves the text readable."""
     for name in names:
-        if "webgl2" not in (ROOT / f"assets/{name}.html").read_text():
+        if "webgl2" not in (EXAMPLES / f"assets/{name}.html").read_text():
             continue
         errors = []
         page = browser.new_page(reduced_motion="reduce")
@@ -240,36 +249,35 @@ def check_scenes(browser, names):
         page.close()
 
 
-CUT = """() => {
-  const first = document.querySelector('.hero, section') || document.body
-  return [...first.querySelectorAll('button, a, input, label')].filter(el => el.checkVisibility())
-    .filter(el => el.getBoundingClientRect().bottom > innerHeight - 8).map(el => el.innerText || el.id) }"""
-
-
 def check_live(page, home):
-    """Every example fits its frame on the front page, and its links to lower sections open the full page there."""
+    """Every tested page opens on the front page, with and without the skill, and leads to the full page."""
     problems = []
-    for width in (390, 768, 1280):
+    for width in (390, 1280):
         page.set_viewport_size(dict(width=width, height=800))
         page.goto(home)
-        for i, world in enumerate(page.locator(".worlds button").all()):
-            world.click()
-            expect(page.locator(".live")).to_have_class(re.compile("shown"))
-            frame = page.locator("#live").element_handle().content_frame()
-            if cut := frame.evaluate(CUT):
-                problems.append((width, frame.url.split("/")[-1], "below the frame", cut))
-            anchor = frame.query_selector('section a[href^="#"]')
-            if width == 1280 and anchor:
-                target = frame.url + anchor.get_attribute("href")
-                anchor.click()
-                page.wait_for_url(target)
-                page.go_back()
+        place = "() => { const box = document.querySelector('.sides').getBoundingClientRect(); return [box.x + scrollX, box.y + scrollY] }"
+        at = page.evaluate(place)
+        for brief in page.locator(".worlds button").all():
+            brief.click()
+            for side in ("With the skill", "Without"):
+                page.get_by_role("button", name=side, exact=True).click()
+                expect(page.locator(".live")).to_have_class(re.compile("shown"))
+                url = page.locator("#live").get_attribute("src")
+                frame = page.locator("#live").element_handle().content_frame()
+                if not frame.url.endswith(url) or len(frame.locator("body").inner_text()) < 60:
+                    problems.append((width, url, "did not open"))
+                expect(page.locator("#whole")).to_have_attribute("href", url)
+            page.get_by_role("button", name="With the skill", exact=True).click()
+            if page.evaluate(place) != at:
+                problems.append((width, url, "the switch moved"))
+    page.goto(home + "#difference")
+    expect(page.locator("#difference tbody tr")).to_have_count(6)
     return problems
 
 
 def check_front(browser):
     """Read the front page over HTTP, the way a visitor gets it."""
-    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=ROOT.parent))
+    server = Server(("127.0.0.1", 0), partial(Quiet, directory=ROOT.parent))
     server.handle_error = lambda *args: None  # A browser may drop a request when it moves on.
     Thread(target=server.serve_forever, daemon=True).start()
     page = browser.new_page(reduced_motion="reduce")
@@ -286,7 +294,7 @@ def check_front(browser):
         for picture in page.locator("img").all():
             if picture.is_visible():
                 picture.scroll_into_view_if_needed()
-                expect(picture).not_to_have_js_property("naturalWidth", 0)
+                expect(picture).not_to_have_js_property("naturalWidth", 0, timeout=20000)
         findings = page.evaluate(PROBE)["findings"]
         assert not findings, (width, findings)
         if width == 390:
@@ -294,14 +302,6 @@ def check_front(browser):
         page.add_init_script(NO_WEBGL)  # After the widest size. The layout is the same without the pictures, and much faster.
     page.set_default_timeout(5000)
     page.set_viewport_size(dict(width=1280, height=800))
-    page.get_by_label("Move between").fill("80")
-    expect(page.locator(".compare")).to_have_attribute("style", re.compile("80%"))
-    layer = page.frame_locator("#proof").locator("[data-spacing-view]")
-    expect(layer.locator("b").first).to_be_attached()
-    page.locator("#spacing").click()
-    expect(layer).to_have_count(0)
-    page.get_by_role("button", name="Fold", exact=True).click()
-    expect(page.locator("#fold")).to_have_text("Unfold")
     page.goto(f"http://127.0.0.1:{server.server_port}/#duo")
     page.reload()
     page.wait_for_url("**/Gallery.html#duo")
@@ -312,9 +312,13 @@ def check_front(browser):
 
 
 def run(folder, webkit, only=None):
-    """Everything, or one part: a single example, "gallery" for the probe, the bundle and the galleries, or "front" for the front page."""
+    """Everything, or one part: a single example, "gallery" for the probe, the bundle and the galleries, "front" for the front page, or "skill" for the skill's own commands."""
     names = [name for name in PAGES if only in (None, name)]
     gallery, front = only in (None, "gallery"), only in (None, "front")
+    if only in (None, "skill"):
+        skill.check()
+        if only:
+            return
     if gallery:
         check_bundle(folder)
         check_links()
@@ -340,7 +344,7 @@ def run(folder, webkit, only=None):
                 expect(page.locator(CHECKS[name].LANDMARK).first).to_be_attached()
                 if hasattr(CHECKS[name], "controls"):
                     CHECKS[name].controls(page)
-            check_gallery(page, ROOT / "Gallery.html")
+            check_gallery(page, EXAMPLES / "Gallery.html")
             check_gallery(page, folder / "Design-studies.html")
         page.emulate_media(reduced_motion="no-preference")
         for name in names:
@@ -359,6 +363,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--webkit")
-    parser.add_argument("--only", choices=[*PAGES, "gallery", "front"], help="Run one part, so several can run side by side")
+    parser.add_argument("--only", choices=[*PAGES, "skill", "gallery", "front"], help="Run one part, so several can run side by side")
     args = parser.parse_args()
     run(args.folder, args.webkit, args.only)

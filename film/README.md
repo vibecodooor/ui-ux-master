@@ -1,8 +1,10 @@
 # One brief
 
+This trailer was made for version 3.1. The three pages in it, and the numbers, come from that version.
+
 [Watch it in the browser](https://vibecodooor.github.io/ui-ux-master/watch.html) · [Download 1080p](https://github.com/vibecodooor/ui-ux-master/releases/latest/download/UI-UX-Master.mp4)
 
-The trailer runs for 52 seconds. The five characters of UI/UX turn into a soda, a camera, a squeegee, a valley and an agate, one on each beat. Someone types a brief, and the page that came back is used on camera. Two more briefs follow. The audit finds the mistakes on a card and confirms the repair. Then the same three briefs appear without and with the skill, side by side. All six pages are the [published trial results](../benchmark/), recorded without edits. After that the examples fill the screen, one after another.
+The trailer runs for 52 seconds. The five characters of UI/UX turn into a soda, a camera, a squeegee, a valley and an agate, one on each beat. Someone types a brief, and the page that came back is used on camera. Two more briefs follow. The audit finds the mistakes on a card and confirms the repair. Then the same three briefs appear without and with the skill, side by side. All six pages are the [published trial results of version 3.1](../benchmark/3.1.md), recorded without edits. After that the examples fill the screen, one after another.
 
 ## What is real
 
@@ -13,7 +15,7 @@ The trailer runs for 52 seconds. The five characters of UI/UX turn into a soda, 
 - The blue room, the captions and the prompt box belong to the film.
 - The folding phone is a frame that changes width. [fold.html](fold.html) puts Field notes inside it while the typing continues.
 
-The spacing lines come from [the skill’s own script](../ui-ux-master/scripts/spacing.js). Both bakery pages are measured against the same scale, although only one of them was asked to use it. The gap counts come from [the trial results](../benchmark/results.json), and the build stops if they differ. The terminal shows what the audit prints for [the worked example](../audit/), with the output folder and window size left out of the command. We planted those mistakes and corrected the card by hand.
+The spacing lines come from [the skill’s own script](../ui-ux-master/scripts/spacing.js). Both bakery pages are measured against the same scale, although only one of them was asked to use it. The gap counts come from [the trial results](../benchmark/results-3.1.json), and the build stops if they differ. The terminal shows what the audit prints for [the worked example](../audit/), with the output folder and window size left out of the command. We planted those mistakes and corrected the card by hand.
 
 The eleven examples took many rounds of work. The film says so and never presents them as the result of one prompt.
 

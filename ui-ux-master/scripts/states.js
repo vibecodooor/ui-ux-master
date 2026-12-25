@@ -40,6 +40,7 @@ function pageStates() {
     while (performance.now() < end && document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime < 1e5)) await frame()
   }
   async function enter(i) {
+    if (!states[i].el.isConnected) return { state: name(states[i].el), findings: [] }  // an earlier choice replaced it
     const { el, value } = states[i], before = read(), spot = place(el), own = group(el), findings = []
     if (value === undefined) (el.labels?.[0] || el).click()
     else {

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A page without faults</title>
+  <style>
+    body { font: 18px/1.5 sans-serif; margin: 24px; color: #111; background: #fff; }
+    form, li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    ul { padding: 0; }
+    li { min-height: 48px; overflow-wrap: anywhere; }
+    input, button { font: inherit; min-height: 48px; min-width: 48px; padding: 0 16px; box-sizing: border-box; }
+  </style>
+  <h1>Groceries</h1>
+  <form id="add"><label for="name">What is missing?</label><input id="name" required /><button>Add</button></form>
+  <ul id="list"></ul>
+  <script>
+    let items = JSON.parse(localStorage.getItem('groceries') || '["Milk"]')
+    function show() {
+      localStorage.setItem('groceries', JSON.stringify(items))
+      list.replaceChildren(...items.map((item, i) => {
+        const row = document.createElement('li'), button = document.createElement('button')
+        button.textContent = 'Bought'
+        button.setAttribute('aria-label', 'Bought ' + item)
+        button.onclick = () => { items.splice(i, 1); show() }
+        row.append(item, button)
+        return row
+      }))
+    }
+    add.onsubmit = (event) => { event.preventDefault(); items.push(document.querySelector('#name').value); add.reset(); show() }
+    show()
+  </script>
+</html>

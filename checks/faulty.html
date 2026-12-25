@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>A page with six planted faults</title>
+  <style>
+    body { font: 18px sans-serif; margin: 20px; }
+    .row { position: relative; height: 30px; }
+    .row span { position: absolute; top: 0; }
+    .row span + span { left: 60px; }
+    .cut { width: 90px; overflow: hidden; white-space: nowrap; }
+    .bar { height: 40px; background: #fc0; margin-top: -40px; position: relative; }
+    .drawer { position: fixed; right: 0; top: 0; width: 200px; height: 100vh; overflow: hidden; }
+    .drawer div { height: 120vh; }
+  </style>
+  <!-- 1. two texts in one place  2. a name cut off  3. a line under a bar  4. a button nobody can scroll to -->
+  <div class="row"><span>12:00 today</span><span>Black city bike</span></div>
+  <p class="cut">A very long customer name</p>
+  <p style="height: 20px">Covered line</p>
+  <div class="bar"></div>
+  <div class="drawer"><div></div><button>Remove</button></div>
+  <button id="go">Order</button>
+  <p id="out"></p>
+  <script>
+    // 5. the next button is dead for a second  6. the page forgets everything on reload
+    let locked = 0
+    go.onclick = () => {
+      out.innerHTML = '<button id="change">Change</button> placed'
+      locked = Date.now() + 1000
+      change.onclick = () => { if (Date.now() > locked) out.textContent = 'changed' }
+    }
+  </script>
+</html>

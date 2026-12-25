@@ -16,7 +16,7 @@ def luminance(rgb):
 
 
 def check(page):
-    page.goto((Path(__file__).resolve().parents[1] / 'ui-ux-master/assets/pinefall.html').as_uri())
+    page.goto((Path(__file__).resolve().parents[1] / 'examples/assets/pinefall.html').as_uri())
     page.evaluate('document.fonts.ready')
     page.wait_for_function("document.querySelector('[data-scene=ready]') || !document.createElement('canvas').getContext('webgl2')")
     page.add_style_tag(content='header,main{visibility:hidden}')

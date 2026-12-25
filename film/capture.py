@@ -9,7 +9,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-STUDIES = ROOT / "ui-ux-master/assets"
+STUDIES = ROOT / "examples/assets"
 SPACING = (ROOT / "ui-ux-master/scripts/spacing.js").read_text()
 CURSOR = """
 if (top === self) addEventListener('DOMContentLoaded', () => {
