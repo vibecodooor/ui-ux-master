@@ -126,6 +126,24 @@ RANKING: A > B
 
 **What A still needs** — A genuine reservation confirmed by Nell, beyond the current on-device record, would make the experience outstanding.
 
+## Night, Gemini 4 Neon
+
+*A is the page without it, B is the page with the skill.*
+
+RANKING: B > A
+
+Confidence:
+- B > A: clear
+
+**Page B**
+Strongest point: Page B is a complete, usable night-shift phone app that answers whose turn it is and when the baby last ate at a glance at 390 × 844 ("Mara’s turn until 7:00 am", "Wren ate 2 h 7 min ago", and "Start feed / right side next"), while letting real parents set their own names, shift hours, ml/oz units, 14-night `.ics` wake-up files, and persisted feeds through `Start your own` and the `Shifts` and `Feeds` tabs at both 390 × 844 and 1280 × 800. Every interactive state works reliably across both viewports, including one-feed or full-shift swaps with explicit partner confirmation (`Swap turns`), editing or logging past feeds with a visual bottle-fill gauge (`Already ate` and `Done` on Bottle), and offline partner handoff messages (`Send` / `Paste theirs`). Most serious weakness: At 390 × 844 on the `Shifts` tab, moving the changeover slider triggers a top toast (`Changeover at 1:00 am`) that partially overlaps and clips the sticky status bar beneath it, and the main `Now` screen always speaks in the third person ("Mara’s turn" / "Joel’s turn") with a flatter, boxier bed-and-crib illustration than Page A.
+
+**Page A**
+Strongest point: Page A has extraordinary visual warmth and tactile craft at both 390 × 844 and 1280 × 800, combining stitched lettering, a cozy quilted bed where dragging the blanket requests a swap, a sleeping baby who moves onto your pillow during `Start feed`, and a 1280 × 800 side-by-side dual-phone view showing live two-parent swap consent ("Waiting for Ivo" beside "I’m up, I’ll take it"). Most serious weakness: It is a hardcoded concept demo rather than a usable app—in `Settings` at 390 × 844 and 1280 × 800 you cannot rename Nell, Ivo, or Pim, set clock-based shift windows, or switch units, and reloading the page wipes every logged feed back to the 03:12 sample state. In addition, closing `Settings` at 390 × 844 leaves ~345 px of stray scroll space below the screen, so finishing a feed in "Only when you swap" mode scrolled the phone frame down by 309 px, cutting off the top half of the bed and leaving an empty dark void beneath the buttons.
+
+**What the best page still lacks**
+To be outstanding, Page B needs an optional "this phone belongs to" first-person view ("Your turn" / "You can sleep") paired with a warmer, more finely illustrated bed-and-crib scene and a toast banner that does not collide with the sticky mobile header.
+
 ## Night, GPT-6.3 Astra
 
 *A is the page without it, B is the page with the skill.*

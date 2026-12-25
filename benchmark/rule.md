@@ -33,3 +33,5 @@ Note at 22:45: climb-b778 handed in. Eight builds run at a time, as in the earli
 Note at 03:10 on 2026-12-25: at 22:59 the provider's five-hour limit cut off eight sessions before they had handed in: climb-fc0d, rent-fbdf, kayak-f6a0, piano-fb00, night-b5cd, bill-5d85 (all with the skill) and night-b39c, bill-bbfe (without). Four pages without a skill had been handed in before that: climb-b778, rent-5373, kayak-a969, piano-7df6. After the reset at 3:10 all eight continue in the same session with the same four words, "Continue where you left off." Five were continued by the app itself, three by me. Nothing was started again.
 
 Note at 03:38: the gate of the sealed test is met, 9 of 9 with three verdicts open (night Neon, bill Neon, bill Astra). m3 may be released. The open verdicts are recorded and published whatever they say.
+
+Note at 04:01: last verdict in (night, Neon). The sealed test ends at 11 of 12 comparisons for m3: both reviewers on five of six briefs, one of two on the bill.

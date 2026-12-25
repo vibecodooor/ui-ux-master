@@ -41,5 +41,6 @@
  "sealed-piano-neon": ["version 4", "without"],
  "sealed-night-astra": ["version 4", "without"],
  "sealed-bill-astra": ["version 4", "without"],
- "sealed-bill-neon": ["without", "version 4"]
+ "sealed-bill-neon": ["without", "version 4"],
+ "sealed-night-neon": ["version 4", "without"]
 }
