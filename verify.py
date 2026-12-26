@@ -275,6 +275,37 @@ def check_live(page, home):
     return problems
 
 
+def check_fold_front(page, home):
+    """Resize the same page. Keep the command in reach and the example on the far side of the fold."""
+    cdp = page.context.new_cdp_session(page) if page.context.browser.browser_type.name == "chromium" else None
+    page.goto(home)
+    page.evaluate("document.fonts.ready")
+    expect(page.locator(".live")).to_have_class(re.compile("shown"))
+    for w, h, left, right, bottom in (
+        (382, 580, 0, 0, 0), (385, 571, 0, 0, 0), (594, 368, 0, 0, 0),
+        (951, 585, 0, 0, 34), (669, 867, 0, 0, 34), (951, 669, 0, 84, 34), (678, 466, 84, 0, 34),
+    ):
+        page.set_viewport_size(dict(width=w, height=h))
+        if cdp:
+            cdp.send("Emulation.setSafeAreaInsetsOverride", dict(insets=dict(top=0, left=left, right=right, bottom=bottom)))
+        else:
+            left = right = bottom = 0
+        copy = page.locator("#copy").bounding_box()
+        assert left <= copy["x"] and copy["x"] + copy["width"] <= w - right, (w, copy)
+        assert 0 <= copy["y"] and copy["y"] + copy["height"] <= h - bottom, (w, copy)
+        if w == 951:
+            assert copy["x"] + copy["width"] < 475 - 20
+            for selector in (".sides", ".live"):
+                rect = page.locator(selector).bounding_box()
+                assert rect["x"] >= 475 + 20 and rect["x"] + rect["width"] <= w - right, (w, selector, rect)
+                assert rect["y"] + rect["height"] <= h - bottom, (h, selector, rect)
+        if w == 669:
+            assert copy["y"] + copy["height"] < 391 and page.locator(".worlds").bounding_box()["y"] > 391
+    if cdp:
+        cdp.send("Emulation.setSafeAreaInsetsOverride", dict(insets=dict(top=0, left=0, right=0, bottom=0)))
+        cdp.detach()
+
+
 def check_front(browser):
     """Read the front page over HTTP, the way a visitor gets it."""
     server = Server(("127.0.0.1", 0), partial(Quiet, directory=ROOT.parent))
@@ -300,6 +331,7 @@ def check_front(browser):
         if width == 390:
             assert not (findings := try_states(page)["findings"]), (width, findings)
         page.add_init_script(NO_WEBGL)  # After the widest size. The layout is the same without the pictures, and much faster.
+    check_fold_front(page, f"http://127.0.0.1:{server.server_port}/")
     page.set_viewport_size(dict(width=1280, height=800))
     page.goto(f"http://127.0.0.1:{server.server_port}/#duo")
     page.reload()

@@ -63,11 +63,11 @@ We wrote six briefs and locked them away before we rewrote the skill. Then a fre
 
 | | |
 | --- | --- |
-| Guides | [Tools](ui-ux-master/references/tool.md) · [Pages](ui-ux-master/references/page.md) · [Phone apps](ui-ux-master/references/phone.md) · [Posts, posters and charts](ui-ux-master/references/graphic.md) · [Pictures](ui-ux-master/references/picture.md) · [Numbers and traps](ui-ux-master/references/craft.md) · [Briefs for a judge](ui-ux-master/references/judge.md) |
-| Scripts | [look.py](ui-ux-master/scripts/look.py) compares drafts, presses every control and plays a whole day · [audit.py](ui-ux-master/scripts/audit.py) measures the page · [studio.py](ui-ux-master/scripts/studio.py) renders products in Blender · [face.py](ui-ux-master/scripts/face.py) puts a typeface into the page |
+| Guides | [Tools](ui-ux-master/references/tool.md) · [Pages](ui-ux-master/references/page.md) · [Phone apps](ui-ux-master/references/phone.md) · [Folding phones](ui-ux-master/references/fold.md) · [Posts, posters and charts](ui-ux-master/references/graphic.md) · [Pictures](ui-ux-master/references/picture.md) · [Numbers and traps](ui-ux-master/references/craft.md) · [Briefs for a judge](ui-ux-master/references/judge.md) |
+| Scripts | [look.py](ui-ux-master/scripts/look.py) compares drafts, presses every control and plays a whole day · [audit.py](ui-ux-master/scripts/audit.py) measures the page · [fold.py](ui-ux-master/scripts/fold.py) checks a page as the phone opens and closes · [studio.py](ui-ux-master/scripts/studio.py) renders products in Blender · [face.py](ui-ux-master/scripts/face.py) puts a typeface into the page |
 | Typefaces | Archivo, Big Shoulders, Bricolage Grotesque, DM Sans, Fredoka, Literata and Martian Mono, all free to use |
 
-**New in version 4, and what it left behind.** We tested tools, web pages and phone apps. Posts, posters, charts, foldable screens and changes to an existing product are only covered briefly, and we haven’t tested them. Version 3.1 had longer guides for foldables, motion, print and light. You can still [read them](https://github.com/vibecodooor/ui-ux-master/tree/v3.1.0/ui-ux-master/references).
+**What version 4.0 tested.** The comparisons above cover tools, web pages and phone apps. They did not cover foldable screens, posts, posters, charts or changes to an existing product. Version 3.1 had longer guides for foldables, motion, print and light. You can still [read them](https://github.com/vibecodooor/ui-ux-master/tree/v3.1.0/ui-ux-master/references).
 
 ## An audit you can repeat
 
@@ -87,6 +87,16 @@ python3 -m playwright install chromium
 python3 scripts/look.py use ~/ui-checks/states page.html
 python3 scripts/audit.py page.html --out ~/ui-checks/audit --states
 ```
+
+### Folding phones · 4.1 preview
+
+Try a local prototype with sample data. The [folding guide](ui-ux-master/references/fold.md) shows how to keep a selection, a reading position and a half-written note when a phone opens.
+
+```sh
+python3 scripts/fold.py ~/ui-checks/fold.png page.html
+```
+
+Open the sheet and look for the main action in each window. Red lines mark the crease. Chromium simulates the window sizes and safe areas. Keyboard views are crops. The install command at the top of this page fetches the public version.
 
 ## Eleven examples from version 3
 
