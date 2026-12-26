@@ -24,6 +24,8 @@
     500 100%/1.45 DM,
     sans-serif;
   font-optical-sizing: none;
+  -webkit-text-size-adjust: 100%; /* or an iPhone enlarges the text on its side */
+  text-size-adjust: 100%;
   color: var(--ink);
   background: var(--paper);
 }

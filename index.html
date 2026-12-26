@@ -380,7 +380,68 @@
         height: 800px;
       }
     }
+    /* Wide but low, such as an open folding phone: the words on one half, the page on the other. */
+    @media (min-width: 840px) and (max-height: 700px) {
+      header .wrap {
+        display: grid;
+        grid-template-columns: calc(50vw - var(--gutter) - 24px) minmax(0, 1fr);
+        grid-template-rows: auto auto auto 1fr auto;
+        column-gap: 48px;
+      }
+      nav {
+        gap: 0 16px;
+      }
+      .pitch {
+        gap: 12px;
+        padding-block: 12px 16px;
+      }
+      h1 {
+        font-size: 2.5rem;
+      }
+      .start {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .pitch p {
+        font-size: 1rem;
+      }
+      .install {
+        gap: 12px;
+        padding-left: 16px;
+      }
+      .install code {
+        font-size: 0.875rem;
+      }
+      .worlds {
+        flex-wrap: wrap;
+        margin-bottom: 0;
+      }
+      .ask {
+        display: contents;
+      }
+      .briefs {
+        margin-top: 12px;
+      }
+      .briefs q {
+        font-size: 1rem;
+      }
+      .sides {
+        grid-area: 1 / 2;
+        width: fit-content;
+      }
+      .live {
+        grid-area: 2 / 2 / span 3;
+        height: calc(100svh - 84px);
+        margin-top: 8px;
+      }
+      .under {
+        grid-area: 5 / 2;
+      }
+    }
     @media (max-width: 480px) {
+      nav {
+        gap: 0 16px;
+      }
       .live {
         height: 752px;
       }
