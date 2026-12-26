@@ -90,6 +90,10 @@ python3 scripts/audit.py page.html --out ~/ui-checks/audit --states
 
 ### Folding phones · 4.1 preview
 
+Across four new briefs, Astra and Neon chose the 4.1 page in **seven of eight blind comparisons** against 4.0. They split on Movie night. Neon preferred the way the poster and list fit together when the phone opened. Astra preferred the private voting turns and the way the app helped two people settle on a film.
+
+[Explore all eight pages, fold screenshots and reviews](benchmark/fold/README.md) · [See the method and the mistakes we reproduced](benchmark/fold/method.md)
+
 Try a local prototype with sample data. The [folding guide](ui-ux-master/references/fold.md) shows how to keep a selection, a reading position and a half-written note when a phone opens.
 
 ```sh

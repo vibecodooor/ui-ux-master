@@ -1,5 +1,7 @@
 # Six sealed briefs, with and without the skill
 
+For the separate comparison of versions 4.0 and 4.1, see [four briefs for folding phones](fold/README.md).
+
 We wrote six briefs and a rule for the result before any part of version 4 existed. Then we rewrote the skill on other briefs, froze it, and opened the six. A fresh session built each page. Two fresh reviewers used both pages of a pair without knowing which was which.
 
 **The short answer.** The reviewers chose the skill’s page in eleven of the twelve comparisons. Two of those choices were close. The rule asked for at least 9.
