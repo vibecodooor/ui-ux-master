@@ -28,4 +28,4 @@ One hand, one minute, often outside or with wet hands. The app opens on the answ
 
 ## On a wide screen
 
-At 1280 px it isn't a phone in the middle of an empty page. Use the width: list and detail side by side, the week next to today, or the place drawn as a room. Keep the same words, order and selection. On a foldable, selection, text in a field and scroll position survive opening and closing, and nothing important sits on the fold.
+At 1280 px it isn't a phone in the middle of an empty page. Use the width: list and detail side by side, the week next to today, or the place drawn as a room. Keep the same words, order and selection. For a folding phone read [fold](fold.md).

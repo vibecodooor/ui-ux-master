@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>A page that breaks when the phone opens</title>
+  <style>
+    body { font: 18px/1.5 sans-serif; margin: 12px; color: #111; background: #fff; }
+    h1 { font-size: 40px; margin: 0; }
+    button, input { font: inherit; min-height: 48px; }
+    @media (min-width: 900px) { h1 { text-align: center; } #go { margin-top: 560px; } ul { height: 300px; overflow: auto; } }
+  </style>
+  <h1>Seven boats out</h1>
+  <button id="go">Call them in</button>
+  <div id="form"></div>
+  <button aria-pressed="true" id="choice">North pier</button>
+  <ul id="list"></ul>
+  <script>
+    list.innerHTML = Array.from({ length: 60 }, (_, i) => `<li>Boat ${i + 1} came in and was tied up beside the others at the long pier before the wind turned</li>`).join('')
+    const draw = () => { form.innerHTML = '<label>Note <input id="note" /></label>' }
+    draw()
+    addEventListener('resize', () => { if (innerWidth > 900) { draw(); choice.setAttribute('aria-pressed', 'false') } })
+  </script>
+</html>

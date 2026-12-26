@@ -22,7 +22,7 @@ Write `answer.md`, fourteen lines at most:
 
 Then write the sample data as real content, hard case included. All drafts use the same data. Invent people and places, and never take them from the user's files, accounts or location.
 
-Read the one guide that fits: [tool](references/tool.md) for screens people work with, [page](references/page.md) for things people buy, visit or read, [phone](references/phone.md) for apps, [graphic](references/graphic.md) for posts, posters and charts. Existing product? Its components, tokens and language come first.
+Read the one guide that fits: [tool](references/tool.md) for screens people work with, [page](references/page.md) for things people buy, visit or read, [phone](references/phone.md) for apps, [graphic](references/graphic.md) for posts, posters and charts. If the request names a folding phone, read [fold](references/fold.md) as well, before the first draft. Existing product? Its components, tokens and language come first.
 
 ## 2. Build three first screens
 

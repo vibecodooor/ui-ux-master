@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>A page that opens like a book</title>
+  <style>
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body { font: 18px/1.5 sans-serif; margin: 0; color: #111; background: #fff; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    section { padding: 12px 24px; min-width: 0; }
+    h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+    button, input { font: inherit; min-height: 48px; box-sizing: border-box; max-width: 100%; }
+    ul { margin: 0; }
+    @media (min-width: 900px) { main { display: grid; grid-template-columns: 50vw minmax(0, 1fr); } }
+  </style>
+  <main>
+    <section>
+      <h1>Seven boats out</h1>
+      <button>Call them in</button> <button aria-pressed="true">North pier</button>
+      <p><label>Note <input /></label></p>
+    </section>
+    <section><ul id="list"></ul></section>
+  </main>
+  <script>
+    list.innerHTML = Array.from({ length: 60 }, (_, i) => `<li>Boat ${i + 1} came in and was tied up beside the others at the long pier before the wind turned</li>`).join('')
+    let place, wide = innerWidth
+    addEventListener('scroll', () => { if (innerWidth === wide) place = scrollY > 40 && [...list.children].find((row) => row.getBoundingClientRect().top >= innerHeight * 0.1) })
+    addEventListener('resize', () => { if (innerWidth !== wide && place) place.scrollIntoView({ block: 'center', behavior: 'instant' }); wide = innerWidth })
+  </script>
+</html>

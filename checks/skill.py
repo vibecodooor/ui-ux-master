@@ -12,6 +12,9 @@ FAULTS = {
     "use": ["quick hands: Change", "below the first screen: Remove"],
     "play": ["12:00 today\" runs into \"Black city bike", "cut off sideways: \"A very long customer name", "\"Covered line\" lies under",
              "nobody can scroll to it: Remove", "swallowed when pressed quickly, works a moment later: Change", "after a reload the page is as new"]}
+FOLDS = ["pushed off the first screen: Call them in", 'large text on the crease: "Seven boats out"', "under the clock:", "an iPhone enlarges the text", "the reader loses the place, now open", "typing in Note, now open: the field is gone",
+         "chosen or open is nothing, before it was ['North pier']"]
+FOLD_ALARMS = ["crease", "enlarges", "clock", "loses", "is gone", "are gone", "lost", "moved", "chosen", "found no field", "error"]
 ALARMS = ["quick hands", "runs into", "cut off", "lies under", "nobody can scroll", "swallowed", "error", "could not press", "as new"]
 
 
@@ -34,6 +37,14 @@ def check():
                 assert not (wrong := [alarm for alarm in ALARMS if alarm in said]), (what, wrong, said)
                 assert what == "use" or "a reload keeps what was done" in said, said
             assert len(list((out / f"{what}-{page}").glob("*.png"))) == 2
+        folds = {page: pool.submit(run, "fold.py", out / f"{page}.png", HERE / f"{page}.html") for page in ("fold-faulty", "fold-clean", "clean")}
+        said = folds["fold-faulty"].result()
+        assert not (missed := [fault for fault in FOLDS if fault not in said]), (missed, said)
+        said = folds["fold-clean"].result()
+        assert not (wrong := [alarm for alarm in FOLD_ALARMS if alarm in said]) and said.count("\n") == 2, (wrong, said)
+        assert "under the clock" not in folds["clean"].result()  # the system keeps this page off the strip
+        run("fold.py", out / "folds.png", HERE / "fold-faulty.html", HERE / "fold-clean.html")
+        assert Image.open(out / "folds.png").size == (1500, 1290)
         run("look.py", "compare", out / "drafts.png", HERE / "faulty.html", HERE / "clean.html")
         assert Image.open(out / "drafts.png").width > 1200
         run("audit.py", HERE / "clean.html", "--out", out / "clean", "--widths", "320,390,768,1280", "--states")
