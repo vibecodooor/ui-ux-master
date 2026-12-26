@@ -3,7 +3,7 @@
 fold.py OUT.png page.html                    every window, the crease, and what gets lost on the way
 fold.py OUT.png a.html b.html [c.html ...]   the first screens of several drafts on one sheet, closed and open
 
-The page is never reloaded. It is opened, turned, half folded and closed again while a sentence is being typed.
+Separate visits check the first screen, reading position and typing. Each visit resizes the same page.
 The windows are those of Safari on iPhone Duo, measured in its simulator. The red line is the crease. This is a simulation in Chromium.
 
 Needs Python with Playwright (Chromium) and Pillow.
@@ -21,6 +21,7 @@ NONE = dict(top=0, right=0, bottom=0, left=0)
 # name: width, height, crease (axis, place), height left above the keyboard, safe area
 POSES = {
     "closed": (382, 580, None, 306, NONE),
+    "two apps side by side": (385, 571, None, None, NONE),
     "closed, on its side": (594, 368, None, 168, NONE),
     "open": (951, 585, ("x", 475), 253, dict(NONE, bottom=34)),
     "open, upright": (669, 867, ("y", 391), 415, dict(NONE, bottom=34)),
@@ -41,7 +42,15 @@ CLOCK = """([left, right]) => {  // words and controls under the clock and the c
     const el = walk.currentNode.parentElement
     if (!walk.currentNode.data.trim() || el.closest('script, style, option') || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
     const range = document.createRange(); range.selectNodeContents(walk.currentNode)
-    if ([...range.getClientRects()].some(r => r.width > 2 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && (r.left < left - 2 || r.right > innerWidth - right + 2))) found.push('"' + el.innerText.trim().replace(/\\s+/g, ' ').slice(0, 30) + '"')
+    const behind = r => {
+      if (r.width < 2 || r.bottom <= 0 || r.top >= innerHeight) return false
+      const x1 = Math.max(0, r.left), x2 = Math.min(innerWidth, r.right)
+      if (x2 <= x1) return false
+      const y = (Math.max(0, r.top) + Math.min(innerHeight, r.bottom)) / 2
+      return (left && x1 < left - 2 && el.contains(document.elementFromPoint(x1 + 1, y))) ||
+             (right && x2 > innerWidth - right + 2 && el.contains(document.elementFromPoint(x2 - 1, y)))
+    }
+    if ([...range.getClientRects()].some(behind)) found.push('"' + (el.innerText || el.textContent).trim().replace(/\\s+/g, ' ').slice(0, 30) + '"')
   }
   const names = [...new Set(found)]
   return names.length ? ['under the clock: ' + names.slice(0, 4).join(', ') + (names.length > 4 ? ' and ' + (names.length - 4) + ' more' : '')] : []
@@ -60,32 +69,51 @@ CREASE = """([axis, at]) => {  // words a person has to read or press at a glanc
       const [from, to] = axis === 'x' ? [r.left, r.right] : [r.top, r.bottom]
       if (r.top < 0 || r.bottom > innerHeight || from > at - 3 || to < at + 3) continue
       const hit = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)
-      if (hit && (el.contains(hit) || hit.contains(el))) { found.push((control ? 'control' : 'large text') + ' on the crease: "' + el.innerText.trim().replace(/\\s+/g, ' ').slice(0, 40) + '"'); break }
+      if (hit && (el.contains(hit) || hit.contains(el))) { found.push((control ? 'control' : 'large text') + ' on the crease: "' + (el.innerText || el.textContent).trim().replace(/\\s+/g, ' ').slice(0, 40) + '"'); break }
     }
   }
   return [...new Set(found)]
 }"""
 
-HOLD = """i => {  // remember the field itself, so a new one with the same words counts as lost
-  window.heldField = document.querySelectorAll(i[0])[i[1]]
+TARGETS = """([selector, crease, left, right]) => {
+  const found = []
+  for (const el of document.querySelectorAll(selector)) {
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2
+    if (r.width < 2 || r.height < 2 || !el.checkVisibility({opacityProperty:true, visibilityProperty:true})) continue
+    if (!el.contains(document.elementFromPoint(x, y))) continue
+    const name = el.getAttribute('aria-label') || el.innerText || el.placeholder || el.id || el.tagName
+    if ((left && r.left < left - 2) || (right && r.right > innerWidth - right + 2))
+      found.push('control under the clock: "' + name.slice(0, 40) + '"')
+    if (!crease) continue
+    const [axis, at] = crease
+    if (axis === 'y') {
+      let parent = el
+      while (parent && !/fixed|sticky/.test(getComputedStyle(parent).position)) parent = parent.parentElement
+      if (!parent) continue
+    }
+    const [start, end] = axis === 'x' ? [r.left, r.right] : [r.top, r.bottom]
+    if (start < at - 3 && end > at + 3) found.push('control on the crease: "' + name.slice(0, 40) + '"')
+  }
+  return found
 }"""
-HELD = """() => { const el = window.heldField; return { there: el.isConnected && el.checkVisibility(), focus: document.activeElement === el, value: el.value, caret: el.selectionStart } }"""
+HELD = """() => { const el = window.heldField; return { there: !!el?.isConnected && el.checkVisibility({opacityProperty:true, visibilityProperty:true}), focus: document.activeElement === el, value: el?.value ?? null, caret: el?.selectionStart ?? null } }"""
 STATE = """() => [...document.querySelectorAll('[aria-pressed=true], [aria-selected=true], [aria-current]:not([aria-current=false]), [aria-expanded=true], :checked, dialog[open], [role=dialog]')]
   .filter(el => el.checkVisibility() || el.matches('input, option')).map(el => (el.getAttribute('aria-label') || el.labels?.[0]?.innerText || el.innerText || el.value || el.id).trim().replace(/\\s+/g, ' ').slice(0, 40)).sort()"""
 PLACE = """() => {  // the thing being read: the first list item, row or heading in the upper half
   const all = [...document.querySelectorAll('li, tr, h2, h3, h4, article, section > div, p')].filter(el => { const r = el.getBoundingClientRect(); return r.height > 8 && r.top >= innerHeight * .15 && r.top < innerHeight * .6 && el.checkVisibility() })
   window.heldPlace = all[0]; return all[0]?.innerText.trim().replace(/\\s+/g, ' ').slice(0, 40)
 }"""
-IN_VIEW = "() => { const r = window.heldPlace.getBoundingClientRect(); return window.heldPlace.isConnected && r.bottom > 0 && r.top < innerHeight }"
+IN_VIEW = "() => { const r = window.heldPlace?.getBoundingClientRect(); return !!window.heldPlace?.isConnected && r.bottom > 0 && r.top < innerHeight }"
 
 
 class Phone:
-    def __init__(self, browser, path):
+    def __init__(self, browser, path, errors=None):
         context = browser.new_context(viewport=dict(width=382, height=580), has_touch=True, is_mobile=True, reduced_motion="reduce")
         self.page = context.new_page()
         self.page.set_default_timeout(4000)
         self.cdp = context.new_cdp_session(self.page)
-        self.errors, self.cover = [], False
+        self.cover = False
+        self.errors = [] if errors is None else errors
         self.page.on("pageerror", lambda e: self.errors.append(str(e).splitlines()[0]))
         self.hold("closed")
         self.page.goto(path.resolve().as_uri())
@@ -107,6 +135,16 @@ class Phone:
             feature = dict(orientation="vertical" if crease[0] == "x" else "horizontal", offset=crease[1], maskLength=0)
             self.cdp.send("Emulation.setDeviceMetricsOverride", dict(width=width, height=height, deviceScaleFactor=1, mobile=True, displayFeature=feature, devicePosture=dict(type="folded")))
         self.page.wait_for_timeout(500)
+
+    def obstacles(self, pose):
+        _, _, crease, _, insets = self.window(pose)
+        left, right = insets["left"], insets["right"]
+        found = self.page.evaluate(TARGETS, [CONTROLS + ", a[href]", crease, left, right])
+        if crease:
+            found += self.page.evaluate(CREASE, crease)
+        if left or right:
+            found += self.page.evaluate(CLOCK, [left, right])
+        return list(dict.fromkeys(found))
 
     def photo(self, pose, keyboard=False, pushed=0):
         """The window with the crease and the clock drawn in. With the keyboard up, only the part it leaves free."""
@@ -144,15 +182,18 @@ def start_typing(phone):
     page, tried = phone.page, set()
     for _ in range(6):
         controls = page.evaluate(LIST, CONTROLS)
-        fields = [c for c in controls if field(c) and c["type"] in ("text", "search", "textarea", "email", "tel", "")]
+        fields = [c for c in controls if field(c) and c["name"] not in tried and c["type"] in ("text", "search", "textarea", "email", "tel", "")]
         if fields:
             chosen = fields[0]
             el = page.locator(CONTROLS).nth(chosen["i"])
             el.evaluate(SHOW)
+            if not el.is_editable():
+                tried.add(chosen["name"])
+                continue
             el.click()
+            el.evaluate("el => { window.heldField = el }")
             el.fill("Half a sen")
-            el.evaluate("el => el.setSelectionRange?.(6, 6)")
-            page.evaluate(HOLD, [CONTROLS, chosen["i"]])
+            page.evaluate("() => { const el = window.heldField; if (el?.isConnected && el.selectionStart != null) el.setSelectionRange(6, 6) }")
             return chosen["name"]
         fresh = [c for c in controls if c["name"] not in tried and c["tag"] in ("BUTTON", "A", "SUMMARY") and not LEAVE.search(c["name"])]
         fresh.sort(key=lambda c: (not any(w in c["name"].lower() for w in ("add", "new", "edit", "write", "note", "own", "book", "order", "+")), bool(WIPE.search(c["name"]))))
@@ -168,10 +209,10 @@ def start_typing(phone):
 
 
 def fold(out, path):
-    lines, tiles, seen = [], [], {}
+    lines, tiles, seen, errors = [], [], {}, []
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
-        phone = Phone(browser, path)
+        phone = Phone(browser, path, errors)
         page, main = phone.page, None
         for pose in POSES:
             phone.hold(pose)
@@ -181,25 +222,22 @@ def fold(out, path):
                 main = first
                 lines.append("closed, on the first screen: " + ", ".join(filter(None, first)))
             if gone := [name for name in dict.fromkeys(main) if name and name not in first]:
-                found.append("pushed off the first screen: " + ", ".join(gone[:5]) + (f" and {len(gone) - 5} more" if len(gone) > 5 else ""))
-            if POSES[pose][2]:
-                found += page.evaluate(CREASE, POSES[pose][2])
-            insets = phone.window(pose)[4]
-            if insets["left"] or insets["right"]:
-                found += page.evaluate(CLOCK, [insets["left"], insets["right"]])
+                found.append("no longer on the first screen: " + ", ".join(gone[:5]) + (f" and {len(gone) - 5} more" if len(gone) > 5 else ""))
+            found += phone.obstacles(pose)
             for fault in found:
                 seen.setdefault(fault, []).append(pose)
         for fault, poses in seen.items():
             lines.append(f"  {fault}  [{'everywhere' if len(poses) == len(POSES) else '; '.join(poses)}]")
         if page.evaluate("!/^100%$/.test(getComputedStyle(document.documentElement).webkitTextSizeAdjust)"):
-            lines.append("  an iPhone enlarges the text when the phone opens: set -webkit-text-size-adjust: 100% on html")
+            lines.append("  check text enlargement in Safari: set -webkit-text-size-adjust: 100% on html")
         phone.hold("open", half=True)
         half = phone.photo("open")
         if changed(dict(tiles)["open"], half):
             tiles.append(("open, half folded, once the browser says so", half))
-            lines += [f"  {fault}  [half folded]" for fault in page.evaluate(CREASE, ("x", 475))]
+            lines += [f"  {fault}  [half folded]" for fault in phone.obstacles("open")]
 
-        phone = Phone(browser, path)  # reading on: is the same thing still there after opening?
+        page.context.close()
+        phone = Phone(browser, path, errors)  # reading on: is the same thing still there after opening?
         page = phone.page
         page.evaluate("scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * .5, behavior: 'instant' })")
         page.wait_for_timeout(300)
@@ -209,7 +247,8 @@ def fold(out, path):
             if not page.evaluate(IN_VIEW):
                 lines.append(f"  the reader loses the place, now {pose}: {reading}")
 
-        phone = Phone(browser, path)  # typing: the same field, words, cursor and choices all the way round
+        page.context.close()
+        phone = Phone(browser, path, errors)  # typing: the same field, words, cursor and choices all the way round
         page, name = phone.page, start_typing(phone)
         if name:
             before = page.evaluate(STATE)
@@ -230,7 +269,7 @@ def fold(out, path):
                 lines.append(f"  after opening and closing, chosen or open is {after or 'nothing'}, before it was {before or 'nothing'}")
         else:
             lines.append("  found no field to type in")
-        lines += [f"  error: {e}" for e in dict.fromkeys(phone.errors)]
+        lines += [f"  error: {e}" for e in dict.fromkeys(errors)]
         browser.close()
 
     across, x, y, high, placed = 2090, 20, 20, 0, []

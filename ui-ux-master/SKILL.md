@@ -7,7 +7,7 @@ description: Design and build apps, tools, websites, phone and foldable interfac
 
 One draft that gets polished stays the first idea. This skill makes you look at three, choose with your eyes, and let someone who has never seen the page use it. Each step leaves a file. Do them in order and don't skip one because the page already looks good.
 
-Paths start at this folder. `look.py` and `audit.py` need Python with Playwright, Chromium and Pillow. Small fix requested? Do steps 1, 5 and 7 for the part that changes.
+Paths start at this folder. `look.py`, `audit.py` and `fold.py` need Python with Playwright, Chromium and Pillow. Small fix requested? Do steps 1, 5 and 7 for the part that changes.
 
 ## 1. Write the answer first
 
@@ -55,6 +55,8 @@ python3 scripts/audit.py page.html --out checks/1 --widths 320,390,768,1280 --st
 ```
 
 The first command presses every control on a fresh page and puts every state on one sheet per width. Read each tile. Did the thing you pressed answer where you were looking? Did anything else jump, change size or vanish? The second goes on for forty presses without a reset, as a whole day would. It fills in every field, corrects what the page refuses, orders, changes, removes and finally reloads. Read its tiles in order, the last ones most closely: the finished item that still holds the best place, the header that no longer fits its new words, the message from the last order above the new one, the empty end. If it never reached the confirmation, find out why. Then finish the job by hand once, with your own entry, fast, pressing each new button the moment it appears, and reload. The third lists overflow, contrast, small targets, spacing and type that changes with a choice. Fix the causes and run all three again.
+
+For a folding phone also run `python3 scripts/fold.py fold.png page.html`. Read the [folding guide](references/fold.md) for what to check while typing, opening and closing. Repeat this check after the last edit.
 
 ## 6. Let someone else judge, twice
 

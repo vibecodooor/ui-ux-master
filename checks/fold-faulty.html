@@ -7,10 +7,17 @@
     body { font: 18px/1.5 sans-serif; margin: 12px; color: #111; background: #fff; }
     h1 { font-size: 40px; margin: 0; }
     button, input { font: inherit; min-height: 48px; }
+    #pin, #menu { display: none; position: absolute; width: 48px; top: 120px; }
+    @media (min-width: 900px) {
+      #pin { display: block; left: calc(50vw - 24px); }
+      #menu { display: block; right: 12px; }
+    }
     @media (min-width: 900px) { h1 { text-align: center; } #go { margin-top: 560px; } ul { height: 300px; overflow: auto; } }
   </style>
   <h1>Seven boats out</h1>
   <button id="go">Call them in</button>
+  <button id="pin" aria-label="Pin boat"></button>
+  <button id="menu" aria-label="Menu"></button>
   <div id="form"></div>
   <button aria-pressed="true" id="choice">North pier</button>
   <ul id="list"></ul>
@@ -18,6 +25,7 @@
     list.innerHTML = Array.from({ length: 60 }, (_, i) => `<li>Boat ${i + 1} came in and was tied up beside the others at the long pier before the wind turned</li>`).join('')
     const draw = () => { form.innerHTML = '<label>Note <input id="note" /></label>' }
     draw()
+    addEventListener('resize', () => { if (innerWidth === 385) throw new Error('split view failed') })
     addEventListener('resize', () => { if (innerWidth > 900) { draw(); choice.setAttribute('aria-pressed', 'false') } })
   </script>
 </html>
