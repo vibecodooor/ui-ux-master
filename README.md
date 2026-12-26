@@ -2,6 +2,8 @@
 
 **The design skill for your coding agent.** Say what you need in a sentence. Your agent draws three first screens, finishes the best one, then uses it the way your customers will and repairs what fails.
 
+**[Watch the 52-second trailer](https://vibecodooor.github.io/ui-ux-master/watch.html)** · [Try the live examples](https://vibecodooor.github.io/ui-ux-master/) · [See the 4.1 foldable tests](benchmark/fold/README.md)
+
 ```sh
 npx skills add vibecodooor/ui-ux-master
 ```
@@ -88,7 +90,7 @@ python3 scripts/look.py use ~/ui-checks/states page.html
 python3 scripts/audit.py page.html --out ~/ui-checks/audit --states
 ```
 
-### Folding phones · 4.1 preview
+### Folding phones in 4.1
 
 Across four new briefs, Astra and Neon chose the 4.1 page in **seven of eight blind comparisons** against 4.0. They split on Movie night. Neon preferred the way the poster and list fit together when the phone opened. Astra preferred the private voting turns and the way the app helped two people settle on a film.
 
@@ -100,7 +102,7 @@ Try a local prototype with sample data. The [folding guide](ui-ux-master/referen
 python3 scripts/fold.py ~/ui-checks/fold.png page.html
 ```
 
-Open the sheet and look for the main action in each window. Red lines mark the crease. Chromium simulates the window sizes and safe areas. Keyboard views are crops. The install command at the top of this page fetches the public version.
+Open the sheet and look for the main action in each window. Red lines mark the crease. Chromium simulates the window sizes and safe areas. Keyboard views are crops.
 
 ## Eleven examples from version 3
 
